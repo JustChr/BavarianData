@@ -56,6 +56,24 @@ where it vanished, it really was parked and the trip ends back at the last
 movement. A stream that never comes back closes the trip after half an hour, and
 because the end is backdated either way, a late close costs no accuracy.
 
+### A position far away
+
+Now and then BMW sends one position far from where the car really is, and the
+next one back where it stood. Counted as movement, that made a parked car "drive"
+there and back in no time: a 170 km trip for a car moved 10 m to its wallbox.
+
+A move between two positions faster than any car drives (over 250 km/h, judged by
+BMW's own time on each position) is therefore ignored: it neither starts a trip
+nor adds to one. A position that comes without BMW's time is always believed.
+
+Trips recorded before this could be ignored may still be in your history. When
+BavarianData finds one, **Settings → Repairs** shows **Trips that can't be real**:
+a list of each such trip, all ticked. Submit removes the ticked trips for good,
+from the trip list, the statistics and the export; untick one to keep it, and it
+isn't offered again. Only trips of 10 km or more that would need over 250 km/h
+on average are offered: a short hop can be stored with a start that came late,
+and those are real drives.
+
 ### Older cars that report only at the end of a trip
 
 <a id="older-cars-that-report-only-at-the-end-of-a-trip"></a>

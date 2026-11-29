@@ -16,6 +16,7 @@
   "dependencies": [
     "http",
     "frontend",
+    "repairs",
     "webhook"
   ],
   "documentation": "https://justchr.github.io/BavarianData/docs/",

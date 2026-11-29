@@ -61,6 +61,29 @@ die Fahrt endet rückwirkend bei der letzten Bewegung. Kommt der Stream nie zur�
 schließt die Fahrt nach einer halben Stunde, und weil das Ende in jedem Fall
 rückdatiert wird, kostet ein spätes Schließen keine Genauigkeit.
 
+### Eine Position weit weg
+
+<a id="a-position-far-away"></a>
+
+Ab und zu sendet BMW eine einzelne Position weit weg von dem Ort, an dem das Auto
+wirklich steht, und die nächste wieder dort, wo es stand. Als Bewegung gezählt,
+„fuhr“ ein geparktes Auto so in null Zeit hin und zurück: eine Fahrt über 170 km
+für ein Auto, das 10 m zur Wallbox bewegt wurde.
+
+Eine Bewegung zwischen zwei Positionen, die schneller ist, als ein Auto fährt
+(über 250 km/h, gemessen an BMWs eigener Zeit auf jeder Position), wird daher
+ignoriert: Sie beginnt keine Fahrt und zählt auch nicht zu einer. Eine Position
+ohne BMWs Zeit wird immer geglaubt.
+
+Fahrten, die aufgezeichnet wurden, bevor das ignoriert wurde, können noch in
+deinem Verlauf stehen. Findet BavarianData eine, zeigt **Einstellungen →
+Reparaturen** den Eintrag **Fahrten, die nicht stimmen können**: eine Liste jeder
+solchen Fahrt, alle angehakt. Mit OK werden die angehakten Fahrten endgültig
+entfernt, aus der Fahrtenliste, den Statistiken und dem Export; entferne den Haken,
+um eine zu behalten, dann wird sie nicht mehr angeboten. Angeboten werden nur
+Fahrten ab 10 km, die im Schnitt über 250 km/h bräuchten: Eine kurze Fahrt kann
+mit einem zu spät erfassten Start gespeichert sein, und das sind echte Fahrten.
+
 ### Ältere Autos, die nur am Fahrtende melden
 
 <a id="older-cars-that-report-only-at-the-end-of-a-trip"></a>

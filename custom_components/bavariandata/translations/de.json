@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} ist nicht mehr in deinem BMW-Konto",
       "description": "BMW CarData führt {vehicle} nicht mehr als Auto von {account}, daher kommt dafür nichts Neues mehr an. Hast du es verkauft oder abgegeben, lösche sein Gerät in Home Assistant (Einstellungen → Geräte & Dienste → Geräte, das Auto öffnen, Löschen). Das entfernt auch seinen Lade- und Fahrtenverlauf, seine Bilder und seine Statistiken. Ist es noch deins, prüfe in der MyBMW-App, ob du sein Hauptnutzer bist."
+    },
+    "impossible_trips": {
+      "title": "Fahrten, die nicht stimmen können",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Fahrten, die nicht stimmen können",
+            "description": "Diese Fahrten legen mehr Strecke zurück, als ein Auto in ihrer Dauer fahren könnte – meist, weil BMW eine einzelne Position weit entfernt gesendet hat. Angehakte Fahrten werden endgültig entfernt: aus der Fahrtenliste, den Statistiken und dem Export.",
+            "data": {
+              "remove": "Zu entfernende Fahrten"
+            },
+            "data_description": {
+              "remove": "Entferne den Haken, um eine Fahrt zu behalten; sie wird dann nicht mehr angeboten."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData läuft für dieses Konto gerade nicht. Versuche es erneut, sobald es gestartet ist.",
+          "nothing_left": "Es sind keine Fahrten mehr zu prüfen."
+        }
+      }
     }
   },
   "services": {

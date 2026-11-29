@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} nie jest już na Twoim koncie BMW",
       "description": "BMW CarData nie wymienia już {vehicle} jako samochodu konta {account}, więc nic nowego dla niego nie przyjdzie. Jeśli został sprzedany lub oddany, usuń jego urządzenie w Home Assistant. Usuwa to też historię ładowania i przejazdów, obrazy i statystyki. Jeśli nadal jest Twój, sprawdź w aplikacji MyBMW, czy jesteś jego głównym użytkownikiem."
+    },
+    "impossible_trips": {
+      "title": "Niemożliwe przejazdy",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Niemożliwe przejazdy",
+            "description": "Te przejazdy obejmują większy dystans, niż samochód mógłby pokonać w ich czasie trwania – zwykle dlatego, że BMW przesłało jedną pozycję daleko od auta. Zaznaczone przejazdy zostaną trwale usunięte z listy przejazdów, statystyk i eksportu.",
+            "data": {
+              "remove": "Przejazdy do usunięcia"
+            },
+            "data_description": {
+              "remove": "Odznacz przejazd, aby go zachować; nie będzie już proponowany."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData nie działa teraz dla tego konta. Spróbuj ponownie, gdy się uruchomi.",
+          "nothing_left": "Nie ma już przejazdów do sprawdzenia."
+        }
+      }
     }
   },
   "services": {

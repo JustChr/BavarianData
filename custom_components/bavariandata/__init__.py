@@ -74,6 +74,7 @@ from .container import (
 from .coordinator import CardataCoordinator
 from .coverage import coverage_issue_id, legacy_coverage_issue_id
 from .coverage_issues import refresh_coverage_issues
+from .trip_repairs import impossible_trips_issue_id, refresh_impossible_trips_issue
 from .coverage_store import CoverageStore
 from .descriptors import container_descriptors
 from .debug import (
@@ -357,6 +358,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
     coordinator.weather.schedule_backfill()
     # And the day's temperature where each car is parked, for the card.
     coordinator.weather.schedule_day()
+    # Trips stored before the GPS jump gate that no car could have driven (#407).
+    refresh_impossible_trips_issue(hass, entry.entry_id)
 
     entity_registry = _async_repair_registry(hass, entry, coordinator)
 
@@ -704,6 +707,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> 
         # ended would otherwise drop it.
         with suppress(Exception):
             await data.history.async_save_now()
+    # Raised again by the next setup if the trips are still there; a flow
+    # opened meanwhile would find no history to work on.
+    ir.async_delete_issue(hass, DOMAIN, impossible_trips_issue_id(entry.entry_id))
     if data.coverage:
         with suppress(Exception):
             await data.coverage.async_save_now()
