@@ -119,6 +119,7 @@ class TripHost(Protocol):
     def is_plug_in_hybrid(self, vin: str) -> bool: ...
     def trip_settings_for(self, vin: str) -> TripSettings: ...
     def _fire(self, event_type: str, payload: Mapping[str, Any]) -> None: ...
+    def _drive_started(self, vin: str, at: datetime) -> None: ...
 
 
 class VehicleTrips:
@@ -691,6 +692,8 @@ class VehicleTrips:
             self._resume_trip(vin, cut)
             return
         seed, started_at = self._trip_start_seed(vin, now, parked_until)
+        # A car that drives is unplugged: its plug-in is over (#369).
+        self._host._drive_started(vin, started_at)
         # Resolve the start place from the seed (the parked/door-close spot), not
         # the ~hundreds-of-metres-later fix that first registered as movement.
         start_place = await self.resolve_place(

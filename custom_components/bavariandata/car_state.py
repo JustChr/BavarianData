@@ -173,6 +173,9 @@ class SessionState(_ReadOnlyWhenEmpty):
     stopped: tuple[datetime, str] | None = None
     # The pending close was announced as a pause: its resume is announced too.
     paused: bool = False
+    # The cable came out while this run was still open (plugged in, unplugged):
+    # the plug-in's runs fold into one record once it has closed (#369).
+    fold_after: tuple[datetime, datetime] | None = None
 
 
 @dataclass

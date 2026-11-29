@@ -1154,6 +1154,123 @@ def test_a_standby_precon_does_not_label_a_top_up(h):
     assert not session.preconditioning_only
 
 
+# --- one plug-in, one record (#369) -------------------------------------------
+
+
+def _kars_night(h: CoordinatorHarness) -> None:
+    """Kars's plug-in: a burst, the wait for 01:00, the night's charge, the warm-up.
+
+    BMW's charging history keeps all of it as one record, from plug-in to
+    unplug. Live it is two runs: the charge (the wait held inside it) and the
+    preconditioning hours later.
+    """
+
+    _plug_in_and_wait_for_the_timer(h)
+    h.send(400, status="INITIALIZATION", step="start time")
+    h.send(401, status="CHARGINGACTIVE", power=11000, step="charges")
+    h.send(641, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.send(730, extra={PRECON: "HEATING"}, step="preconditioning heating")
+    h.send(731, soc=80, status="CHARGINGACTIVE", power=10480, step="car says charging")
+    h.send(739, soc=80, status="CHARGINGENDED", power=0, step="heating done")
+
+
+def test_the_runs_of_one_plug_in_become_one_charge_at_the_unplug(h, snapshot):
+    _kars_night(h)
+    charge, warm_up = sorted(h.sessions(), key=lambda s: s.start)
+    figures = (charge.energy_kwh, warm_up.energy_kwh)
+    run_ids = [charge.id, warm_up.id]
+    assert warm_up.preconditioning_only
+
+    h.send(800, plug="DISCONNECTED", step="unplugged, drives off")
+
+    (session,) = h.sessions()
+    assert (session.start, session.end) == (h.at(10), h.at(739))
+    assert session.energy_kwh == pytest.approx(sum(figures), abs=0.002)
+    assert session.paused_s == (401 - 12) * 60 + (731 - 641) * 60
+    assert not session.preconditioning_only
+    assert [run.preconditioning_only for run in session.runs] == [False, True]
+    # Each run's id went out on its charging_stopped; both still find it.
+    store = h.coordinator.history
+    assert all(store.find_session(h.vin, run_id) is session for run_id in run_ids)
+    ended = [data["session_id"] for name, data in h.events() if name.endswith("_stopped")]
+    assert ended == run_ids
+    assert store.plugged_at(h.vin) is None
+    assert h.render() == snapshot
+
+
+def test_an_unplug_inside_the_last_runs_close_folds_once_it_has_closed(h):
+    """The cable came out a minute after the warm-up stopped: its close was still pending."""
+
+    _plug_in_and_wait_for_the_timer(h)
+    h.send(100, status="CHARGINGACTIVE", power=11000, step="charges")
+    h.send(200, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.send(300, soc=80, status="CHARGINGACTIVE", power=3000, step="tops up")
+    h.send(310, soc=80, status="NOCHARGING", power=0, step="stops")
+    h.send(311, plug="DISCONNECTED", step="unplugged")
+    assert len(h.sessions()) == 1  # the first run; the top-up still closing
+
+    h.advance_to(320)
+
+    (session,) = h.sessions()
+    assert (session.start, session.end) == (h.at(10), h.at(310))
+    assert len(session.runs) == 2
+
+
+def test_a_restart_on_the_cable_keeps_the_plug_in(h):
+    _kars_night(h)
+    h.advance_to(760)
+    h.restart()
+    h.send(800, plug="DISCONNECTED", step="unplugged")
+
+    (session,) = h.sessions()
+    assert len(session.runs) == 2
+
+
+def test_a_replug_starts_a_new_plug_in(h):
+    """Unplugged and plugged back in: two plug-ins, two records."""
+
+    _plug_in_and_wait_for_the_timer(h)
+    h.send(100, status="CHARGINGACTIVE", power=11000, step="charges")
+    h.send(200, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.send(210, plug="DISCONNECTED", step="unplugged")
+    h.send(220, plug="CONNECTED", step="plugged back in")
+    h.send(221, target=100, soc=80, status="CHARGINGACTIVE", power=11000, step="charges on")
+    h.send(240, soc=83, status="CHARGINGENDED", power=0, step="done")
+    h.send(250, soc=83, status="CHARGINGACTIVE", power=11000, step="tops up")
+    h.send(260, soc=85, status="CHARGINGENDED", power=0, step="done")
+    h.send(300, plug="DISCONNECTED", step="unplugged")
+
+    first, second = sorted(h.sessions(), key=lambda s: s.start)
+    assert first.runs == []
+    assert (second.start, len(second.runs)) == (h.at(221), 2)
+
+
+def test_a_car_that_never_says_it_is_plugged_in_keeps_its_runs():
+    with CoordinatorHarness() as h:
+        h.send(10, target=100, soc=50, status="CHARGINGACTIVE", power=11000)
+        h.send(60, soc=70, status="CHARGINGENDED", power=0)
+        h.send(200, soc=70, status="CHARGINGACTIVE", power=11000)
+        h.send(220, soc=74, status="CHARGINGENDED", power=0)
+        h.advance_to(300)
+
+        assert len(h.sessions()) == 2
+
+
+def test_a_drive_ends_a_plug_in_whose_unplug_never_came():
+    """The plug still reads connected: the stream never sent the unplug."""
+
+    home = (48.1000, 16.3000)
+    with CoordinatorHarness(home=home) as h:
+        h.hass.add_zone("Home", *home, radius_m=150)
+        _kars_night(h)
+        for i in range(1, 11):
+            h.fix(800 + i * 2, home[0] + i * 0.01, home[1] + i * 0.01)
+        h.advance_to(830)
+
+        (session,) = h.sessions()
+        assert len(session.runs) == 2
+
+
 # --- a car whose power reading goes stale (D#395, D#371) ----------------------
 
 

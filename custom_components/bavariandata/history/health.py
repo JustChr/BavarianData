@@ -129,7 +129,16 @@ def _stored_kwh(session: ChargingSession) -> float | None:
     energy = session.energy_kwh
     if energy is None or energy <= 0:
         return None
-    stored = energy - OVERHEAD_KW * (charging_hours(session) or 0.0)
+    hours = charging_hours(session) or 0.0
+    # A plug-in folded from several runs (#369) may hold a warm-up before the
+    # drive: power drawn to heat the car, with no SoC to show for it. Its
+    # energy and time come off, or the pack reads that much larger.
+    warm_ups = [run for run in session.runs if run.preconditioning_only]
+    if any(run.energy_kwh is None for run in warm_ups):
+        return None
+    energy -= sum(run.energy_kwh or 0.0 for run in warm_ups)
+    hours -= sum((run.end - run.start).total_seconds() for run in warm_ups) / 3600
+    stored = energy - OVERHEAD_KW * max(0.0, hours)
     return stored if stored > 0 else None
 
 

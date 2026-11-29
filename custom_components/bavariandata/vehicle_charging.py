@@ -789,6 +789,83 @@ class VehicleCharging:
             ),
         )
 
+    def note_plug(self, vin: str) -> None:
+        """The car said whether a cable is in: a plug-in begins or ends.
+
+        BMW keeps one charging record from plug-in to unplug (#369), so the
+        moment the cable went in is kept, and when it comes out the runs since
+        become one session (``history/plug_in.py``). A car that never says
+        whether it is plugged in keeps its runs apart until BMW's history.
+        """
+
+        self.close_held_charge_on_unplug(vin)
+        history = self._host.history
+        if history is None:
+            return
+        plugged = self._plug_state_live(vin)
+        now = datetime.now(UTC)
+        if plugged is True:
+            if history.plugged_at(vin) is None:
+                builder = self._host._peek(vin).session.builder
+                # A run already under way began with the plug-in, whichever
+                # batch said so first.
+                start = now if builder is None else min(now, builder.start)
+                history.async_set_plugged_at(vin, start)
+        elif plugged is False:
+            self.end_plug_in(vin, now)
+
+    def drive_started(self, vin: str, at: datetime) -> None:
+        """A drive began: whatever the plug says, the cable is out.
+
+        The backstop for an unplug the stream never sent. A plug still reading
+        connected keeps its plug-in open: if the drive was real, the next one
+        starts after it (a stored drive bounds every fold), and if it was
+        jitter, a later fold takes in this one's record as a run.
+        """
+
+        self.end_plug_in(vin, at, keep_open=self._plug_state_live(vin) is True)
+
+    def end_plug_in(self, vin: str, at: datetime, *, keep_open: bool = False) -> None:
+        """Fold the runs of the plug-in that ended at ``at``."""
+
+        history = self._host.history
+        if history is None:
+            return
+        plugged_at = history.plugged_at(vin)
+        if plugged_at is None:
+            return
+        if not keep_open:
+            history.async_set_plugged_at(vin, None)
+        session = self._host._peek(vin).session
+        if session.builder is not None or session.close_timer is not None:
+            # The last run is still open: folded once it has closed.
+            self._host._car(vin).session.fold_after = (plugged_at, at)
+            return
+        self._fold_plug_in(vin, plugged_at, at)
+
+    def _fold_plug_in(self, vin: str, plugged_at: datetime, unplugged_at: datetime) -> None:
+        history = self._host.history
+        if history is None:
+            return
+        try:
+            kept = history.async_fold_plug_in(vin, plugged_at=plugged_at, unplugged_at=unplugged_at)
+        except Exception:  # noqa: BLE001 - never let bookkeeping break the stream
+            _LOGGER.exception("Could not fold the charges of one plug-in for %s", mask_vin(vin))
+            return
+        if kept is None:
+            return
+        if debug_enabled():
+            _LOGGER.debug(
+                "[charge] %s FOLD %s runs plugged=%s..%s energy=%s kWh",
+                vin,
+                len(kept.runs),
+                plugged_at.isoformat(),
+                unplugged_at.isoformat(),
+                kept.energy_kwh,
+            )
+        async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
+        self._host._log_battery_health(vin)
+
     def close_held_charge_on_unplug(self, vin: str) -> None:
         """Close a charge held for the plug as soon as the cable comes out.
 
@@ -1335,6 +1412,10 @@ class VehicleCharging:
             return None
         async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
         self._host._log_battery_health(vin)
+        fold = self._host._peek(vin).session.take("fold_after")
+        if fold is not None:
+            # The cable came out while this run was open; it was the last.
+            self._fold_plug_in(vin, fold[0], max(fold[1], session.end or fold[1]))
         return session
 
     def _clear_charge_progress(self, vin: str) -> None:

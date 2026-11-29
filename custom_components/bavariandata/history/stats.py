@@ -19,9 +19,9 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
 from typing import Any
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
-from .models import ChargingSession
+from .models import ChargeRun, ChargingSession
 from .sessions import house_supplies_this_session
 from .trips import Trip
 
@@ -71,6 +71,35 @@ def spread(start: datetime, end: datetime | None, total: float | None) -> dict[d
     return buckets
 
 
+def spread_session(
+    session: ChargingSession,
+    total: float | None,
+    weight: Callable[[ChargeRun], float | None],
+) -> dict[datetime, float]:
+    """``total`` over the hours a session charged, not the hours it waited.
+
+    A plug-in folded from several runs (#369) spans the evening it was plugged
+    in and the morning it left; its energy flowed in the runs only. Each run
+    gets the share ``weight`` gives it (its own kWh or cost), or its share of
+    the charging time where a run's figure is missing.
+    """
+
+    if not session.runs:
+        return spread(session.start, session.end, total)
+    if not total:
+        return {}
+    weights = [weight(run) for run in session.runs]
+    if any(value is None for value in weights) or not sum(value or 0.0 for value in weights):
+        weights = [(run.end - run.start).total_seconds() for run in session.runs]
+    whole = sum(value or 0.0 for value in weights)
+    if not whole:
+        return spread(session.start, session.end, total)
+    buckets: dict[datetime, float] = {}
+    for run, value in zip(session.runs, weights, strict=True):
+        _accumulate(buckets, spread(run.start, run.end, float(total) * (value or 0.0) / whole))
+    return buckets
+
+
 def session_energy_kwh(session: ChargingSession) -> float | None:
     """The kWh figure a statistic should carry for one session.
 
@@ -92,7 +121,10 @@ def hourly_energy(sessions: Iterable[ChargingSession]) -> dict[datetime, float]:
 
     buckets: dict[datetime, float] = {}
     for session in sessions:
-        _accumulate(buckets, spread(session.start, session.end, session_energy_kwh(session)))
+        _accumulate(
+            buckets,
+            spread_session(session, session_energy_kwh(session), _run_energy),
+        )
     return buckets
 
 
@@ -134,11 +166,19 @@ def hourly_cost(
             continue
         if entry.get("currency"):
             currencies.add(entry["currency"])
-        _accumulate(buckets, spread(session.start, session.end, float(amount)))
+        _accumulate(buckets, spread_session(session, float(amount), _run_cost))
 
     if len(currencies) > 1:
         return {}, None
     return buckets, next(iter(currencies), None)
+
+
+def _run_energy(run: ChargeRun) -> float | None:
+    return run.effective_energy_kwh
+
+
+def _run_cost(run: ChargeRun) -> float | None:
+    return run.cost
 
 
 def hourly_distance(trips: Iterable[Trip]) -> dict[datetime, float]:

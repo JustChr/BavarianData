@@ -755,9 +755,6 @@ class CardataCoordinator:
             self.charging.fire_charging_event(
                 vin, was_charging, tracking, status, status_at=status_at
             )
-        if any(descriptor in data for descriptor in PLUG_DESCRIPTORS):
-            self.charging.close_held_charge_on_unplug(vin)
-
         if any(descriptor in data for descriptor in DESC_ODOMETER):
             self.reports.note_odometer(vin, parked_soc=parked_soc)
             self._note_odometer_day(vin, now)
@@ -771,6 +768,10 @@ class CardataCoordinator:
 
         if batch.seen:
             self._car(vin).live_descriptors.update(batch.seen)
+        # After the batch counts as live: the first plug reading since startup
+        # is the car's word too (it only began or ended a plug-in after that).
+        if any(descriptor in data for descriptor in PLUG_DESCRIPTORS):
+            self.charging.note_plug(vin)
 
         if self.coverage is not None and batch.seen:
             # Bookkeeping must never break the stream.
@@ -1166,6 +1167,11 @@ class CardataCoordinator:
         except TypeError, ValueError:
             return None
         return value if value > 0 else None
+
+    def _drive_started(self, vin: str, at: datetime) -> None:
+        """A drive began: the trips engine tells charging, which ends the plug-in."""
+
+        self.charging.drive_started(vin, at)
 
     def _plug_state(self, vin: str) -> bool | None:
         """Whether a cable is in the car, or ``None`` if the car doesn't say.

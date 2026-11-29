@@ -9,6 +9,26 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **One plug-in is one charge, as soon as you unplug.** BMW records everything
+  from plug-in to unplug as one charge: the short charge right after plugging
+  in, the wait for a start time, the night's charge and preconditioning before
+  you leave. Until now BavarianData only did the same once BMW's charging history
+  was fetched. Now the runs become one session when you pull the cable, or at the
+  next drive if the unplug never arrives. The meter's figures, the energy, the
+  cost and the energy mix are added up, and the gaps count as paused time. Live,
+  each run is still announced as it happens, so *charging finished* arrives when
+  the charge ends. The session keeps its runs, so the Energy dashboard puts the
+  energy in the hours it flowed. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#one-plug-in-one-session)
+
+### Fixed
+- **Battery health and the meter's SoC estimate leave preconditioning out.** A
+  charge that BMW's history (or now the unplug) joined with the warm-up before
+  a drive counted the warm-up's energy as charging, so the battery read about
+  2 % larger than it is. ([#369](https://github.com/JustChr/BavarianData/issues/369))
+
 ## [0.9.35-beta.2] - 2026-11-29
 
 ### Added
