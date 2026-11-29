@@ -37,6 +37,7 @@ class FakeCoordinator:
         self.states: dict[tuple[str, str], Any] = {}
         self.hybrids: set[str] = set()
         self.combustion: set[str] = set()
+        self.electric: set[str] = set()
 
     def stream(self, vin: str, descriptor: str, value: Any = 1) -> None:
         self.states[(vin, descriptor)] = SimpleNamespace(value=value)
@@ -49,6 +50,9 @@ class FakeCoordinator:
 
     def is_combustion_only(self, vin: str) -> bool:
         return vin in self.combustion
+
+    def is_battery_electric(self, vin: str) -> bool:
+        return vin in self.electric
 
 
 class Added:
@@ -227,6 +231,17 @@ def test_a_petrol_car_gets_no_sensor_for_a_battery_field() -> None:
     coordinator.combustion.add(PETROL)
     coordinator.stream(PETROL, BATTERY, 80)
     plan.descriptor(PETROL, BATTERY)
+    assert added.keys(plan_module.DESCRIPTOR) == []
+
+
+def test_an_electric_car_gets_no_sensor_for_its_tank() -> None:
+    """D#395: a MINI Cooper SE streams a tank in liters; basic data says BEV."""
+
+    plan, coordinator, added = make()
+    coordinator.electric.add(EV)
+    tank = "vehicle.drivetrain.fuelSystem.remainingFuel"
+    coordinator.stream(EV, tank, 0)
+    plan.descriptor(EV, tank)
     assert added.keys(plan_module.DESCRIPTOR) == []
 
 

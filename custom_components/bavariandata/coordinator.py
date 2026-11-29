@@ -59,7 +59,7 @@ from .car_signals import (
     DESC_CHARGE_STATUS,
 )
 from .car_state import NO_CAR, DescriptorState, Vehicle
-from .coverage import is_combustion_only, is_plug_in_hybrid
+from .coverage import is_battery_electric, is_combustion_only, is_plug_in_hybrid
 from .soc_tracking import SocTracking
 from .steering import steering_side
 from .trip_capture import TRIP_CAPTURE_FILE, TripLog
@@ -1352,6 +1352,11 @@ class CardataCoordinator:
 
     def is_plug_in_hybrid(self, vin: str) -> bool:
         return is_plug_in_hybrid(self.seen_descriptors(vin), self.drive_train(vin))
+
+    def is_battery_electric(self, vin: str) -> bool:
+        """Electric only, by BMW's basic data: its fuel fields mean nothing."""
+
+        return is_battery_electric(self.drive_train(vin))
 
     async def async_handle_connection_event(
         self, status: str, *, reason: str | None = None

@@ -602,6 +602,7 @@ def _async_repair_registry(
         er.async_entries_for_config_entry(entity_registry, entry.entry_id),
         DESCRIPTOR_META,
         combustion_only=coordinator.is_combustion_only,
+        battery_electric=coordinator.is_battery_electric,
         plug_in_hybrid=coordinator.is_plug_in_hybrid,
     ):
         if fix.remove:

@@ -36,6 +36,7 @@ from .history.pricing import PricingConfig, vehicle_pricing
 from .registry_repair import (
     entities_to_reenable,
     ev_entities_to_remove,
+    fuel_entities_to_remove,
     hybrid_entities_to_remove,
     retired_entities_to_remove,
 )
@@ -179,6 +180,7 @@ def registry_fixes(
     *,
     combustion_only: Callable[[str], bool],
     plug_in_hybrid: Callable[[str], bool],
+    battery_electric: Callable[[str], bool] = lambda _vin: False,
 ) -> list[RegistryFix]:
     """The registry changes an account's entries are due, in the order to make them.
 
@@ -192,7 +194,7 @@ def registry_fixes(
     once, on the first start after upgrading.
 
     Then the removals, each entity at most once: battery-only sensors on a car
-    with a fuel system and no battery, the odometer ratios on a plug-in hybrid,
+    with a fuel system and no battery, fuel sensors on an electric car, the odometer ratios on a plug-in hybrid,
     and entities no release makes any more. Removal (unlike a ``disabled_by``
     change) does not reload the entry.
     """
@@ -206,6 +208,10 @@ def registry_fixes(
         (
             ev_entities_to_remove(rows, combustion_only),
             "this car has a fuel system and no high-voltage battery",
+        ),
+        (
+            fuel_entities_to_remove(rows, battery_electric),
+            "this car is electric, so it has no fuel system",
         ),
         (
             hybrid_entities_to_remove(rows, plug_in_hybrid),
