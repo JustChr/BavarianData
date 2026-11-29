@@ -720,3 +720,40 @@ def test_fixes_without_bmw_s_timestamp_still_make_the_trip(h):
 
     (trip,) = h.trips()
     assert trip.start_place["label"] == "Home"
+
+
+ARNHEM_LIKE = (HOME[0] + 0.5, HOME[1] + 0.9)  # ~85 km away
+
+
+def test_one_wild_fix_while_parked_is_no_trip(h):
+    """#407: a car moved 10 m to the wallbox got a 0-minute, 170 km trip.
+
+    One fix landed ~85 km away and the next one back home. The odometer never
+    moved, so the distance fell back to the GPS hops -- there and back, 170 km,
+    in no time at all. A drive the odometer says didn't happen, and no car
+    could have driven that fast, is not a drive.
+    """
+
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)  # parked
+    h.fix(10, *ARNHEM_LIKE)  # the wild fix
+    h.fix(10 + 20 / 60, *HOME)  # and back where it stood
+    h.send(11, odometer=100, soc=80)  # charging, still parked
+    h.fix(12, *HOME)
+    h.fix(14, *HOME)
+    h.advance_to(40)
+
+    assert h.trips() == []
+
+
+def test_one_wild_fix_without_an_odometer_is_no_trip(h):
+    """#407's sibling: a car that streams no odometer has only the GPS hops."""
+
+    h.fix(2, *HOME)
+    h.fix(10, *ARNHEM_LIKE)
+    h.fix(10 + 20 / 60, *HOME)
+    h.fix(12, *HOME)
+    h.fix(14, *HOME)
+    h.advance_to(40)
+
+    assert h.trips() == []

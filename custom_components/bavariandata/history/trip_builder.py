@@ -64,6 +64,22 @@ def is_gps_movement(step_km: float) -> bool:
     return step_km >= GPS_MOVE_THRESHOLD_KM
 
 
+def is_gps_jump(step_km: float, span_s: float | None) -> bool:
+    """True when a GPS step is faster than any car drives: a wild fix (#407).
+
+    One fix 85 km off and the next one back home made a 170 km trip out of a
+    car moved 10 m to its wallbox. ``span_s`` is the time between the two
+    fixes, by BMW's own stamps where both have one; unknown (the first fix)
+    believes the step. The caller still moves its tracker to the wild fix, so
+    the hop back is a jump too, and a car that really was carried somewhere
+    (a tow, a ferry) is followed again from its next fix.
+    """
+
+    if span_s is None or not is_gps_movement(step_km):
+        return False
+    return step_km > SEGMENT_MAX_KMH * max(span_s, 1.0) / 3600
+
+
 # Average speed across a gap in the fixes below which the car cannot have been
 # driving for most of it. Walking pace: a car crawling in a jam still beats it
 # over ten minutes, but a car parked in a signal-dead garage cannot.
