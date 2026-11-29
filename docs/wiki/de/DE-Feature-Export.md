@@ -16,7 +16,8 @@ Eine Zeile pro Ladevorgang oder Fahrt:
 
 - Die **batterieseitige** und die **gemessene Netz**-Energie in getrennten
   Spalten.
-- Die Kosten und woher sie stammen.
+- Die Kosten und woher sie stammen, und darin eingetragene Zeit- oder
+  Parkgebühren in der letzten Spalte (`cost_fees`).
 - Bei Fahrten die Endpunkte als **Ortsnamen** und, mit
   [Wetter entlang der Strecke](DE-Feature-Trips#weather-along-the-route-opt-in), die
   Außentemperatur mit tiefstem und höchstem Wert und woher sie stammt

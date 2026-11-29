@@ -87,6 +87,8 @@ SET_CHARGE_COST_SCHEMA = vol.Schema(
         vol.Required("session_id"): str,
         # Left out, the entered amount is taken back.
         vol.Optional("amount"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+        # The part of the amount that was not energy (D#398).
+        vol.Optional("fees"): vol.All(vol.Coerce(float), vol.Range(min=0)),
     }
 )
 
@@ -113,11 +115,14 @@ async def async_handle_set_charge_cost(ctx: ServiceContext, call: Any) -> None:
         shown = session_id.replace(vin, mask_vin(vin))
         raise invalid(Refusal("charge_not_found", charge=repr(shown), vin=mask_vin(vin)))
     amount = call.data.get("amount")
+    fees = call.data.get("fees")
+    if fees and (amount is None or fees > amount):
+        raise invalid(Refusal("fees_over_amount"))
     if amount is None:
         session.cost = cleared_cost(session.cost)
     else:
         currency = coordinator.pricing_for(vin).currency
-        session.cost = entered_cost(amount, currency, session.cost)
+        session.cost = entered_cost(amount, currency, session.cost, fees=fees)
     runtime.history.add_session(session)
     async_dispatcher_send(hass, coordinator.signal_history, vin)
 

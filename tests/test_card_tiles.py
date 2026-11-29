@@ -234,9 +234,7 @@ def test_the_location_tile_links_directions_to_the_car():
     html = _render({**DIESEL, "device_tracker.car_location": tracker})["html"]
     assert 'data-entity="device_tracker.car_location"' in html
     # Under Node there is no Apple user agent: Google Maps, as on Android.
-    assert (
-        'href="https://www.google.com/maps/dir/?api=1&amp;destination=48.1372,11.5755"' in html
-    )
+    assert 'href="https://www.google.com/maps/dir/?api=1&amp;destination=48.1372,11.5755"' in html
     assert 'target="_blank" rel="noopener noreferrer"' in html
 
 

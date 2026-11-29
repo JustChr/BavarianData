@@ -208,6 +208,15 @@ async def test_a_charge_takes_an_entered_amount_and_gives_it_back(
     with pytest.raises(ServiceValidationError, match="No charge"):
         await _call(hass, "set_charge_cost", {"session_id": f"{VIN}-nope", "amount": 1})
 
+    # D#398: the fees inside the amount are kept apart; more fees than the
+    # whole amount, or fees with no amount, are a typo.
+    await _call(hass, "set_charge_cost", {"session_id": charge["id"], "amount": 23.4, "fees": 4.5})
+    assert runtime.history.sessions(VIN)[0].cost["fees"] == 4.5
+    for wrong in ({"amount": 3, "fees": 4.5}, {"fees": 4.5}):
+        with pytest.raises(ServiceValidationError, match="part of the amount"):
+            await _call(hass, "set_charge_cost", {"session_id": charge["id"], **wrong})
+    assert runtime.history.sessions(VIN)[0].cost["fees"] == 4.5
+
 
 async def test_mark_trip_start_needs_report_mode(hass: HomeAssistant, no_bmw) -> None:
     _entry, runtime, _trip = await _account(hass)

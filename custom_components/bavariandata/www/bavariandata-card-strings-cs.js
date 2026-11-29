@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Uložit",
   ch_cost_clear: "Odebrat",
   ch_cost_entered: "zadáno",
+  ch_fees: "z toho poplatky",
   ch_no_cost: "cena není nastavena",
   ch_ongoing: "nabíjí se…",
   ch_precon: "předklimatizace",

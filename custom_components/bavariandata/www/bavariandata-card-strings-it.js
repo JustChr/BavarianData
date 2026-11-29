@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Salva",
   ch_cost_clear: "Rimuovi",
   ch_cost_entered: "inserito",
+  ch_fees: "di cui costi aggiuntivi",
   ch_no_cost: "nessun prezzo impostato",
   ch_ongoing: "in carica…",
   ch_precon: "preclimatizzazione",

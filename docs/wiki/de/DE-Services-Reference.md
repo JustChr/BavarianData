@@ -234,11 +234,15 @@ Siehe [MQTT-Brücke (evcc & mehr)](DE-Feature-evcc-and-Wallbox-Bridge).
 ### `set_charge_cost`
 
 `vin`, `session_id` (die `id` aus `get_charging_sessions` oder die `session_id`
-des Ereignisses `bavariandata_charging_stopped`), `amount` (optional). Der Betrag
-ist die Summe der Ladung in der Währung unter **Konfigurieren → Ladekosten &
-Verlauf**; er ersetzt die Kosten von BMW oder aus dem Tarif, die erhalten
-bleiben. Ohne `amount` wird ein eingetragener Betrag zurückgenommen und diese
-Kosten kommen zurück. Schreibt nur den lokalen Speicher. Siehe
+des Ereignisses `bavariandata_charging_stopped`), `amount` (optional), `fees`
+(optional). Der Betrag ist die Summe der Ladung in der Währung unter
+**Konfigurieren → Ladekosten & Verlauf**; er ersetzt die Kosten von BMW oder aus
+dem Tarif, die erhalten bleiben. `fees` ist der Teil dieser Summe, der nicht
+Energie war, etwa die Zeit- oder Parkgebühr einer öffentlichen Ladesäule: Die
+Summe bleibt der Betrag, und der Export zeigt die Gebühren in einer eigenen
+Spalte. Gebühren über dem Betrag werden abgelehnt. Ohne `amount` wird ein
+eingetragener Betrag zurückgenommen und diese Kosten kommen zurück. Schreibt nur
+den lokalen Speicher. Siehe
 [Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat).
 
 ### `mark_trip_start`

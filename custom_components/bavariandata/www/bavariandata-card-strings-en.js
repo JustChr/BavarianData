@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Save",
   ch_cost_clear: "Remove",
   ch_cost_entered: "entered",
+  ch_fees: "of which fees",
   ch_no_cost: "no price set",
   ch_ongoing: "charging…",
   ch_precon: "preconditioning",

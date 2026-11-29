@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Betrag",
           "description": "Was der Ladevorgang insgesamt gekostet hat. Weglassen, um einen eingetragenen Betrag wieder zu entfernen."
+        },
+        "fees": {
+          "name": "Davon Gebühren",
+          "description": "Der Teil des Betrags, der nicht Energie war, etwa die Zeit- oder Parkgebühr einer öffentlichen Ladesäule. Wird getrennt gespeichert, damit der Export Energiekosten und Gebühren getrennt zeigen kann."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Kein Ladevorgang {charge} für {vin} gefunden"
+    },
+    "fees_over_amount": {
+      "message": "Die Gebühren sind Teil des Betrags. Gib also auch den Betrag an, mindestens so hoch wie die Gebühren"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start gilt nur, wenn Fahrten aus den Berichten des Fahrzeugs erkannt werden (Konfigurieren -> Fahrten -> Fahrterkennung)"

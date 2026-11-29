@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Bedrag",
           "description": "Wat de laadsessie in totaal kostte. Laat het leeg om een ingevuld bedrag weer te verwijderen."
+        },
+        "fees": {
+          "name": "Waarvan kosten",
+          "description": "Het deel van het bedrag dat geen energie was, zoals het tijd- of parkeertarief van een openbare laadpaal. Apart bewaard zodat de export energiekosten en overige kosten apart kan tonen."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Geen laadsessie {charge} gevonden voor {vin}"
+    },
+    "fees_over_amount": {
+      "message": "De kosten zijn deel van het bedrag: vul ook het bedrag in, minstens zo hoog als de kosten"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start wordt alleen gebruikt als ritten uit de rapporten van de auto worden herkend (Configureer -> Ritten -> Ritdetectie)"

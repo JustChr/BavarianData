@@ -311,6 +311,14 @@ set_charge_cost:
           max: 10000
           step: 0.01
           mode: box
+    fees:
+      example: 4.5
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 0.01
+          mode: box
 mark_trip_start:
   fields:
     device_id:

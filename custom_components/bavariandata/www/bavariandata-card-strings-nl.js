@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Opslaan",
   ch_cost_clear: "Verwijderen",
   ch_cost_entered: "ingevuld",
+  ch_fees: "waarvan kosten",
   ch_no_cost: "geen prijs ingesteld",
   ch_ongoing: "laden…",
   ch_precon: "voorklimatisering",

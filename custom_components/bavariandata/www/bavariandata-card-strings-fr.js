@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Enregistrer",
   ch_cost_clear: "Retirer",
   ch_cost_entered: "saisi",
+  ch_fees: "dont frais",
   ch_no_cost: "aucun prix défini",
   ch_ongoing: "en charge…",
   ch_precon: "préclimatisation",

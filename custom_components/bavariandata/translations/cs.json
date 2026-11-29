@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Částka",
           "description": "Celková cena nabíjení. Nechte prázdné pro odstranění zadané částky."
+        },
+        "fees": {
+          "name": "Z toho poplatky",
+          "description": "Část částky, která nebyla energií, například časový nebo parkovací poplatek veřejné nabíječky. Ukládá se zvlášť, aby export mohl ukázat cenu energie a poplatky odděleně."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Nabíjení {charge} pro {vin} nebylo nalezeno"
+    },
+    "fees_over_amount": {
+      "message": "Poplatky jsou součástí částky, zadejte tedy i částku, alespoň tak vysokou jako poplatky"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start se používá jen tehdy, když se jízdy rozpoznávají z hlášení vozidla (Nastavit -> Jízdy -> Detekce jízd)"

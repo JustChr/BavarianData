@@ -1151,6 +1151,7 @@ export default (Base) => class StylesPart extends Base {
         border: 1px solid var(--divider-color); border-radius: 6px;
         background: var(--card-background-color, transparent); color: var(--primary-text-color);
       }
+      .chg__paid-fees { max-width: 9em; }
       .chg__paid-cur { font-size: 0.72rem; color: var(--secondary-text-color); }
       .tr__cls-btn.is-active { opacity: 1; color: #fff; border-color: transparent; }
 

@@ -193,6 +193,15 @@ def test_sessions_csv_carries_cost_and_its_provenance():
     assert row[header.index("location_assumed")] == "yes"
 
 
+def test_sessions_csv_shows_entered_fees_apart_in_the_last_column():
+    """D#398; last, so a spreadsheet reading columns by position keeps working."""
+
+    session = _session(cost={"amount": 23.4, "currency": "CHF", "source": "user", "fees": 4.5})
+    header, row = _rows(export.sessions_csv([session]))
+    assert header[-1] == "cost_fees"
+    assert (row[header.index("cost")], row[-1]) == ("23.4", "4.5")
+
+
 def test_trips_csv_exports_places_not_coordinates():
     trip = _trip(
         start_place=place(zone="Home"),

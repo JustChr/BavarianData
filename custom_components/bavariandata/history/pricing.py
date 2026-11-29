@@ -271,10 +271,19 @@ def bmw_cost(payload: dict[str, Any] | None) -> dict[str, Any] | None:
 SOURCE_USER = "user"
 
 
-def entered_cost(amount: float, currency: str, previous: dict[str, Any] | None) -> dict[str, Any]:
+def entered_cost(
+    amount: float,
+    currency: str,
+    previous: dict[str, Any] | None,
+    *,
+    fees: float | None = None,
+) -> dict[str, Any]:
     """The cost record for an amount the user entered, keeping what it replaces.
 
     Entering a second amount keeps the *original* figure, not the first typed one.
+    ``fees`` is the part of ``amount`` that was not energy -- a public charger's
+    time or parking fee (D#398) -- kept apart so the energy cost can be told
+    from it; ``amount`` stays the receipt's total.
     """
 
     underneath = previous.get("replaced") if previous and is_entered(previous) else previous
@@ -283,6 +292,8 @@ def entered_cost(amount: float, currency: str, previous: dict[str, Any] | None) 
         "currency": currency,
         "source": SOURCE_USER,
     }
+    if fees:
+        cost["fees"] = round(float(fees), 2)
     if underneath:
         cost["replaced"] = underneath
     return cost

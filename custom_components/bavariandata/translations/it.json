@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Importo",
           "description": "Il costo totale della ricarica. Lascialo vuoto per rimuovere un importo inserito."
+        },
+        "fees": {
+          "name": "Di cui costi aggiuntivi",
+          "description": "La parte dell'importo che non era energia, come la tariffa a tempo o di sosta di una colonnina pubblica. Tenuta a parte perché l'esportazione possa separare costo dell'energia e costi aggiuntivi."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Nessuna ricarica {charge} trovata per {vin}"
+    },
+    "fees_over_amount": {
+      "message": "I costi aggiuntivi fanno parte dell'importo: indica anche l'importo, almeno pari ai costi aggiuntivi"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start si usa solo quando i viaggi sono rilevati dai report del veicolo (Configura -> Viaggi -> Rilevamento viaggi)"

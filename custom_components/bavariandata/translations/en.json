@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Amount",
           "description": "What the charge cost in total. Leave it out to take an entered amount back."
+        },
+        "fees": {
+          "name": "Of which fees",
+          "description": "The part of the amount that was not energy, such as a public charger's time or parking fee. Kept apart so the export can show energy cost and fees separately."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "No charge {charge} found for {vin}"
+    },
+    "fees_over_amount": {
+      "message": "The fees are part of the amount, so enter the amount too, at least as high as the fees"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start is used only when trips are detected from the car's reports (Configure -> Trips -> Trip detection)"

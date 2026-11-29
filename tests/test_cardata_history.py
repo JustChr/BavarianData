@@ -524,6 +524,14 @@ def test_an_entered_amount_keeps_what_it_replaces_and_gives_it_back():
     assert pricing.cleared_cost(_TARIFF_COST) == _TARIFF_COST
 
 
+def test_an_entered_amount_keeps_its_fees_apart():
+    """D#398: a public charger's time fee, inside the receipt's total."""
+
+    entered = pricing.entered_cost(23.4, "CHF", None, fees=4.504)
+    assert (entered["amount"], entered["fees"]) == (23.4, 4.5)
+    assert "fees" not in pricing.entered_cost(23.4, "CHF", None, fees=0)
+
+
 def test_bmws_history_does_not_overwrite_an_entered_amount():
     billed = {"amount": 5.5, "currency": "EUR", "source": "bmw"}
     priced = session_from_cardata("WBY1", _raw(), cost_fn=lambda kwh: billed, **_HOME)

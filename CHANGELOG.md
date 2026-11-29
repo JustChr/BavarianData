@@ -37,6 +37,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   ([#397](https://github.com/JustChr/BavarianData/discussions/397)).
   [Dashboard card](https://github.com/JustChr/BavarianData/wiki/The-Dashboard-Card#choosing-the-tiles)
 
+- **Time and parking fees on an entered cost.** Next to the amount you paid for
+  a charge, the card now takes **of which fees**: the part that was a public
+  charger's time or parking fee. The amount stays the total; the charge's details
+  and the export's new last column `cost_fees` show the fees apart from the
+  energy. `bavariandata.set_charge_cost` takes them as `fees`. Thanks to
+  @tailscale1 ([#398](https://github.com/JustChr/BavarianData/discussions/398)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#entering-what-a-charge-cost)
+
 ### Changed
 - **No tank sensors on an electric car.** Some electric cars stream a fuel
   system all the same (an iX3, an i4, a MINI Cooper SE), which made sensors such

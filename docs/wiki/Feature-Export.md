@@ -14,7 +14,8 @@ contents come back as service response data — and it spends **no API quota**.
 One row per session or trip:
 
 - Both the **battery-side** and **measured grid** energy in separate columns.
-- The cost and where it came from.
+- The cost and where it came from, and any time or parking fees you entered
+  within it, in the last column (`cost_fees`).
 - For trips, the endpoints as **place names**, and, with
   [route weather](Feature-Trips#weather-along-the-route-opt-in) on, the outside
   temperature with its lowest and highest value and where it was looked up

@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Valor",
           "description": "O custo total do carregamento. Deixe vazio para remover um valor introduzido."
+        },
+        "fees": {
+          "name": "Dos quais taxas",
+          "description": "A parte do montante que não foi energia, como a taxa de tempo ou de estacionamento de um posto público. Guardada à parte para que a exportação mostre o custo da energia e as taxas separadamente."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Nenhum carregamento {charge} encontrado para {vin}"
+    },
+    "fees_over_amount": {
+      "message": "As taxas fazem parte do montante: indique também o montante, pelo menos igual às taxas"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start só é usado quando as viagens são detetadas a partir dos relatórios do veículo (Configurar -> Viagens -> Deteção de viagens)"

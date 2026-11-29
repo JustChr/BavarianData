@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Importe",
           "description": "Lo que costó la carga en total. Déjalo vacío para quitar un importe introducido."
+        },
+        "fees": {
+          "name": "De ello, tarifas",
+          "description": "La parte del importe que no fue energía, como la tarifa por tiempo o aparcamiento de un cargador público. Se guarda aparte para que la exportación separe el coste de la energía y las tarifas."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "No se encontró ninguna carga {charge} para {vin}"
+    },
+    "fees_over_amount": {
+      "message": "Las tarifas forman parte del importe: indica también el importe, al menos igual a las tarifas"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start solo se usa cuando los trayectos se detectan a partir de los informes del vehículo (Configurar -> Trayectos -> Detección de trayectos)"
