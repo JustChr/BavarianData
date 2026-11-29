@@ -890,6 +890,138 @@
       'type': 'form',
     }),
     dict({
+      'data_schema': list([
+        dict({
+          'default': 'none',
+          'name': 'price_mode',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'none',
+                'fixed',
+                'entity',
+              ]),
+              'sort': False,
+              'translation_key': 'price_mode',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_fixed',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'number': dict({
+              'min': 0.0,
+              'mode': 'box',
+              'step': 'any',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+                'input_number',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'default': 'EUR',
+          'name': 'price_currency',
+          'required': True,
+          'type': 'string',
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'grid_energy_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'default': 0,
+          'name': 'charging_loss_percent',
+          'required': True,
+          'selector': dict({
+            'number': dict({
+              'max': 30.0,
+              'min': 0.0,
+              'mode': 'box',
+              'step': 0.5,
+            }),
+          }),
+        }),
+        dict({
+          'default': 24,
+          'name': 'history_retain_months',
+          'required': True,
+          'selector': dict({
+            'number': dict({
+              'max': 120.0,
+              'min': 0.0,
+              'mode': 'box',
+              'step': 1.0,
+            }),
+          }),
+        }),
+        dict({
+          'default': True,
+          'name': 'statistics_import',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'default': False,
+          'name': 'charge_locations',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': dict({
+        'base': 'price_source_none',
+      }),
+      'last_step': None,
+      'step_id': 'action_charging_costs',
+      'type': 'form',
+    }),
+    dict({
       'data': dict({
         'charge_locations': False,
         'charging_loss_percent': 7.5,

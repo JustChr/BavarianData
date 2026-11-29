@@ -251,12 +251,13 @@ Set this up under **Configure → Charging costs & history**
 **price source**:
 
 - **Fixed price per kWh** — a flat rate you know.
-- **Live price entity** — point it at Tibber, Nordpool, aWATTar, … That entity is
+- **Price entity** — point it at Tibber, Nordpool, aWATTar, … That entity is
   sampled *while the car charges*, so a session spanning a price change is billed
   correctly rather than at whatever the price happened to be at the end.
 
 > Until you choose a price source, **no cost entities are created at all** — a
-> wrong number would be worse than none.
+> wrong number would be worse than none. A price filled in while the price
+> source is still **None** is refused when you save, so it can't go unused.
 
 You then get, per vehicle:
 

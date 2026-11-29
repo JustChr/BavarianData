@@ -16,6 +16,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   The daily refresh now asks for it too, in the same request, so it costs no
   extra quota. After the update the container is replaced once (about three
   requests). Thanks to @xUniverse (#385).
+- **Charging costs won't let a price go unused.** Filling in a price sensor or
+  a fixed price while *Price source* stayed on *None* saved without a word, and
+  every charge was then recorded with no cost. Configure → Charging costs now
+  says so and asks you to set the price source, or clear the price. Thanks to
+  @FrankBesseling (#371).
 
 ## [0.9.34-beta.7] - 2026-11-28
 

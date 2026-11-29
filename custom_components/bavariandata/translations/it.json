@@ -585,6 +585,7 @@
       "invalid_result": "Impossibile leggere il risultato. Esegui il segnalibro Activate BMW data sulla pagina stream setup del portale BMW e incolla esattamente ciò che ha copiato negli appunti.",
       "price_required": "Inserisci un prezzo fisso per kWh oppure scegli un'altra fonte di prezzo.",
       "price_entity_required": "Scegli l'entità che riporta il tuo prezzo per kWh oppure un'altra fonte di prezzo.",
+      "price_source_none": "Hai inserito un prezzo, ma la fonte del prezzo è «Nessuna», quindi le ricariche non avranno costi. Scegli la fonte corrispondente oppure cancella il prezzo.",
       "mqtt_missing": "Il bridge pubblica tramite l'integrazione MQTT di Home Assistant, e non ne hai configurata una. Aggiungila in Impostazioni → Dispositivi e servizi (il componente aggiuntivo Mosquitto broker è la scelta abituale), poi torna qui.",
       "phone_required": "Scegli anche il telefono: questo sensore dice solo quando il telefono è in auto.",
       "configurator_unsupported": "Il configuratore BMW non disegna {vehicle}: copre solo auto BMW e MINI. Tieni l'immagine ufficiale.",

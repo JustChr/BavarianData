@@ -289,7 +289,9 @@ Das richtest du unter **Konfigurieren → Ladekosten & Verlauf** ein
   Ende galt.
 
 > Solange du keine Preisquelle wählst, **werden gar keine Kosten-Entitäten
-> angelegt** — ein falscher Wert wäre schlimmer als keiner.
+> angelegt** — ein falscher Wert wäre schlimmer als keiner. Ein Preis, der
+> eingetragen ist, während die Preisquelle noch auf **Keine** steht, wird beim
+> Speichern abgelehnt, damit er nicht ungenutzt bleibt.
 
 Danach bekommst du pro Fahrzeug:
 

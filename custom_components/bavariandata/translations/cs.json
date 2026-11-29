@@ -585,6 +585,7 @@
       "invalid_result": "Výsledek se nepodařilo přečíst. Spusťte záložku Activate BMW data na stránce stream setup v portálu BMW a vložte přesně to, co zkopírovala do schránky.",
       "price_required": "Zadejte pevnou cenu za kWh, nebo zvolte jiný zdroj ceny.",
       "price_entity_required": "Vyberte entitu, která hlásí vaši cenu za kWh, nebo zvolte jiný zdroj ceny.",
+      "price_source_none": "Zadali jste cenu, ale zdroj ceny je „Žádný“, takže nabíjení nebude mít žádné náklady. Zvolte odpovídající zdroj ceny, nebo cenu smažte.",
       "mqtt_missing": "Most publikuje přes integraci MQTT v Home Assistant a tu nemáte nastavenou. Přidejte ji v Nastavení → Zařízení a služby (obvyklou volbou je doplněk Mosquitto broker) a pak se vraťte.",
       "phone_required": "Vyberte i telefon: tento senzor říká jen, kdy je telefon v autě.",
       "configurator_unsupported": "Konfigurátor BMW nekreslí {vehicle}: umí jen auta BMW a MINI. Ponechte oficiální obrázek.",

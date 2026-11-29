@@ -585,6 +585,7 @@
       "invalid_result": "Dat resultaat kon niet worden gelezen. Voer de bladwijzer Activate BMW data uit op de stream setup-pagina van het BMW-portaal en plak precies wat hij naar je klembord heeft gekopieerd.",
       "price_required": "Voer een vaste prijs per kWh in, of kies een andere prijsbron.",
       "price_entity_required": "Kies de entiteit die je prijs per kWh meldt, of kies een andere prijsbron.",
+      "price_source_none": "Je hebt een prijs ingevuld, maar de prijsbron staat op 'Geen', dus laadsessies krijgen geen kosten. Kies de bijbehorende prijsbron of wis de prijs.",
       "mqtt_missing": "De brug publiceert via de MQTT-integratie van Home Assistant, en die heb je niet ingesteld. Voeg haar toe via Instellingen → Apparaten en diensten (de add-on Mosquitto broker is de gebruikelijke keuze) en kom dan terug.",
       "phone_required": "Kies ook de telefoon: deze sensor zegt alleen wanneer de telefoon in de auto is.",
       "configurator_unsupported": "De BMW-configurator tekent {vehicle} niet: hij kent alleen BMW- en MINI-auto's. Houd de officiële afbeelding.",

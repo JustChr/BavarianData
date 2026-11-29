@@ -152,6 +152,13 @@ def test_with_one_car_every_key_not_the_cars_is_shared() -> None:
     [
         ({}, None),
         ({const.OPTION_PRICE_MODE: "none"}, None),
+        # D#371: a price under the source None would bill nothing.
+        (
+            {const.OPTION_PRICE_MODE: "none", const.OPTION_PRICE_ENTITY: "sensor.p"},
+            "price_source_none",
+        ),
+        ({const.OPTION_PRICE_MODE: "none", const.OPTION_PRICE_FIXED: 0.3}, "price_source_none"),
+        ({const.OPTION_PRICE_MODE: "none", const.OPTION_PRICE_ENTITY: ""}, None),
         ({const.OPTION_PRICE_MODE: "fixed"}, "price_required"),
         ({const.OPTION_PRICE_MODE: "fixed", const.OPTION_PRICE_FIXED: 0}, None),
         ({const.OPTION_PRICE_MODE: "entity"}, "price_entity_required"),

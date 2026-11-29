@@ -585,6 +585,7 @@
       "invalid_result": "Nie udało się odczytać wyniku. Uruchom zakładkę Activate BMW data na stronie stream setup w portalu BMW i wklej dokładnie to, co skopiowała do schowka.",
       "price_required": "Wpisz stałą cenę za kWh lub wybierz inne źródło ceny.",
       "price_entity_required": "Wybierz encję podającą Twoją cenę za kWh lub wybierz inne źródło ceny.",
+      "price_source_none": "Wpisano cenę, ale źródło ceny to „Brak”, więc ładowania nie będą miały kosztu. Wybierz pasujące źródło ceny lub usuń cenę.",
       "mqtt_missing": "Most publikuje przez integrację MQTT Home Assistant, a nie masz jej skonfigurowanej. Dodaj ją w Ustawienia → Urządzenia oraz usługi (zwykle wybiera się dodatek Mosquitto broker), a następnie wróć.",
       "phone_required": "Wybierz też telefon: ten czujnik mówi tylko, kiedy telefon jest w aucie.",
       "configurator_unsupported": "Konfigurator BMW nie rysuje {vehicle}: obsługuje tylko samochody BMW i MINI. Zostaw oficjalne zdjęcie.",
