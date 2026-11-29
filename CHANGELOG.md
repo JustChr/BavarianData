@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.5] - 2026-11-30
+
 ### Fixed
 - **A wild position no longer makes a trip.** When BMW sent one position far
   from where a parked car stood and the next one back home, the two jumps were
