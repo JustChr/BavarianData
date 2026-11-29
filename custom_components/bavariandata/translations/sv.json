@@ -100,7 +100,7 @@
         "description": "Välj en inställning. **Hämta från BMW nu** och **Anslutning** innehåller engångsverktygen.",
         "menu_options": {
           "action_select_clusters": "Välj strömmade data",
-          "action_fetch_image": "Fordonsbild",
+          "action_fetch_image": "Din bil",
           "action_charging_costs": "Laddkostnader och historik",
           "action_energy_sources": "Sol och energikällor",
           "share_live_data": "Dela livedata",
@@ -195,7 +195,7 @@
         "description": "Hämta de platsbaserade laddningsinställningarna för dina fordon.\n\nTryck på Skicka för att fortsätta."
       },
       "action_fetch_image": {
-        "title": "Fordonsbild",
+        "title": "Bildkälla",
         "description": "Välj var bilden av din bil kommer ifrån. Skicka hämtar den nu och behåller den efter en omstart. Med konfiguratorn hämtar Skicka även bilderna av bilens tillval till kortets vy Utrustning; inget annat uppdaterar dem.",
         "data": {
           "image_source": "Bildkälla"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Fordonsbild",
-        "description": "Var bilens bild kommer ifrån, och vilken klädsel BMW:s konfigurator ritar i den.",
+        "title": "Din bil",
+        "description": "Bilden av din bil, och det BMW inte skickar om den.",
         "menu_options": {
           "image_source": "Bildkälla",
+          "action_car_details": "Fordonsuppgifter",
           "action_upholstery": "Klädsel"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "Nästa skärm visar fordonets klädsel."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Fordonsuppgifter",
+        "description": "Varje fordon har egna uppgifter. Välj det du vill ändra.",
+        "data": {
+          "vehicle": "Fordon"
+        },
+        "data_description": {
+          "vehicle": "Nästa skärm visar fordonets uppgifter."
+        }
+      },
+      "action_car_details": {
+        "title": "Fordonsuppgifter",
+        "description": "Det BMW inte skickar om **{vehicle}**. Lämna ett fält tomt om du inte vet.",
+        "data": {
+          "battery_nominal_kwh": "Batteristorlek som ny",
+          "fuel_tank_l": "Tankvolym"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Din bil skickar den inte. Batterihälsan jämförs med den. Om bilen börjar skicka sin egen gäller den.",
+          "fuel_tank_l": "Räknar om bränslenivån till liter så länge BMW:s egna liter är inaktuella, så att tankningar och förbrukning fortfarande syns."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Resor (körjournal)",
         "description": "Inställningar för **{vehicle}**. Resor byggs upp från strömmen utan API-kostnad. Ändringar gäller från nästa resa, och du kan rätta varje resa på kortet.",
         "data": {
+          "home_zone": "Hemzon",
           "trip_work_zone": "Arbetszon",
           "trip_default_class": "Standardtyp",
           "trip_commute_gap": "Stopptolerans för pendling",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnostik för resregistrering"
         },
         "data_description": {
+          "home_zone": "Hemmet för alla bilar: pendling, bilens plats och laddning hemma. Ändra den om Home Assistant körs någon annanstans. Från nästa resa och laddning.",
           "trip_work_zone": "Valfritt. En resa mellan den här zonen och hemmet klassas som pendling.",
           "trip_default_class": "Hur varje resa som inte är en pendling hem ↔ arbete klassas. Bara en utgångspunkt — en rättning på kortet vinner alltid, och en rättning skrivs aldrig över.",
           "trip_commute_gap": "Hur länge bilen får stå mellan två resor för att båda fortfarande ska räknas som en pendling — mataffären på vägen till jobbet. Ange 0 för att stänga av. Stopp kortare än ungefär fem minuter delar aldrig en resa.",
@@ -442,11 +467,13 @@
             "name": "Alla fordon",
             "description": "Dessa inställningar gäller alla fordon på det här kontot.",
             "data": {
+              "home_zone": "Hemzon",
               "trip_geocode": "Slå upp adresser",
               "trip_weather": "Väder längs rutten",
               "trip_debug": "Diagnostik för resregistrering"
             },
             "data_description": {
+              "home_zone": "Hemmet för alla bilar: pendling, bilens plats och laddning hemma. Ändra den om Home Assistant körs någon annanstans. Från nästa resa och laddning.",
               "trip_geocode": "Valfritt. Skickar punkter utanför zoner till OpenStreetMap; bara den resulterande adressen sparas, aldrig koordinaterna.",
               "trip_weather": "Valfritt. Skickar efter varje resa rutten (på ungefär 1 km när) till Open-Meteo och sparar temperatur, regn och vind längs vägen, aldrig koordinaterna. Redan sparade resor fylls också i. En gång om dagen hämtar den också temperaturen där bilen står parkerad.",
               "trip_debug": "Endast för felsökning. Loggar varje GPS-position, timer och meddelande och skriver bavariandata_trip_capture.ndjson till din konfigurationsmapp. Innehåller GPS och VIN: slå bara på det för en testkörning."
@@ -606,9 +633,10 @@
       "reauth_failed": "Omauktoriseringen kunde inte startas. Försök igen från integrationens alternativ.",
       "configurator_partial": "Sparat. BMW:s konfigurator ritar dina andra bilar, men inte {vehicles}: de behåller den officiella bilden, vilket kostar 1 av dina 50 dagliga BMW-förfrågningar per bil som ännu saknar en. Loggen säger varför.",
       "upholstery_none": "BMW:s konfigurator anger ingen klädsel för {vehicle}, eller svarade inte. Försök igen senare.",
-      "configurator_saved": "Sparat. BMW:s konfigurator ritar nu dina bilar. För att se sätena som de är, öppna Fordonsbild igen och välj Klädsel.",
+      "configurator_saved": "Sparat. BMW:s konfigurator ritar nu dina bilar. För att se sätena som de är, öppna Din bil igen och välj Klädsel.",
       "runtime_missing": "Integrationen är inte redo än. Försök igen när installationen är klar.",
-      "no_vins": "Inga fordon är kända än. Kör \"Sök efter fordon\" först, eller vänta tills strömmen rapporterar ett."
+      "no_vins": "Inga fordon är kända än. Kör \"Sök efter fordon\" först, eller vänta tills strömmen rapporterar ett.",
+      "car_details_none": "{vehicle} skickar allt den här skärmen skulle fråga om, så det finns inget att ställa in."
     }
   },
   "selector": {

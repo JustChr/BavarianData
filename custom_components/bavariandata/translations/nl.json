@@ -100,7 +100,7 @@
         "description": "Kies een instelling. **Nu ophalen bij BMW** en **Verbinding** bevatten de eenmalige hulpmiddelen.",
         "menu_options": {
           "action_select_clusters": "Gestreamde gegevens kiezen",
-          "action_fetch_image": "Voertuigafbeelding",
+          "action_fetch_image": "Je auto",
           "action_charging_costs": "Laadkosten en -geschiedenis",
           "action_energy_sources": "Zonne-energie en energiebronnen",
           "share_live_data": "Live data delen",
@@ -195,7 +195,7 @@
         "description": "Haal de locatiegebonden laadinstellingen van je voertuigen op.\n\nDruk op Verzenden om door te gaan."
       },
       "action_fetch_image": {
-        "title": "Voertuigafbeelding",
+        "title": "Bron van de afbeelding",
         "description": "Kies waar de afbeelding van je auto vandaan komt. Verzenden haalt hem nu op en bewaart hem na een herstart. Met de configurator haalt Verzenden ook de afbeeldingen van de opties van de auto op voor de weergave Uitrusting van de kaart; niets anders vernieuwt ze.",
         "data": {
           "image_source": "Bron van de afbeelding"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Voertuigafbeelding",
-        "description": "Waar de afbeelding van je auto vandaan komt, en welke bekleding de BMW-configurator erin tekent.",
+        "title": "Je auto",
+        "description": "De afbeelding van je auto, en wat BMW er niet over stuurt.",
         "menu_options": {
           "image_source": "Bron van de afbeelding",
+          "action_car_details": "Voertuiggegevens",
           "action_upholstery": "Bekleding"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "Het volgende scherm toont de bekleding van dit voertuig."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Voertuiggegevens",
+        "description": "Elk voertuig heeft eigen gegevens. Kies het voertuig dat je wilt wijzigen.",
+        "data": {
+          "vehicle": "Voertuig"
+        },
+        "data_description": {
+          "vehicle": "Het volgende scherm toont de gegevens van dit voertuig."
+        }
+      },
+      "action_car_details": {
+        "title": "Voertuiggegevens",
+        "description": "Wat BMW niet stuurt over **{vehicle}**. Laat een veld leeg als je het niet weet.",
+        "data": {
+          "battery_nominal_kwh": "Accucapaciteit nieuw",
+          "fuel_tank_l": "Tankinhoud"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Je auto stuurt hem niet. De accugezondheid vergelijkt ermee. Stuurt de auto later zijn eigen waarde, dan telt die.",
+          "fuel_tank_l": "Rekent het brandstofniveau om naar liters zolang de liters van BMW verouderd zijn, zodat tankbeurten en verbruik zichtbaar blijven."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Ritten (rittenlogboek)",
         "description": "Instellingen voor **{vehicle}**. Ritten worden zonder API-kosten uit de stream opgebouwd. Wijzigingen gelden vanaf de volgende rit, en elke rit kun je op de kaart corrigeren.",
         "data": {
+          "home_zone": "Thuiszone",
           "trip_work_zone": "Werkzone",
           "trip_default_class": "Standaardtype",
           "trip_commute_gap": "Stoptolerantie woon-werk",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnose ritregistratie"
         },
         "data_description": {
+          "home_zone": "Thuis voor elke auto: woon-werk, de locatie van de auto en thuis laden. Wijzig dit als Home Assistant ergens anders draait. Vanaf de volgende rit en laadbeurt.",
           "trip_work_zone": "Optioneel. Een rit tussen deze zone en thuis wordt als woon-werk ingedeeld.",
           "trip_default_class": "Hoe elke rit die geen thuis ↔ werk-rit is, wordt ingedeeld. Alleen een startpunt — een correctie op de kaart wint altijd, en een correctie wordt nooit overschreven.",
           "trip_commute_gap": "Hoe lang de auto tussen twee ritten mag stilstaan zodat ze samen nog als één woon-werkrit tellen — de supermarkt op weg naar het werk. Zet op 0 om dit uit te schakelen. Stops korter dan ongeveer vijf minuten splitsen een rit sowieso nooit.",
@@ -442,11 +467,13 @@
             "name": "Alle voertuigen",
             "description": "Deze instellingen gelden voor alle voertuigen van dit account.",
             "data": {
+              "home_zone": "Thuiszone",
               "trip_geocode": "Adressen opzoeken",
               "trip_weather": "Weer langs de route",
               "trip_debug": "Diagnose ritregistratie"
             },
             "data_description": {
+              "home_zone": "Thuis voor elke auto: woon-werk, de locatie van de auto en thuis laden. Wijzig dit als Home Assistant ergens anders draait. Vanaf de volgende rit en laadbeurt.",
               "trip_geocode": "Optioneel. Stuurt punten buiten een zone naar OpenStreetMap; alleen het gevonden adres wordt opgeslagen, nooit de coördinaten.",
               "trip_weather": "Optioneel. Stuurt na elke rit de route (tot op ongeveer 1 km) naar Open-Meteo en slaat temperatuur, regen en wind onderweg op, nooit de coördinaten. Opgeslagen ritten worden ook aangevuld. Eén keer per dag vraagt het ook de temperatuur op waar de auto geparkeerd staat.",
               "trip_debug": "Alleen voor probleemoplossing. Logt elke GPS-positie, timer en elk bericht en schrijft bavariandata_trip_capture.ndjson naar je configuratiemap. Bevat GPS en VIN: zet het alleen aan voor één testrit."
@@ -606,9 +633,10 @@
       "reauth_failed": "Opnieuw autoriseren kon niet worden gestart. Probeer het opnieuw via de opties van de integratie.",
       "configurator_partial": "Opgeslagen. De BMW-configurator tekent je andere auto's, maar niet {vehicles}: die houden de officiële afbeelding. Dat kost 1 van je 50 dagelijkse BMW-verzoeken per auto die er nog geen heeft. Het logboek zegt waarom.",
       "upholstery_none": "De BMW-configurator noemt geen bekleding voor {vehicle}, of gaf geen antwoord. Probeer het later opnieuw.",
-      "configurator_saved": "Opgeslagen. De BMW-configurator tekent nu je auto's. Om je stoelen te zien zoals ze zijn, open je Voertuigafbeelding opnieuw en kies je Bekleding.",
+      "configurator_saved": "Opgeslagen. De BMW-configurator tekent nu je auto's. Om je stoelen te zien zoals ze zijn, open je Je auto opnieuw en kies je Bekleding.",
       "runtime_missing": "De integratie is nog niet klaar. Probeer het opnieuw zodra de installatie is afgerond.",
-      "no_vins": "Er zijn nog geen voertuigen bekend. Voer eerst \"Voertuigen zoeken\" uit of wacht tot de stream er een meldt."
+      "no_vins": "Er zijn nog geen voertuigen bekend. Voer eerst \"Voertuigen zoeken\" uit of wacht tot de stream er een meldt.",
+      "car_details_none": "{vehicle} stuurt alles wat dit scherm zou vragen, dus er is niets in te stellen."
     }
   },
   "selector": {

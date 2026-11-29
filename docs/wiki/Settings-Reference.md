@@ -23,11 +23,11 @@ The menu labels below are exactly as they appear in the UI.
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
 | **Choose streamed data** | setup | Re-open the [cluster picker](Getting-Started-4-Choose-Data), then activate the fields with the one-click **Activate BMW data** bookmarklet (same activator as guided setup). Additive — it adds the chosen clusters to the live stream but never removes fields you already stream. |
-| **Vehicle image** | settings ⚡ | Where the car's picture comes from: BMW CarData, or BMW's online configurator — below. |
+| **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and what BMW doesn't send about the car: its battery size when new and its tank size — below. |
 | **Charging costs & history** | settings | Price source, retention, statistics — below. |
 | **Solar & energy sources** | settings | Where each charge's energy came from: PV, house battery, grid — below. |
 | **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning — both below. |
-| **Trips** | settings | Work zone, default type, commute stop tolerance, address resolution and route recording — below. |
+| **Trips** | settings | Home zone, work zone, default type, commute stop tolerance, address resolution and route recording — below. |
 | **Mileage allowance** | settings | A lease or a yearly mileage limit for each car — below. |
 | **Units** | settings | Kilometers or miles, fuel, temperature and tire pressure units, for the card, the screens and the sensors — below. |
 | **Automatic data refresh** | settings ⚡ | Catch up with BMW after Home Assistant starts — below. |
@@ -68,9 +68,10 @@ Client ID, then sign in to BMW as at setup. The entry stays the same, with its
 cars, their history and every setting; a Client ID of another BMW account is
 refused and nothing changes.
 
-## Vehicle image
+## Your car
 
-Screen: **Configure → Vehicle image**. With the configurator as the picture source, it opens a menu first:
+Screen: **Configure → Your car**. It opens a menu: **Picture source**, **Car details**
+(below), and **Upholstery** once the configurator is the picture source:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Vehicle image menu: Picture source and Upholstery" width="460" />
@@ -83,7 +84,7 @@ Screen: **Configure → Vehicle image**. With the configurator as the picture so
 | Option | Values | Meaning |
 | --- | --- | --- |
 | **Picture source** | BMW CarData (official) · BMW configurator (360°, unofficial) | Default **BMW CarData**: BMW's one side view of the car, one of your [50 requests a day](Feature-API-Quota) per car. **BMW configurator** draws your exact car the way BMW's online configurator does, from the model, paint and factory options in its basic vehicle info: a 360° turntable in the [card](The-Dashboard-Card#overview) you can drag to turn, and the real paint on the card's [top-down car](The-Dashboard-Card#the-cars-shape). It spends no requests, but it is not part of CarData: it is the service behind BMW's configurator web page, which BMW can change or block at any time. |
-| **Upholstery** | BMW's default · your model's upholstery, under BMW's names | With the configurator as the picture source, **Vehicle image** opens a menu: **Picture source** (the setting above) and **Upholstery**, because BMW's vehicle data doesn't say what the seats are covered in. With several cars, pick the car first; **Submit** redraws that car only. The list is your model's own, as BMW's configurator offers it, named in the language of the market that sold the car (German for a car sold in Germany or Austria). Left at **BMW's default**, the [interior panorama](The-Dashboard-Card#overview) shows BMW's standard upholstery. Each car keeps its own choice, even on an account with one car, so a car added later starts from BMW's default. If BMW's configurator lists no upholstery for a car's model, or doesn't answer, the screen says so. |
+| **Upholstery** | BMW's default · your model's upholstery, under BMW's names | With the configurator as the picture source, the **Your car** menu also offers **Upholstery**, because BMW's vehicle data doesn't say what the seats are covered in. With several cars, pick the car first; **Submit** redraws that car only. The list is your model's own, as BMW's configurator offers it, named in the language of the market that sold the car (German for a car sold in Germany or Austria). Left at **BMW's default**, the [interior panorama](The-Dashboard-Card#overview) shows BMW's standard upholstery. Each car keeps its own choice, even on an account with one car, so a car added later starts from BMW's default. If BMW's configurator lists no upholstery for a car's model, or doesn't answer, the screen says so. |
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-upholstery.png" alt="Upholstery screen for the i5 eDrive40: one dropdown, Upholstery, set to BMW's default, and a Submit button" width="460" />
@@ -113,6 +114,19 @@ The configurator draws BMW and MINI cars, including models no longer sold. It
 has no overhead view of BMW models, and its interior shows the upholstery you
 picked, or BMW's default: BMW's vehicle data doesn't say which one a car has. Whenever there is
 no configurator picture for a car, the card falls back to the official one.
+
+### Car details
+
+Screen: **Configure → Your car → Car details**. What BMW doesn't send about a car,
+for you to fill in. It shows only what applies to the car (with several cars,
+pick the car first); a car that sends everything gets a note instead. Each car
+keeps its own details, even on an account with one car, so a car added later
+starts empty. Leave a field empty if you don't know the figure.
+
+| Option | Values | Meaning |
+| --- | --- | --- |
+| **Battery size when new** | kWh | Only for a car with a battery that sends 0 or nothing as its size when new (BMW's `batterySizeMax`). [Battery health](Feature-Battery-Health) compares the capacity it learns with this size. Once the car sends its own size, that one is used and the field is gone. |
+| **Tank size** | liters | For a car with an engine. BMW sends the liters in the tank on some cars only now and then (a 530e only with its Teleservice call), while the fuel level in % comes with every drive. While BMW's liters are out of date, the fill level times this size stands in for them, so the [Fuel view](The-Dashboard-Card#fuel-view-fuel) still finds refuels in liters and shows the consumption between them. |
 
 ## Automatic data refresh
 
@@ -289,10 +303,18 @@ Screen: **Configure → Trips**. See [Trips](Feature-Trips) for the concepts.
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-09" alt="Configure, Trips with one car: work zone, default type, commute stop tolerance, trip detection, record route, resolve addresses, weather along the route and trip-capture diagnostics" width="460" />
 </p>
 
+**Home zone** is your home for every car on the account: commutes, the car's
+location in Home Assistant, and charging at home (the wallbox meter, the home
+tariff and the energy mix). It is Home Assistant's own **Home** unless you pick
+another zone — for a Home Assistant that runs somewhere else. Inside the chosen
+zone the car's location reads **Home**; where Home Assistant runs is then just a
+place by its name. It applies from the next trip, charge and position on; stored
+trips and charges keep the place they were filed under.
+
 **Several cars on the account?** Trips first asks which vehicle, and each car
 keeps its own **Work zone**, **Default type**, **Commute stop tolerance**,
 **Trip detection** and **Record route**: a company car and a private one, or an
-older car next to one that streams while driving. **Resolve addresses**,
+older car next to one that streams while driving. **Home zone**, **Resolve addresses**,
 **Weather along the route** and **Trip-capture diagnostics** apply to every car; they sit in the collapsed
 **All vehicles** section at the bottom of each car's form. A car added later
 starts with the settings that were in use before it arrived. With one car
@@ -308,6 +330,7 @@ there is no vehicle question.
 
 | Option | Values | Meaning |
 | --- | --- | --- |
+| **Home zone** | zone entity | Default Home Assistant's **Home**. Your home, for every car: commutes, the car's location and charging at home (above). |
 | **Work zone** | zone entity | Drives commute classification (home↔work). |
 | **Default type** | Private / Business / Leave unclassified | Default **Private**. What every trip that isn't a recognized home↔work commute is filed as. Always just a starting point: a correction on the card is never overwritten. Pick **Leave unclassified** to triage each trip by hand. |
 | **Commute stop tolerance** | 0–180 min | Default **30**. How long the car may stand between two drives for both to still count as one commute — the supermarket on the way to work. **0** switches chaining off. Stops under ~5 min never split a drive at all. |

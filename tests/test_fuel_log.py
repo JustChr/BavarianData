@@ -256,6 +256,34 @@ def test_litres_that_stopped_following_the_level_are_left_out():
         h.close()
 
 
+def test_a_tank_size_turns_the_level_into_litres_while_bmws_are_stale():
+    """#240 again: with the tank size entered under Car details, the level
+    stands in for BMW's stale litres, so a refuel has litres and the window
+    between refuels a consumption."""
+
+    h = CoordinatorHarness(capacity_kwh=None)
+    try:
+        h.coordinator.car_details = {h.vin: {"fuel_tank_l": 60.0}}
+        h.send(0, odometer=10_000, extra={FUEL: 12, LEVEL: 30, ENGINE: 20})
+        h.advance_to(3 * 24 * 60)
+        h.send(odometer=10_000, extra={LEVEL: 20})
+        h.send(h.minute + 30, odometer=10_000, extra={LEVEL: 90})
+        h.send(h.minute + 600, odometer=10_500, extra={LEVEL: 40})
+        h.send(h.minute + 30, odometer=10_500, extra={LEVEL: 95})
+        report = h.coordinator.fuel_report(h.vin)
+        # Newest first.
+        assert [r["added_l"] for r in report["refuels"]] == [33.0, 42.0]
+        # 54 L down to 24 L over 500 km.
+        assert report["refuels"][0]["l_per_100km"] == 6.0
+        assert report["tank"]["litres"] == 57.0
+
+        # Litres that follow the tank again are BMW's own.
+        h.send(h.minute + 5, extra={FUEL: 52})
+        assert h.coordinator.fuel_report(h.vin)["tank"]["litres"] == 52
+    finally:
+        h.close()
+
+
 def test_litres_that_lag_the_level_by_hours_still_count():
     # The stream sends only what changed: whole litres can trail a level.
     stamp = START

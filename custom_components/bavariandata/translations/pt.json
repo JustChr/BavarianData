@@ -100,7 +100,7 @@
         "description": "Escolha uma definição. **Obter da BMW agora** e **Ligação** contêm as ferramentas pontuais.",
         "menu_options": {
           "action_select_clusters": "Escolher os dados transmitidos",
-          "action_fetch_image": "Imagem do veículo",
+          "action_fetch_image": "O seu carro",
           "action_charging_costs": "Custos e histórico de carregamento",
           "action_energy_sources": "Solar e fontes de energia",
           "share_live_data": "Partilhar dados em direto",
@@ -195,7 +195,7 @@
         "description": "Obtém as definições de carregamento baseadas na localização dos seus veículos.\n\nPrima Submeter para continuar."
       },
       "action_fetch_image": {
-        "title": "Imagem do veículo",
+        "title": "Origem da imagem",
         "description": "Escolha de onde vem a imagem do seu carro. Submeter obtém-na agora e mantém-na após reiniciar. Com o configurador, Submeter obtém também as imagens dos opcionais do carro para a vista Equipamento do cartão; nada mais as atualiza.",
         "data": {
           "image_source": "Origem da imagem"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Imagem do veículo",
-        "description": "De onde vem a imagem do seu carro e que estofos o configurador BMW desenha nela.",
+        "title": "O seu carro",
+        "description": "A imagem do seu carro e o que a BMW não envia sobre ele.",
         "menu_options": {
           "image_source": "Origem da imagem",
+          "action_car_details": "Dados do veículo",
           "action_upholstery": "Estofos"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "O ecrã seguinte mostra os estofos deste veículo."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Dados do veículo",
+        "description": "Cada veículo tem os seus dados. Escolha o que quer alterar.",
+        "data": {
+          "vehicle": "Veículo"
+        },
+        "data_description": {
+          "vehicle": "O ecrã seguinte mostra os dados deste veículo."
+        }
+      },
+      "action_car_details": {
+        "title": "Dados do veículo",
+        "description": "O que a BMW não envia sobre **{vehicle}**. Deixe um campo vazio se não o souber.",
+        "data": {
+          "battery_nominal_kwh": "Capacidade da bateria nova",
+          "fuel_tank_l": "Capacidade do depósito"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "O seu carro não a envia. O estado da bateria compara-se com ela. Se o carro começar a enviar a sua, é essa que conta.",
+          "fuel_tank_l": "Converte o nível de combustível em litros enquanto os litros da BMW estão desatualizados, para que abastecimentos e consumo continuem visíveis."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Viagens (diário de condução)",
         "description": "Definições para **{vehicle}**. As viagens são reconstruídas a partir do stream sem custos de API. As alterações aplicam-se a partir da próxima viagem, e pode corrigir qualquer viagem no cartão.",
         "data": {
+          "home_zone": "Zona de casa",
           "trip_work_zone": "Zona de trabalho",
           "trip_default_class": "Tipo predefinido",
           "trip_commute_gap": "Tolerância de paragem casa-trabalho",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnóstico de captura de viagens"
         },
         "data_description": {
+          "home_zone": "A casa de todos os carros: casa-trabalho, a localização do carro e o carregamento em casa. Altere-a se o Home Assistant funcionar noutro local. A partir da próxima viagem e do próximo carregamento.",
           "trip_work_zone": "Opcional. Uma viagem entre esta zona e casa é classificada como casa-trabalho.",
           "trip_default_class": "Como é classificada cada viagem que não é casa ↔ trabalho. É apenas um ponto de partida — corrigir uma viagem no cartão prevalece sempre, e uma correção nunca é substituída.",
           "trip_commute_gap": "Quanto tempo o carro pode estar parado entre duas viagens para que ambas contem ainda como uma única deslocação casa-trabalho — o supermercado a caminho do trabalho. Defina 0 para desativar. Paragens inferiores a cerca de cinco minutos nunca dividem uma viagem.",
@@ -442,11 +467,13 @@
             "name": "Todos os veículos",
             "description": "Estas definições aplicam-se a todos os veículos desta conta.",
             "data": {
+              "home_zone": "Zona de casa",
               "trip_geocode": "Resolver moradas",
               "trip_weather": "Meteorologia ao longo do percurso",
               "trip_debug": "Diagnóstico de captura de viagens"
             },
             "data_description": {
+              "home_zone": "A casa de todos os carros: casa-trabalho, a localização do carro e o carregamento em casa. Altere-a se o Home Assistant funcionar noutro local. A partir da próxima viagem e do próximo carregamento.",
               "trip_geocode": "Opcional. Envia os pontos fora de zonas para o OpenStreetMap; só a morada resultante é guardada, nunca as coordenadas.",
               "trip_weather": "Opcional. Após cada viagem, envia o percurso (com cerca de 1 km de precisão) para o Open-Meteo e guarda a temperatura, a chuva e o vento pelo caminho, nunca as coordenadas. As viagens já guardadas também são completadas. Uma vez por dia pede também a temperatura onde o carro está estacionado.",
               "trip_debug": "Apenas para resolução de problemas. Regista cada posição GPS, temporizador e mensagem e escreve bavariandata_trip_capture.ndjson na sua pasta de configuração. Contém GPS e VIN: ative-o apenas para uma viagem de teste."
@@ -606,9 +633,10 @@
       "reauth_failed": "Não foi possível iniciar a reautorização. Tente novamente a partir das opções da integração.",
       "configurator_partial": "Guardado. O configurador da BMW desenha os seus outros carros, mas não {vehicles}: mantêm a imagem oficial, que custa 1 dos seus 50 pedidos diários à BMW por cada carro que ainda não a tenha. O registo diz porquê.",
       "upholstery_none": "O configurador BMW não indica estofos para {vehicle}, ou não respondeu. Tente mais tarde.",
-      "configurator_saved": "Guardado. O configurador BMW desenha agora os seus carros. Para ver os bancos como são, abra novamente Imagem do veículo e escolha Estofos.",
+      "configurator_saved": "Guardado. O configurador BMW desenha agora os seus carros. Para ver os bancos como são, abra novamente O seu carro e escolha Estofos.",
       "runtime_missing": "A integração ainda não está pronta. Tente novamente quando a configuração terminar.",
-      "no_vins": "Ainda não se conhece nenhum veículo. Execute primeiro \"Procurar veículos\" ou aguarde que o stream comunique um."
+      "no_vins": "Ainda não se conhece nenhum veículo. Execute primeiro \"Procurar veículos\" ou aguarde que o stream comunique um.",
+      "car_details_none": "{vehicle} envia tudo o que este ecrã perguntaria, por isso não há nada a definir."
     }
   },
   "selector": {

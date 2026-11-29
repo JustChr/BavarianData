@@ -607,7 +607,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             )
         options = dict(self._config_entry.options)
         source = options.get(OPTION_IMAGE_SOURCE, DEFAULT_IMAGE_SOURCE)
-        if user_input is None and source == IMAGE_SOURCE_CONFIGURATOR:
+        if user_input is None:
             return await self.async_step_vehicle_image()
         switched = source != IMAGE_SOURCE_CONFIGURATOR
         errors: dict[str, str] = {}
@@ -671,11 +671,13 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
     async def async_step_vehicle_image(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Vehicle image with the configurator: its source, and each car's upholstery."""
+        """Your car: the picture's source, each car's details, and (configurator) upholstery."""
 
-        return self.async_show_menu(
-            step_id="vehicle_image", menu_options=["image_source", "action_upholstery"]
-        )
+        source = self._config_entry.options.get(OPTION_IMAGE_SOURCE, DEFAULT_IMAGE_SOURCE)
+        menu = ["image_source", "action_car_details"]
+        if source == IMAGE_SOURCE_CONFIGURATOR:
+            menu.append("action_upholstery")
+        return self.async_show_menu(step_id="vehicle_image", menu_options=menu)
 
     async def async_step_image_source(
         self, user_input: dict[str, Any] | None = None

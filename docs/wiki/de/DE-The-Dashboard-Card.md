@@ -130,7 +130,7 @@ keine Lade-Kacheln.
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-plain.png" alt="Übersicht eines Autos, das keinen Antrieb bewiesen hat: Startklar, die Reichweite als große Zahl und der Kilometerstand daneben, nichts zum Laden (Screenshot englisch)" width="260" />
 </p>
 
-Ist **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)** auf
+Ist **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle** auf
 BMWs Konfigurator gestellt, ist das Bild genau dein Auto, und Ziehen darüber (Maus
 oder Finger) dreht es einmal ganz herum. Das Bild folgt auch dem Auto:
 
@@ -144,7 +144,7 @@ oder Finger) dreht es einmal ganz herum. Das Bild folgt auch dem Auto:
   [Zeichnung von oben](#security--closures-cluster-closures) in der Ecke, mit dem
   offenen Teil hervorgehoben.
 - **Innenraum.** Der Sitz-Knopf wechselt zu einem 360°-Panorama des Innenraums,
-  in der unter [Konfigurieren → Fahrzeugbild → Polsterung](DE-Settings-Reference#fahrzeugbild)
+  in der unter [Konfigurieren → Dein Auto → Polsterung](DE-Settings-Reference#dein-auto)
   gewählten Polsterung (sonst BMW-Standard); zum Umsehen ziehst du darüber.
 
 <p align="center">
@@ -479,7 +479,9 @@ streamt), während das Auto steht. Zwischen zwei Tankvorgängen ist das, was der
 Strecke kann also um etwa einen Liter pro 100 km danebenliegen; verlässlich ist der
 Durchschnitt über mehrere. Ein Auto, das nur Prozent sendet, bekommt seine
 Tankvorgänge aufgelistet, aber kein l/100 km, weil sich Prozent ohne die Tankgröße
-nicht in Liter umrechnen lassen.
+nicht in Liter umrechnen lassen: Trag sie unter
+[Konfigurieren → Dein Auto → Fahrzeugdaten](DE-Settings-Reference#fahrzeugdaten)
+ein, dann steht der Prozentwert für die Liter, wann immer BMWs eigene veraltet sind.
 
 Das Protokoll beginnt mit dem Tag des Updates, der erste Wert braucht also zwei
 Tankvorgänge. Es verbraucht **kein API-Kontingent**
@@ -756,7 +758,7 @@ shape: countryman   # sedan · countryman — weglassen, um sie aus BMWs Fahrzeu
 
 Andere Modelle, auch die übrigen MINIs, bekommen vorerst die Limousine.
 
-Ist **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)** auf
+Ist **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle** auf
 BMWs Konfigurator gestellt, trägt die Zeichnung die echte Lackfarbe deines Autos,
 abgelesen am Bild des Konfigurators. Für einen MINI hat BMW auch ein echtes Foto
 von oben, das die Reifen-Ansicht dann statt der Zeichnung zeigt (die
@@ -787,7 +789,7 @@ view: equipment
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-equipment.png" alt="Karte Ausstattung: Lack, Räder und Leisten mit ihren Farbmustern, dann Pakete und die übrigen Optionen, jede mit BMWs Bild und ihrem Options-Code" width="360" />
 </p>
 
-Dafür muss **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)**
+Dafür muss **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle**
 auf BMWs Konfigurator stehen, der die Codes aus BMWs Fahrzeug-Basisdaten
 benennt; bis dahin sagt die Karte das. Die Namen sind BMWs eigene, in der
 Sprache, die BMWs Markt für dein Auto anbietet: Englisch, wo es das gibt, sonst

@@ -28,10 +28,12 @@ from .const import (
     OPTION_ABRP_ENABLED,
     OPTION_ABRP_POSITION,
     OPTION_ABRP_TOKEN,
+    OPTION_BATTERY_NOMINAL_KWH,
     OPTION_BRIDGE_ENABLED,
     OPTION_BRIDGE_STREAM,
     OPTION_CHARGING_LOSS_PERCENT,
     OPTION_CONFIGURATOR_UPHOLSTERY,
+    OPTION_FUEL_TANK_L,
     OPTION_GRID_ENERGY_ENTITY,
     OPTION_MILEAGE_ALLOWANCE_KM,
     OPTION_MILEAGE_END,
@@ -88,6 +90,9 @@ ABRP_OPTIONS = (OPTION_ABRP_ENABLED, OPTION_ABRP_TOKEN, OPTION_ABRP_POSITION)
 # Always stored under the car too: seats belong to one car, and a car added
 # later starts from BMW's default, not another car's (``upholstery_for``).
 UPHOLSTERY_OPTIONS = (OPTION_CONFIGURATOR_UPHOLSTERY,)
+# What a car doesn't send about itself (Configure -> Your car -> Car details):
+# facts about one car, so always its own (``car_details``).
+CAR_DETAILS_OPTIONS = (OPTION_BATTERY_NOMINAL_KWH, OPTION_FUEL_TANK_L)
 
 # Entity selectors: Home Assistant leaves a cleared one out of the submitted
 # data altogether, so its absence means "none", not "unchanged".
@@ -245,6 +250,37 @@ def store_upholstery(options: Mapping[str, Any], vin: str, code: str | None) -> 
         return _without_group(options, vin, UPHOLSTERY_OPTIONS)
     picked = {OPTION_CONFIGURATOR_UPHOLSTERY: code}
     return store_values(options, picked, UPHOLSTERY_OPTIONS, vin=vin, per_vehicle=True)
+
+
+def _positive(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if value > 0 else None
+
+
+def car_details(options: Mapping[str, Any]) -> dict[str, dict[str, float]]:
+    """Every car's own details (battery size, tank size), by VIN; only real sizes."""
+
+    found: dict[str, dict[str, float]] = {}
+    for vin, own in cars_with_own(options, CAR_DETAILS_OPTIONS).items():
+        sizes = {key: size for key in own if (size := _positive(own[key])) is not None}
+        if sizes:
+            found[vin] = sizes
+    return found
+
+
+def store_car_details(
+    options: Mapping[str, Any], vin: str, values: Mapping[str, Any]
+) -> dict[str, Any]:
+    """New options with the car's details replaced by ``values`` (empty ones dropped)."""
+
+    picked = {
+        key: size for key in CAR_DETAILS_OPTIONS if (size := _positive(values.get(key))) is not None
+    }
+    if not picked:
+        return _without_group(options, vin, CAR_DETAILS_OPTIONS)
+    without = _without_group(options, vin, CAR_DETAILS_OPTIONS)
+    return store_values(without, picked, CAR_DETAILS_OPTIONS, vin=vin, per_vehicle=True)
 
 
 def abrp_values(options: Mapping[str, Any], vin: str | None) -> dict[str, Any]:

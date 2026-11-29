@@ -731,13 +731,44 @@ async def test_configure_streamed_data_by_webhook(
 async def test_configure_picture(hass: HomeAssistant, no_bmw, snapshot) -> None:
     walk = _Walk()
     entry = await _account(hass, VIN)
-    result = await _configure(hass, entry, walk, "action_fetch_image")
+    result = await _configure(hass, entry, walk, "action_fetch_image", "image_source")
     result = await _submit(hass, walk, result, {"image_source": "official"})
     with patch(
         f"{PACKAGE}.image.async_refresh_configurator_render",
         AsyncMock(return_value="unsupported"),
     ):
         await _submit(hass, walk, result, {"image_source": "configurator"})
+
+    assert walk.steps == snapshot
+
+
+async def test_configure_car_details(hass: HomeAssistant, no_bmw, snapshot) -> None:
+    """Your car's menu, and Car details for a hybrid that sends no battery size."""
+
+    walk = _Walk()
+    entry = await _account(hass, VIN)
+    await entry.runtime_data.coordinator.async_handle_message(
+        {
+            "vin": VIN,
+            "data": {
+                "vehicle.drivetrain.batteryManagement.batterySizeMax": {
+                    "value": 0.0,
+                    "unit": "kWh",
+                    "timestamp": "2026-10-24T08:00:00Z",
+                },
+                "vehicle.drivetrain.fuelSystem.level": {
+                    "value": 40,
+                    "unit": "%",
+                    "timestamp": "2026-10-24T08:00:00Z",
+                },
+            },
+        }
+    )
+    await hass.async_block_till_done()
+    walk(await hass.config_entries.options.async_init(entry.entry_id))
+    result = await _configure(hass, entry, walk, "action_fetch_image")
+    result = await _submit(hass, walk, result, {"next_step_id": "action_car_details"})
+    await _submit(hass, walk, result, {"battery_nominal_kwh": 19.4, "fuel_tank_l": 60})
 
     assert walk.steps == snapshot
 
@@ -757,7 +788,7 @@ async def test_configure_picture_upholstery(hass: HomeAssistant, no_bmw, snapsho
     entry.runtime_data.coordinator.device_metadata.setdefault(VIN_B, {})["raw_data"] = {
         "vin": VIN_B
     }
-    result = await _configure(hass, entry, walk, "action_fetch_image")
+    result = await _configure(hass, entry, walk, "action_fetch_image", "image_source")
     with (
         patch(f"{PACKAGE}.options_cars.async_upholstery", AsyncMock(return_value=UPHOLSTERY)),
         patch(f"{PACKAGE}.image.async_refresh_configurator_render", AsyncMock(return_value=None)),

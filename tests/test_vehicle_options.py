@@ -281,3 +281,33 @@ def test_a_deleted_car_takes_its_own_settings_along() -> None:
     }
     assert OPTIONS.without_vehicle({"vehicles": {"VIN1": {}}}, "VIN1") == {}
     assert OPTIONS.without_vehicle({"shared": True}, "VIN1") == {"shared": True}
+
+
+# --- car details (Configure -> Your car -> Car details) ---------------------------
+
+
+def test_car_details_are_always_the_cars_own_and_only_real_sizes() -> None:
+    options = OPTIONS.store_car_details(
+        {**ACCOUNT}, A, {"battery_nominal_kwh": 81.2, "fuel_tank_l": None}
+    )
+    assert options["vehicles"][A] == {"battery_nominal_kwh": 81.2}
+    assert "battery_nominal_kwh" not in options  # never account-wide
+    assert OPTIONS.car_details(options) == {A: {"battery_nominal_kwh": 81.2}}
+
+    # Saving again replaces the group whole; nothing set leaves no keys at all.
+    options = OPTIONS.store_car_details(options, A, {"fuel_tank_l": 60})
+    assert options["vehicles"][A] == {"fuel_tank_l": 60.0}
+    assert OPTIONS.store_car_details(options, A, {}).get("vehicles") is None
+
+
+def test_car_details_leave_a_cars_other_settings_alone() -> None:
+    options = {"vehicles": {A: {"configurator_upholstery": "FKSW"}}}
+    options = OPTIONS.store_car_details(options, A, {"fuel_tank_l": 60})
+    assert options["vehicles"][A] == {"configurator_upholstery": "FKSW", "fuel_tank_l": 60.0}
+    options = OPTIONS.store_car_details(options, A, {"fuel_tank_l": 0})
+    assert options["vehicles"][A] == {"configurator_upholstery": "FKSW"}
+
+
+def test_a_nonsense_stored_size_is_ignored() -> None:
+    options = {"vehicles": {A: {"fuel_tank_l": "sixty", "battery_nominal_kwh": True}}}
+    assert OPTIONS.car_details(options) == {}

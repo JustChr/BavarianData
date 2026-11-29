@@ -96,8 +96,10 @@ async def test_the_store_is_mirrored_into_four_series(hass: HomeAssistant) -> No
 
 
 async def test_home_is_whatever_the_home_zone_is_called(hass: HomeAssistant) -> None:
-    hass.states.async_set("zone.home", "0", {"friendly_name": "Zuhause"})
-    publisher = StatisticsPublisher(hass, _store(hass, home="Zuhause"), name_for=lambda vin: "i5")
+    # The account's home zone by name, as ``places`` gives it (#320, #382).
+    publisher = StatisticsPublisher(
+        hass, _store(hass, home="Zuhause"), name_for=lambda vin: "i5", home_zone=lambda: "Zuhause"
+    )
 
     assert (await publisher.async_publish())[HOME] == 1
 

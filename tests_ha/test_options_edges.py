@@ -36,7 +36,7 @@ async def test_the_configurator_picture_is_saved_and_drawn_in_full(
     hass: HomeAssistant, no_bmw
 ) -> None:
     entry = await _account(hass, VIN)
-    result = await _open(hass, entry, "action_fetch_image")
+    result = await _open(hass, entry, "action_fetch_image", "image_source")
     with (
         patch(f"{PACKAGE}.image.async_refresh_configurator_render", AsyncMock(return_value=None)),
         patch(f"{PACKAGE}.image.async_schedule_full_render") as full,
@@ -56,7 +56,7 @@ async def test_with_the_configurator_vehicle_image_is_a_menu(hass: HomeAssistant
     hass.config_entries.async_update_entry(entry, options={"image_source": "configurator"})
     result = await _open(hass, entry, "action_fetch_image")
     assert (result["type"], result["step_id"]) == (FlowResultType.MENU, "vehicle_image")
-    assert result["menu_options"] == ["image_source", "action_upholstery"]
+    assert result["menu_options"] == ["image_source", "action_car_details", "action_upholstery"]
 
     result = await _send(hass, result, {"next_step_id": "image_source"})
     assert (result["step_id"], _default(result, "image_source")) == (
@@ -89,7 +89,7 @@ async def test_a_car_the_configurator_cannot_draw_keeps_its_official_picture(
     hass: HomeAssistant, no_bmw
 ) -> None:
     entry = await _account(hass, VIN, VIN_B)
-    result = await _open(hass, entry, "action_fetch_image")
+    result = await _open(hass, entry, "action_fetch_image", "image_source")
     render = AsyncMock(side_effect=lambda _hass, _runtime, vin, **_kw: vin == VIN_B and "unknown")
     with (
         patch(f"{PACKAGE}.image.async_refresh_configurator_render", render),
@@ -278,7 +278,7 @@ async def test_upholstery_needs_a_car(hass: HomeAssistant, no_bmw) -> None:
 
 async def test_a_picture_needs_a_car(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass)
-    result = await _open(hass, entry, "action_fetch_image")
+    result = await _open(hass, entry, "action_fetch_image", "image_source")
     result = await _send(hass, result, {"image_source": "official"})
 
     assert result["errors"] == {"base": "no_vins"}
@@ -351,3 +351,103 @@ async def test_a_sign_in_bmw_refuses_says_why(hass: HomeAssistant, no_bmw) -> No
     assert result["description_placeholders"] == {"error": "client unknown"}
     assert entry.data["client_id"] == "client-1"
     assert not entry.runtime_data.reauth.in_progress
+
+
+# --- Your car -> Car details (#381, #240) --------------------------------------
+
+SIZE = "vehicle.drivetrain.batteryManagement.batterySizeMax"
+LEVEL = "vehicle.drivetrain.fuelSystem.level"
+
+
+async def _stream(hass: HomeAssistant, entry, vin: str, **values) -> None:
+    data = {
+        descriptor: {"value": value, "unit": None, "timestamp": "2026-11-29T08:00:00Z"}
+        for descriptor, value in values.items()
+    }
+    await entry.runtime_data.coordinator.async_handle_message({"vin": vin, "data": data})
+    await hass.async_block_till_done()
+
+
+def _fields(result: dict) -> list[str]:
+    return [str(marker) for marker in result["data_schema"].schema]
+
+
+async def test_car_details_ask_only_what_the_car_does_not_send(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass, VIN)
+    await _stream(hass, entry, VIN, **{SIZE: 0.0})
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    # A battery car that sends 0 for its size: the battery only, no tank.
+    assert (result["step_id"], _fields(result)) == ("action_car_details", ["battery_nominal_kwh"])
+    result = await _send(hass, result, {"battery_nominal_kwh": 81.2})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["vehicles"][VIN] == {"battery_nominal_kwh": 81.2}
+    coordinator = entry.runtime_data.coordinator
+    assert coordinator.battery_nominal_kwh(VIN) == 81.2
+
+    # It turns out a hybrid, and now sends its size: only the tank is asked,
+    # and the battery size stays as it was.
+    await _stream(hass, entry, VIN, **{SIZE: 19.4, LEVEL: 40})
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    assert _fields(result) == ["fuel_tank_l"]
+    await _send(hass, result, {"fuel_tank_l": 60})
+    assert entry.options["vehicles"][VIN] == {"battery_nominal_kwh": 81.2, "fuel_tank_l": 60.0}
+    assert coordinator.battery_nominal_kwh(VIN) == 19.4
+
+
+async def test_car_details_with_nothing_to_ask_say_so(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass, VIN)
+    entry.runtime_data.coordinator.apply_basic_data(
+        VIN, {"driveTrain": "BEV", "modelName": "i5 eDrive40", "brand": "BMW"}
+    )
+    await _stream(hass, entry, VIN, **{SIZE: 84.3})
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "car_details_none")
+    assert result["description_placeholders"] == {"vehicle": "i5 eDrive40"}
+
+
+async def test_car_details_without_a_car_or_a_running_account(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass)
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "no_vins")
+
+    # The account stops while the menu is open.
+    result = await _open(hass, entry, "action_fetch_image")
+    await hass.config_entries.async_unload(entry.entry_id)
+    result = await _send(hass, result, {"next_step_id": "action_car_details"})
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "runtime_missing")
+
+
+async def test_car_details_pick_the_car_first_with_two(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass, VIN, VIN_B)
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    assert result["step_id"] == "car_details_vehicle"
+    result = await _send(hass, result, {"vehicle": VIN_B})
+    assert result["step_id"] == "action_car_details"
+    await _send(hass, result, {})
+    # Nothing entered: nothing stored.
+    assert "vehicles" not in entry.options
+
+
+# --- the account's home zone (#382) --------------------------------------------
+
+
+async def test_the_home_zone_is_set_on_trips_and_applies_at_once(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(
+        hass,
+        "zone",
+        {"zone": [{"name": "Cottage", "latitude": 52.37, "longitude": 4.89, "radius": 100}]},
+    )
+    entry = await _account(hass, VIN)
+    result = await _open(hass, entry, "action_trips")
+    assert _default(result, "home_zone") == "zone.home"
+    assert _fields(result)[0] == "home_zone"
+    result = await _send(hass, result, {"home_zone": "zone.cottage"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["home_zone"] == "zone.cottage"
+    coordinator = entry.runtime_data.coordinator
+    assert coordinator.home_zone_name() == "Cottage"
+    assert coordinator.places.zone_name(52.37, 4.89) == "Cottage"

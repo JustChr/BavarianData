@@ -78,6 +78,11 @@ DEFAULT_HISTORY_RETAIN_MONTHS = 24
 # Trips (roadmap Phase 3). The work zone drives commute classification; the
 # geocode toggle is off by default because it sends coordinates to OpenStreetMap.
 OPTION_TRIP_WORK_ZONE = "trip_work_zone"
+# The zone that is home for every car on the account (#382): HA's own Home
+# unless Home Assistant runs somewhere else. Commutes, "charged at home", the
+# wallbox meter, the energy mix and the tracker's ``home`` all follow it.
+OPTION_HOME_ZONE = "home_zone"
+DEFAULT_HOME_ZONE = "zone.home"
 OPTION_TRIP_GEOCODE = "trip_geocode"
 # Look up the weather along each trip from Open-Meteo (``route_weather``); off by default.
 OPTION_TRIP_WEATHER = "trip_weather"
@@ -170,6 +175,13 @@ DEFAULT_IMAGE_SOURCE = IMAGE_SOURCE_OFFICIAL
 # has none. Always the car's own (vehicle_options.UPHOLSTERY_OPTIONS); without
 # one, BMW draws its default. UPHOLSTERY_DEFAULT is that choice's form value.
 OPTION_CONFIGURATOR_UPHOLSTERY = "configurator_upholstery"
+# Configure -> Your car -> Car details: what a car doesn't send about itself,
+# always the car's own (vehicle_options.CAR_DETAILS_OPTIONS). The battery's
+# size when new, for a car that sends 0 or nothing (#381; the car's own value
+# wins), and the tank's size, which turns the fuel level into litres while
+# BMW's litres are stale (#240).
+OPTION_BATTERY_NOMINAL_KWH = "battery_nominal_kwh"
+OPTION_FUEL_TANK_L = "fuel_tank_l"
 UPHOLSTERY_DEFAULT = "default"
 
 # Dispatcher signal fired when a vehicle render is (re)cached, carrying the VIN.

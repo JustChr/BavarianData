@@ -97,8 +97,11 @@ vieler kleiner Nachladungen.
 > Solange liefert BMWs eigener Sensor **State of Health (SOCE)** direkt einen
 > Wert, sofern dein Auto ihn streamt. Beachte auch: Der Prozentwert vom Neuwert
 > braucht BMWs `batterySizeMax`, den manche Autos als `0` (ungültig) melden; dann
-> bleibt der Prozentwert leer, egal wie viele Proben zusammenkommen, und der
-> Sensor *Größe der Hochvoltbatterie* zeigt *unbekannt* statt 0 kWh.
+> zeigt der Sensor *Größe der Hochvoltbatterie* *unbekannt* statt 0 kWh, und du
+> kannst die Größe unter
+> [Konfigurieren → Dein Auto → Fahrzeugdaten](DE-Settings-Reference#fahrzeugdaten)
+> eintragen. Ohne sie bleibt der Prozentwert leer, egal wie viele Proben
+> zusammenkommen.
 
 ## Ansehen
 

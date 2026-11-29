@@ -76,6 +76,7 @@ def connection_attributes(
     quota: Any,
     display_units: Mapping[str, Any],
     login_refused: bool = False,
+    home_zone: str | None = None,
 ) -> dict[str, Any]:
     """The connection-status sensor's attributes."""
 
@@ -89,6 +90,10 @@ def connection_attributes(
     # BMW refuses the login: the cars' entities are unavailable, and the card
     # says why on this sensor, the one that stays up.
     attrs["login_refused"] = login_refused
+    # A home zone other than Home Assistant's Home (#382), by name: the card
+    # files charges there as Home. Absent while home is HA's own.
+    if home_zone:
+        attrs["home_zone"] = home_zone
     return attrs
 
 

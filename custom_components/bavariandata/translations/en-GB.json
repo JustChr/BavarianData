@@ -44,6 +44,11 @@
         "title": "Fetch tyre diagnosis",
         "description": "Fetch the latest tyre-pressure diagnosis for your vehicles.\n\nPress Submit to continue."
       },
+      "action_car_details": {
+        "data_description": {
+          "fuel_tank_l": "Turns the fuel level into litres while BMW's own litres are out of date, so refuels and consumption still show."
+        }
+      },
       "action_units": {
         "data": {
           "unit_pressure": "Tyre pressure"

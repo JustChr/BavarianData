@@ -9,6 +9,8 @@
 export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Base {
   _renderCharging(deviceId, entities) {
     const vin = this._deviceVin(deviceId);
+    // The account's own home zone, when it isn't Home Assistant's Home (#382).
+    this._customHome = this._accountAttribute(deviceId, "home_zone") || null;
     if (!vin) {
       this._renderMessage(this._t("no_vehicle_title"), this._t("no_vehicle_body"));
       return;
@@ -335,6 +337,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
    * Home Assistant gives `zone.home`, which follows the location's name
    * ("Thuis", #320), so "Home" alone is not enough. */
   _isHomeZone(zone) {
+    if (this._customHome) return !!zone && zone === this._customHome;
     return !!zone && (/^home$/i.test(zone) || zone === this._homeZoneName());
   }
 

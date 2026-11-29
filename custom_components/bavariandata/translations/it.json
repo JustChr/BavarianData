@@ -100,7 +100,7 @@
         "description": "Scegli un'impostazione. **Scarica ora da BMW** e **Connessione** contengono gli strumenti occasionali.",
         "menu_options": {
           "action_select_clusters": "Scegli i dati trasmessi",
-          "action_fetch_image": "Immagine del veicolo",
+          "action_fetch_image": "La tua auto",
           "action_charging_costs": "Costi e storico di ricarica",
           "action_energy_sources": "Fotovoltaico e fonti di energia",
           "share_live_data": "Condividi dati in tempo reale",
@@ -195,7 +195,7 @@
         "description": "Recupera le impostazioni di ricarica basate sulla posizione dei tuoi veicoli.\n\nPremi Invia per continuare."
       },
       "action_fetch_image": {
-        "title": "Immagine del veicolo",
+        "title": "Fonte dell'immagine",
         "description": "Scegli da dove arriva l'immagine della tua auto. Invia la recupera ora e la conserva anche dopo un riavvio. Con il configuratore, Invia recupera anche le immagini degli optional dell'auto per la vista Equipaggiamento della scheda; nient'altro le aggiorna.",
         "data": {
           "image_source": "Fonte dell'immagine"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Immagine del veicolo",
-        "description": "Da dove arriva l'immagine della tua auto e quali rivestimenti vi disegna il configuratore BMW.",
+        "title": "La tua auto",
+        "description": "L'immagine della tua auto e ciò che BMW non invia su di essa.",
         "menu_options": {
           "image_source": "Fonte dell'immagine",
+          "action_car_details": "Dati del veicolo",
           "action_upholstery": "Rivestimenti"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "La schermata successiva mostra i rivestimenti di questo veicolo."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Dati del veicolo",
+        "description": "Ogni veicolo ha i propri dati. Scegli quello da modificare.",
+        "data": {
+          "vehicle": "Veicolo"
+        },
+        "data_description": {
+          "vehicle": "La schermata successiva mostra i dati di questo veicolo."
+        }
+      },
+      "action_car_details": {
+        "title": "Dati del veicolo",
+        "description": "Ciò che BMW non invia per **{vehicle}**. Lascia vuoto un campo se non lo conosci.",
+        "data": {
+          "battery_nominal_kwh": "Capacità della batteria da nuova",
+          "fuel_tank_l": "Capacità del serbatoio"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "La tua auto non la invia. Lo stato della batteria si confronta con essa. Se l'auto inizia a inviare la propria, vale quella.",
+          "fuel_tank_l": "Converte il livello del carburante in litri finché i litri di BMW sono vecchi, così rifornimenti e consumi restano visibili."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Viaggi (diario di guida)",
         "description": "Impostazioni per **{vehicle}**. I viaggi vengono ricostruiti dallo stream senza costi API. Le modifiche valgono dal prossimo viaggio, e puoi correggere ogni viaggio sulla scheda.",
         "data": {
+          "home_zone": "Zona casa",
           "trip_work_zone": "Zona lavoro",
           "trip_default_class": "Tipo predefinito",
           "trip_commute_gap": "Tolleranza sosta pendolarismo",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnostica cattura viaggi"
         },
         "data_description": {
+          "home_zone": "La casa di tutte le auto: pendolarismo, posizione dell'auto e ricarica a casa. Cambiala se Home Assistant gira altrove. Dal prossimo viaggio e dalla prossima ricarica.",
           "trip_work_zone": "Facoltativo. Un viaggio tra questa zona e casa viene classificato come pendolarismo.",
           "trip_default_class": "Come viene classificato ogni viaggio che non è un tragitto casa ↔ lavoro. È solo un punto di partenza — una correzione sulla scheda vince sempre e non viene mai sovrascritta.",
           "trip_commute_gap": "Per quanto tempo l'auto può restare ferma tra due viaggi perché contino ancora come un unico tragitto casa-lavoro — il supermercato sulla strada per il lavoro. Imposta 0 per disattivare. Le soste inferiori a circa cinque minuti non spezzano mai un viaggio.",
@@ -442,11 +467,13 @@
             "name": "Tutti i veicoli",
             "description": "Queste impostazioni valgono per tutti i veicoli di questo account.",
             "data": {
+              "home_zone": "Zona casa",
               "trip_geocode": "Risolvi indirizzi",
               "trip_weather": "Meteo lungo il percorso",
               "trip_debug": "Diagnostica cattura viaggi"
             },
             "data_description": {
+              "home_zone": "La casa di tutte le auto: pendolarismo, posizione dell'auto e ricarica a casa. Cambiala se Home Assistant gira altrove. Dal prossimo viaggio e dalla prossima ricarica.",
               "trip_geocode": "Facoltativo. Invia i punti fuori zona a OpenStreetMap; viene salvato solo l'indirizzo risultante, mai le coordinate.",
               "trip_weather": "Facoltativo. Dopo ogni viaggio invia il percorso (a circa 1 km) a Open-Meteo e salva temperatura, pioggia e vento lungo la strada, mai le coordinate. Anche i viaggi già salvati vengono completati. Una volta al giorno chiede anche la temperatura dove è parcheggiata l'auto.",
               "trip_debug": "Solo per la risoluzione dei problemi. Registra ogni posizione GPS, timer e messaggio e scrive bavariandata_trip_capture.ndjson nella cartella di configurazione. Contiene GPS e VIN: attivalo per un solo viaggio di prova."
@@ -606,9 +633,10 @@
       "reauth_failed": "Impossibile avviare la nuova autorizzazione. Riprova dalle opzioni dell'integrazione.",
       "configurator_partial": "Salvato. Il configuratore BMW disegna le tue altre auto, ma non {vehicles}: tengono l'immagine ufficiale, che costa 1 delle tue 50 richieste BMW giornaliere per ogni auto che non ne ha ancora una. Il log spiega perché.",
       "upholstery_none": "Il configuratore BMW non elenca rivestimenti per {vehicle}, oppure non ha risposto. Riprova più tardi.",
-      "configurator_saved": "Salvato. Ora il configuratore BMW disegna le tue auto. Per vedere i sedili come sono, riapri Immagine del veicolo e scegli Rivestimenti.",
+      "configurator_saved": "Salvato. Ora il configuratore BMW disegna le tue auto. Per vedere i sedili come sono, riapri La tua auto e scegli Rivestimenti.",
       "runtime_missing": "L'integrazione non è ancora pronta. Riprova al termine della configurazione.",
-      "no_vins": "Nessun veicolo ancora noto. Esegui prima \"Cerca veicoli\" oppure attendi che lo stream ne segnali uno."
+      "no_vins": "Nessun veicolo ancora noto. Esegui prima \"Cerca veicoli\" oppure attendi che lo stream ne segnali uno.",
+      "car_details_none": "{vehicle} invia tutto ciò che questa schermata chiederebbe, quindi non c'è nulla da impostare."
     }
   },
   "selector": {

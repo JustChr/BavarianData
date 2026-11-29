@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_HOME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -146,6 +147,25 @@ class CardataDeviceTracker(CardataEntity, TrackerEntity):
         """A new half of a fix for this car (the router hands it only those)."""
         if self._offer_fix():
             self.schedule_update_ha_state()
+
+    @property
+    def state(self) -> str | None:
+        """Home Assistant's answer, with the account's own home zone as ``home``.
+
+        With a home zone other than Home Assistant's Home (#382), the car is
+        ``home`` inside that zone, and HA's Home is just a place by its name.
+        """
+        state = super().state
+        places = self._coordinator.places
+        if state is None or not places.home_is_custom():
+            return state
+        if state == STATE_HOME:
+            ha_home = self.hass.states.get("zone.home")
+            return ha_home.name if ha_home is not None else state
+        home = places.home_state()
+        if home is not None and state == home.name:
+            return STATE_HOME
+        return state
 
     @property
     def source_type(self) -> SourceType:
