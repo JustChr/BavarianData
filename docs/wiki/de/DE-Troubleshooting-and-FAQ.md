@@ -160,6 +160,13 @@ Bekannte Fälle:
 - **Tankfüllstand bei MINI-Benzinern** ([#100](https://github.com/JustChr/BavarianData/issues/100)).
 - **Reifendruck beim MINI Cooper SE (F56)**, obwohl die Sensoren verbaut sind
   ([#180](https://github.com/JustChr/BavarianData/discussions/180)).
+- **Bewegung und Zündung** (`vehicle.isMoving`, `engine.isIgnitionOn`,
+  `engine.isActive`). Kein bisher gesehenes Auto sendet sie, ob elektrisch oder
+  nicht, und auch BMWs REST-Daten enthalten dafür nichts. Fahrten werden
+  stattdessen an Position und Kilometerstand erkannt.
+- **Kühlmitteltemperatur, Licht und 12-V-Batterie beim X3 xDrive30e (G01)**
+  ([D#388](https://github.com/JustChr/BavarianData/discussions/388)). Zwei
+  dieser Autos kennen wir inzwischen, keines hat sie gesendet.
 
 Welche der ausgewählten Felder dein Auto wirklich liefert, zeigt
 [`get_coverage_report`](DE-Services-Reference#get_coverage_report), oder du

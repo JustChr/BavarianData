@@ -156,6 +156,13 @@ Known cases:
 - **Tank level on petrol MINIs** ([#100](https://github.com/JustChr/BavarianData/issues/100)).
 - **Tire pressure on the MINI Cooper SE (F56)**, although its sensors are fitted
   ([#180](https://github.com/JustChr/BavarianData/discussions/180)).
+- **Motion and ignition** (`vehicle.isMoving`, `engine.isIgnitionOn`,
+  `engine.isActive`). No car seen so far sends them, electric or not, and BMW's
+  REST data holds nothing for them either. Trips are detected from position and
+  mileage instead.
+- **Coolant temperature, lights and the 12 V battery on the X3 xDrive30e (G01)**
+  ([D#388](https://github.com/JustChr/BavarianData/discussions/388)). Two of
+  these cars have now been seen, and neither sent them.
 
 To see which of your selected fields your car really delivers, run
 [`get_coverage_report`](Services-Reference#get_coverage_report), or check the
