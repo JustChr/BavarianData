@@ -43,6 +43,7 @@ MESSAGES: dict[str, str] = {
     "trip_not_found": "No trip {trip} found for {vin}",
     "no_charging_history": "Charging history is not available",
     "charge_not_found": "No charge {charge} found for {vin}",
+    "fees_over_amount": "The fees are part of the amount, so enter the amount too, at least as high as the fees",
     "trips_not_from_reports": (
         "mark_trip_start is used only when trips are detected from the "
         "car's reports (Configure -> Trips -> Trip detection)"

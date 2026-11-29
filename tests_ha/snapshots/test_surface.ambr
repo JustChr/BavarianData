@@ -1194,7 +1194,6 @@
     'sensor.i4_m60_range_ev_average_electric_consumption',
     'sensor.i4_m60_range_ev_estimate_during_charging',
     'sensor.i4_m60_range_ev_remaining_range',
-    'sensor.i4_m60_range_tank_level',
     'sensor.i4_m60_range_total_range_last_sent',
     'sensor.i4_m60_real_range',
     'sensor.i4_m60_service_check_control_messages',
@@ -5797,65 +5796,6 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '12345',
-  })
-# ---
-# name: test_the_account_as_home_assistant_shows_it[sensor.i4_m60_range_tank_level-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': None,
-    'entity_id': 'sensor.i4_m60_range_tank_level',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'Range Tank level (%)',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'Range Tank level (%)',
-    'platform': 'bavariandata',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': 'vehicle_drivetrain_fuelsystem_level',
-    'unique_id': 'WBATEST0000000001_vehicle.drivetrain.fuelSystem.level',
-    'unit_of_measurement': '%',
-  })
-# ---
-# name: test_the_account_as_home_assistant_shows_it[sensor.i4_m60_range_tank_level-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      'category': 'Range',
-      'cluster': 'status',
-      'cluster_name': 'Vehicle status',
-      'descriptor': 'vehicle.drivetrain.fuelSystem.level',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'i4 M60 Range Tank level (%)',
-      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
-      'timestamp': '2026-10-24T10:00:00+00:00',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.i4_m60_range_tank_level',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': '63',
   })
 # ---
 # name: test_the_account_as_home_assistant_shows_it[sensor.i4_m60_range_total_range_last_sent-entry]

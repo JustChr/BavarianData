@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Kwota",
           "description": "Łączny koszt ładowania. Pozostaw puste, aby usunąć wpisaną kwotę."
+        },
+        "fees": {
+          "name": "W tym opłaty",
+          "description": "Część kwoty, która nie była energią, np. opłata za czas lub postój na publicznej ładowarce. Zapisywana osobno, aby eksport mógł pokazać koszt energii i opłaty oddzielnie."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Nie znaleziono ładowania {charge} dla {vin}"
+    },
+    "fees_over_amount": {
+      "message": "Opłaty są częścią kwoty, więc podaj też kwotę, co najmniej równą opłatom"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start służy tylko wtedy, gdy przejazdy są wykrywane z raportów pojazdu (Konfiguruj -> Przejazdy -> Wykrywanie przejazdów)"

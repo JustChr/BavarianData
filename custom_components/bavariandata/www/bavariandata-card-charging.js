@@ -822,7 +822,12 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     // without competing with the kWh for the row's headline figure.
     if (session.cost && session.cost.amount != null) {
       const entered = session.cost.source === "user" ? ` · ${this._t("ch_cost_entered")}` : "";
-      facts.push([this._t("ch_cost"), `${this._fmtCost(session.cost)}${entered}`]);
+      // The part that was a time or parking fee, not energy (D#398).
+      const fees =
+        session.cost.fees != null
+          ? ` · ${this._t("ch_fees")} ${this._fmtCost({ ...session.cost, amount: session.cost.fees })}`
+          : "";
+      facts.push([this._t("ch_cost"), `${this._fmtCost(session.cost)}${entered}${fees}`]);
     }
     const mixLabel = this._mixLabel(this._sessionMix(session));
     if (mixLabel) facts.push([this._t("ch_mix"), mixLabel]);
@@ -854,8 +859,11 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
   _costEntry(session) {
     const cost = session.cost || {};
     const entered = cost.source === "user";
-    const draft = this._chgCostDraft && this._chgCostDraft.id === session.id ? this._chgCostDraft.value : null;
+    const own = this._chgCostDraft && this._chgCostDraft.id === session.id ? this._chgCostDraft : null;
+    const draft = own ? own.value : null;
     const value = draft != null ? draft : entered && cost.amount != null ? this._costText(cost.amount) : "";
+    const feesDraft = own ? own.fees : null;
+    const fees = feesDraft != null ? feesDraft : entered && cost.fees != null ? this._costText(cost.fees) : "";
     const known = ((this._chg && this._chg.data) || []).find((s) => s.cost && s.cost.currency);
     const currency = cost.currency || (known && known.cost.currency) || "";
     const id = this._attr(session.id);
@@ -864,6 +872,9 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
           data-cost-in="${id}" value="${this._attr(value)}" aria-label="${this._attr(this._t("ch_paid"))}">
         ${currency ? `<span class="chg__paid-cur">${this._esc(currency)}</span>` : ""}
+        <input class="chg__paid-in chg__paid-fees" type="text" inputmode="decimal" autocomplete="off"
+          data-fees-in="${id}" value="${this._attr(fees)}" placeholder="${this._attr(this._t("ch_fees"))}"
+          aria-label="${this._attr(this._t("ch_fees"))}">
         <span class="tr__cls-btns">
           <button class="tr__cls-btn" data-cost-save="${id}">${this._t("ch_cost_save")}</button>
           ${entered ? `<button class="tr__cls-btn" data-cost-clear="${id}">${this._t("ch_cost_clear")}</button>` : ""}
@@ -900,11 +911,12 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     return Number.isFinite(num) ? num : null;
   }
 
-  _setChargeCost(sessionId, amount) {
+  _setChargeCost(sessionId, amount, fees) {
     const vin = this._chg && this._chg.vin;
     if (!vin || !sessionId) return;
     const data = { vin, session_id: sessionId };
     if (amount != null) data.amount = amount;
+    if (amount != null && fees) data.fees = fees;
     this._hass
       .callService("bavariandata", "set_charge_cost", this._withEntry(data, this._chg.entryId))
       .then(() => {
@@ -1085,7 +1097,16 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     this.shadowRoot.querySelectorAll("[data-cost-in]").forEach((el) => {
       // Kept across a repaint (a live charge redraws the card while typing).
       el.addEventListener("input", () => {
-        this._chgCostDraft = { id: el.getAttribute("data-cost-in"), value: el.value };
+        const id = el.getAttribute("data-cost-in");
+        const was = this._chgCostDraft && this._chgCostDraft.id === id ? this._chgCostDraft : {};
+        this._chgCostDraft = { ...was, id, value: el.value };
+      });
+    });
+    this.shadowRoot.querySelectorAll("[data-fees-in]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const id = el.getAttribute("data-fees-in");
+        const was = this._chgCostDraft && this._chgCostDraft.id === id ? this._chgCostDraft : {};
+        this._chgCostDraft = { value: null, ...was, id, fees: el.value };
       });
     });
     this.shadowRoot.querySelectorAll("[data-cost-save]").forEach((el) => {
@@ -1096,7 +1117,14 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         );
         const amount = input ? this._costParse(input.value) : null;
         if (amount == null) return;
-        this._setChargeCost(id, amount);
+        const feesIn = [...this.shadowRoot.querySelectorAll("[data-fees-in]")].find(
+          (i) => i.getAttribute("data-fees-in") === id
+        );
+        const typed = feesIn ? String(feesIn.value).trim() : "";
+        const fees = typed ? this._costParse(typed) : null;
+        // Fees are part of the amount; anything else is a typo, not saved.
+        if (typed && (fees == null || fees > amount)) return;
+        this._setChargeCost(id, amount, fees);
       });
     });
     this.shadowRoot.querySelectorAll("[data-cost-clear]").forEach((el) => {

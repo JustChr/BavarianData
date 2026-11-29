@@ -298,6 +298,12 @@ the export. The figure it replaced is kept: **Remove** brings it back, and a
 later import of BMW's history updates that kept figure without touching yours.
 The long-term statistics take the new amount on the next `import_statistics`.
 
+A public charger often bills time or parking on top of the energy. Type that part
+into **of which fees** next to the amount: the amount stays the charge's total
+(it is what you paid), and the charge's details and the
+[export](Feature-Export)'s `cost_fees` column show the fees apart, so the energy
+cost can be told from them.
+
 Automations can do the same with
 [`bavariandata.set_charge_cost`](Services-Reference#set_charge_cost); the
 `session_id` of the `bavariandata_charging_stopped` event names the charge.

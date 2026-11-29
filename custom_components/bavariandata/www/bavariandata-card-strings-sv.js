@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Spara",
   ch_cost_clear: "Ta bort",
   ch_cost_entered: "angivet",
+  ch_fees: "varav avgifter",
   ch_no_cost: "inget pris angivet",
   ch_ongoing: "laddar…",
   ch_precon: "förklimatisering",

@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Zapisz",
   ch_cost_clear: "Usuń",
   ch_cost_entered: "wpisano",
+  ch_fees: "w tym opłaty",
   ch_no_cost: "brak ustawionej ceny",
   ch_ongoing: "ładowanie…",
   ch_precon: "klimatyzacja wstępna",

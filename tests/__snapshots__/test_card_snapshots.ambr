@@ -267,6 +267,9 @@
           <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
             data-cost-in="WBS1-2026-09-06T08:00:00+00:00" value="" aria-label="Paid">
           <span class="chg__paid-cur">EUR</span>
+          <input class="chg__paid-in chg__paid-fees" type="text" inputmode="decimal" autocomplete="off"
+            data-fees-in="WBS1-2026-09-06T08:00:00+00:00" value="" placeholder="of which fees"
+            aria-label="of which fees">
           <span class="tr__cls-btns">
             <button class="tr__cls-btn" data-cost-save="WBS1-2026-09-06T08:00:00+00:00">Save</button>
             

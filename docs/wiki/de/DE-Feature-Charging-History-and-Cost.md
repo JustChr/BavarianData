@@ -336,6 +336,12 @@ bei den Kosten pro 100 km und im Export. Der ersetzte Betrag bleibt erhalten:
 aktualisiert diesen aufbewahrten Betrag, ohne deinen anzufassen. Die
 Langzeitstatistik übernimmt den neuen Betrag beim nächsten `import_statistics`.
 
+Eine öffentliche Ladesäule berechnet oft Zeit oder Parken zusätzlich zur Energie.
+Trag diesen Teil neben dem Betrag unter **davon Gebühren** ein: Der Betrag bleibt
+die Summe der Ladung (er ist das, was du bezahlt hast), und die Details der Ladung
+sowie die Spalte `cost_fees` im [Export](DE-Feature-Export) zeigen die Gebühren
+getrennt, sodass sich die Energiekosten davon unterscheiden lassen.
+
 Automationen können dasselbe mit
 [`bavariandata.set_charge_cost`](DE-Services-Reference#set_charge_cost); die
 `session_id` des Ereignisses `bavariandata_charging_stopped` benennt die Ladung.

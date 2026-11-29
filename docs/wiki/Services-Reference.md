@@ -218,9 +218,12 @@ See [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge).
 
 ### `set_charge_cost`
 `vin`, `session_id` (the `id` from `get_charging_sessions`, or the
-`bavariandata_charging_stopped` event's `session_id`), `amount` (optional). The
-amount is the charge's total in the currency set under **Configure → Charging
-costs & history**; it replaces BMW's or the tariff's cost, which is kept. Leave
+`bavariandata_charging_stopped` event's `session_id`), `amount` (optional), `fees`
+(optional). The amount is the charge's total in the currency set under
+**Configure → Charging costs & history**; it replaces BMW's or the tariff's cost,
+which is kept. `fees` is the part of that total that was not energy, such as a
+public charger's time or parking fee: the total stays the amount, and the export
+shows the fees in a column of their own. Fees above the amount are refused. Leave
 `amount` out to take an entered amount back and restore that cost. Writes the
 local store only. See
 [Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost).

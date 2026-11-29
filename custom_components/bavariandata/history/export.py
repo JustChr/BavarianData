@@ -654,6 +654,10 @@ def sessions_csv(sessions: Iterable[ChargingSession], *, localize: Localizer = _
         "house_battery_kwh",
         "grid_mix_kwh",
         "solar_percent",
+        # The part of an entered cost that was not energy: a time or parking
+        # fee (D#398). Last, so a spreadsheet reading columns by position
+        # keeps working.
+        "cost_fees",
     ]
     rows: list[list[Any]] = [header]
     for session in sessions:
@@ -687,6 +691,7 @@ def sessions_csv(sessions: Iterable[ChargingSession], *, localize: Localizer = _
                 _num((session.energy_mix or {}).get("battery"), 3),
                 _num((session.energy_mix or {}).get("grid"), 3),
                 _num((session.energy_mix or {}).get("solar_percent"), 1),
+                _num(cost.get("fees"), 2),
             ]
         )
     return _write(rows)

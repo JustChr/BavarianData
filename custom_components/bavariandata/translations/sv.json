@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Belopp",
           "description": "Vad laddningen kostade totalt. Lämna tomt för att ta bort ett angivet belopp."
+        },
+        "fees": {
+          "name": "Varav avgifter",
+          "description": "Den del av beloppet som inte var energi, till exempel en publik laddares tids- eller parkeringsavgift. Sparas separat så att exporten kan visa energikostnad och avgifter var för sig."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Ingen laddning {charge} hittades för {vin}"
+    },
+    "fees_over_amount": {
+      "message": "Avgifterna ingår i beloppet, så ange även beloppet, minst lika högt som avgifterna"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start används bara när resor identifieras från bilens rapporter (Konfigurera -> Resor -> Reseidentifiering)"

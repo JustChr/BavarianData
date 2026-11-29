@@ -3679,6 +3679,10 @@
         "amount": {
           "name": "Montant",
           "description": "Le coût total de la recharge. Laissez-le vide pour retirer un montant saisi."
+        },
+        "fees": {
+          "name": "Dont frais",
+          "description": "La part du montant qui n'était pas de l'énergie, comme les frais de temps ou de stationnement d'une borne publique. Conservée à part pour que l'export distingue coût de l'énergie et frais."
         }
       }
     },
@@ -3867,6 +3871,9 @@
     },
     "charge_not_found": {
       "message": "Aucune recharge {charge} trouvée pour {vin}"
+    },
+    "fees_over_amount": {
+      "message": "Les frais font partie du montant : indiquez aussi le montant, au moins égal aux frais"
     },
     "trips_not_from_reports": {
       "message": "mark_trip_start ne sert que lorsque les trajets sont détectés à partir des rapports du véhicule (Configurer -> Trajets -> Détection des trajets)"

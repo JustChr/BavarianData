@@ -235,6 +235,7 @@ export default {
   ch_cost_save: "Speichern",
   ch_cost_clear: "Entfernen",
   ch_cost_entered: "eingetragen",
+  ch_fees: "davon Gebühren",
   ch_no_cost: "kein Preis gesetzt",
   ch_ongoing: "lädt…",
   ch_precon: "Vorklimatisierung",
