@@ -1098,3 +1098,13 @@ def test_the_meter_repair_leaves_complete_and_unmetered_charges_alone():
         before = dict(session.cost)
         assert sessions.flag_unbilled_meter_energy(session) is False
         assert session.cost == before
+
+
+def test_a_soc_rise_proves_a_floor_one_percent_below_it():
+    """D#395: battery-side energy cannot be much less than the SoC rose."""
+
+    assert sessions.proven_energy_kwh(28, 100, 29.0) == pytest.approx(71 / 100 * 29.0)
+    # A rise inside SoC's own resolution proves nothing.
+    assert sessions.proven_energy_kwh(50, 50.5, 29.0) == 0.0
+    for missing in ((None, 100, 29.0), (28, None, 29.0), (28, 100, None), (28, 100, 0)):
+        assert sessions.proven_energy_kwh(*missing) is None
