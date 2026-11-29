@@ -389,6 +389,7 @@ class CoordinatorHarness:
         step: str | None = None,
         extra: dict[str, Any] | None = None,
         rest: bool = False,
+        nulls: tuple[str, ...] = (),
         **values: Any,
     ) -> None:
         """Deliver one batch, as the stream (or a REST fetch) would.
@@ -396,6 +397,8 @@ class CoordinatorHarness:
         ``stamped`` is the minute BMW's timestamp says, when it differs from the
         arrival -- a REST catch-up hands back the car's last message, hours old.
         ``rest`` tags the batch the way ``__init__.py`` tags a REST fetch's.
+        ``nulls`` are short names sent the way REST answers a field it holds
+        nothing for: a null value with no timestamp.
         """
 
         if minute is not None and self.at(minute) > self.clock.now:
@@ -408,13 +411,18 @@ class CoordinatorHarness:
             data[path] = {"value": value, "unit": unit, "timestamp": stamp_text}
         for path, value in (extra or {}).items():
             data[path] = {"value": value, "timestamp": stamp_text}
+        for short in nulls:
+            path, unit = DESCRIPTORS[short]
+            data[path] = {"value": None, "unit": unit, "timestamp": None}
         message: dict[str, Any] = {"vin": self.vin, "data": data}
         if rest:
             message["source"] = "rest"
         self._run(self.coordinator.async_handle_message(message))
         self._queue_mirror(message)
         self._note_derived()
-        label = step or "send " + ",".join(f"{k}={v}" for k, v in values.items())
+        label = step or "send " + ",".join(
+            [f"{k}={v}" for k, v in values.items()] + [f"{k}=null" for k in nulls]
+        )
         self._observe(label)
 
     def fix(self, minute: float, lat: float, lon: float, **values: Any) -> None:

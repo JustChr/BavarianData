@@ -44,12 +44,13 @@ def _debug_logging(request):
     debug.forget_entry("test-container")
 
 
-def _manager(responses, *, container_id=None, token_error=None):
+def _manager(responses, *, container_id=None, token_error=None, descriptors=None):
     session = FakeSession(responses)
     manager = CardataContainerManager(
         rest=gateway(session, token=TOKEN, error=token_error),
         entry_id="entry1",
         initial_container_id=container_id,
+        descriptors=descriptors,
     )
     return manager, session
 
@@ -327,3 +328,61 @@ def test_the_request_is_authorised_and_versioned():
     headers = session.calls[-1]["headers"]
     assert headers["Authorization"] == f"Bearer {TOKEN}"
     assert headers["x-version"] == const.API_VERSION
+
+
+# --------------------------------------------------------------------------
+# The entry's wider set
+# --------------------------------------------------------------------------
+
+WIDE = (*container.FULL.descriptors, "vehicle.drivetrain.internalCombustionEngine.engine.ect")
+INVALID_KEY = {
+    "exveErrorId": "CU-402",
+    "exveErrorMsg": "Telematic key is invalid",
+}
+
+
+def _posted(session) -> list[list[str]]:
+    return [
+        call["json"]["technicalDescriptors"] for call in session.calls if call["method"] == "POST"
+    ]
+
+
+def test_the_wider_set_is_what_the_container_holds_and_signs():
+    manager, session = _manager(
+        [FakeResponse(200, []), FakeResponse(201, {"containerId": "n"})], descriptors=WIDE
+    )
+    _run(manager.async_ensure_hv_container())
+    assert _posted(session) == [list(WIDE)]
+    assert manager.descriptor_signature == CardataContainerManager.compute_signature(WIDE)
+
+
+def test_a_refused_key_falls_back_to_the_set_bmw_accepts():
+    """CU-402 on one key must not leave the account without its daily fetch."""
+
+    manager, session = _manager(
+        [
+            FakeResponse(200, []),
+            FakeResponse(400, INVALID_KEY),
+            FakeResponse(201, {"containerId": "narrow"}),
+        ],
+        descriptors=WIDE,
+    )
+    assert _run(manager.async_ensure_hv_container()) == "narrow"
+    assert _posted(session) == [list(WIDE), list(container.FULL.descriptors)]
+
+
+def test_the_fallback_is_not_retried_on_its_own_refusal():
+    manager, session = _manager([FakeResponse(200, []), FakeResponse(400, INVALID_KEY)])
+    with pytest.raises(CardataContainerError) as excinfo:
+        _run(manager.async_ensure_hv_container())
+    assert excinfo.value.error_id == "CU-402"
+    assert len(_posted(session)) == 1
+
+
+def test_another_refusal_is_not_taken_for_a_bad_key():
+    manager, session = _manager(
+        [FakeResponse(200, []), FakeResponse(400, {"exveErrorId": "CU-124"})], descriptors=WIDE
+    )
+    with pytest.raises(CardataContainerError):
+        _run(manager.async_ensure_hv_container())
+    assert len(_posted(session)) == 1

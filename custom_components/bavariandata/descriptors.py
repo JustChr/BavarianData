@@ -109,6 +109,11 @@ DEDICATED_ENDPOINT_DESCRIPTORS: frozenset[str] = frozenset(
     }
 )
 
+# Keys BMW's catalogue lists but its container endpoint refuses outright: one of
+# them in a container fails the whole creation with ``CU-402 "Telematic key is
+# invalid"`` (found 2026-11-29, catalogue unchanged that day).
+CONTAINER_REFUSED: frozenset[str] = frozenset({"vehicle.learningNavigation"})
+
 # BMW's BASIC_DATA category is likewise excluded from /telematicData; those fields
 # come from GET /basicData instead. Our catalogue calls that section "basic".
 _BASIC_DATA_SECTION = "basic"
@@ -133,18 +138,25 @@ def container_retrievable(descriptor: str) -> bool:
     if meta is None:
         return False
     return (
-        meta["section"] != _BASIC_DATA_SECTION and descriptor not in DEDICATED_ENDPOINT_DESCRIPTORS
+        meta["section"] != _BASIC_DATA_SECTION
+        and descriptor not in DEDICATED_ENDPOINT_DESCRIPTORS
+        and descriptor not in CONTAINER_REFUSED
     )
 
 
-def container_descriptors(seed: Iterable[str] = ()) -> list[str]:
+def container_descriptors(
+    seed: Iterable[str] = (), sections: Iterable[str] | None = None
+) -> list[str]:
     """The descriptor set worth holding in the REST container.
 
     Everything BMW cannot stream — those fields have no other route into Home
     Assistant — plus any ``seed`` descriptors the caller wants fetched eagerly
     (the battery keys, so a fresh install shows values before the first stream
-    message). Descriptors the container endpoint can't serve are dropped either
-    way, so the daily call never carries dead weight.
+    message). With ``sections``, also every field of those data groups the
+    stream could carry, diagnostic ones included: a car that never streams one
+    (an X3 30e's coolant temperature, D#388) may still have it at BMW, and a
+    group the user left out stays out. Descriptors the container endpoint can't
+    serve are dropped either way, so the daily call never carries dead weight.
 
     One call returns the whole set, which is what makes a daily refresh affordable
     against BMW's 50-requests-per-day quota.
@@ -155,6 +167,13 @@ def container_descriptors(seed: Iterable[str] = ()) -> list[str]:
         for descriptor, meta in DESCRIPTOR_META.items()
         if not meta.get("streamable", True)
     }
+    if sections is not None:
+        wanted = set(sections)
+        candidates |= {
+            descriptor
+            for descriptor, meta in DESCRIPTOR_META.items()
+            if meta.get("streamable", True) and meta["section"] in wanted
+        }
     return sorted(d for d in candidates if container_retrievable(d))
 
 
