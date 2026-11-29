@@ -337,3 +337,32 @@ def test_a_lease_cannot_end_before_it_starts() -> None:
     assert answers.mileage_to_store(mileage.KIND_LEASE, values, TODAY)[1] == {
         mileage.KEY_END: "mileage_end_before_start"
     }
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({}, None),
+        ({const.OPTION_PRICE_SOLAR_MODE: "import"}, None),
+        # A value under Import price would be ignored: refused, as on the tariff.
+        (
+            {const.OPTION_PRICE_SOLAR_MODE: "import", const.OPTION_PRICE_SOLAR: 0.07},
+            "solar_source_import",
+        ),
+        (
+            {const.OPTION_PRICE_SOLAR_MODE: "import", const.OPTION_PRICE_SOLAR_ENTITY: "sensor.f"},
+            "solar_source_import",
+        ),
+        ({const.OPTION_PRICE_SOLAR_MODE: "fixed"}, "solar_fixed_required"),
+        ({const.OPTION_PRICE_SOLAR_MODE: "fixed", const.OPTION_PRICE_SOLAR: 0}, None),
+        ({const.OPTION_PRICE_SOLAR_MODE: "entity"}, "solar_entity_required"),
+        (
+            {const.OPTION_PRICE_SOLAR_MODE: "entity", const.OPTION_PRICE_SOLAR_ENTITY: "sensor.f"},
+            None,
+        ),
+    ],
+)
+def test_the_value_of_own_solar_needs_its_source(values, expected) -> None:
+    """D#400."""
+
+    assert answers.solar_price_error(values) == expected

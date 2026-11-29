@@ -32,7 +32,10 @@ from ..const import (
     OPTION_PRICE_FIXED,
     OPTION_PRICE_MODE,
     OPTION_PRICE_SOLAR,
+    OPTION_PRICE_SOLAR_ENTITY,
+    OPTION_PRICE_SOLAR_MODE,
     OPTION_PV_POWER_ENTITY,
+    SOLAR_MODE_IMPORT,
 )
 
 # Below this share of unpriced energy the total is treated as trustworthy --
@@ -67,6 +70,10 @@ class PricingConfig:
     battery_power_entity: str | None = None
     battery_power_invert: bool = False
     solar_price: float | None = None
+    # What own solar is worth: the import price, ``solar_price``, or the state
+    # of ``solar_price_entity`` (D#400). See :func:`solar_mode`.
+    solar_mode: str = SOLAR_MODE_IMPORT
+    solar_price_entity: str | None = None
 
     @property
     def mix_enabled(self) -> bool:
@@ -114,7 +121,24 @@ class PricingConfig:
             battery_power_entity=options.get(OPTION_BATTERY_POWER_ENTITY) or None,
             battery_power_invert=bool(options.get(OPTION_BATTERY_POWER_INVERT)),
             solar_price=_float(OPTION_PRICE_SOLAR),
+            solar_mode=solar_mode(options),
+            solar_price_entity=options.get(OPTION_PRICE_SOLAR_ENTITY) or None,
         )
+
+
+def solar_mode(options: Mapping[str, Any]) -> str:
+    """Where own solar's value comes from: ``import``, ``fixed`` or ``entity``.
+
+    Before D#400 there was only the number, and a stored one meant "this
+    value"; without one, the import price. An install from then has no mode
+    key, so that is what it reads as.
+    """
+
+    mode = options.get(OPTION_PRICE_SOLAR_MODE)
+    if mode in (SOLAR_MODE_IMPORT, MODE_FIXED, MODE_ENTITY):
+        return str(mode)
+    value = options.get(OPTION_PRICE_SOLAR)
+    return MODE_FIXED if value is not None and value != "" else SOLAR_MODE_IMPORT
 
 
 def vehicle_pricing(options: Mapping[str, Any]) -> dict[str, PricingConfig]:

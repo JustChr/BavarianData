@@ -70,6 +70,13 @@ OPTION_BATTERY_POWER_INVERT = "battery_power_invert"
 # the money given up by not exporting -- and cost becomes what the charge really
 # cost you.
 OPTION_PRICE_SOLAR = "price_solar"
+# Where that value comes from (D#400): the import price (the default, as when
+# ``price_solar`` was left empty), the fixed ``price_solar``, or an entity --
+# a dynamic contract's feed-in price, which moves like the import price does.
+# Without the key, a stored ``price_solar`` means "fixed", as it always did.
+OPTION_PRICE_SOLAR_MODE = "price_solar_mode"
+OPTION_PRICE_SOLAR_ENTITY = "price_solar_entity"
+SOLAR_MODE_IMPORT = "import"
 # How long recorded sessions are kept. 0 means "keep forever" (the hard
 # per-VIN cap in history/store.py still applies).
 OPTION_HISTORY_RETAIN_MONTHS = "history_retain_months"

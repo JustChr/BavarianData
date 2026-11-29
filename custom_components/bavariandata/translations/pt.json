@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Solar e fontes de energia",
-        "description": "Regista de onde veio a energia de cada carregamento: o seu telhado, a bateria doméstica ou a rede.\n\nSão necessárias tanto a **Potência FV** como a **Potência da rede**. São amostradas enquanto o carro carrega e a energia é atribuída à medida que chega, pelo que um carregamento que começa com sol e termina depois de escurecer é repartido entre ambas em vez de ser atribuído à última. O carro é tratado como mais uma carga e recebe a mesma combinação que o resto da casa nesse momento — nenhuma convenção que o carrega com a importação da rede, nem nenhuma que lhe dá o sol primeiro.\n\nA potência da rede tem de ser **positiva ao importar**. A bateria doméstica é opcional; sem ela obtém uma repartição em duas. Os sensores em kW são convertidos automaticamente e um sem unidade é lido em watts.\n\n**Valor da energia solar própria** é quanto vale para si um kWh do seu próprio telhado — normalmente a tarifa de injeção na rede, o dinheiro de que abdica ao não o exportar. Deixe vazio e a energia solar é valorizada ao preço de compra, tal como antes; só a combinação é nova. A energia da bateria doméstica é sempre valorizada ao preço de compra: o seu conteúdo pode ter vindo do telhado ao meio-dia ou de um carregamento barato da rede às três da manhã, e esta integração não consegue distinguir.",
+        "description": "Regista de onde veio a energia de cada carregamento: o seu telhado, a bateria da casa ou a rede. São precisas **Potência FV** e **Potência da rede**. São amostradas durante o carregamento, e o carro recebe a mesma combinação que o resto da casa nesse momento.",
         "data": {
           "pv_power_entity": "Potência FV",
           "grid_power_entity": "Potência da rede (+ importação / − exportação)",
           "battery_power_entity": "Potência da bateria doméstica (opcional)",
           "battery_power_invert": "O meu sensor de bateria é positivo ao carregar",
-          "price_solar": "Valor da energia solar própria por kWh"
+          "price_solar_mode": "Valor da energia solar própria",
+          "price_solar": "Valor fixo por kWh",
+          "price_solar_entity": "Entidade do preço de injeção"
         },
         "data_description": {
-          "pv_power_entity": "Produção total do(s) seu(s) inversor(es).",
+          "pv_power_entity": "Produção total do(s) seu(s) inversor(es). Sensores em kW são convertidos; um sem unidade é lido em watts.",
           "grid_power_entity": "Potência com sinal no contador: positiva ao consumir da rede, negativa ao injetar.",
-          "battery_power_entity": "Deixe vazio se não tiver armazenamento doméstico. Espera-se positiva ao descarregar — assinale a caixa abaixo se a sua for ao contrário.",
+          "battery_power_entity": "Deixe vazio se não tiver armazenamento doméstico. Esperado positivo ao descarregar. A sua energia é sempre valorizada ao preço de compra: a integração não sabe se a encheu o telhado ou uma hora barata da rede.",
           "battery_power_invert": "Muitas integrações publicam a potência da bateria positiva ao carregar. Não há forma de saber pelo valor em si, por isso indique como é a sua.",
-          "price_solar": "Deixe vazio para valorizar a energia solar ao preço de compra. Defina a sua tarifa de injeção para ver quanto um carregamento lhe custou realmente."
+          "price_solar_mode": "Quanto vale um kWh do seu telhado, normalmente a sua tarifa de injeção. Preço de compra valoriza a solar como a rede.",
+          "price_solar": "Só usado com «Valor fixo».",
+          "price_solar_entity": "Só usado com «Entidade de preço»: um preço de injeção dinâmico, lido enquanto o carro carrega. O seu estado tem de ser um preço por kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Introduza um preço fixo por kWh ou escolha outra fonte de preço.",
       "price_entity_required": "Escolha a entidade que indica o seu preço por kWh ou escolha outra fonte de preço.",
       "price_source_none": "Introduziu um preço, mas a fonte do preço é «Nenhuma», por isso os carregamentos não terão custo. Escolha a fonte correspondente ou apague o preço.",
+      "solar_source_import": "Há um valor preenchido, mas Preço de compra ignora-o. Apague-o ou escolha a fonte a que pertence.",
+      "solar_fixed_required": "Introduza um valor fixo por kWh ou escolha outra fonte.",
+      "solar_entity_required": "Escolha a entidade que indica o seu preço de injeção por kWh, ou outra fonte.",
       "mqtt_missing": "A ponte publica através da integração MQTT do Home Assistant, e não tem nenhuma configurada. Adicione-a em Definições → Dispositivos e serviços (o suplemento Mosquitto broker é a escolha habitual) e depois volte.",
       "phone_required": "Escolha também o telemóvel: este sensor só indica quando o telemóvel está no veículo.",
       "configurator_unsupported": "O configurador da BMW não desenha {vehicle}: abrange apenas carros BMW e MINI. Mantenha a imagem oficial.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Nenhuma",
         "fixed": "Preço fixo",
+        "entity": "Entidade de preço"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Preço de compra",
+        "fixed": "Valor fixo",
         "entity": "Entidade de preço"
       }
     },

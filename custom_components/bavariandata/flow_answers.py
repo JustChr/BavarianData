@@ -18,6 +18,8 @@ from collections.abc import Iterable, Mapping
 from .abrp import SendResult
 from .const import OPTION_ABRP_API_KEY, OPTION_ABRP_TOKEN
 from .const import OPTION_PRICE_ENTITY, OPTION_PRICE_FIXED, OPTION_PRICE_MODE
+from .const import OPTION_PRICE_SOLAR, OPTION_PRICE_SOLAR_ENTITY, OPTION_PRICE_SOLAR_MODE
+from .const import SOLAR_MODE_IMPORT
 from .const import OPTION_TRIP_DETECTION, OPTION_TRIP_TRACK, TRIP_DETECTION_REPORTS
 from .history.pricing import MODE_ENTITY, MODE_FIXED, MODE_NONE
 from .mileage import (
@@ -207,6 +209,25 @@ def price_error(shared: Mapping[str, Any]) -> str | None:
         return "price_required"
     if mode == MODE_ENTITY and not shared.get(OPTION_PRICE_ENTITY):
         return "price_entity_required"
+    return None
+
+
+def solar_price_error(values: Mapping[str, Any]) -> str | None:
+    """The error a value of own solar missing its source gets, or ``None`` (D#400).
+
+    The same rules as :func:`price_error`: a value filled in under *Import
+    price* is refused, because the screen would show one that bills nothing.
+    """
+
+    mode = values.get(OPTION_PRICE_SOLAR_MODE, SOLAR_MODE_IMPORT)
+    fixed = values.get(OPTION_PRICE_SOLAR)
+    entity = values.get(OPTION_PRICE_SOLAR_ENTITY)
+    if mode == SOLAR_MODE_IMPORT and (fixed is not None or entity):
+        return "solar_source_import"
+    if mode == MODE_FIXED and fixed is None:
+        return "solar_fixed_required"
+    if mode == MODE_ENTITY and not entity:
+        return "solar_entity_required"
     return None
 
 

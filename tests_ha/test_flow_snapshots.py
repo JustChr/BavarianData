@@ -486,6 +486,19 @@ async def test_configure_energy_sources(hass: HomeAssistant, no_bmw, snapshot) -
     result = await _submit(
         hass, walk, result, {"pv_power_entity": "sensor.pv", "battery_power_invert": False}
     )
+    # A value under Import price is refused (D#400), on the source's field.
+    result = await _submit(
+        hass,
+        walk,
+        result,
+        {
+            "pv_power_entity": "sensor.pv",
+            "grid_power_entity": "sensor.grid",
+            "battery_power_invert": True,
+            "price_solar_mode": "import",
+            "price_solar": 0.08,
+        },
+    )
     await _submit(
         hass,
         walk,
@@ -494,8 +507,31 @@ async def test_configure_energy_sources(hass: HomeAssistant, no_bmw, snapshot) -
             "pv_power_entity": "sensor.pv",
             "grid_power_entity": "sensor.grid",
             "battery_power_invert": True,
+            "price_solar_mode": "fixed",
             "price_solar": 0.08,
         },
+    )
+    assert entry.options["price_solar_mode"] == "fixed"
+
+    walk.note("a dynamic feed-in price")
+    result = await _configure(hass, entry, walk, "action_energy_sources")
+    await _submit(
+        hass,
+        walk,
+        result,
+        {
+            "pv_power_entity": "sensor.pv",
+            "grid_power_entity": "sensor.grid",
+            "battery_power_invert": True,
+            "price_solar_mode": "entity",
+            "price_solar_entity": "sensor.feed_in",
+        },
+    )
+    pricing = entry.runtime_data.coordinator.pricing
+    assert (pricing.solar_mode, pricing.solar_price_entity, pricing.solar_price) == (
+        "entity",
+        "sensor.feed_in",
+        None,
     )
 
     assert walk.steps == snapshot

@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Sol och energikällor",
-        "description": "Registrera varifrån varje laddnings energi kom: ditt tak, ditt hembatteri eller elnätet.\n\nBåde **Solcellseffekt** och **Näteffekt** behövs. De samplas medan bilen laddar och energin fördelas allteftersom den kommer, så en laddning som börjar i solsken och slutar efter mörkrets inbrott delas mellan båda i stället för att hamna under den sista. Bilen behandlas som vilken last som helst och får samma mix som resten av huset just då — ingen konvention som laddar den med nätimporten, och ingen som ger den solen först.\n\nNäteffekten måste vara **positiv vid import**. Hembatteriet är valfritt; utan det får du en tvådelning. Sensorer i kW omvandlas automatiskt och en utan enhet tolkas som watt.\n\n**Värde av egen solel** är vad en kWh från ditt eget tak är värd för dig — oftast din ersättning för inmatning, pengarna du avstår genom att inte sälja den. Lämna tomt så prissätts solel till ditt inköpspris, precis som tidigare; bara mixen är ny. Energi från hembatteriet prissätts alltid till inköpspriset: innehållet kan ha kommit från taket mitt på dagen eller från en billig nätladdning klockan tre på natten, och den här integrationen kan inte avgöra vilket.",
+        "description": "Registrerar varifrån varje laddnings energi kom: ditt tak, ditt hembatteri eller nätet. Både **Solcellseffekt** och **Näteffekt** behövs. De samplas medan bilen laddar, och bilen får samma mix som resten av huset i det ögonblicket.",
         "data": {
           "pv_power_entity": "Solcellseffekt",
           "grid_power_entity": "Näteffekt (+ import / − export)",
           "battery_power_entity": "Hembatteriets effekt (valfritt)",
           "battery_power_invert": "Min batterisensor är positiv vid laddning",
-          "price_solar": "Värde av egen solel per kWh"
+          "price_solar_mode": "Värde av egen solel",
+          "price_solar": "Fast värde per kWh",
+          "price_solar_entity": "Entitet för inmatningspris"
         },
         "data_description": {
-          "pv_power_entity": "Total produktion från din/dina växelriktare.",
+          "pv_power_entity": "Total produktion från din eller dina växelriktare. Sensorer i kW räknas om; en utan enhet läses som watt.",
           "grid_power_entity": "Effekt med tecken vid mätaren: positiv när du köper från nätet, negativ när du matar ut.",
-          "battery_power_entity": "Lämna tomt om du inte har något hemlager. Förväntas vara positiv vid urladdning — kryssa i rutan nedan om din är tvärtom.",
+          "battery_power_entity": "Lämna tomt om du inte har hemlagring. Förväntas positiv vid urladdning. Dess energi prissätts alltid till inköpspriset: integrationen kan inte se om taket eller en billig nättimme fyllde det.",
           "battery_power_invert": "Många integrationer publicerar batterieffekt som positiv vid laddning. Det går inte att avgöra från själva värdet, så ange hur din fungerar.",
-          "price_solar": "Lämna tomt för att prissätta solel till inköpspriset. Ange din inmatningsersättning för att se vad en laddning verkligen kostade dig."
+          "price_solar_mode": "Vad en kWh från ditt eget tak är värd, oftast din ersättning för inmatad el. Inköpspris prissätter solel som nätel.",
+          "price_solar": "Används bara med ”Fast värde”.",
+          "price_solar_entity": "Används bara med ”Prisentitet”: ett dynamiskt inmatningspris, läst medan bilen laddar. Dess tillstånd måste vara ett pris per kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Ange ett fast pris per kWh, eller välj en annan priskälla.",
       "price_entity_required": "Välj den entitet som rapporterar ditt pris per kWh, eller välj en annan priskälla.",
       "price_source_none": "Du har angett ett pris, men priskällan är ”Ingen”, så laddningar får ingen kostnad. Välj den priskälla som passar eller rensa priset.",
+      "solar_source_import": "Ett värde är ifyllt, men Inköpspris använder det inte. Töm det eller välj källan det hör till.",
+      "solar_fixed_required": "Ange ett fast värde per kWh eller välj en annan källa.",
+      "solar_entity_required": "Välj entiteten som rapporterar ditt inmatningspris per kWh, eller en annan källa.",
       "mqtt_missing": "Bryggan publicerar via Home Assistants MQTT-integration, och du har ingen konfigurerad. Lägg till den under Inställningar → Enheter och tjänster (tillägget Mosquitto broker är det vanliga valet) och kom sedan tillbaka.",
       "phone_required": "Välj även telefonen: sensorn säger bara när telefonen är i bilen.",
       "configurator_unsupported": "BMW:s konfigurator ritar inte {vehicle}: den täcker bara BMW- och MINI-bilar. Behåll den officiella bilden.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Ingen",
         "fixed": "Fast pris",
+        "entity": "Prisentitet"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Inköpspris",
+        "fixed": "Fast värde",
         "entity": "Prisentitet"
       }
     },

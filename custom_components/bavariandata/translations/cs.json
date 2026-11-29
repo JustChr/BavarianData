@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Solár a zdroje energie",
-        "description": "Zaznamenává, odkud pocházela energie každého nabíjení: z vaší střechy, z domácí baterie, nebo ze sítě.\n\nPotřebné jsou jak **Výkon FV**, tak **Výkon sítě**. Vzorkují se během nabíjení a energie se přiřazuje průběžně, takže nabíjení začaté za slunce a dokončené po setmění se rozdělí mezi obě, místo aby připadlo tomu poslednímu. Auto se bere jako další spotřebič a dostává stejný mix jako zbytek domu v danou chvíli — žádná konvence, která ho nabíjí ze sítě, ani taková, která mu dává slunce přednostně.\n\nVýkon sítě musí být **kladný při odběru**. Domácí baterie je volitelná; bez ní dostanete rozdělení na dvě části. Senzory v kW se převádějí automaticky a senzor bez jednotky se čte ve wattech.\n\n**Hodnota vlastní solární energie** je, kolik pro vás má cenu kWh z vlastní střechy — obvykle výkupní cena, peníze, o které přicházíte tím, že ji nedodáte do sítě. Nechte prázdné a solár se ocení nákupní cenou, přesně jako dřív; nový je jen mix. Energie z domácí baterie se vždy oceňuje nákupní cenou: její obsah mohl pocházet ze střechy v poledne nebo z levného nabíjení ze sítě ve tři ráno, a tato integrace to nedokáže rozlišit.",
+        "description": "Zaznamenává, odkud pocházela energie každého nabíjení: ze střechy, z domácí baterie nebo ze sítě. Potřebné jsou obě: **Výkon FV** i **Výkon sítě**. Měří se během nabíjení a auto dostane stejný mix jako zbytek domu v tu chvíli.",
         "data": {
           "pv_power_entity": "Výkon FV",
           "grid_power_entity": "Výkon sítě (+ odběr / − dodávka)",
           "battery_power_entity": "Výkon domácí baterie (volitelné)",
           "battery_power_invert": "Můj senzor baterie je při nabíjení kladný",
-          "price_solar": "Hodnota vlastní solární energie za kWh"
+          "price_solar_mode": "Hodnota vlastní solární energie",
+          "price_solar": "Pevná hodnota za kWh",
+          "price_solar_entity": "Entita výkupní ceny"
         },
         "data_description": {
-          "pv_power_entity": "Celková výroba vašeho střídače (střídačů).",
+          "pv_power_entity": "Celková výroba vašeho střídače či střídačů. Senzory v kW se převádějí; senzor bez jednotky se čte jako watty.",
           "grid_power_entity": "Výkon se znaménkem na elektroměru: kladný při odběru ze sítě, záporný při dodávce.",
-          "battery_power_entity": "Nechte prázdné, pokud nemáte domácí úložiště. Očekává se kladný při vybíjení — zaškrtněte pole níže, pokud je to u vás naopak.",
+          "battery_power_entity": "Nechte prázdné, pokud nemáte domácí úložiště. Očekává se kladná hodnota při vybíjení. Jeho energie se vždy počítá za nákupní cenu: integrace nepozná, zda ho naplnila střecha, nebo levná hodina ze sítě.",
           "battery_power_invert": "Mnoho integrací publikuje výkon baterie kladný při nabíjení. Ze samotné hodnoty to nelze poznat, proto uveďte, jak je to u vás.",
-          "price_solar": "Nechte prázdné pro ocenění soláru nákupní cenou. Nastavte výkupní cenu, abyste viděli, kolik vás nabíjení skutečně stálo."
+          "price_solar_mode": "Kolik má kWh z vlastní střechy hodnotu, obvykle váš výkupní tarif. Nákupní cena počítá solární energii jako síťovou.",
+          "price_solar": "Použije se jen u „Pevná hodnota“.",
+          "price_solar_entity": "Použije se jen u „Entita ceny“: dynamická výkupní cena, čtená během nabíjení. Její stav musí být cena za kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Zadejte pevnou cenu za kWh, nebo zvolte jiný zdroj ceny.",
       "price_entity_required": "Vyberte entitu, která hlásí vaši cenu za kWh, nebo zvolte jiný zdroj ceny.",
       "price_source_none": "Zadali jste cenu, ale zdroj ceny je „Žádný“, takže nabíjení nebude mít žádné náklady. Zvolte odpovídající zdroj ceny, nebo cenu smažte.",
+      "solar_source_import": "Je vyplněna hodnota, ale Nákupní cena ji nepoužívá. Vymažte ji, nebo zvolte zdroj, ke kterému patří.",
+      "solar_fixed_required": "Zadejte pevnou hodnotu za kWh, nebo zvolte jiný zdroj.",
+      "solar_entity_required": "Vyberte entitu, která hlásí vaši výkupní cenu za kWh, nebo jiný zdroj.",
       "mqtt_missing": "Most publikuje přes integraci MQTT v Home Assistant a tu nemáte nastavenou. Přidejte ji v Nastavení → Zařízení a služby (obvyklou volbou je doplněk Mosquitto broker) a pak se vraťte.",
       "phone_required": "Vyberte i telefon: tento senzor říká jen, kdy je telefon v autě.",
       "configurator_unsupported": "Konfigurátor BMW nekreslí {vehicle}: umí jen auta BMW a MINI. Ponechte oficiální obrázek.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Žádný",
         "fixed": "Pevná cena",
+        "entity": "Entita ceny"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Nákupní cena",
+        "fixed": "Pevná hodnota",
         "entity": "Entita ceny"
       }
     },

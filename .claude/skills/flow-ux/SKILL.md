@@ -146,7 +146,7 @@ only after Chris has picked one.**
 
 Re-measured 2026-11-02 with the command in step 4.3 (Trips, evcc and charging
 costs have since been brought under budget):
-- Descriptions over the 400-character budget: energy sources 1,215,
+- Descriptions over the 400-character budget (energy sources fixed 2026-11-29, D#400):
   `authorize_failed` 1,022, data refresh 753, `manual` 722, evcc snippet 688,
   `guided_paste` 645, `activate_stream_paste` 568, `user` 566. Shrink a screen
   to the budget whenever a change touches it. An error screen that walks

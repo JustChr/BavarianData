@@ -1496,6 +1496,25 @@
           }),
         }),
         dict({
+          'default': 'import',
+          'name': 'price_solar_mode',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'import',
+                'fixed',
+                'entity',
+              ]),
+              'sort': False,
+              'translation_key': 'price_solar_mode',
+            }),
+          }),
+        }),
+        dict({
           'description': dict({
             'suggested_value': None,
           }),
@@ -1507,6 +1526,23 @@
               'min': 0.0,
               'mode': 'box',
               'step': 'any',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_solar_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
             }),
           }),
         }),
@@ -1589,6 +1625,25 @@
           }),
         }),
         dict({
+          'default': 'import',
+          'name': 'price_solar_mode',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'import',
+                'fixed',
+                'entity',
+              ]),
+              'sort': False,
+              'translation_key': 'price_solar_mode',
+            }),
+          }),
+        }),
+        dict({
           'description': dict({
             'suggested_value': None,
           }),
@@ -1603,6 +1658,23 @@
             }),
           }),
         }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_solar_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
       ]),
       'description_placeholders': None,
       'errors': dict({
@@ -1613,10 +1685,292 @@
       'type': 'form',
     }),
     dict({
+      'data_schema': list([
+        dict({
+          'description': dict({
+            'suggested_value': 'sensor.pv',
+          }),
+          'name': 'pv_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': 'sensor.grid',
+          }),
+          'name': 'grid_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'battery_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'default': False,
+          'description': dict({
+            'suggested_value': True,
+          }),
+          'name': 'battery_power_invert',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'default': 'import',
+          'description': dict({
+            'suggested_value': 'import',
+          }),
+          'name': 'price_solar_mode',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'import',
+                'fixed',
+                'entity',
+              ]),
+              'sort': False,
+              'translation_key': 'price_solar_mode',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': 0.08,
+          }),
+          'name': 'price_solar',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'number': dict({
+              'min': 0.0,
+              'mode': 'box',
+              'step': 'any',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_solar_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': None,
+      'errors': dict({
+        'price_solar_mode': 'solar_source_import',
+      }),
+      'last_step': None,
+      'step_id': 'action_energy_sources',
+      'type': 'form',
+    }),
+    dict({
       'data': dict({
         'battery_power_invert': True,
         'grid_power_entity': 'sensor.grid',
         'price_solar': 0.08,
+        'price_solar_entity': None,
+        'price_solar_mode': 'fixed',
+        'pv_power_entity': 'sensor.pv',
+      }),
+      'description_placeholders': None,
+      'title': '',
+      'type': 'create_entry',
+    }),
+    'a dynamic feed-in price',
+    dict({
+      'data_schema': list([
+        dict({
+          'description': dict({
+            'suggested_value': 'sensor.pv',
+          }),
+          'name': 'pv_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': 'sensor.grid',
+          }),
+          'name': 'grid_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'battery_power_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'device_class': list([
+                'power',
+              ]),
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
+          'default': True,
+          'name': 'battery_power_invert',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'default': 'fixed',
+          'name': 'price_solar_mode',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'import',
+                'fixed',
+                'entity',
+              ]),
+              'sort': False,
+              'translation_key': 'price_solar_mode',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': 0.08,
+          }),
+          'name': 'price_solar',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'number': dict({
+              'min': 0.0,
+              'mode': 'box',
+              'step': 'any',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'price_solar_entity',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'sensor',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': None,
+      'errors': None,
+      'last_step': None,
+      'step_id': 'action_energy_sources',
+      'type': 'form',
+    }),
+    dict({
+      'data': dict({
+        'battery_power_invert': True,
+        'grid_power_entity': 'sensor.grid',
+        'price_solar': None,
+        'price_solar_entity': 'sensor.feed_in',
+        'price_solar_mode': 'entity',
         'pv_power_entity': 'sensor.pv',
       }),
       'description_placeholders': None,

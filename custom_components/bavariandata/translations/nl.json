@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Zonne-energie en energiebronnen",
-        "description": "Registreer waar de energie van elke laadbeurt vandaan kwam: je dak, je thuisaccu of het net.\n\nZowel **PV-vermogen** als **Netvermogen** zijn nodig. Ze worden bemonsterd terwijl de auto laadt en de energie wordt toegerekend terwijl die binnenkomt, zodat een laadbeurt die in de zon begint en na zonsondergang eindigt over beide wordt verdeeld in plaats van onder de laatste te vallen. De auto wordt behandeld als gewoon een verbruiker en krijgt dezelfde mix als de rest van het huis op dat moment — geen conventie die de auto met de netafname laadt, en geen die hem als eerste de zon geeft.\n\nNetvermogen moet **positief zijn bij afname**. De thuisaccu is optioneel; zonder krijg je een tweedeling. Sensoren in kW worden automatisch omgerekend en een sensor zonder eenheid wordt als watt gelezen.\n\n**Waarde van eigen zonnestroom** is wat een kWh van je eigen dak jou waard is — meestal je terugleververgoeding, het geld dat je misloopt door niet terug te leveren. Laat leeg en zonnestroom wordt tegen je afnameprijs gewaardeerd, precies zoals voorheen; alleen de mix is nieuw. Energie uit de thuisaccu wordt altijd tegen de afnameprijs gewaardeerd: de inhoud kan om 12 uur van het dak komen of om drie uur 's nachts goedkoop van het net, en deze integratie kan dat niet zien.",
+        "description": "Legt vast waar de energie van elke laadbeurt vandaan kwam: je dak, je thuisbatterij of het net. **PV-vermogen** en **Netvermogen** zijn allebei nodig. Ze worden tijdens het laden bemonsterd, en de auto krijgt dezelfde mix als de rest van het huis op dat moment.",
         "data": {
           "pv_power_entity": "PV-vermogen",
           "grid_power_entity": "Netvermogen (+ afname / − teruglevering)",
           "battery_power_entity": "Vermogen thuisaccu (optioneel)",
           "battery_power_invert": "Mijn accusensor is positief tijdens laden",
-          "price_solar": "Waarde van eigen zonnestroom per kWh"
+          "price_solar_mode": "Waarde van eigen zonnestroom",
+          "price_solar": "Vaste waarde per kWh",
+          "price_solar_entity": "Terugleverprijs-entiteit"
         },
         "data_description": {
-          "pv_power_entity": "Totale opwekking van je omvormer(s).",
+          "pv_power_entity": "Totale opwekking van je omvormer(s). Sensoren in kW worden omgerekend; een zonder eenheid wordt als watt gelezen.",
           "grid_power_entity": "Vermogen met teken bij de meter: positief bij afname van het net, negatief bij teruglevering.",
-          "battery_power_entity": "Laat leeg als je geen thuisopslag hebt. Verwacht positief bij ontladen — vink het vakje hieronder aan als de jouwe andersom werkt.",
+          "battery_power_entity": "Laat leeg als je geen thuisopslag hebt. Verwacht positief bij ontladen. De energie ervan wordt altijd tegen de inkoopprijs gerekend: de integratie kan niet zien of het dak of een goedkoop netuur hem vulde.",
           "battery_power_invert": "Veel integraties publiceren accuvermogen positief tijdens laden. Aan de waarde zelf is dat niet te zien, dus geef aan hoe het bij jou zit.",
-          "price_solar": "Laat leeg om zonnestroom tegen de afnameprijs te waarderen. Vul je terugleververgoeding in om te zien wat een laadbeurt je echt kostte."
+          "price_solar_mode": "Wat een kWh van je eigen dak waard is, meestal je terugleververgoeding. Inkoopprijs rekent zonnestroom als netstroom.",
+          "price_solar": "Alleen gebruikt bij 'Vaste waarde'.",
+          "price_solar_entity": "Alleen gebruikt bij 'Prijsentiteit': een dynamische terugleverprijs, gelezen terwijl de auto laadt. De status moet een prijs per kWh zijn."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Voer een vaste prijs per kWh in, of kies een andere prijsbron.",
       "price_entity_required": "Kies de entiteit die je prijs per kWh meldt, of kies een andere prijsbron.",
       "price_source_none": "Je hebt een prijs ingevuld, maar de prijsbron staat op 'Geen', dus laadsessies krijgen geen kosten. Kies de bijbehorende prijsbron of wis de prijs.",
+      "solar_source_import": "Er is een waarde ingevuld, maar Inkoopprijs gebruikt die niet. Maak hem leeg of kies de bron waar hij bij hoort.",
+      "solar_fixed_required": "Vul een vaste waarde per kWh in of kies een andere bron.",
+      "solar_entity_required": "Kies de entiteit die je terugleverprijs per kWh meldt, of een andere bron.",
       "mqtt_missing": "De brug publiceert via de MQTT-integratie van Home Assistant, en die heb je niet ingesteld. Voeg haar toe via Instellingen → Apparaten en diensten (de add-on Mosquitto broker is de gebruikelijke keuze) en kom dan terug.",
       "phone_required": "Kies ook de telefoon: deze sensor zegt alleen wanneer de telefoon in de auto is.",
       "configurator_unsupported": "De BMW-configurator tekent {vehicle} niet: hij kent alleen BMW- en MINI-auto's. Houd de officiële afbeelding.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Geen",
         "fixed": "Vaste prijs",
+        "entity": "Prijsentiteit"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Inkoopprijs",
+        "fixed": "Vaste waarde",
         "entity": "Prijsentiteit"
       }
     },
