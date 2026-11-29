@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.4] - 2026-11-29
+
 ### Fixed
 - **A plug-in hybrid's low fuel consumption is shown.** The Fuel view left out
   any stretch between two refuels that came out below 2 l/100 km. On a petrol or
