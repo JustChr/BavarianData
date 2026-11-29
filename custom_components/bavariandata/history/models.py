@@ -108,6 +108,10 @@ class ChargingSession:
     # was active while it reported charging and the battery didn't gain (#369).
     # Still a session with its energy and cost, labelled as what it was.
     preconditioning_only: bool = False
+    # The energy was raised to what the SoC rise proves, because the car's own
+    # power reading had gone stale (D#395). Worked out from the capacity, so it
+    # is never a capacity sample (``health._capacity_sample``).
+    energy_floored: bool = False
     # Seconds inside ``start``..``end`` the car spent paused with the cable in,
     # waiting -- for a start time set in the car, say (#369). Not charging time:
     # ``duration_s`` leaves them out, so the average power is the charger's.
@@ -196,6 +200,7 @@ class ChargingSession:
             "charge_method": self.charge_method,
             "preconditioned": self.preconditioned,
             "preconditioning_only": self.preconditioning_only,
+            "energy_floored": self.energy_floored,
         }
 
     @classmethod
@@ -238,6 +243,7 @@ class ChargingSession:
             if isinstance(data.get("preconditioned"), bool)
             else None,
             preconditioning_only=data.get("preconditioning_only") is True,
+            energy_floored=data.get("energy_floored") is True,
             paused_s=_seconds(data.get("paused_s")),
         )
 

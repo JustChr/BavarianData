@@ -462,6 +462,8 @@ class SessionBuilder:
         # True once this session has survived a restart (see
         # ``ChargingSession.interrupted``): set by :meth:`from_dict`, never here.
         self.interrupted = False
+        # Set at the close when the energy was raised to the SoC floor (D#395).
+        self.energy_floored = False
         self._curve: list[list[float]] = []
         self._interval = MIN_SAMPLE_INTERVAL_S
         self._last_offset: int | None = None
@@ -735,6 +737,7 @@ class SessionBuilder:
             grid_source=None if grid_kwh is None else "meter",
             paused_s=self.paused_s,
             preconditioning_only=self.preconditioning_seen and not _gained(soc_start, self.soc_end),
+            energy_floored=self.energy_floored,
         )
 
 

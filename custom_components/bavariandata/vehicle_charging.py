@@ -356,6 +356,8 @@ class VehicleCharging:
         extra_kwh = proven_kwh - session_wh / 1000.0
         session = self._host._peek(vin).session
         builder = session.builder
+        if builder is not None:
+            builder.energy_floored = True
         if (
             session.cost is not None
             and builder is not None

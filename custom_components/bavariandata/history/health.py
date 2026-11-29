@@ -153,10 +153,12 @@ def _capacity_sample(session: ChargingSession) -> float | None:
     sharper reason: its SoC span is complete while its energy has a hole in it,
     and the hole is filled from an estimate that already assumes a capacity
     (``coordinator._apply_gap_credit``). Dividing that by the SoC span would
-    measure the assumption, not the pack.
+    measure the assumption, not the pack. A session raised to its SoC floor
+    (``energy_floored``, D#395) is left out for the same reason: its energy was
+    worked out from the capacity.
     """
 
-    if session.late_start or session.interrupted:
+    if session.late_start or session.interrupted or session.energy_floored:
         return None
     delta = session.soc_delta
     if delta is None or delta < MIN_SOC_DELTA:
@@ -202,6 +204,16 @@ def usable_capacity(
     count = len(kept)
     stored = sum(_stored_kwh(session) or 0.0 for session in kept)
     gained = sum(session.soc_delta or 0.0 for session in kept)
+    if not kept or gained <= 0:
+        # Too few charges that disagree too much: with two, the median sits
+        # between them and both can fall outside the band (D#388). Still
+        # learning, with every qualifying charge counted towards it.
+        return BatteryHealth(
+            usable_kwh=None,
+            samples=len(qualifying),
+            confident=False,
+            nominal_kwh=nominal_kwh,
+        )
     estimate = round(stored / (gained / 100.0), 1)
 
     reference = sanity_kwh or nominal_kwh

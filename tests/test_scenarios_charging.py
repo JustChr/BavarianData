@@ -1176,6 +1176,8 @@ def test_a_stale_phase_count_files_what_the_battery_gained():
         assert (session.soc_start, session.soc_end) == (28, 100)
         # (100 - 28 - 1) % of 29 kWh: one whole percent below the rise.
         assert session.energy_kwh == pytest.approx(20.59, abs=0.05)
+        # Worked out from the capacity, so battery health leaves it out.
+        assert session.energy_floored
         assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
 
 
@@ -1195,6 +1197,7 @@ def test_an_old_start_level_proves_nothing():
 
         (session,) = h.sessions()
         assert session.energy_kwh == pytest.approx(3.68 * 156 / 60, abs=0.05)
+        assert not session.energy_floored
 
 
 def test_the_meter_is_believed_once_the_battery_proves_the_charge():
