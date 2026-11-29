@@ -213,7 +213,8 @@ living only in prose.
   before a commit that changes an English wiki page without its German
   counterpart, or that ships code while `## [Unreleased]` is empty.
 - **Skills** (`.claude/skills/`): `regen` (the generators, in order),
-  `ship` (release), `land` (check → PR → green CI → rebase-merge; not a
+  `release` (cut a beta or stable; named so because Claude Code has a built-in
+  `/ship`, which would shadow it), `land` (check → PR → green CI → rebase-merge; not a
   release), `translate` (carry English text into all ten languages, with the
   glossary and what stays English), `flow-ux` (mock up and check any setup or
   Configure screen against plain-language rules before building it; its

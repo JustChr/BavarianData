@@ -1,5 +1,5 @@
 ---
-name: ship
+name: release
 description: Cut a BavarianData release — write the changelog, check for stray files, run scripts/release.sh, publish the wiki. Use when asked to release, cut a beta, publish a version, or ship to HACS. Only run when the user explicitly asks for a release.
 ---
 

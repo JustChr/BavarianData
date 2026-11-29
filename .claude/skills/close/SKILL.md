@@ -90,7 +90,7 @@ For each page step 1 lists as different from the published wiki:
   `bash scripts/publish-wiki.sh`. Any screenshot a page links must already be
   on `main`.
 - *with the release*: leave it. Feature docs for unreleased code go out with
-  `ship`, so users of the released version never read about features they
+  `release`, so users of the released version never read about features they
   don't have. Note it in "Next up" if a release is pending.
 
 ## 6. Memory
