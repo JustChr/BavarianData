@@ -71,12 +71,14 @@ from .history.pricing import (
     resolve_cost,
 )
 from .history.sessions import (
+    SOC_START_FRESH,
     SessionBuilder,
     energy_ceiling_kwh,
     house_supplies_this_session,
     meter_counts_this_session,
     meter_energy_bound_kwh,
     open_session_is_resumable,
+    proven_energy_kwh,
     soc_is_from_session,
 )
 from .history.stations import CHARGE_METHOD_DESCRIPTORS, streamed_charge_method
@@ -297,6 +299,10 @@ class VehicleCharging:
             return
         before = charge.energy_session_wh or 0.0
         after = self._bounded_session_wh(vin, raw)
+        # Never below what the pack's rise proves (D#395, D#371): a car asleep
+        # through its charge leaves one stale power reading to integrate.
+        floored = self._floor_session_wh(vin, max(before, after))
+        after = max(after, floored)
         gained = after - before
         if self._session_meter_bound_kwh(vin) is not None:
             # Held to the meter, what is still held is the car's power reading
@@ -324,6 +330,49 @@ class VehicleCharging:
                 self._session_soc_percent(vin),
             )
         async_dispatcher_send(self._host.hass, self._host.signal_energy, vin)
+
+    def _floor_session_wh(self, vin: str, session_wh: float) -> float:
+        """``session_wh``, raised to what the session's SoC rise proves.
+
+        Only from a starting SoC read when the charge began
+        (:data:`SOC_START_FRESH`) and an end read during it. The part added was
+        never sampled, so like the gap credit it gets no mix; at home it is
+        counted unpriced, so a tariff's cost says it is partial rather than
+        quietly short -- unless the wallbox meter billed this charge.
+        """
+
+        charge = self._host._peek(vin).charge
+        read_at, began = charge.energy_session_soc_at, charge.energy_session_soc_since
+        began = began or charge.energy_session_start
+        if read_at is None or began is None or began - read_at > SOC_START_FRESH:
+            return session_wh
+        proven_kwh = proven_energy_kwh(
+            charge.energy_session_soc,
+            self._session_soc_percent(vin),
+            self._host.battery_capacity_kwh(vin),
+        )
+        if proven_kwh is None or proven_kwh * 1000.0 <= session_wh:
+            return session_wh
+        extra_kwh = proven_kwh - session_wh / 1000.0
+        session = self._host._peek(vin).session
+        builder = session.builder
+        if (
+            session.cost is not None
+            and builder is not None
+            and not builder.metered_so_far_kwh()
+            and house_supplies_this_session(builder.location, self._host.places.home_zone_name())
+        ):
+            session.cost.add(extra_kwh, None)
+        if debug_enabled():
+            _LOGGER.debug(
+                "[charge] %s FLOOR +%s kWh (soc %s -> %s proves %s kWh)",
+                vin,
+                round(extra_kwh, 3),
+                charge.energy_session_soc,
+                self._session_soc_percent(vin),
+                round(proven_kwh, 3),
+            )
+        return proven_kwh * 1000.0
 
     def _release_held_energy(self, vin: str, kwh: float) -> None:
         held = self._host._peek(vin).session.held
@@ -633,6 +682,7 @@ class VehicleCharging:
             # the session record so the energy ceiling still applies when history
             # is switched off (the record is optional; the counters are not).
             charge.energy_session_soc = tracking.last_soc_percent
+            charge.energy_session_soc_at = tracking.last_update
             self._open_session_record(vin, tracking, started_at)
             self._host._fire(EVENT_CHARGING_STARTED, payload)
             return
@@ -982,6 +1032,7 @@ class VehicleCharging:
             charge.energy_session_start = builder.start
             charge.energy_session_soc_since = None
             charge.energy_session_soc = _snapshot_float(snapshot.get("soc_baseline"))
+            charge.energy_session_soc_at = None
             # Resume the billing cursor where the snapshot left it, so the
             # kilowatt-hours the wallbox counted while we were away are not
             # billed at whatever the tariff happens to be now. They still reach
