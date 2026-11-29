@@ -54,6 +54,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   ([#395](https://github.com/JustChr/BavarianData/discussions/395)).
 
 ### Fixed
+- **Battery health no longer fails to load with two charges that disagree.**
+  With only two qualifying charges far apart (one of them implausibly small),
+  neither was kept and the sensor stopped with an error at startup. It now stays
+  at *Learning* until more charges settle it. Thanks to @Orion-Omega
+  ([#388](https://github.com/JustChr/BavarianData/discussions/388)).
 - **A charge the car slept through is no longer filed far too small.** Some
   cars, MINIs especially, send one power reading when they start charging and
   nothing more until the end; on a MINI Cooper SE that reading also used a
@@ -61,7 +66,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   battery took about 20. A charge is now never filed below what its rise in
   charge level proves. The same check lets the wallbox meter's count through
   where it used to be refused against the stale figure. The part added this
-  way gets no energy mix, and with a tariff the cost is marked partial. Thanks
+  way gets no energy mix, with a tariff the cost is marked partial, and battery
+  health doesn't learn from such a charge. Thanks
   to @tailscale1 ([#395](https://github.com/JustChr/BavarianData/discussions/395))
   and @FrankBesseling ([#371](https://github.com/JustChr/BavarianData/discussions/371)).
 

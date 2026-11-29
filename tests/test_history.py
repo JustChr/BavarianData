@@ -1108,3 +1108,22 @@ def test_a_soc_rise_proves_a_floor_one_percent_below_it():
     assert sessions.proven_energy_kwh(50, 50.5, 29.0) == 0.0
     for missing in ((None, 100, 29.0), (28, None, 29.0), (28, 100, None), (28, 100, 0)):
         assert sessions.proven_energy_kwh(*missing) is None
+
+
+def test_two_charges_that_disagree_leave_it_learning_not_crashing():
+    """D#388: 8 -> 100 % for 8.87 kWh and 14 -> 54 % in ten minutes for 0.32 kWh.
+
+    Their median sits between them and both fall outside the band, so nothing
+    was kept and the sum of the kept charges' gains was zero: a ZeroDivisionError
+    every time the battery-health sensor loaded.
+    """
+
+    result = health.usable_capacity([_charge(8.0, 100.0, 8.87), _charge(14.0, 54.0, 0.32)])
+    assert (result.usable_kwh, result.confident, result.samples) == (None, False, 2)
+
+
+def test_a_charge_raised_to_its_soc_floor_is_no_capacity_sample():
+    """Its energy was worked out *from* the capacity (D#395): it would measure that."""
+
+    floored = _charge(28.0, 100.0, 20.59, energy_floored=True)
+    assert health.usable_capacity([floored] * 10).samples == 0
