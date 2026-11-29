@@ -58,6 +58,36 @@ def test_the_daily_fetch_brings_the_tank_in_litres_and_percent():
     assert "vehicle.drivetrain.fuelSystem.level" in container.FULL.descriptors
 
 
+ECT = "vehicle.drivetrain.internalCombustionEngine.engine.ect"
+LATITUDE = "vehicle.cabin.infotainment.navigation.currentLocation.latitude"
+
+
+def _section(descriptor: str) -> str:
+    return descriptors.DESCRIPTOR_META[descriptor]["section"]
+
+
+def test_the_chosen_data_groups_widen_the_container():
+    # D#388: an X3 30e never streams its coolant temperature; BMW may hold it.
+    wide = descriptors.container_descriptors(const.HV_BATTERY_DESCRIPTORS, sections=[_section(ECT)])
+    assert ECT in wide
+    assert set(container.FULL.descriptors) <= set(wide)
+
+
+def test_a_data_group_left_out_stays_out_of_the_container():
+    sections = [s for s in descriptors.section_labels() if s != _section(LATITUDE)]
+    wide = descriptors.container_descriptors(const.HV_BATTERY_DESCRIPTORS, sections=sections)
+    assert LATITUDE not in wide
+
+
+def test_the_container_never_asks_for_a_field_bmw_refuses():
+    # One such key fails the whole creation with CU-402 (probe, 2026-11-29).
+    every = descriptors.container_descriptors(
+        const.HV_BATTERY_DESCRIPTORS, sections=list(descriptors.section_labels())
+    )
+    assert "vehicle.learningNavigation" not in every
+    assert every and all(descriptors.container_retrievable(d) for d in every)
+
+
 def test_replacing_the_full_container_clears_every_retired_one():
     session = FakeSession(
         [

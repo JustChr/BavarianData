@@ -18,8 +18,10 @@ from homeassistant.util import dt as dt_util
 from .const import (
     DOMAIN,
     DIAGNOSTIC_LOG_INTERVAL,
+    HV_BATTERY_DESCRIPTORS,
 )
 from .debug import debug_enabled, mask_vin
+from .descriptors import container_descriptors
 from .history.efficiency import TREND_MONTHS, efficiency_profile
 from .history.weather_consumption import consumption_by_temperature
 from .history.fuel import litres_current
@@ -94,6 +96,37 @@ def _state_time(state: DescriptorState | None) -> datetime | None:
     """The car's own timestamp for a reading, or ``None``."""
 
     return state.at if state else None
+
+
+# The container's fields from before it held the streamable ones. Their REST
+# answer may repeat the stored reading: the catch-up's replay of the charging
+# status is how a restart picks a charge back up.
+_REPLAYED = frozenset(container_descriptors(HV_BATTERY_DESCRIPTORS))
+
+
+def _rest_behind(
+    stored: DescriptorState | None, value: Any, at: datetime | None, *, replay: bool
+) -> bool:
+    """Whether a REST answer would undo, or merely repeat, what the car said.
+
+    REST hands back BMW's stored copy: a null with no timestamp for a field it
+    holds nothing for, and now and then a reading older than the stream's. A
+    restart's catch-up or the daily refresh can land mid-charge, so neither may
+    replace a newer reading (an old ``NOCHARGING`` ended the charge) or clear
+    one (a null power stopped its energy). The same reading again lands only on
+    a ``replay`` field; on the others (positions, doors, motion) it would feed
+    trip detection a stale signal, so REST counts there only when it is newer:
+    a field this car doesn't stream.
+    """
+
+    if at is None:
+        return value is None
+    if stored is None:
+        return False
+    stored_at = parse_time(stored.timestamp)
+    if stored_at is None:
+        return False
+    return at < stored_at or (at == stored_at and not replay)
 
 
 @dataclass(frozen=True)
@@ -620,6 +653,10 @@ class CardataCoordinator:
         value, unit = miles_to_km(value, normalize_unit(descriptor_payload.get("unit")))
         timestamp = descriptor_payload.get("timestamp")
         parsed_ts = parse_time(timestamp)
+        if batch.source == REST and _rest_behind(
+            vehicle_state.get(descriptor), value, parsed_ts, replay=descriptor in _REPLAYED
+        ):
+            return
         if value is None and descriptor in EMPTY_WHEN_NULL:
             # BMW's word for "no Check Control messages" (structured_values).
             value = []

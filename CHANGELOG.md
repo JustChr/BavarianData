@@ -9,7 +9,21 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **The daily refresh asks BMW for every field of your data groups.** It used to
+  fetch only what the stream can't carry, so a field your car never streams
+  stayed empty even when BMW held a value. Now the same single request also asks
+  for every field of the data groups you chose; one your car does send stays
+  the stream's. The container is replaced once after the update (about three
+  requests). Thanks to @Orion-Omega (D#388).
+
 ### Fixed
+- **A REST answer no longer ends or stalls a running charge.** When Home
+  Assistant restarted, or the daily refresh ran, during a charge, BMW's stored
+  copy could be older than what the car had just streamed: an old *not charging*
+  ended the charge, and an empty power reading stopped its energy from counting.
+  A REST answer older than the stream's now changes nothing, and an empty one
+  clears nothing.
 - **The fuel in the tank shows up on cars that don't stream it.** BavarianData
   read the tank (litres and percent) only from the stream, so a car that never
   streams it, or where it isn't ticked in Data Selection, got no *Tank level*.

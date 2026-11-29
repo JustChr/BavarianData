@@ -58,6 +58,7 @@ from .const import (
     DEFAULT_STREAM_HOST,
     DEFAULT_STREAM_PORT,
     DOMAIN,
+    HV_BATTERY_DESCRIPTORS,
     LAST_STARTUP_REFRESH,
     MQTT_KEEPALIVE,
     OPTION_CHARGE_LOCATIONS,
@@ -74,6 +75,7 @@ from .coordinator import CardataCoordinator
 from .coverage import coverage_issue_id, legacy_coverage_issue_id
 from .coverage_issues import refresh_coverage_issues
 from .coverage_store import CoverageStore
+from .descriptors import container_descriptors
 from .debug import (
     forget_entry as forget_entry_debug,
 )
@@ -289,6 +291,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
             entry_id=entry.entry_id,
             initial_container_id=data.get(kind.id_key),
             kind=kind,
+            descriptors=container_descriptors(
+                HV_BATTERY_DESCRIPTORS, sections=data.get(OPTION_STREAM_SECTIONS) or []
+            ),
         )
         for kind in KINDS
     }

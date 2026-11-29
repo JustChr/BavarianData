@@ -98,14 +98,17 @@ class CardataContainerManager:
         entry_id: str,
         initial_container_id: str | None = None,
         kind: ContainerKind = FULL,
+        descriptors: Iterable[str] | None = None,
     ) -> None:
         self._rest = rest
         self._entry_id = entry_id
         self.kind = kind
         self._container_id: str | None = initial_container_id
         self._lock = asyncio.Lock()
-        self._desired_descriptors = kind.descriptors
-        self._descriptor_signature = self.compute_signature(kind.descriptors)
+        # ``descriptors`` widens the kind's own set (the entry's data groups);
+        # the kind's set stays the fallback BMW is known to accept.
+        self._desired_descriptors = tuple(descriptors) if descriptors else kind.descriptors
+        self._descriptor_signature = self.compute_signature(self._desired_descriptors)
 
     @property
     def container_id(self) -> str | None:
@@ -233,10 +236,28 @@ class CardataContainerManager:
             )
 
     async def _create_container(self) -> str:
+        try:
+            return await self._post_container(self._desired_descriptors)
+        except CardataContainerError as err:
+            # One key BMW stops accepting fails the whole creation (CU-402).
+            # The wide set is the one at risk: fall back to the kind's own,
+            # so the daily refresh keeps its fields until a release drops it.
+            if err.error_id != "CU-402" or self._desired_descriptors == self.kind.descriptors:
+                raise
+            _LOGGER.warning(
+                "[%s] BMW refused a field of the %s container (%s); "
+                "using the smaller set it is known to accept",
+                self._entry_id,
+                self.kind.key,
+                err,
+            )
+            return await self._post_container(self.kind.descriptors)
+
+    async def _post_container(self, descriptors: Iterable[str]) -> str:
         payload = {
             "name": self.kind.name,
             "purpose": self.kind.purpose,
-            "technicalDescriptors": list(self._desired_descriptors),
+            "technicalDescriptors": list(descriptors),
         }
         response = await self._request("POST", "/customers/containers", json_body=payload)
         container_id = response.get("containerId") if isinstance(response, dict) else None
