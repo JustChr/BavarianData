@@ -180,7 +180,8 @@ engine keeps a fuel log; a battery car answers with an empty list.
 - **`average`** — `{l_per_100km, km, litres, windows}` over the last 12 months:
   total liters over total km of every measurable stretch between two refuels.
   `null` until there is one. A stretch counts once it is at least 150 km long,
-  and only if it comes out between 2 and 30 l/100 km.
+  and only if it comes out between 2 and 30 l/100 km (on a plug-in hybrid,
+  anything up to 30).
 - **`since_refuel`** — `{km, litres, l_per_100km}` since the newest refuel;
   the figure only once the stretch is 150 km long.
 - **`tank`** — `litres`, `percent` and `range_km` now.

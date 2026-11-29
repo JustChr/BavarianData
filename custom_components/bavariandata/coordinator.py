@@ -987,7 +987,11 @@ class CardataCoordinator:
         """The Fuel view: tank now, refuels, consumption, BMW's lifetime figures."""
 
         now = datetime.now(UTC)
-        report = self.history.fuel_report(vin, now) if self.history is not None else {}
+        report = (
+            self.history.fuel_report(vin, now, hybrid=self.is_plug_in_hybrid(vin))
+            if self.history is not None
+            else {}
+        )
         report = dict(report)
         report["tank"] = {
             "litres": self._fuel_litres(vin),

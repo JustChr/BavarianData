@@ -55,6 +55,9 @@ SETTLE_KM = 2.0
 # what the view leads with, and the drift cancels across refuels.
 MIN_WINDOW_KM = 150.0
 # Outside this, a window is a missed refuel or a bad reading, not a car.
+# A plug-in hybrid has no floor: driven mostly on electricity it really does
+# burn less than 2 l/100 km (#240: 1.89 at the pump on a 530e), so any window
+# that used fuel stands there.
 MIN_L_PER_100KM = 2.0
 MAX_L_PER_100KM = 30.0
 
@@ -188,25 +191,26 @@ def _settles(refuels: list[dict[str, Any]], reading: dict[str, Any], when: datet
     return True
 
 
-def windows(log: Mapping[str, Any]) -> list[dict[str, Any]]:
+def windows(log: Mapping[str, Any], *, hybrid: bool = False) -> list[dict[str, Any]]:
     """Consumption between consecutive refuels, oldest first.
 
     Only windows that can be measured in litres, cover :data:`MIN_WINDOW_KM`
-    and come out plausible are returned.
+    and come out plausible are returned; on a plug-in hybrid (``hybrid``) no
+    figure is too low.
     """
 
     refuels = [r for r in (log.get("refuels") or []) if isinstance(r, dict)]
     out: list[dict[str, Any]] = []
     for start, end in zip(refuels, refuels[1:], strict=False):
         km_end = end.get("km_before") if end.get("km_before") is not None else end.get("km")
-        window = _window(start, end.get("before_l"), km_end, end.get("t"))
+        window = _window(start, end.get("before_l"), km_end, end.get("t"), hybrid=hybrid)
         if window is not None:
             out.append(window)
     return out
 
 
 def _window(
-    start: Mapping[str, Any], litres_now: Any, km_now: Any, until: Any
+    start: Mapping[str, Any], litres_now: Any, km_now: Any, until: Any, *, hybrid: bool = False
 ) -> dict[str, Any] | None:
     after, before = _num(start.get("after_l")), _num(litres_now)
     km_from, km_to = _num(start.get("km")), _num(km_now)
@@ -217,7 +221,7 @@ def _window(
     if km < MIN_WINDOW_KM or used <= 0:
         return None
     rate = used / km * 100.0
-    if not MIN_L_PER_100KM <= rate <= MAX_L_PER_100KM:
+    if rate > MAX_L_PER_100KM or (not hybrid and rate < MIN_L_PER_100KM):
         return None
     return {
         "from": start.get("t"),
@@ -228,7 +232,7 @@ def _window(
     }
 
 
-def report(log: Mapping[str, Any], now: datetime) -> dict[str, Any]:
+def report(log: Mapping[str, Any], now: datetime, *, hybrid: bool = False) -> dict[str, Any]:
     """Everything the Fuel view shows, newest refuel first.
 
     ``average`` covers the measurable windows of the last :data:`AVERAGE_DAYS`,
@@ -238,7 +242,7 @@ def report(log: Mapping[str, Any], now: datetime) -> dict[str, Any]:
     """
 
     refuels = [r for r in (log.get("refuels") or []) if isinstance(r, dict)]
-    closed = windows(log)
+    closed = windows(log, hybrid=hybrid)
     by_end = {window["to"]: window for window in closed}
 
     listed = []
@@ -288,7 +292,9 @@ def report(log: Mapping[str, Any], now: datetime) -> dict[str, Any]:
             ),
             "l_per_100km": None,
         }
-        open_window = _window(newest, last.get("litres"), last.get("km"), last.get("t"))
+        open_window = _window(
+            newest, last.get("litres"), last.get("km"), last.get("t"), hybrid=hybrid
+        )
         if open_window is not None:
             since["l_per_100km"] = open_window["l_per_100km"]
 

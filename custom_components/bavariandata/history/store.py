@@ -529,10 +529,10 @@ class HistoryStore:
             self._fuel_saved_at[vin] = now
             self.async_schedule_save()
 
-    def fuel_report(self, vin: str, now: datetime) -> dict[str, Any]:
+    def fuel_report(self, vin: str, now: datetime, *, hybrid: bool = False) -> dict[str, Any]:
         """Refuels and consumption for one VIN (``fuel.report``)."""
 
-        return fuel_report(self._fuel.get(vin, {}), now)
+        return fuel_report(self._fuel.get(vin, {}), now, hybrid=hybrid)
 
     def km_per_day(self, vin: str, today: date) -> float | None:
         """The car's pace over the last 90 days, or ``None`` until it is known."""
