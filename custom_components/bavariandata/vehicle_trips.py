@@ -413,11 +413,16 @@ class VehicleTrips:
             gap_s = (now - prev_fix).total_seconds() if prev_fix is not None else None
             self._host._car(vin).gps.last_fix_at = now
 
-            fix_ts_now = self._host._peek(vin).gps.last_fix_ts
+            # Only BMW's own stamps on both fixes can judge a jump: arrival
+            # times bunch (2.6 km "in 21 s" on a real drive), and an unstamped
+            # fix leaves ``last_fix_ts`` on the previous one, a span of 0 s.
+            fix_ts_now = self._gps_fix_timestamp(vin)
             span_s = (
                 (fix_ts_now - prev_fix_ts).total_seconds()
-                if fix_ts_now is not None and prev_fix_ts is not None
-                else gap_s
+                if fix_ts_now is not None
+                and prev_fix_ts is not None
+                and fix_ts_now == self._host._peek(vin).gps.last_fix_ts
+                else None
             )
             if is_gps_jump(step_km, span_s):
                 # A wild fix, or the hop back from one: no car drives that fast.

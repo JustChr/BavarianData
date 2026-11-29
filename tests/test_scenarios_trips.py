@@ -757,3 +757,24 @@ def test_one_wild_fix_without_an_odometer_is_no_trip(h):
     h.advance_to(40)
 
     assert h.trips() == []
+
+
+def test_a_drive_after_an_unstamped_fix_is_still_a_trip(h):
+    """The #407 gate judges a jump only by BMW's own stamps on both fixes.
+
+    A fix without one kept the previous fix's stamp as "now", so the next
+    real hop measured 0 s and every move was thrown away as a jump; arrival
+    times can't stand in either, as BMW delivers fixes in bunches.
+    """
+
+    h.fix(2, *HOME)  # parked
+    h.fix(4, HOME[0] + STEP, HOME[1] + STEP, unstamped=True)
+    h.fix(6, HOME[0] + 2 * STEP, HOME[1] + 2 * STEP, unstamped=True)
+    h.fix(6 + 5 / 60, HOME[0] + 3 * STEP, HOME[1] + 3 * STEP, unstamped=True)
+    here = (HOME[0] + 4 * STEP, HOME[1] + 4 * STEP)
+    h.fix(8, *here, unstamped=True)
+    h.fix(10, *here, unstamped=True)  # parked
+    h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert trip.distance_km > 5
