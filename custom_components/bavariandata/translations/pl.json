@@ -100,7 +100,7 @@
         "description": "Wybierz ustawienie. **Pobierz teraz z BMW** i **Połączenie** zawierają narzędzia jednorazowe.",
         "menu_options": {
           "action_select_clusters": "Wybierz przesyłane dane",
-          "action_fetch_image": "Zdjęcie pojazdu",
+          "action_fetch_image": "Twój samochód",
           "action_charging_costs": "Koszty i historia ładowania",
           "action_energy_sources": "Fotowoltaika i źródła energii",
           "share_live_data": "Udostępnianie danych na żywo",
@@ -195,7 +195,7 @@
         "description": "Pobiera zależne od lokalizacji ustawienia ładowania Twoich pojazdów.\n\nNaciśnij Zatwierdź, aby kontynuować."
       },
       "action_fetch_image": {
-        "title": "Zdjęcie pojazdu",
+        "title": "Źródło zdjęcia",
         "description": "Wybierz, skąd pochodzi zdjęcie samochodu. Zatwierdź pobiera je teraz i zachowuje po ponownym uruchomieniu. Z konfiguratorem Zatwierdź pobiera też zdjęcia wyposażenia samochodu do widoku Wyposażenie na karcie; nic innego ich nie odświeża.",
         "data": {
           "image_source": "Źródło zdjęcia"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Zdjęcie pojazdu",
-        "description": "Skąd pochodzi zdjęcie samochodu i jaką tapicerkę rysuje w nim konfigurator BMW.",
+        "title": "Twój samochód",
+        "description": "Zdjęcie samochodu i to, czego BMW o nim nie wysyła.",
         "menu_options": {
           "image_source": "Źródło zdjęcia",
+          "action_car_details": "Dane pojazdu",
           "action_upholstery": "Tapicerka"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "Następny ekran pokazuje tapicerkę tego pojazdu."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Dane pojazdu",
+        "description": "Każdy pojazd ma własne dane. Wybierz ten, który chcesz zmienić.",
+        "data": {
+          "vehicle": "Pojazd"
+        },
+        "data_description": {
+          "vehicle": "Następny ekran pokazuje dane tego pojazdu."
+        }
+      },
+      "action_car_details": {
+        "title": "Dane pojazdu",
+        "description": "Czego BMW nie wysyła o **{vehicle}**. Zostaw pole puste, jeśli nie znasz wartości.",
+        "data": {
+          "battery_nominal_kwh": "Pojemność nowego akumulatora",
+          "fuel_tank_l": "Pojemność zbiornika"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Samochód jej nie wysyła. Kondycja akumulatora jest z nią porównywana. Jeśli samochód zacznie wysyłać własną, liczy się ta.",
+          "fuel_tank_l": "Przelicza poziom paliwa na litry, dopóki litry od BMW są nieaktualne, aby tankowania i zużycie nadal były widoczne."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Przejazdy (dziennik jazdy)",
         "description": "Ustawienia dla **{vehicle}**. Przejazdy są odtwarzane ze strumienia bez kosztów API. Zmiany obowiązują od następnego przejazdu, a każdy przejazd można poprawić na karcie.",
         "data": {
+          "home_zone": "Strefa domowa",
           "trip_work_zone": "Strefa pracy",
           "trip_default_class": "Typ domyślny",
           "trip_commute_gap": "Tolerancja postoju przy dojazdach",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnostyka rejestrowania przejazdów"
         },
         "data_description": {
+          "home_zone": "Dom dla każdego samochodu: dojazdy, lokalizacja samochodu i ładowanie w domu. Zmień ją, jeśli Home Assistant działa gdzie indziej. Od następnego przejazdu i ładowania.",
           "trip_work_zone": "Opcjonalnie. Przejazd między tą strefą a domem jest klasyfikowany jako dojazd.",
           "trip_default_class": "Jak klasyfikowany jest każdy przejazd, który nie jest dojazdem dom ↔ praca. To tylko punkt wyjścia — poprawka na karcie zawsze wygrywa i nigdy nie jest nadpisywana.",
           "trip_commute_gap": "Jak długo auto może stać między dwoma przejazdami, aby oba nadal liczyły się jako jeden dojazd — supermarket po drodze do pracy. Ustaw 0, aby to wyłączyć. Postoje krótsze niż około pięć minut i tak nigdy nie dzielą przejazdu.",
@@ -442,11 +467,13 @@
             "name": "Wszystkie pojazdy",
             "description": "Te ustawienia dotyczą wszystkich pojazdów na tym koncie.",
             "data": {
+              "home_zone": "Strefa domowa",
               "trip_geocode": "Rozpoznawanie adresów",
               "trip_weather": "Pogoda na trasie",
               "trip_debug": "Diagnostyka rejestrowania przejazdów"
             },
             "data_description": {
+              "home_zone": "Dom dla każdego samochodu: dojazdy, lokalizacja samochodu i ładowanie w domu. Zmień ją, jeśli Home Assistant działa gdzie indziej. Od następnego przejazdu i ładowania.",
               "trip_geocode": "Opcjonalnie. Wysyła punkty spoza stref do OpenStreetMap; zapisywany jest tylko uzyskany adres, nigdy współrzędne.",
               "trip_weather": "Opcjonalnie. Po każdym przejeździe wysyła jego trasę (z dokładnością ok. 1 km) do Open-Meteo i zapisuje temperaturę, opady i wiatr po drodze, nigdy współrzędne. Zapisane przejazdy też zostaną uzupełnione. Raz dziennie pobiera też temperaturę w miejscu, gdzie stoi samochód.",
               "trip_debug": "Tylko do rozwiązywania problemów. Loguje każdą pozycję GPS, timer i wiadomość oraz zapisuje bavariandata_trip_capture.ndjson w folderze konfiguracji. Zawiera GPS i VIN: włącz tylko na jedną jazdę testową."
@@ -606,9 +633,10 @@
       "reauth_failed": "Nie udało się rozpocząć ponownej autoryzacji. Spróbuj ponownie z opcji integracji.",
       "configurator_partial": "Zapisano. Konfigurator BMW rysuje pozostałe samochody, ale nie {vehicles}: zostaje im oficjalne zdjęcie, co kosztuje 1 z 50 dziennych zapytań do BMW na każdy samochód, który go jeszcze nie ma. Przyczyna jest w dzienniku.",
       "upholstery_none": "Konfigurator BMW nie podaje tapicerki dla pojazdu {vehicle} lub nie odpowiedział. Spróbuj później.",
-      "configurator_saved": "Zapisano. Konfigurator BMW rysuje teraz Twoje samochody. Aby zobaczyć fotele takie, jakie są, otwórz ponownie Zdjęcie pojazdu i wybierz Tapicerka.",
+      "configurator_saved": "Zapisano. Konfigurator BMW rysuje teraz Twoje samochody. Aby zobaczyć fotele takie, jakie są, otwórz ponownie Twój samochód i wybierz Tapicerka.",
       "runtime_missing": "Integracja nie jest jeszcze gotowa. Spróbuj ponownie po zakończeniu konfiguracji.",
-      "no_vins": "Nie są jeszcze znane żadne pojazdy. Najpierw uruchom \"Wyszukaj pojazdy\" lub poczekaj, aż strumień zgłosi pojazd."
+      "no_vins": "Nie są jeszcze znane żadne pojazdy. Najpierw uruchom \"Wyszukaj pojazdy\" lub poczekaj, aż strumień zgłosi pojazd.",
+      "car_details_none": "{vehicle} wysyła wszystko, o co pytałby ten ekran, więc nie ma nic do ustawienia."
     }
   },
   "selector": {

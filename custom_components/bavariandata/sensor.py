@@ -313,6 +313,11 @@ class CardataDiagnosticsSensor(SensorEntity, RestoreEntity):
                 self._quota,
                 self._coordinator.display_units,
                 self._coordinator.login_refused,
+                (
+                    self._coordinator.home_zone_name()
+                    if self._coordinator.places.home_is_custom()
+                    else None
+                ),
             )
         if self._sensor_type == "last_telematic_api":
             return sensor_values.quota_attributes(self._quota)

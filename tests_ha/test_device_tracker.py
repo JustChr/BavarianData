@@ -156,3 +156,41 @@ async def test_the_tracker_moves_on_whole_fixes_only(hass: HomeAssistant, no_bmw
     assert [(s.attributes["latitude"], s.attributes["longitude"]) for s in changes] == [
         (48.2, 11.6)
     ]
+
+
+async def test_the_accounts_own_home_zone_is_home(hass: HomeAssistant, no_bmw) -> None:
+    """#382: Home Assistant runs elsewhere; inside the chosen zone the car is home."""
+
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(
+        hass,
+        "zone",
+        {"zone": [{"name": "Cottage", "latitude": 52.37, "longitude": 4.89, "radius": 100}]},
+    )
+    entry = _entry()
+    await _set_up(hass, entry)
+    hass.config_entries.async_update_entry(entry, options={"home_zone": "zone.cottage"})
+    coordinator = entry.runtime_data.coordinator
+    coordinator.home_zone_entity = "zone.cottage"
+
+    async def fix(lat: float, lon: float, stamp: str) -> str:
+        data = {
+            LAT: {"value": lat, "unit": None, "timestamp": stamp},
+            LON: {"value": lon, "unit": None, "timestamp": stamp},
+        }
+        await coordinator.async_handle_message({"vin": VIN, "data": data})
+        await hass.async_block_till_done()
+        tracker = er.async_get(hass).async_get_entity_id("device_tracker", DOMAIN, f"{VIN}_tracker")
+        return hass.states.get(tracker).state
+
+    assert await fix(52.37, 4.89, "2026-11-29T10:00:00.000Z") == "home"
+    # Where Home Assistant runs is a place by its name, not home.
+    home = hass.states.get("zone.home")
+    assert (
+        await fix(
+            home.attributes["latitude"], home.attributes["longitude"], "2026-11-29T10:05:00.000Z"
+        )
+        == home.name
+    )
+    assert await fix(0.0, 0.0, "2026-11-29T10:10:00.000Z") == "not_home"

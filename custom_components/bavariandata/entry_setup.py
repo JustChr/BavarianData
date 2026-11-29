@@ -19,10 +19,12 @@ from collections.abc import Callable, Iterable, Mapping
 from .const import (
     DEBUG_LOG,
     DEFAULT_HISTORY_RETAIN_MONTHS,
+    DEFAULT_HOME_ZONE,
     DIAGNOSTIC_LOG_INTERVAL,
     OPTION_DEBUG_LOG,
     OPTION_DIAGNOSTIC_INTERVAL,
     OPTION_HISTORY_RETAIN_MONTHS,
+    OPTION_HOME_ZONE,
     OPTION_TRIP_DEBUG,
     OPTION_TRIP_GEOCODE,
     OPTION_TRIP_WEATHER,
@@ -39,7 +41,7 @@ from .registry_repair import (
 )
 from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .units import unit_choices
-from .vehicle_options import mileage_allowances
+from .vehicle_options import car_details, mileage_allowances
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -115,10 +117,12 @@ def configure(coordinator: Any, options: Mapping[str, Any], session: Any) -> Non
     coordinator.trip_settings = account_trip_settings(options)
     coordinator.vehicle_trip_settings = vehicle_trip_settings(options)
     coordinator.trip_debug = bool(options.get(OPTION_TRIP_DEBUG))
+    coordinator.home_zone_entity = options.get(OPTION_HOME_ZONE) or DEFAULT_HOME_ZONE
     coordinator.diagnostic_interval = options.get(
         OPTION_DIAGNOSTIC_INTERVAL, DIAGNOSTIC_LOG_INTERVAL
     )
     coordinator.mileage_allowances = mileage_allowances(options)
+    coordinator.car_details = car_details(options)
     coordinator.display_units = unit_choices(options)
 
 

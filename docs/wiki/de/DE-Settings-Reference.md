@@ -24,11 +24,11 @@ erscheinen (der Screenshot zeigt die englische).
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
 | **Gestreamte Daten auswählen** | Einrichtung | Öffnet die [Auswahl der Datengruppen](DE-Getting-Started-4-Choose-Data) erneut und schaltet die Felder dann mit dem Ein-Klick-Lesezeichen **Activate BMW data** ein (derselbe Aktivator wie bei der geführten Einrichtung). Nur hinzufügend — fügt die gewählten Datengruppen dem laufenden Stream hinzu, entfernt aber nie bereits gestreamte Felder. |
-| **Fahrzeugbild** | Einstellungen ⚡ | Woher das Bild des Autos kommt: BMW CarData oder BMWs Online-Konfigurator — unten. |
+| **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und was BMW über das Auto nicht sendet: Akkugröße im Neuzustand und Tankgröße — unten. |
 | **Ladekosten & Verlauf** | Einstellungen | Preisquelle, Aufbewahrung, Statistiken — unten. |
 | **Solar & Energiequellen** | Einstellungen | Woher die Energie jeder Ladung kam: PV, Hausspeicher, Netz — unten. |
 | **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung — beides unten. |
-| **Fahrten** | Einstellungen | Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Adressauflösung und Routenaufzeichnung — unten. |
+| **Fahrten** | Einstellungen | Heimzone, Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Adressauflösung und Routenaufzeichnung — unten. |
 | **Kilometerkontingent** | Einstellungen | Ein Leasing oder eine jährliche Kilometergrenze pro Auto — unten. |
 | **Einheiten** | Einstellungen | Kilometer oder Meilen, Einheiten für Kraftstoff, Temperatur und Reifendruck, für Karte, Bildschirme und Sensoren — unten. |
 | **Automatische Aktualisierung** | Einstellungen ⚡ | Nach dem Start von Home Assistant bei BMW aufholen — unten. |
@@ -70,9 +70,13 @@ Einrichtung bei BMW an. Der Eintrag bleibt derselbe, mit seinen Fahrzeugen, ihre
 Verlauf und allen Einstellungen; eine Client-ID eines anderen BMW-Kontos wird
 abgelehnt, und nichts ändert sich.
 
-## Fahrzeugbild
+## Dein Auto
 
-Bildschirm: **Konfigurieren → Fahrzeugbild**. Mit dem Konfigurator als Bildquelle öffnet sich zuerst ein Menü:
+<a id="your-car"></a>
+
+Bildschirm: **Konfigurieren → Dein Auto**. Es öffnet ein Menü: **Bildquelle**,
+**Fahrzeugdaten** (unten) und, sobald der Konfigurator die Bildquelle ist,
+**Polsterung**:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Menü Fahrzeugbild: Picture source und Upholstery (Screenshot englisch)" width="460" />
@@ -85,7 +89,7 @@ Bildschirm: **Konfigurieren → Fahrzeugbild**. Mit dem Konfigurator als Bildque
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
 | **Bildquelle** | BMW CarData (offiziell) · BMW-Konfigurator (360°, inoffiziell) | Standard **BMW CarData**: BMWs eine Seitenansicht des Autos, eine deiner [50 Anfragen am Tag](DE-Feature-API-Quota) pro Auto. **BMW-Konfigurator** zeichnet genau dein Auto so, wie es BMWs Online-Konfigurator tut, aus Modell, Lack und Werksausstattung in den Fahrzeug-Basisdaten: eine 360°-Drehansicht in der [Karte](DE-The-Dashboard-Card#übersicht), die du mit der Maus oder dem Finger drehst, und die echte Lackfarbe am [Auto von oben](DE-The-Dashboard-Card#die-form-des-autos). Das kostet keine Anfragen, gehört aber nicht zu CarData: Es ist der Dienst hinter BMWs Konfigurator-Webseite, den BMW jederzeit ändern oder sperren kann. |
-| **Polsterung** | BMW-Standard · die Polsterungen deines Modells, unter BMWs Namen | Mit dem Konfigurator als Bildquelle öffnet **Fahrzeugbild** ein Menü: **Bildquelle** (die Einstellung oben) und **Polsterung**, weil BMWs Fahrzeugdaten nicht nennen, womit die Sitze bezogen sind. Mit mehreren Autos wählst du zuerst das Auto; **OK** zeichnet nur dieses Auto neu. Die Liste ist die deines Modells, wie BMWs Konfigurator sie anbietet, benannt in der Sprache des Markts, in dem das Auto verkauft wurde (Deutsch für ein in Deutschland oder Österreich verkauftes Auto). Bleibt es bei **BMW-Standard**, zeigt das [Innenraum-Panorama](DE-The-Dashboard-Card#übersicht) BMWs Standard-Polsterung. Jedes Auto behält seine eigene Wahl, auch bei einem Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also bei BMW-Standard. Nennt BMWs Konfigurator für das Modell keine Polsterung oder antwortet nicht, sagt der Bildschirm das. |
+| **Polsterung** | BMW-Standard · die Polsterungen deines Modells, unter BMWs Namen | Mit dem Konfigurator als Bildquelle bietet das Menü **Dein Auto** auch **Polsterung** an, weil BMWs Fahrzeugdaten nicht nennen, womit die Sitze bezogen sind. Mit mehreren Autos wählst du zuerst das Auto; **OK** zeichnet nur dieses Auto neu. Die Liste ist die deines Modells, wie BMWs Konfigurator sie anbietet, benannt in der Sprache des Markts, in dem das Auto verkauft wurde (Deutsch für ein in Deutschland oder Österreich verkauftes Auto). Bleibt es bei **BMW-Standard**, zeigt das [Innenraum-Panorama](DE-The-Dashboard-Card#übersicht) BMWs Standard-Polsterung. Jedes Auto behält seine eigene Wahl, auch bei einem Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also bei BMW-Standard. Nennt BMWs Konfigurator für das Modell keine Polsterung oder antwortet nicht, sagt der Bildschirm das. |
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-upholstery.png" alt="Bildschirm Polsterung für den i5 eDrive40: ein Auswahlfeld, Upholstery, auf BMW's default gestellt, und ein Submit-Knopf (Screenshot englisch)" width="460" />
@@ -119,6 +123,22 @@ verkauft werden. Von BMW-Modellen hat er keine Ansicht von oben, und sein
 Innenraum zeigt die gewählte Polsterung oder BMWs Standard: BMWs Fahrzeugdaten
 nennen die Polsterung eines Autos nicht.
 Gibt es für ein Auto kein Konfigurator-Bild, zeigt die Karte das offizielle.
+
+### Fahrzeugdaten
+
+<a id="car-details"></a>
+
+Bildschirm: **Konfigurieren → Dein Auto → Fahrzeugdaten**. Was BMW über ein Auto
+nicht sendet, zum Selbst-Eintragen. Es zeigt nur, was für das Auto gilt (bei
+mehreren Autos wählst du zuerst das Auto); ein Auto, das alles sendet, bekommt
+stattdessen einen Hinweis. Jedes Auto behält seine eigenen Daten, auch bei einem
+Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass
+ein Feld leer, wenn du den Wert nicht kennst.
+
+| Option | Werte | Bedeutung |
+| --- | --- | --- |
+| **Akkugröße im Neuzustand** | kWh | Nur für ein Auto mit Akku, das als Größe im Neuzustand 0 oder nichts sendet (BMWs `batterySizeMax`). Die [Akkugesundheit](DE-Feature-Battery-Health) vergleicht die gelernte Kapazität mit dieser Größe. Sendet das Auto seine eigene, gilt diese, und das Feld verschwindet. |
+| **Tankgröße** | Liter | Für ein Auto mit Motor. BMW sendet die Liter im Tank bei manchen Autos nur ab und zu (ein 530e nur mit seinem Teleservice-Anruf), den Füllstand in % dagegen mit jeder Fahrt. Solange BMWs Liter veraltet sind, steht der Füllstand mal dieser Größe für sie, damit die [Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel) Tankvorgänge weiter in Litern findet und den Verbrauch dazwischen zeigt. |
 
 ## Automatische Aktualisierung
 
@@ -308,11 +328,20 @@ Bildschirm: **Konfigurieren → Fahrten**. Die Konzepte stehen unter
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-09" alt="Konfigurieren, Fahrten mit einem Auto: Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Fahrterkennung, Route aufzeichnen, Adressen auflösen, Wetter entlang der Strecke und Fahrt-Diagnoseaufzeichnung" width="460" />
 </p>
 
+Die **Heimzone** ist dein Zuhause für alle Autos im Konto: Pendelfahrten, der
+Standort des Autos in Home Assistant und Laden zu Hause (der Wallbox-Zähler, der
+Haustarif und der Energiemix). Sie ist Home Assistants eigenes **Zuhause**, außer
+du wählst eine andere Zone — für ein Home Assistant, das woanders läuft. In der
+gewählten Zone zeigt der Standort des Autos **Zuhause**; wo Home Assistant läuft,
+ist dann nur ein Ort mit seinem Namen. Das gilt ab der nächsten Fahrt, Ladung und
+Position; gespeicherte Fahrten und Ladungen behalten den Ort, unter dem sie
+abgelegt wurden.
+
 **Mehrere Fahrzeuge im Konto?** Fahrten fragt zuerst nach dem Fahrzeug, und jedes
 Auto behält seine eigene **Arbeitszone**, seinen **Standard-Typ**, seine
 **Toleranz für Zwischenstopps**, **Fahrterkennung** und **Route aufzeichnen**:
 ein Dienstwagen und ein privates Auto, oder ein älteres Auto neben einem, das
-während der Fahrt streamt. **Adressen auflösen** und die
+während der Fahrt streamt. **Heimzone**, **Adressen auflösen** und die
 **Fahrt-Diagnoseaufzeichnung** gelten für alle Autos; sie stehen im
 eingeklappten Abschnitt **Alle Fahrzeuge** unten im Formular jedes Autos. Ein
 später hinzugekommenes Auto startet mit den Einstellungen, die vorher galten.
@@ -328,6 +357,7 @@ Mit nur einem Auto gibt es keine Fahrzeugabfrage.
 
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
+| **Heimzone** | Zonen-Entität | Standard Home Assistants **Zuhause**. Dein Zuhause, für alle Autos: Pendelfahrten, der Standort des Autos und Laden zu Hause (oben). |
 | **Arbeitszone** | Zonen-Entität | Steuert die Erkennung von Pendelfahrten (Zuhause↔Arbeit). |
 | **Standard-Typ** | Privat / Geschäftlich / nicht zuordnen | Standard **Privat**. Womit jede Fahrt eingeordnet wird, die keine erkannte Pendelfahrt Zuhause↔Arbeit ist. Immer nur ein Ausgangspunkt: Eine Korrektur auf der Karte wird nie überschrieben. Wähle **nicht zuordnen**, um jede Fahrt von Hand einzuordnen. |
 | **Toleranz für Zwischenstopps** | 0–180 min | Standard **30**. Wie lange das Auto zwischen zwei Fahrten stehen darf, damit beide noch als eine Pendelfahrt zählen — der Supermarkt auf dem Weg zur Arbeit. **0** schaltet die Verkettung ab. Stopps unter ~5 min teilen eine Fahrt ohnehin nie. |

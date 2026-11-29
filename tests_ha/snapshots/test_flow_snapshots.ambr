@@ -493,6 +493,165 @@
     }),
   ])
 # ---
+# name: test_configure_car_details
+  list([
+    dict({
+      'data_schema': list([
+        dict({
+          'name': 'next_step_id',
+          'options': list([
+            list([
+              'action_select_clusters',
+              'action_select_clusters',
+            ]),
+            list([
+              'action_fetch_image',
+              'action_fetch_image',
+            ]),
+            list([
+              'action_charging_costs',
+              'action_charging_costs',
+            ]),
+            list([
+              'action_energy_sources',
+              'action_energy_sources',
+            ]),
+            list([
+              'share_live_data',
+              'share_live_data',
+            ]),
+            list([
+              'action_trips',
+              'action_trips',
+            ]),
+            list([
+              'action_mileage',
+              'action_mileage',
+            ]),
+            list([
+              'action_units',
+              'action_units',
+            ]),
+            list([
+              'action_data_refresh',
+              'action_data_refresh',
+            ]),
+            list([
+              'fetch_now',
+              'fetch_now',
+            ]),
+            list([
+              'connection',
+              'connection',
+            ]),
+          ]),
+          'required': False,
+          'type': 'select',
+        }),
+      ]),
+      'description_placeholders': None,
+      'menu_options': list([
+        'action_select_clusters',
+        'action_fetch_image',
+        'action_charging_costs',
+        'action_energy_sources',
+        'share_live_data',
+        'action_trips',
+        'action_mileage',
+        'action_units',
+        'action_data_refresh',
+        'fetch_now',
+        'connection',
+      ]),
+      'step_id': 'init',
+      'type': 'menu',
+    }),
+    dict({
+      'data_schema': list([
+        dict({
+          'name': 'next_step_id',
+          'options': list([
+            list([
+              'image_source',
+              'image_source',
+            ]),
+            list([
+              'action_car_details',
+              'action_car_details',
+            ]),
+          ]),
+          'required': False,
+          'type': 'select',
+        }),
+      ]),
+      'description_placeholders': None,
+      'menu_options': list([
+        'image_source',
+        'action_car_details',
+      ]),
+      'step_id': 'vehicle_image',
+      'type': 'menu',
+    }),
+    dict({
+      'data_schema': list([
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'battery_nominal_kwh',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'number': dict({
+              'max': 200.0,
+              'min': 5.0,
+              'mode': 'box',
+              'step': 0.1,
+              'unit_of_measurement': 'kWh',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': None,
+          }),
+          'name': 'fuel_tank_l',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'number': dict({
+              'max': 150.0,
+              'min': 10.0,
+              'mode': 'box',
+              'step': 1.0,
+              'unit_of_measurement': 'L',
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': None,
+      'last_step': None,
+      'step_id': 'action_car_details',
+      'type': 'form',
+    }),
+    dict({
+      'data': dict({
+        'vehicles': dict({
+          'WBATEST0000000001': dict({
+            'battery_nominal_kwh': 19.4,
+            'fuel_tank_l': 60.0,
+          }),
+        }),
+      }),
+      'description_placeholders': None,
+      'title': '',
+      'type': 'create_entry',
+    }),
+  ])
+# ---
 # name: test_configure_charging_costs
   list([
     dict({
@@ -3260,6 +3419,10 @@
               'image_source',
             ]),
             list([
+              'action_car_details',
+              'action_car_details',
+            ]),
+            list([
               'action_upholstery',
               'action_upholstery',
             ]),
@@ -3271,6 +3434,7 @@
       'description_placeholders': None,
       'menu_options': list([
         'image_source',
+        'action_car_details',
         'action_upholstery',
       ]),
       'step_id': 'vehicle_image',
@@ -3582,6 +3746,20 @@
     dict({
       'data_schema': list([
         dict({
+          'default': 'zone.home',
+          'name': 'home_zone',
+          'required': True,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'zone',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
+        dict({
           'description': dict({
             'suggested_value': None,
           }),
@@ -3696,6 +3874,7 @@
     }),
     dict({
       'data': dict({
+        'home_zone': 'zone.home',
         'trip_commute_gap': 15.0,
         'trip_debug': False,
         'trip_default_class': 'private',
@@ -3716,6 +3895,20 @@
     'a car on end-of-trip reports that records its route',
     dict({
       'data_schema': list([
+        dict({
+          'default': 'zone.home',
+          'name': 'home_zone',
+          'required': True,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'zone',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
         dict({
           'description': dict({
             'suggested_value': 'zone.work',
@@ -3992,6 +4185,7 @@
     }),
     dict({
       'data': dict({
+        'home_zone': 'zone.home',
         'trip_commute_gap': 15.0,
         'trip_debug': False,
         'trip_default_class': 'private',
@@ -4011,6 +4205,20 @@
     }),
     dict({
       'data_schema': list([
+        dict({
+          'default': 'zone.home',
+          'name': 'home_zone',
+          'required': True,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'zone',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
         dict({
           'description': dict({
             'suggested_value': None,
@@ -4246,6 +4454,20 @@
           'required': True,
           'schema': list([
             dict({
+              'default': 'zone.home',
+              'name': 'home_zone',
+              'required': True,
+              'selector': dict({
+                'entity': dict({
+                  'domain': list([
+                    'zone',
+                  ]),
+                  'multiple': False,
+                  'reorder': False,
+                }),
+              }),
+            }),
+            dict({
               'default': False,
               'name': 'trip_geocode',
               'required': True,
@@ -4286,6 +4508,7 @@
     }),
     dict({
       'data': dict({
+        'home_zone': 'zone.home',
         'trip_debug': False,
         'trip_geocode': True,
         'trip_weather': False,
@@ -4482,6 +4705,7 @@
       'data': dict({
         'charge_locations': False,
         'history_retain_months': 0.0,
+        'home_zone': 'zone.home',
         'price_currency': 'EUR',
         'price_mode': 'none',
         'statistics_import': False,
@@ -4993,6 +5217,20 @@
     }),
     dict({
       'data_schema': list([
+        dict({
+          'default': 'zone.home',
+          'name': 'home_zone',
+          'required': True,
+          'selector': dict({
+            'entity': dict({
+              'domain': list([
+                'zone',
+              ]),
+              'multiple': False,
+              'reorder': False,
+            }),
+          }),
+        }),
         dict({
           'description': dict({
             'suggested_value': None,

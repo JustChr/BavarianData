@@ -30,7 +30,7 @@ def hass(monkeypatch: pytest.MonkeyPatch) -> FakeHass:
     return FakeHass(Clock(datetime(2026, 11, 21, 12, tzinfo=UTC)))
 
 
-def _places(hass, readings=None, *, remember=False, work_zone=None):
+def _places(hass, readings=None, *, remember=False, work_zone=None, home_zone="zone.home"):
     readings = readings or {}
 
     def get_state(vin, descriptor):
@@ -43,6 +43,7 @@ def _places(hass, readings=None, *, remember=False, work_zone=None):
         get_state,
         remember_locations=lambda: remember,
         work_zone_entity=lambda vin: work_zone,
+        home_zone_entity=lambda: home_zone,
     )
 
 
@@ -67,6 +68,36 @@ def test_a_smaller_zone_at_the_house_is_filed_as_home(hass):
     assert found.current_ha_zone(VIN) == ("Carport", "zone.carport")
     # ... but a charge there is a charge at home.
     assert found.charging_location(VIN) == {"zone": "Home"}
+
+
+HOUSE_2 = (52.37, 4.89)
+
+
+def test_a_home_zone_of_its_own_is_home_and_ha_home_is_a_place(hass):
+    """#382: Home Assistant runs elsewhere; the account's home is another zone."""
+
+    hass.add_zone("Home", *HOUSE, radius_m=100)
+    hass.add_zone("Cottage", *HOUSE_2, radius_m=100)
+    hass.add_zone("Carport", *HOUSE_2, radius_m=10)
+    found = _places(hass, home_zone="zone.cottage")
+    assert found.home_is_custom()
+    assert found.home_zone_name() == "Cottage"
+    assert found.home_location() == HOUSE_2
+    # The house, and a smaller zone at it, are home ...
+    assert found.zone_name(*HOUSE_2) == "Cottage"
+    assert _places(hass, _at(*HOUSE_2), home_zone="zone.cottage").charging_location(VIN) == {
+        "zone": "Cottage"
+    }
+    # ... and where Home Assistant runs is just a place.
+    assert found.zone_name(*HOUSE) == "Home"
+
+
+def test_a_deleted_home_zone_falls_back_to_home_assistants(hass):
+    hass.add_zone("Home", *HOUSE, radius_m=100)
+    found = _places(hass, home_zone="zone.gone")
+    assert not found.home_is_custom()
+    assert found.home_entity_id() == "zone.home"
+    assert found.home_zone_name() == "Home"
 
 
 def test_a_zone_away_from_the_house_keeps_its_name(hass):

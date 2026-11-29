@@ -292,7 +292,9 @@ up to is in [Efficiency & range](Feature-Efficiency-and-Range#consumption-by-out
 Drives auto-classify as **business**, **private** or **commute**:
 
 - Set a **work zone** under **Configure → Trips** (`trip_work_zone`) so
-  home↔work drives are recognized as commutes.
+  home↔work drives are recognized as commutes. Home is Home Assistant's **Home**
+  zone, or the **Home zone** picked on the same screen (`home_zone`) when Home
+  Assistant runs somewhere else.
 - Everything else is filed as your **Default type** (`trip_default_class`) —
   **Private** out of the box. Choose **Business** if that is the honest default
   for your driving, or **Leave unclassified** to sort every trip by hand.

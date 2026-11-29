@@ -117,10 +117,10 @@ Use them in templates, e.g. `{{ state_attr('image.my_car', 'vehicle_basic_data')
 No other entity has them.
 
 BMW CarData provides exactly one picture per car, a side view, and the API has
-no option for other angles. **Configure → Vehicle image** can switch the picture
+no option for other angles. **Configure → Your car → Picture source** can switch the picture
 to BMW's online configurator instead: your exact car as a 360° turntable, at no
 request cost, but through an unofficial BMW service
-([more](Settings-Reference#vehicle-image)). The entity then shows the
+([more](Settings-Reference#your-car)). The entity then shows the
 configurator's front three-quarter view, and carries attributes for the card:
 `configurator_spin`, `configurator_interior`, `configurator_top` (MINIs),
 `paint_color`, `equipment`, the car's factory options by name, and

@@ -11,6 +11,10 @@ Two lookups, on purpose. :meth:`Places.ha_zone` answers as Home Assistant does
 and is what zone events use, so an automation on that carport still fires.
 :meth:`Places.zone_name` is what records are filed under: anywhere at the house
 is Home, whatever smaller zone lies inside it.
+
+Home is the account's home zone (Configure -> Trips, #382): Home Assistant's
+own Home unless the user picked another, for an HA that runs somewhere else.
+A home zone that has since been deleted falls back to Home Assistant's Home.
 """
 
 from __future__ import annotations
@@ -24,6 +28,9 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
     from .car_state import DescriptorState
+
+# Home Assistant's own Home zone.
+HA_HOME = "zone.home"
 
 # Where a car's position is read from, best first: the live navigation fix,
 # then the end of the last trip segment (cars that report only once parked).
@@ -43,11 +50,13 @@ class Places:
         *,
         remember_locations: Callable[[], bool],
         work_zone_entity: Callable[[str], str | None],
+        home_zone_entity: Callable[[], str] = lambda: HA_HOME,
     ) -> None:
         self._hass = hass
         self._get_state = get_state
         self._remember_locations = remember_locations
         self._work_zone_entity = work_zone_entity
+        self._home_zone_entity = home_zone_entity
 
     def coordinate(self, vin: str, kind: str) -> float | None:
         """The car's ``latitude`` or ``longitude`` (``kind``), or ``None``."""
@@ -93,10 +102,13 @@ class Places:
         found = self.ha_zone(latitude, longitude)
         if found is None:
             return None
-        if found[1] != "zone.home":
-            home = self._hass.states.get("zone.home")
-            if home is not None and at_the_house(latitude, longitude, home.attributes):
-                return self.home_zone_name()
+        home = self.home_state()
+        if home is None:
+            return found[0]
+        if found[1] == home.entity_id:
+            return self.home_zone_name()
+        if at_the_house(latitude, longitude, home.attributes):
+            return self.home_zone_name()
         return found[0]
 
     def ha_zone(self, latitude: float, longitude: float) -> tuple[str, str] | None:
@@ -131,9 +143,33 @@ class Places:
                     return (float(lat), float(lon))
         return None
 
-    def home_location(self) -> tuple[float, float] | None:
-        """The house's position, from Home Assistant's own configuration."""
+    def home_entity_id(self) -> str:
+        """The home zone's entity id: the one picked, while it exists."""
 
+        picked = self._home_zone_entity() or HA_HOME
+        if picked != HA_HOME and self._hass.states.get(picked) is None:
+            return HA_HOME
+        return picked
+
+    def home_state(self) -> Any:
+        """The home zone's state, or ``None`` without one."""
+
+        return self._hass.states.get(self.home_entity_id())
+
+    def home_is_custom(self) -> bool:
+        """True when home is a zone other than Home Assistant's own Home."""
+
+        return self.home_entity_id() != HA_HOME
+
+    def home_location(self) -> tuple[float, float] | None:
+        """The house's position: the home zone's centre, else HA's own location."""
+
+        if self.home_is_custom():
+            home = self.home_state()
+            attrs = home.attributes if home is not None else {}
+            lat, lon = attrs.get("latitude"), attrs.get("longitude")
+            if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
+                return (float(lat), float(lon))
         lat, lon = self._hass.config.latitude, self._hass.config.longitude
         if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
             return (float(lat), float(lon))
@@ -142,7 +178,7 @@ class Places:
     def home_zone_name(self) -> str | None:
         """What Home is called (a renamed Home keeps its records together)."""
 
-        state = self._hass.states.get("zone.home")
+        state = self.home_state()
         return state.name if state is not None else "Home"
 
     def work_zone_name(self, vin: str) -> str | None:

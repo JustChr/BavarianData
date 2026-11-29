@@ -9,6 +9,27 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Pick your own home zone.** Configure → Trips now starts with **Home zone**:
+  Home Assistant's Home unless you choose another zone, for a Home Assistant that
+  runs somewhere else. Commutes, charging at home (the wallbox meter, the home
+  tariff, the energy mix) and the card's charging badges follow it, and inside it
+  the car's location reads *Home*. One zone for the whole account; it applies
+  from the next trip, charge and position on. Thanks to @tailscale1
+  ([#382](https://github.com/JustChr/BavarianData/discussions/382)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#trips)
+- **Car details: what BMW doesn't send about your car.** Configure → *Vehicle
+  image* is now **Your car**, with a new **Car details** screen per car. *Battery
+  size when new* is for a car that sends 0 for it: Battery health then has a
+  figure to compare against, until the car sends its own. *Tank size* is for a
+  car with an engine: while BMW's liters are out of date (a 530e sends them only
+  with its Teleservice call), the fuel level times the tank size stands in, so
+  the Fuel view finds refuels in liters and shows the consumption between them.
+  Thanks to @Kars-de-Jong
+  ([#381](https://github.com/JustChr/BavarianData/discussions/381)) and
+  @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
+
 ## [0.9.35-beta.1] - 2026-11-29
 
 ### Changed

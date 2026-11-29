@@ -128,9 +128,9 @@ Keine andere Entität hat sie.
 
 BMW CarData liefert genau ein Bild pro Auto, eine Seitenansicht, und andere
 Blickwinkel lassen sich über die API nicht abrufen. **Konfigurieren →
-Fahrzeugbild** kann stattdessen auf BMWs Online-Konfigurator umstellen: genau dein
+Dein Auto → Bildquelle** kann stattdessen auf BMWs Online-Konfigurator umstellen: genau dein
 Auto als 360°-Drehansicht, ohne Anfragen zu kosten, aber über einen inoffiziellen
-BMW-Dienst ([mehr](DE-Settings-Reference#fahrzeugbild)). Die Entität zeigt dann
+BMW-Dienst ([mehr](DE-Settings-Reference#dein-auto)). Die Entität zeigt dann
 die Dreiviertel-Frontansicht des Konfigurators und trägt Attribute für die
 Karte: `configurator_spin`, `configurator_interior`, `configurator_top` (MINIs),
 `paint_color`, `equipment`, die Werksoptionen des Autos mit Namen, und

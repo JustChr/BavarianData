@@ -315,7 +315,9 @@ Fahrten werden automatisch als **geschäftlich**, **privat** oder **Pendeln**
 eingeordnet:
 
 - Lege unter **Konfigurieren → Fahrten** eine **Arbeitszone** fest, damit Fahrten
-  Zuhause↔Arbeit als Pendelfahrten erkannt werden.
+  Zuhause↔Arbeit als Pendelfahrten erkannt werden. Zuhause ist Home Assistants
+  Zone **Zuhause**, oder die auf demselben Bildschirm gewählte **Heimzone**
+  (`home_zone`), wenn Home Assistant woanders läuft.
 - Alles andere wird als **Standard-Typ** eingeordnet — ab Werk **Privat**. Wähle
   **Geschäftlich**, wenn das für deine Fahrten der ehrliche Standard ist, oder
   **nicht zuordnen**, um jede Fahrt von Hand einzuordnen.

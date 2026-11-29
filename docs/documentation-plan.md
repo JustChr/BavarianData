@@ -154,10 +154,12 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `action_fetch_charging_history` | Fetch charging history | 🟡 | — |
 | `action_fetch_tyre` | Fetch tire diagnosis | 🟡 | — |
 | `action_fetch_location_charging` | Fetch location charging settings | 🟡 | — |
-| `action_fetch_image` | Vehicle image (picture source: BMW CarData or BMW's configurator, `image_source`) | 🟢 Settings-Reference → "Vehicle image" + Feature-Entities-and-Devices + The-Dashboard-Card (EN + DE) | 📷 (have, 2026-10-14: `bavariandata-vehicle-image.png`; card: `card-hero-spin.png`) |
-| `vehicle_image` | Vehicle image as a menu once the configurator is the source: Picture source (`image_source` → the `action_fetch_image` form) · Upholstery | 🟢 Settings-Reference → "Vehicle image" (EN + DE) | 📷 (have, 2026-11-06: `bavariandata-vehicle-image-menu.png`) |
-| `upholstery_vehicle` | Upholstery: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "Vehicle image" (EN + DE) | 📷 (picker shared) |
-| `action_upholstery` | Vehicle image → Upholstery: one car's upholstery from its model's list; Submit redraws that car only | 🟢 Settings-Reference → "Vehicle image" + The-Dashboard-Card → "Overview" (EN + DE) | 📷 (have, 2026-11-06: `bavariandata-upholstery.png`) |
+| `action_fetch_image` | Your car → Picture source (BMW CarData or BMW's configurator, `image_source`) | 🟢 Settings-Reference → "Your car" + Feature-Entities-and-Devices + The-Dashboard-Card (EN + DE) | 📷 (have, 2026-10-14: `bavariandata-vehicle-image.png`; card: `card-hero-spin.png`) |
+| `vehicle_image` | Your car, a menu: Picture source (`image_source` → the `action_fetch_image` form) · Car details · Upholstery (configurator only) | 🟢 Settings-Reference → "Your car" (EN + DE) | 📷 owed (2026-11-29: `bavariandata-vehicle-image-menu.png` shows the old two entries) |
+| `upholstery_vehicle` | Upholstery: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "Your car" (EN + DE) | 📷 (picker shared) |
+| `action_upholstery` | Your car → Upholstery: one car's upholstery from its model's list; Submit redraws that car only | 🟢 Settings-Reference → "Your car" + The-Dashboard-Card → "Overview" (EN + DE) | 📷 (have, 2026-11-06: `bavariandata-upholstery.png`) |
+| `car_details_vehicle` | Car details: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "Car details" (EN + DE) | 📷 (picker shared) |
+| `action_car_details` | Your car → Car details: battery size when new (a battery car that sends 0/nothing) and tank size (a car with an engine); abort `car_details_none` when nothing applies | 🟢 Settings-Reference → "Car details" + Feature-Battery-Health + The-Dashboard-Card → "Fuel" (EN + DE) | 📷 owed (2026-11-29) |
 | `action_data_refresh` | Automatic data refresh | 🟢 Settings-Reference → "Automatic data refresh" | 📷 |
 | `charging_vehicle` | Charging costs: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "Charging costs & history" + Feature-Multiple-Cars-and-Accounts (EN + DE) | 📷 (have, staged two-car: `bavariandata-charging-costs-second-car.png`; picker shared) |
 | `action_charging_costs` | Charging costs & history (per car with 2+ cars: meter and losses; price etc. in "All vehicles") | 🟡 | 📷 (have, 2026-10-11: `bavariandata-charging-costs.png`) |
@@ -168,7 +170,7 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `abrp_vehicle` | ABRP: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "ABRP (A Better Routeplanner)" + Feature-Multiple-Cars-and-Accounts (EN + DE) | 📷 (needed) |
 | `action_abrp` | ABRP (A Better Routeplanner) (always per car: send, token, position; own API key shared, in "All vehicles" with 2+ cars; switching on checks the token) | 🟢 Settings-Reference → "ABRP (A Better Routeplanner)" (EN + DE) | 📷 (have, 2026-11-04: `bavariandata-abrp.png`, `-de.png`; token fields empty) |
 | `trips_vehicle` | Trips: which vehicle (only with 2+ cars) | 🟢 Settings-Reference → "Trips" + Feature-Multiple-Cars-and-Accounts → "Telling the cars apart" (EN + DE) | 📷 (have, staged two-car: `bavariandata-vehicle-picker.png`) |
-| `action_trips` | Trips (per car with 2+ cars; shared settings in the collapsed "All vehicles" section) | 🟡 | 📷 (have, 2026-11-09: `bavariandata-configure-trips.png`, `bavariandata-configure-trips-second-car.png`) |
+| `action_trips` | Trips (per car with 2+ cars; shared settings, the home zone first, in the collapsed "All vehicles" section) | 🟡 | 📷 owed for the home zone (2026-11-29; have 2026-11-09: `bavariandata-configure-trips.png`, `bavariandata-configure-trips-second-car.png`) |
 | `action_mileage` → `mileage_vehicle` (2+ cars) → `mileage_lease` / `mileage_yearly` | Mileage allowance (always per car, even with one car) | 🟢 Settings-Reference → "Mileage allowance" + Feature-Mileage (EN + DE) | 📷 (have, 2026-10-14: `bavariandata-mileage-allowance.png`, `-lease.png` with example figures, `-yearly.png`) |
 | `action_units` | Units: distance, fuel, temperature, tire pressure (account-wide; Automatic by default; explicit choices also set the sensors' display units) | 🟢 Settings-Reference → "Units" (EN + DE) | 📷 `bavariandata-units.png` (EN + DE) |
 | `action_debug_logging` | Debug logging toggle | 🟡 | 📷 |
@@ -195,8 +197,11 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `bridge_topic_prefix` | MQTT bridge (evcc & more) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge |
 | `bridge_retain` | MQTT bridge (evcc & more) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge |
 | `abrp_enabled`, `abrp_token`, `abrp_position` | ABRP (A Better Routeplanner), always per car (stored under the VIN even with one car) | 🟢 Settings-Reference → "ABRP (A Better Routeplanner)" (EN + DE) |
-| `configurator_upholstery` | Vehicle image → Upholstery, always per car (stored under the VIN even with one car; absent means BMW's default) | 🟢 Settings-Reference → "Vehicle image" (EN + DE) |
+| `configurator_upholstery` | Your car → Upholstery, always per car (stored under the VIN even with one car; absent means BMW's default) | 🟢 Settings-Reference → "Your car" (EN + DE) |
+| `battery_nominal_kwh` | Your car → Car details, always per car; used only while the car sends no size of its own | 🟢 Settings-Reference → "Car details" (EN + DE) |
+| `fuel_tank_l` | Your car → Car details, always per car; the fill level × this size while BMW's liters are stale | 🟢 Settings-Reference → "Car details" (EN + DE) |
 | `abrp_api_key` | ABRP (A Better Routeplanner), all vehicles | 🟢 Settings-Reference → "ABRP (A Better Routeplanner)" (EN + DE) |
+| `home_zone` | Trips, account-wide (default `zone.home`); commutes, the tracker's `home`, charging at home | 🟢 Settings-Reference → "Trips" + Feature-Trips (EN + DE) |
 | `trip_work_zone` | Trips | 🟡 |
 | `trip_default_class` (default type) | Trips | ✅ |
 | `trip_commute_gap` (commute stop tolerance) | Trips | ✅ |

@@ -19,6 +19,8 @@ from .const import (
     DOMAIN,
     DIAGNOSTIC_LOG_INTERVAL,
     HV_BATTERY_DESCRIPTORS,
+    OPTION_BATTERY_NOMINAL_KWH,
+    OPTION_FUEL_TANK_L,
 )
 from .debug import debug_enabled, mask_vin
 from .descriptors import container_descriptors, rest_as_streamed
@@ -272,10 +274,16 @@ class CardataCoordinator:
     # ``trip_settings.py``. Read through ``trip_settings_for``.
     trip_settings: TripSettings = field(default_factory=TripSettings)
     vehicle_trip_settings: dict[str, TripSettings] = field(default_factory=dict)
+    # The account's home (Configure -> Trips, #382): a zone's entity id,
+    # Home Assistant's own Home unless set. Read through ``places``.
+    home_zone_entity: str = "zone.home"
     # Each car's mileage allowance as stored under Configure -> Mileage
     # allowance (``vehicle_options.mileage_values``), by VIN; a car without one
     # is absent. Read through ``mileage_report``.
     mileage_allowances: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # Each car's own details under Configure -> Your car -> Car details
+    # (``vehicle_options.car_details``): battery and tank sizes, by VIN.
+    car_details: dict[str, dict[str, float]] = field(default_factory=dict)
     # The account's Units setting (Configure -> Units; ``units.unit_choices``):
     # display only, everything recorded stays metric.
     display_units: dict[str, str] = field(default_factory=lambda: unit_choices({}))
@@ -307,6 +315,7 @@ class CardataCoordinator:
             self.get_state,
             remember_locations=lambda: self.history is not None and self.history.remember_locations,
             work_zone_entity=lambda vin: self.trip_settings_for(vin).work_zone_entity,
+            home_zone_entity=lambda: self.home_zone_entity,
         )
         self.events = VehicleEvents(self)
         self.reports = VehicleReports(self)
@@ -927,16 +936,24 @@ class CardataCoordinator:
 
         ``None`` too for litres that stopped following the fill level
         (``history.fuel.litres_current``): a stale figure would show a tank
-        that never changes and hide every refuel the level sees.
+        that never changes and hide every refuel the level sees. With a tank
+        size under Car details, the fill level stands in for them instead.
         """
 
         state = self.get_state(vin, DESC_FUEL_L)
         level = self.get_state(vin, DESC_FUEL_LEVEL)
-        if not litres_current(_state_time(state), _state_time(level)):
-            return None
-        litres = self._numeric(vin, DESC_FUEL_L)
-        if litres is not None and state is not None and state.unit == "gal":
-            litres *= LITRES_PER_GALLON
+        litres = None
+        if litres_current(_state_time(state), _state_time(level)):
+            litres = self._numeric(vin, DESC_FUEL_L)
+            if litres is not None and state is not None and state.unit == "gal":
+                litres *= LITRES_PER_GALLON
+        if litres is None:
+            # No current litres: the fill level times the tank size the user
+            # entered under Car details (#240), when there is one.
+            tank = self.car_details.get(vin, {}).get(OPTION_FUEL_TANK_L)
+            percent = self._numeric(vin, DESC_FUEL_LEVEL)
+            if tank and percent is not None and 0 <= percent <= 100:
+                litres = round(tank * percent / 100, 1)
         return litres
 
     def _note_fuel(self, vin: str, now: datetime) -> None:
@@ -1071,7 +1088,18 @@ class CardataCoordinator:
         return value if value > 0 else None
 
     def battery_nominal_kwh(self, vin: str) -> float | None:
-        """As-new HV battery size in kWh, for the battery-health vs-new figure."""
+        """As-new HV battery size in kWh, for the battery-health vs-new figure.
+
+        The car's own figure; while it sends 0 or nothing, the size the user
+        entered under Car details (#381).
+        """
+
+        return self.bmw_battery_nominal_kwh(vin) or self.car_details.get(vin, {}).get(
+            OPTION_BATTERY_NOMINAL_KWH
+        )
+
+    def bmw_battery_nominal_kwh(self, vin: str) -> float | None:
+        """The as-new battery size the car itself sends, or ``None``."""
 
         return self._battery_kwh(vin, "vehicle.drivetrain.batteryManagement.batterySizeMax")
 

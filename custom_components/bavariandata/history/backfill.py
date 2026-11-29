@@ -139,11 +139,15 @@ class StatisticsPublisher:
         *,
         name_for: Callable[[str], str],
         enabled: bool = True,
+        home_zone: Callable[[], str | None] = lambda: None,
     ) -> None:
         self.hass = hass
         self.store = store
         self.enabled = enabled
         self._name_for = name_for
+        # What Home is called (the account's home zone, ``places``); a
+        # publisher that only clears statistics needs none.
+        self._home_zone = home_zone
         self._fingerprints: dict[str, tuple[Any, ...]] = {}
 
     @property
@@ -208,8 +212,7 @@ class StatisticsPublisher:
         trips = self.store.trips(vin)
         cost_buckets, currency = hourly_cost(sessions)
         name = self._name_for(vin)
-        home = self.hass.states.get("zone.home")
-        home_zone = home.name if home is not None else "Home"
+        home_zone = self._home_zone() or "Home"
 
         series: list[tuple[str, str, str | None, list[dict[str, Any]]]] = [
             (

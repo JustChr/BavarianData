@@ -404,6 +404,7 @@ def _async_wire_statistics(
         history_store,
         name_for=_vehicle_name,
         enabled=bool(options.get(OPTION_STATISTICS_IMPORT, DEFAULT_STATISTICS_IMPORT)),
+        home_zone=coordinator.home_zone_name,
     )
 
     @callback

@@ -31,6 +31,7 @@ from .const import (
     DEFAULT_BRIDGE_RETAIN,
     DEFAULT_BRIDGE_STREAM_HIDE_POSITION,
     DEFAULT_HISTORY_RETAIN_MONTHS,
+    DEFAULT_HOME_ZONE,
     DEFAULT_STATISTICS_IMPORT,
     DEFAULT_TRIP_COMMUTE_GAP_MIN,
     DEFAULT_TRIP_DEFAULT_CLASS,
@@ -57,6 +58,9 @@ from .const import (
     OPTION_TRIP_DEBUG,
     OPTION_TRIP_DEFAULT_CLASS,
     OPTION_TRIP_DETECTION,
+    OPTION_BATTERY_NOMINAL_KWH,
+    OPTION_FUEL_TANK_L,
+    OPTION_HOME_ZONE,
     OPTION_TRIP_GEOCODE,
     OPTION_TRIP_WEATHER,
     OPTION_TRIP_PHONE_IN_CAR,
@@ -121,12 +125,15 @@ from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .vehicle_options import (
     ABRP_OPTIONS,
     BRIDGE_OPTIONS,
+    CAR_DETAILS_OPTIONS,
     CHARGING_OPTIONS,
     TRIP_OPTIONS,
     mileage_allowances,
     abrp_values,
+    car_details,
     mileage_values,
     store_abrp,
+    store_car_details,
     store_mileage,
     store_upholstery,
     store_values,
@@ -341,6 +348,15 @@ class PerCarScreens(_FlowBase):
             step_id="upholstery_vehicle",
             user_input=user_input,
             then=self.async_step_action_upholstery,
+        )
+
+    async def async_step_car_details_vehicle(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return await self._vehicle_picker(
+            step_id="car_details_vehicle",
+            user_input=user_input,
+            then=self.async_step_action_car_details,
         )
 
     # --- charging costs -----------------------------------------------------
@@ -833,6 +849,81 @@ class PerCarScreens(_FlowBase):
         async_schedule_full_render(self.hass, runtime, vin)
         return self.async_create_entry(title="", data=options)
 
+    # --- what the car doesn't send about itself -----------------------------
+
+    async def async_step_action_car_details(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The car's battery size when new, and its tank size (#381, #240).
+
+        Only what applies to this car: the battery size for a car with a
+        battery that sends 0 or nothing for it (once it sends its own, that
+        wins and the field is gone), the tank size for a car with an engine.
+        Always the car's own setting, even on a single-car account: a car
+        added later must not inherit another's sizes. Applies at once.
+        """
+
+        screen = self._car_screen()
+        if screen.unpicked:
+            return await self.async_step_car_details_vehicle()
+        vin = screen.vin
+        runtime = self._get_runtime()
+        if runtime is None:
+            return self.async_abort(reason="runtime_missing")
+        if vin is None:
+            return self.async_abort(reason="no_vins")
+        coordinator = runtime.coordinator
+        current = car_details(self._config_entry.options).get(vin, {})
+        fields: dict[Any, Any] = {}
+        if (
+            not coordinator.is_combustion_only(vin)
+            and coordinator.bmw_battery_nominal_kwh(vin) is None
+        ):
+            fields[
+                vol.Optional(
+                    OPTION_BATTERY_NOMINAL_KWH,
+                    description={"suggested_value": current.get(OPTION_BATTERY_NOMINAL_KWH)},
+                )
+            ] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=5,
+                    max=200,
+                    step=0.1,
+                    unit_of_measurement="kWh",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            )
+        if coordinator.is_combustion_only(vin) or coordinator.is_plug_in_hybrid(vin):
+            fields[
+                vol.Optional(
+                    OPTION_FUEL_TANK_L,
+                    description={"suggested_value": current.get(OPTION_FUEL_TANK_L)},
+                )
+            ] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=10,
+                    max=150,
+                    step=1,
+                    unit_of_measurement="L",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            )
+        if not fields:
+            return self.async_abort(
+                reason="car_details_none", description_placeholders={"vehicle": screen.label}
+            )
+        if user_input is None:
+            return self._car_form(screen, vol.Schema(fields), step_id="action_car_details")
+        # A field not on this screen keeps what the car holds for it.
+        shown = {str(key) for key in fields}
+        values = {
+            key: (user_input.get(key) if key in shown else current.get(key))
+            for key in CAR_DETAILS_OPTIONS
+        }
+        options = store_car_details(self._config_entry.options, vin, values)
+        coordinator.car_details = car_details(options)
+        return self.async_create_entry(title="", data=options)
+
     # --- trips --------------------------------------------------------------
 
     async def async_step_action_trips(
@@ -910,7 +1001,21 @@ class PerCarScreens(_FlowBase):
                 default=values.get(OPTION_TRIP_TRACK, False),
             ): selector.BooleanSelector(),
         }
+        # Home is the account's (#382): the zone in force, pre-filled, so a
+        # home zone deleted since shows Home Assistant's Home it fell back to.
+        runtime = self._get_runtime()
+        home_now = (
+            runtime.coordinator.places.home_entity_id()
+            if runtime is not None
+            else options.get(OPTION_HOME_ZONE) or DEFAULT_HOME_ZONE
+        )
+        home_field = {
+            vol.Required(OPTION_HOME_ZONE, default=home_now): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="zone")
+            ),
+        }
         shared_fields = {
+            **home_field,
             vol.Required(
                 OPTION_TRIP_GEOCODE,
                 default=options.get(OPTION_TRIP_GEOCODE, False),
@@ -924,7 +1029,10 @@ class PerCarScreens(_FlowBase):
                 default=options.get(OPTION_TRIP_DEBUG, False),
             ): selector.BooleanSelector(),
         }
-        schema = screen.schema(car_fields, shared_fields)
+        # One car: home first, then the car's trip settings and the rest.
+        schema = screen.schema(
+            car_fields, shared_fields, flat={**home_field, **car_fields, **shared_fields}
+        )
 
         if user_input is None:
             return self._car_form(
@@ -939,9 +1047,15 @@ class PerCarScreens(_FlowBase):
         submitted = dict(user_input)
         shared = submitted.pop(SHARED_SECTION, None) or {
             key: submitted[key]
-            for key in (OPTION_TRIP_GEOCODE, OPTION_TRIP_WEATHER, OPTION_TRIP_DEBUG)
+            for key in (
+                OPTION_HOME_ZONE,
+                OPTION_TRIP_GEOCODE,
+                OPTION_TRIP_WEATHER,
+                OPTION_TRIP_DEBUG,
+            )
             if key in submitted
         }
+        submitted.pop(OPTION_HOME_ZONE, None)
         # Not on this form: kept as they are unless the phone screen changes them.
         for key in PHONE_KEYS:
             submitted[key] = values.get(key)
@@ -1005,6 +1119,7 @@ class PerCarScreens(_FlowBase):
         options[OPTION_TRIP_GEOCODE] = bool(shared.get(OPTION_TRIP_GEOCODE))
         options[OPTION_TRIP_WEATHER] = bool(shared.get(OPTION_TRIP_WEATHER))
         options[OPTION_TRIP_DEBUG] = bool(shared.get(OPTION_TRIP_DEBUG))
+        options[OPTION_HOME_ZONE] = shared.get(OPTION_HOME_ZONE) or DEFAULT_HOME_ZONE
         # Apply immediately rather than reloading (one concurrent stream per
         # account means a reload risks racing the reconnect).
         runtime = self._get_runtime()
@@ -1035,6 +1150,8 @@ class PerCarScreens(_FlowBase):
                     coordinator.weather.cancel_day()
             # Trip-capture diagnostics apply immediately (next message onward).
             coordinator.trip_debug = options[OPTION_TRIP_DEBUG]
+            # Home: from the next trip, charge and position on.
+            coordinator.home_zone_entity = options[OPTION_HOME_ZONE]
         return self.async_create_entry(title="", data=options)
 
     # --- mileage allowance --------------------------------------------------

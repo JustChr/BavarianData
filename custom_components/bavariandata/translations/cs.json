@@ -100,7 +100,7 @@
         "description": "Vyberte nastavení. **Načíst teď z BMW** a **Připojení** obsahují jednorázové nástroje.",
         "menu_options": {
           "action_select_clusters": "Vybrat přenášená data",
-          "action_fetch_image": "Obrázek vozidla",
+          "action_fetch_image": "Vaše auto",
           "action_charging_costs": "Náklady a historie nabíjení",
           "action_energy_sources": "Solár a zdroje energie",
           "share_live_data": "Sdílet živá data",
@@ -195,7 +195,7 @@
         "description": "Načte nastavení nabíjení vázaná na místo pro vaše vozidla.\n\nStiskněte Odeslat pro pokračování."
       },
       "action_fetch_image": {
-        "title": "Obrázek vozidla",
+        "title": "Zdroj obrázku",
         "description": "Vyberte, odkud pochází obrázek vašeho auta. Odeslat ho hned načte a ponechá i po restartu. S konfigurátorem Odeslat načte i obrázky výbavy auta pro zobrazení Výbava na kartě; nic jiného je neobnovuje.",
         "data": {
           "image_source": "Zdroj obrázku"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Obrázek vozidla",
-        "description": "Odkud pochází obrázek vašeho auta a jaké čalounění do něj kreslí konfigurátor BMW.",
+        "title": "Vaše auto",
+        "description": "Obrázek vašeho auta a to, co o něm BMW neposílá.",
         "menu_options": {
           "image_source": "Zdroj obrázku",
+          "action_car_details": "Údaje o vozidle",
           "action_upholstery": "Čalounění"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "Další obrazovka ukáže čalounění tohoto vozidla."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Údaje o vozidle",
+        "description": "Každé vozidlo má vlastní údaje. Vyberte to, které chcete změnit.",
+        "data": {
+          "vehicle": "Vozidlo"
+        },
+        "data_description": {
+          "vehicle": "Další obrazovka ukáže údaje tohoto vozidla."
+        }
+      },
+      "action_car_details": {
+        "title": "Údaje o vozidle",
+        "description": "Co BMW o **{vehicle}** neposílá. Pokud hodnotu neznáte, nechte pole prázdné.",
+        "data": {
+          "battery_nominal_kwh": "Kapacita nové baterie",
+          "fuel_tank_l": "Objem nádrže"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Vaše auto ji neposílá. Stav baterie se s ní porovnává. Pokud auto začne posílat vlastní, použije se ta.",
+          "fuel_tank_l": "Přepočítá stav paliva na litry, dokud jsou litry od BMW zastaralé, aby tankování a spotřeba zůstaly vidět."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Jízdy (kniha jízd)",
         "description": "Nastavení pro **{vehicle}**. Jízdy se skládají ze streamu bez nákladů na API. Změny platí od příští jízdy a každou jízdu můžete opravit na kartě.",
         "data": {
+          "home_zone": "Domovská zóna",
           "trip_work_zone": "Pracovní zóna",
           "trip_default_class": "Výchozí typ",
           "trip_commute_gap": "Tolerance zastávky při dojíždění",
@@ -428,6 +452,7 @@
           "trip_debug": "Diagnostika záznamu jízd"
         },
         "data_description": {
+          "home_zone": "Domov pro všechna auta: dojíždění, poloha auta a nabíjení doma. Změňte ji, pokud Home Assistant běží jinde. Od příští jízdy a nabíjení.",
           "trip_work_zone": "Volitelné. Jízda mezi touto zónou a domovem se zařadí jako dojíždění.",
           "trip_default_class": "Jak se zařadí každá jízda, která není dojíždění domov ↔ práce. Je to jen výchozí bod — oprava jízdy na kartě má vždy přednost a nikdy se nepřepíše.",
           "trip_commute_gap": "Jak dlouho smí auto mezi dvěma jízdami stát, aby se obě stále počítaly jako jedno dojíždění — supermarket cestou do práce. Nastavte 0 pro vypnutí. Zastávky kratší než zhruba pět minut jízdu nikdy nerozdělí.",
@@ -442,11 +467,13 @@
             "name": "Všechna vozidla",
             "description": "Tato nastavení platí pro všechna vozidla tohoto účtu.",
             "data": {
+              "home_zone": "Domovská zóna",
               "trip_geocode": "Vyhledávat adresy",
               "trip_weather": "Počasí na trase",
               "trip_debug": "Diagnostika záznamu jízd"
             },
             "data_description": {
+              "home_zone": "Domov pro všechna auta: dojíždění, poloha auta a nabíjení doma. Změňte ji, pokud Home Assistant běží jinde. Od příští jízdy a nabíjení.",
               "trip_geocode": "Volitelné. Odesílá body mimo zóny do OpenStreetMap; ukládá se jen výsledná adresa, nikdy souřadnice.",
               "trip_weather": "Volitelné. Po každé jízdě odešle její trasu (s přesností asi 1 km) do Open-Meteo a uloží teplotu, déšť a vítr cestou, nikdy souřadnice. Doplní se i už uložené jízdy. Jednou denně si také vyžádá teplotu tam, kde vůz parkuje.",
               "trip_debug": "Pouze pro řešení potíží. Zaznamenává každou polohu GPS, časovač a zprávu a zapisuje bavariandata_trip_capture.ndjson do vaší konfigurační složky. Obsahuje GPS a VIN: zapněte jen na jednu testovací jízdu."
@@ -606,9 +633,10 @@
       "reauth_failed": "Opětovnou autorizaci se nepodařilo spustit. Zkuste to znovu z možností integrace.",
       "configurator_partial": "Uloženo. Konfigurátor BMW vykreslí vaše ostatní auta, ale ne {vehicles}: ponechají si oficiální obrázek, což stojí 1 z vašich 50 denních požadavků na BMW za každé auto, které ho ještě nemá. Důvod je v protokolu.",
       "upholstery_none": "Konfigurátor BMW pro vůz {vehicle} neuvádí žádné čalounění, nebo neodpověděl. Zkuste to později.",
-      "configurator_saved": "Uloženo. Konfigurátor BMW nyní kreslí vaše auta. Aby sedadla vypadala jako ve skutečnosti, otevřete znovu Obrázek vozidla a zvolte Čalounění.",
+      "configurator_saved": "Uloženo. Konfigurátor BMW nyní kreslí vaše auta. Aby sedadla vypadala jako ve skutečnosti, otevřete znovu Vaše auto a zvolte Čalounění.",
       "runtime_missing": "Integrace ještě není připravena. Zkuste to znovu po dokončení nastavení.",
-      "no_vins": "Zatím nejsou známa žádná vozidla. Nejprve spusťte \"Vyhledat vozidla\", nebo počkejte, až stream nějaké nahlásí."
+      "no_vins": "Zatím nejsou známa žádná vozidla. Nejprve spusťte \"Vyhledat vozidla\", nebo počkejte, až stream nějaké nahlásí.",
+      "car_details_none": "{vehicle} posílá vše, na co by se tato obrazovka ptala, takže není co nastavit."
     }
   },
   "selector": {

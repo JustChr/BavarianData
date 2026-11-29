@@ -100,7 +100,7 @@
         "description": "Pick a setting to change. **Fetch from BMW now** and **Connection** hold the one-off tools.",
         "menu_options": {
           "action_select_clusters": "Choose streamed data",
-          "action_fetch_image": "Vehicle image",
+          "action_fetch_image": "Your car",
           "action_charging_costs": "Charging costs & history",
           "action_energy_sources": "Solar & energy sources",
           "share_live_data": "Share live data",
@@ -195,7 +195,7 @@
         "description": "Fetch the location-based charging settings for your vehicles.\n\nPress Submit to continue."
       },
       "action_fetch_image": {
-        "title": "Vehicle image",
+        "title": "Picture source",
         "description": "Choose where your car's picture comes from. Submit fetches it now and keeps it across restarts. With the configurator, Submit also fetches the pictures of the car's options for the card's Equipment view; nothing else refreshes them.",
         "data": {
           "image_source": "Picture source"
@@ -205,10 +205,11 @@
         }
       },
       "vehicle_image": {
-        "title": "Vehicle image",
-        "description": "Where your car's picture comes from, and the upholstery BMW's configurator draws inside it.",
+        "title": "Your car",
+        "description": "Your car's picture, and what BMW doesn't send about it.",
         "menu_options": {
           "image_source": "Picture source",
+          "action_car_details": "Car details",
           "action_upholstery": "Upholstery"
         }
       },
@@ -220,6 +221,28 @@
         },
         "data_description": {
           "vehicle": "The next screen shows this vehicle's upholstery."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Car details",
+        "description": "Each vehicle has its own details. Pick the one to change.",
+        "data": {
+          "vehicle": "Vehicle"
+        },
+        "data_description": {
+          "vehicle": "The next screen shows this vehicle's details."
+        }
+      },
+      "action_car_details": {
+        "title": "Car details",
+        "description": "What BMW doesn't send about **{vehicle}**. Leave a field empty if you don't know it.",
+        "data": {
+          "battery_nominal_kwh": "Battery size when new",
+          "fuel_tank_l": "Tank size"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Your car doesn't send it. Battery health compares against it. If the car starts sending its own, that one is used.",
+          "fuel_tank_l": "Turns the fuel level into liters while BMW's own liters are out of date, so refuels and consumption still show."
         }
       },
       "action_upholstery": {
@@ -418,6 +441,7 @@
         "title": "Trips (driving journal)",
         "description": "Settings for **{vehicle}**. Trips are built from the stream at no API cost. Changes apply from the next trip on, and you can correct any trip on the card.",
         "data": {
+          "home_zone": "Home zone",
           "trip_work_zone": "Work zone",
           "trip_default_class": "Default type",
           "trip_commute_gap": "Commute stop tolerance",
@@ -428,6 +452,7 @@
           "trip_debug": "Trip-capture diagnostics"
         },
         "data_description": {
+          "home_zone": "Home for every car: commutes, the car's location and charging at home. Change it if Home Assistant runs somewhere else. From the next trip and charge on.",
           "trip_work_zone": "Optional. A drive between this zone and home is classified as a commute.",
           "trip_default_class": "What every trip that isn't a home ↔ work commute is filed as. Only a starting point — correcting a trip on the card always wins, and a correction is never overwritten.",
           "trip_commute_gap": "How long the car may stand between two drives for both to still count as one commute — the supermarket on the way to work. Set 0 to switch this off. Stops shorter than about five minutes never split a drive in the first place.",
@@ -442,11 +467,13 @@
             "name": "All vehicles",
             "description": "These settings apply to every vehicle on this account.",
             "data": {
+              "home_zone": "Home zone",
               "trip_geocode": "Resolve addresses",
               "trip_weather": "Weather along the route",
               "trip_debug": "Trip-capture diagnostics"
             },
             "data_description": {
+              "home_zone": "Home for every car: commutes, the car's location and charging at home. Change it if Home Assistant runs somewhere else. From the next trip and charge on.",
               "trip_geocode": "Optional. Sends non-zone endpoints to OpenStreetMap; only the resulting address is stored, never the coordinates.",
               "trip_weather": "Optional. After each trip, sends its route (to about 1 km) to Open-Meteo and stores the temperature, rain and wind along it, never the coordinates. Stored trips are filled in too. Once a day it also asks for the temperature where the car is parked.",
               "trip_debug": "Troubleshooting only. Logs every GPS fix, timer and message and writes bavariandata_trip_capture.ndjson to your config folder. Contains GPS and VIN: turn it on for one test drive."
@@ -606,9 +633,10 @@
       "reauth_failed": "Re-authorization could not be started. Try again from the integration options.",
       "configurator_partial": "Saved. BMW's configurator draws your other cars, but not {vehicles}: they keep the official picture, which costs 1 of your 50 daily BMW requests per car that has none yet. The log says why.",
       "upholstery_none": "BMW's configurator lists no upholstery for {vehicle}, or didn't answer. Try again later.",
-      "configurator_saved": "Saved. BMW's configurator now draws your cars. To show your seats as they are, open Vehicle image again and choose Upholstery.",
+      "configurator_saved": "Saved. BMW's configurator now draws your cars. To show your seats as they are, open Your car again and choose Upholstery.",
       "runtime_missing": "The integration isn't ready yet. Try again once setup has finished.",
-      "no_vins": "No vehicles are known yet. Run \"Discover vehicles\" first, or wait for the stream to report one."
+      "no_vins": "No vehicles are known yet. Run \"Discover vehicles\" first, or wait for the stream to report one.",
+      "car_details_none": "{vehicle} sends everything this screen would ask for, so there is nothing to set."
     }
   },
   "selector": {
