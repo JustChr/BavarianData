@@ -390,6 +390,7 @@ class CoordinatorHarness:
         extra: dict[str, Any] | None = None,
         rest: bool = False,
         nulls: tuple[str, ...] = (),
+        unstamped: bool = False,
         **values: Any,
     ) -> None:
         """Deliver one batch, as the stream (or a REST fetch) would.
@@ -398,7 +399,8 @@ class CoordinatorHarness:
         arrival -- a REST catch-up hands back the car's last message, hours old.
         ``rest`` tags the batch the way ``__init__.py`` tags a REST fetch's.
         ``nulls`` are short names sent the way REST answers a field it holds
-        nothing for: a null value with no timestamp.
+        nothing for: a null value with no timestamp. ``unstamped`` sends the
+        values themselves with no timestamp.
         """
 
         if minute is not None and self.at(minute) > self.clock.now:
@@ -408,7 +410,11 @@ class CoordinatorHarness:
         data: dict[str, Any] = {}
         for short, value in values.items():
             path, unit = DESCRIPTORS[short]
-            data[path] = {"value": value, "unit": unit, "timestamp": stamp_text}
+            data[path] = {
+                "value": value,
+                "unit": unit,
+                "timestamp": None if unstamped else stamp_text,
+            }
         for path, value in (extra or {}).items():
             data[path] = {"value": value, "timestamp": stamp_text}
         for short in nulls:
@@ -425,12 +431,26 @@ class CoordinatorHarness:
         )
         self._observe(label)
 
-    def fix(self, minute: float, lat: float, lon: float, **values: Any) -> None:
-        """One GPS fix, as BMW sends it: latitude and longitude ~1 s apart."""
+    def fix(
+        self, minute: float, lat: float, lon: float, *, unstamped: bool = False, **values: Any
+    ) -> None:
+        """One GPS fix, as BMW sends it: latitude and longitude ~1 s apart.
 
-        self.send(minute, stamped=minute, lat=lat, step=f"fix {lat:.4f},{lon:.4f}", **values)
+        ``unstamped`` sends both halves without BMW's timestamp.
+        """
+
+        self.send(
+            minute,
+            stamped=minute,
+            lat=lat,
+            step=f"fix {lat:.4f},{lon:.4f}",
+            unstamped=unstamped,
+            **values,
+        )
         # Both halves carry the fix's own timestamp; only the arrival differs.
-        self.send(minute + 1 / 60, stamped=minute, lon=lon, step="  (longitude)")
+        self.send(
+            minute + 1 / 60, stamped=minute, lon=lon, step="  (longitude)", unstamped=unstamped
+        )
 
     def meter(self, minute: float | None, kwh: float | None, *, unit: str = "kWh") -> None:
         """Set the wallbox meter's running total (``None`` = unavailable)."""
