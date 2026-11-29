@@ -80,11 +80,11 @@ Bildschirm: **Konfigurieren → Dein Auto**. Es öffnet ein Menü: **Bildquelle*
 **Polsterung**:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Menü Fahrzeugbild: Picture source und Upholstery (Screenshot englisch)" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu-de.png?v=2026-11-29" alt="Das Menü Dein Auto: Bildquelle, Fahrzeugdaten und Polsterung" width="460" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image.png" alt="Einstellungen zum Fahrzeugbild: ein Auswahlfeld, Picture source, auf BMW configurator (360°, unofficial) gestellt (Screenshot englisch)" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-de.png?v=2026-11-29" alt="Bildquelle: ein Auswahlfeld, auf BMW-Konfigurator (360°, inoffiziell) gestellt, und ein OK-Knopf" width="460" />
 </p>
 
 | Option | Werte | Bedeutung |
@@ -135,6 +135,10 @@ mehreren Autos wählst du zuerst das Auto); ein Auto, das alles sendet, bekommt
 stattdessen einen Hinweis. Jedes Auto behält seine eigenen Daten, auch bei einem
 Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass
 ein Feld leer, wenn du den Wert nicht kennst.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details-de.png?v=2026-11-29" alt="Fahrzeugdaten für einen 530e: Akkugröße im Neuzustand in kWh und Tankgröße in Litern, beide leer, und ein OK-Knopf" width="460" />
+</p>
 
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
@@ -212,7 +216,7 @@ Bildschirm: **Konfigurieren → Solar & Energiequellen**. Was damit geschieht, s
 unter [Ladeverlauf & Kosten → Woher die Energie kam](DE-Feature-Charging-History-and-Cost#where-the-energy-came-from).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-solar-sources.png" alt="Einstellungen Solar & Energiequellen: PV-Leistung, Netzleistung, optionale Hausspeicher-Leistung, ein Schalter für Speicher, die beim Laden positiv melden, und der Wert des eigenen Solarstroms pro kWh" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-solar-sources-de.png?v=2026-11-29" alt="Solar & Energiequellen: PV-, Netz- und Hausspeicher-Leistung, der Vorzeichen-Schalter und Wert des eigenen Solarstroms auf Preis-Entität, darunter fester Wert und Einspeisepreis-Entität" width="460" />
 </p>
 
 | Option | Werte | Bedeutung |
@@ -328,7 +332,7 @@ Bildschirm: **Konfigurieren → Fahrten**. Die Konzepte stehen unter
 [Fahrten](DE-Feature-Trips).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-09" alt="Konfigurieren, Fahrten mit einem Auto: Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Fahrterkennung, Route aufzeichnen, Adressen auflösen, Wetter entlang der Strecke und Fahrt-Diagnoseaufzeichnung" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips-de.png?v=2026-11-29" alt="Konfigurieren, Fahrten mit einem Auto: Heimzone, Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Fahrterkennung, Route aufzeichnen, Adressen auflösen, Wetter entlang der Strecke und Fahrt-Diagnoseaufzeichnung" width="460" />
 </p>
 
 Die **Heimzone** ist dein Zuhause für alle Autos im Konto: Pendelfahrten, der

@@ -76,11 +76,11 @@ Screen: **Configure → Your car**. It opens a menu: **Picture source**, **Car d
 (below), and **Upholstery** once the configurator is the picture source:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Vehicle image menu: Picture source and Upholstery" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png?v=2026-11-29" alt="The Your car menu: Picture source, Car details and Upholstery" width="460" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image.png" alt="Vehicle image settings: one dropdown, Picture source, set to BMW configurator (360°, unofficial)" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image.png?v=2026-11-29" alt="Picture source: one dropdown, set to BMW configurator (360°, unofficial), and a Submit button" width="460" />
 </p>
 
 | Option | Values | Meaning |
@@ -124,6 +124,10 @@ for you to fill in. It shows only what applies to the car (with several cars,
 pick the car first); a car that sends everything gets a note instead. Each car
 keeps its own details, even on an account with one car, so a car added later
 starts empty. Leave a field empty if you don't know the figure.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details.png?v=2026-11-29" alt="Car details for a 530e: Battery size when new in kWh and Tank size in liters, both empty, and a Submit button" width="460" />
+</p>
 
 | Option | Values | Meaning |
 | --- | --- | --- |
@@ -195,7 +199,7 @@ Screen: **Configure → Solar & energy sources**. See
 for what it does with these.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-solar-sources.png" alt="Solar and energy sources settings: PV power, grid power, optional house battery power, a switch for batteries that report positive while charging, and the value of your own solar per kWh" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-solar-sources.png?v=2026-11-29" alt="Solar and energy sources: PV, grid and house battery power, the battery sign switch, and Value of own solar set to Price entity with the fixed value and the feed-in price entity below" width="460" />
 </p>
 
 | Option | Values | Meaning |
@@ -304,7 +308,7 @@ has its own switch and token.
 Screen: **Configure → Trips**. See [Trips](Feature-Trips) for the concepts.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-09" alt="Configure, Trips with one car: work zone, default type, commute stop tolerance, trip detection, record route, resolve addresses, weather along the route and trip-capture diagnostics" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-29" alt="Configure, Trips with one car: home zone, work zone, default type, commute stop tolerance, trip detection, record route, resolve addresses, weather along the route and trip-capture diagnostics" width="460" />
 </p>
 
 **Home zone** is your home for every car on the account: commutes, the car's
