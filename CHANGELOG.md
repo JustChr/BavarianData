@@ -30,6 +30,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
   [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
 
+### Fixed
+- **A charge the car slept through is no longer filed far too small.** Some
+  cars, MINIs especially, send one power reading when they start charging and
+  nothing more until the end; on a MINI Cooper SE that reading also used a
+  wrong phase count, so a 28 → 100 % charge was filed at 9.5 kWh where the
+  battery took about 20. A charge is now never filed below what its rise in
+  charge level proves. The same check lets the wallbox meter's count through
+  where it used to be refused against the stale figure. The part added this
+  way gets no energy mix, and with a tariff the cost is marked partial. Thanks
+  to @tailscale1 ([#395](https://github.com/JustChr/BavarianData/discussions/395))
+  and @FrankBesseling ([#371](https://github.com/JustChr/BavarianData/discussions/371)).
+
 ## [0.9.35-beta.1] - 2026-11-29
 
 ### Changed

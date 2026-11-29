@@ -112,6 +112,10 @@ class ChargeState(_ReadOnlyWhenEmpty):
     energy_session_soc_since: datetime | None = None
     # SoC at the moment the current session opened, for the energy ceiling.
     energy_session_soc: float | None = None
+    # When that SoC was read (BMW's clock). Only a reading from when the charge
+    # began may prove a floor under it (``history.sessions.proven_energy_kwh``);
+    # not kept across a restart, so a restored session is never floored.
+    energy_session_soc_at: datetime | None = None
     # Unbounded integral behind ``energy_session_wh``. Kept so the exposed total
     # can rise again the moment a fresh SoC reading grants the room, instead of
     # the charge being written off while the reading was pending.

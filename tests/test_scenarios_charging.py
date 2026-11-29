@@ -1152,3 +1152,71 @@ def test_a_standby_precon_does_not_label_a_top_up(h):
 
     (session,) = h.sessions()
     assert not session.preconditioning_only
+
+
+# --- a car whose power reading goes stale (D#395, D#371) ----------------------
+
+
+def test_a_stale_phase_count_files_what_the_battery_gained():
+    """D#395: a MINI Cooper SE charged 28 -> 100 % on three phases in 2:36.
+
+    Its phase count comes over REST only and still said one phase, so the
+    power read 230 V x 16 A = 3.7 kW, and the car slept until the batch that
+    ended the charge. The session was filed at 9.5 kWh; the battery's rise
+    alone proves about 20 kWh, and the station counted 23.4.
+    """
+
+    with CoordinatorHarness(capacity_kwh=29.0) as h:
+        h.send(10, target=100, step="target 100")
+        h.send(10, soc=28, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+        h.send(166, soc=100, status="FINISHEDFULLYCHARGED", step="woke, finished")
+        h.advance_to(170)
+
+        (session,) = h.sessions()
+        assert (session.soc_start, session.soc_end) == (28, 100)
+        # (100 - 28 - 1) % of 29 kWh: one whole percent below the rise.
+        assert session.energy_kwh == pytest.approx(20.59, abs=0.05)
+        assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+
+
+def test_an_old_start_level_proves_nothing():
+    """The floor starts only from a level read when the charge began.
+
+    A level from hours before may predate a charge nobody saw, and would
+    credit the session with it.
+    """
+
+    with CoordinatorHarness(capacity_kwh=29.0) as h:
+        h.send(10, soc=28, step="parked")
+        h.send(400, target=100, step="target 100")
+        h.send(400, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+        h.send(556, soc=100, status="FINISHEDFULLYCHARGED", step="woke, finished")
+        h.advance_to(560)
+
+        (session,) = h.sessions()
+        assert session.energy_kwh == pytest.approx(3.68 * 156 / 60, abs=0.05)
+
+
+def test_the_meter_is_believed_once_the_battery_proves_the_charge():
+    """D#371: a MINI said 1.4 kW once and slept; the wallbox counted 7.6 kWh.
+
+    The meter was checked against the session's 4.2 kWh, built from that one
+    stale reading, and refused as too much. The battery's rise (50 -> 74 % of
+    29 kWh) proves the charge was bigger, and the meter fits it.
+    """
+
+    with CoordinatorHarness(capacity_kwh=29.0, wallbox_meter="sensor.wallbox_energy") as h:
+        h.send(10, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=50, status="CHARGINGACTIVE", power=1400)
+        h.meter(70, 1002.5)
+        h.meter(130, 1005.0)
+        h.meter(190, 1007.6)
+        h.send(190, soc=74, status="FINISHEDFULLYCHARGED", step="woke, finished")
+        h.advance_to(195)
+
+        (session,) = h.sessions()
+        assert session.grid_kwh == pytest.approx(7.6, abs=0.01)
+        assert session.grid_source == "meter"
+        # (74 - 50 - 1) % of 29 kWh at least.
+        assert session.energy_kwh >= 6.67 - 0.01

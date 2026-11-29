@@ -357,6 +357,30 @@ def energy_ceiling_kwh(
     return (gained + margin_percent) / 100.0 * capacity_kwh
 
 
+# How long before a charge began its starting SoC may have been read and still
+# prove a floor under the session: one from hours before may predate a charge
+# nobody saw, and would credit this session with it.
+SOC_START_FRESH = timedelta(hours=1)
+
+
+def proven_energy_kwh(
+    soc_start: float | None, soc_now: float | None, capacity_kwh: float | None
+) -> float | None:
+    """The least energy a SoC rise proves the pack took, in kWh, or ``None``.
+
+    One whole percent below the rise, since SoC arrives in whole percents.
+    The other side of :func:`energy_ceiling_kwh`: battery-side energy cannot
+    be materially *less* than the SoC rose either. A car that sleeps through
+    its charge sends one power reading, and with a stale phase count that
+    reading was a third of the real one: a MINI's 28 -> 100 % was filed at
+    9.5 kWh where the pack took about 20 (D#395).
+    """
+
+    if soc_start is None or soc_now is None or not capacity_kwh or capacity_kwh <= 0:
+        return None
+    return max(0.0, soc_now - soc_start - 1.0) / 100.0 * capacity_kwh
+
+
 def meter_energy_bound_kwh(
     metered_kwh: float | None,
     soc_start: float | None,
@@ -382,10 +406,9 @@ def meter_energy_bound_kwh(
 
     if metered_kwh is None or metered_kwh <= 0:
         return None
-    if soc_start is not None and soc_now is not None and capacity_kwh and capacity_kwh > 0:
-        proven_kwh = max(0.0, soc_now - soc_start - 1.0) / 100.0 * capacity_kwh
-        if metered_kwh < proven_kwh:
-            return None
+    proven_kwh = proven_energy_kwh(soc_start, soc_now, capacity_kwh)
+    if proven_kwh is not None and metered_kwh < proven_kwh:
+        return None
     return metered_kwh
 
 
