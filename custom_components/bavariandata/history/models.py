@@ -28,6 +28,64 @@ def _iso(value: datetime | None) -> str | None:
 
 
 @dataclass
+class ChargeRun:
+    """One stretch of charging inside a plug-in that was folded into one record.
+
+    A car on a schedule charges briefly at plug-in, waits, charges, and
+    preconditions before it leaves (#369): one session, several runs. The
+    session keeps each run's window and figures, so what is spread over time
+    (statistics) or divided by a SoC rise (battery health) can leave the waits
+    and the warm-ups out.
+    """
+
+    start: datetime
+    end: datetime
+    energy_kwh: float | None = None
+    grid_kwh: float | None = None
+    # The run's tariff amount, in the session's currency.
+    cost: float | None = None
+    preconditioning_only: bool = False
+
+    @property
+    def effective_energy_kwh(self) -> float | None:
+        return self.grid_kwh if self.grid_kwh is not None else self.energy_kwh
+
+    def to_dict(self) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "start": _iso(self.start),
+            "end": _iso(self.end),
+            "energy_kwh": self.energy_kwh,
+            "grid_kwh": self.grid_kwh,
+            "cost": self.cost,
+        }
+        if self.preconditioning_only:
+            record["preconditioning_only"] = True
+        return record
+
+    @classmethod
+    def from_dict(cls, data: Any) -> ChargeRun | None:
+        if not isinstance(data, dict):
+            return None
+        start, end = parse_time(data.get("start")), parse_time(data.get("end"))
+        if start is None or end is None or end < start:
+            return None
+        return cls(
+            start=start,
+            end=end,
+            energy_kwh=_number(data.get("energy_kwh")),
+            grid_kwh=_number(data.get("grid_kwh")),
+            cost=_number(data.get("cost")),
+            preconditioning_only=data.get("preconditioning_only") is True,
+        )
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value)
+
+
+@dataclass
 class ChargingSession:
     """One plug-in, from the moment charging starts until it stops.
 
@@ -116,12 +174,27 @@ class ChargingSession:
     # waiting -- for a start time set in the car, say (#369). Not charging time:
     # ``duration_s`` leaves them out, so the average power is the charger's.
     paused_s: int = 0
+    # The runs of one plug-in folded into this record (#369), oldest first;
+    # empty for a record that is one run. See ``history/plug_in.py``.
+    runs: list[ChargeRun] = field(default_factory=list)
 
     @property
     def id(self) -> str:
         """Stable identifier, also used to deduplicate on merge."""
 
         return f"{self.vin}-{_iso(self.start)}"
+
+    @property
+    def ids(self) -> list[str]:
+        """Every id this record answers to: its own and its folded runs'.
+
+        A run's id went out on its ``charging_stopped`` event before the fold,
+        so an automation holding it still finds the plug-in it became part of.
+        """
+
+        ids = [self.id]
+        ids.extend(f"{self.vin}-{_iso(run.start)}" for run in self.runs[1:])
+        return ids
 
     @property
     def effective_energy_kwh(self) -> float | None:
@@ -173,6 +246,8 @@ class ChargingSession:
         # it always did.
         if self.paused_s:
             record["paused_s"] = self.paused_s
+        if self.runs:
+            record["runs"] = [run.to_dict() for run in self.runs]
         return record
 
     def _record(self) -> dict[str, Any]:
@@ -245,7 +320,23 @@ class ChargingSession:
             preconditioning_only=data.get("preconditioning_only") is True,
             energy_floored=data.get("energy_floored") is True,
             paused_s=_seconds(data.get("paused_s")),
+            runs=_runs(data.get("runs")),
         )
+
+
+def _runs(value: Any) -> list[ChargeRun]:
+    """A stored record's folded runs; one unusable entry drops them all.
+
+    Half a list would spread the energy over the wrong hours, so a record
+    whose runs don't all parse reads as one run, as it did before the fold.
+    """
+
+    if not isinstance(value, list):
+        return []
+    runs = [ChargeRun.from_dict(item) for item in value]
+    if any(run is None for run in runs):
+        return []
+    return sorted((run for run in runs if run is not None), key=lambda run: run.start)
 
 
 def _seconds(value: Any) -> int:

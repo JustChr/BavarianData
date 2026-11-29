@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
 from ..debug import debug_enabled
+from ..readings import parse_time
 from .cardata_history import (
     CostFn,
     ZoneFn,
@@ -34,6 +35,7 @@ from .fuel import CHANGED_REFUEL
 from .fuel import note_reading as note_fuel_reading
 from .fuel import report as fuel_report
 from .odometer import km_per_day, note_reading
+from .plug_in import fold_plug_in
 from .trips import Trip, merge_trip, prune_trips
 
 _LOGGER = logging.getLogger(__name__)
@@ -100,6 +102,10 @@ class HistoryStore:
         # sensor without it until the next lookup nor asks Open-Meteo again.
         # Never a position.
         self._outside: dict[str, dict[str, Any]] = {}
+        # When the cable went into each car that has it in now (ISO time): the
+        # plug-in whose runs fold into one record when it comes out (#369).
+        # Kept so a restart during a night's wait still knows the evening.
+        self._plug_ins: dict[str, str] = {}
         self._loaded = False
 
     async def async_load(self) -> None:
@@ -187,6 +193,10 @@ class HistoryStore:
         for vin, reading in (data.get("outside") or {}).items():
             if isinstance(reading, dict):
                 self._outside[vin] = reading
+        # Additive, like ``outside``.
+        for vin, stamp in (data.get("plug_ins") or {}).items():
+            if isinstance(stamp, str) and parse_time(stamp) is not None:
+                self._plug_ins[vin] = stamp
 
         if debug_enabled():
             # Confirms the store survived a restart, and how much of it did --
@@ -360,7 +370,7 @@ class HistoryStore:
         """A single stored charge by id, for the cost service."""
 
         for session in self._sessions.get(vin, []):
-            if session.id == session_id:
+            if session_id in session.ids:
                 return session
         return None
 
@@ -428,6 +438,51 @@ class HistoryStore:
 
         self._outside[vin] = dict(reading)
         self.async_schedule_save()
+
+    def plugged_at(self, vin: str) -> datetime | None:
+        """When the cable went into the car, while it is in; else ``None``."""
+
+        return parse_time(self._plug_ins.get(vin))
+
+    @callback
+    def async_set_plugged_at(self, vin: str, at: datetime | None) -> None:
+        """Note the cable going in (``at``), or coming out (``None``)."""
+
+        if at is None:
+            if self._plug_ins.pop(vin, None) is None:
+                return
+        else:
+            self._plug_ins[vin] = at.astimezone(UTC).isoformat()
+        self.async_schedule_save()
+
+    @callback
+    def async_fold_plug_in(
+        self, vin: str, *, plugged_at: datetime, unplugged_at: datetime
+    ) -> ChargingSession | None:
+        """Fold the runs of one plug-in into one record; the record, or ``None``.
+
+        A drive ended inside the plug-in means the cable came out unseen: only
+        the runs after it count (``plug_in.plug_in_runs``).
+        """
+
+        sessions = self._sessions.get(vin, [])
+        ends = [
+            trip.end
+            for trip in self._trips.get(vin, [])
+            if trip.end is not None and trip.end <= unplugged_at
+        ]
+        folded = fold_plug_in(
+            sessions,
+            plugged_at=plugged_at,
+            unplugged_at=unplugged_at,
+            driven_at=max(ends) if ends else None,
+        )
+        if folded is None:
+            return None
+        kept, removed = folded
+        self._sessions[vin] = [session for session in sessions if session not in removed]
+        self.async_schedule_save()
+        return kept
 
     def odometer_log(self, vin: str) -> dict[str, float]:
         """The daily odometer log for one VIN (a copy), ``{"YYYY-MM-DD": km}``."""
@@ -596,6 +651,7 @@ class HistoryStore:
             "odometer": {vin: dict(log) for vin, log in self._odometer.items()},
             "fuel": {vin: dict(log) for vin, log in self._fuel.items()},
             "outside": {vin: dict(reading) for vin, reading in self._outside.items()},
+            "plug_ins": dict(self._plug_ins),
         }
 
     async def async_save_now(self) -> None:
@@ -615,6 +671,7 @@ class HistoryStore:
             self._odometer,
             self._fuel,
             self._outside,
+            self._plug_ins,
         ):
             records.pop(vin, None)
         self.async_schedule_save()
@@ -631,4 +688,5 @@ class HistoryStore:
         self._odometer = {}
         self._fuel = {}
         self._outside = {}
+        self._plug_ins = {}
         await self._store.async_remove()

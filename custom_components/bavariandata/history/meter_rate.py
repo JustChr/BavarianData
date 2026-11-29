@@ -117,14 +117,23 @@ def meter_rate(sessions: Iterable[ChargingSession], home_zone: str | None) -> Me
             continue
         kwh = session.grid_kwh
         delta = session.soc_delta
+        # Charging time: a wait for a start time drew nothing (#369).
+        hours = (session.duration_s or 0) / 3600.0
+        # A warm-up folded into the plug-in drew from the meter with no SoC to
+        # show for it: it comes off, or the car seems to need more per percent.
+        warm_ups = [run for run in session.runs if run.preconditioning_only]
+        if warm_ups:
+            if kwh is None or any(run.grid_kwh is None for run in warm_ups):
+                continue
+            kwh -= sum(run.grid_kwh or 0.0 for run in warm_ups)
+            hours -= sum((run.end - run.start).total_seconds() for run in warm_ups) / 3600.0
+            hours = max(0.0, hours)
         if kwh is None or kwh <= 0 or delta is None or delta < MIN_SOC_DELTA:
             continue
         if not meter_counts_this_session(session.location, home_zone):
             continue
         if not MIN_PERCENT_PER_KWH <= delta / kwh <= MAX_PERCENT_PER_KWH:
             continue
-        # Charging time: a wait for a start time drew nothing (#369).
-        hours = (session.duration_s or 0) / 3600.0
         samples.append(_Sample(session.start, delta, kwh, min(hours, kwh / MIN_FLOW_KW)))
     if len(samples) < MIN_SESSIONS:
         return None
