@@ -73,6 +73,7 @@ abgelehnt, und nichts ändert sich.
 ## Dein Auto
 
 <a id="your-car"></a>
+<a id="fahrzeugbild"></a>
 
 Bildschirm: **Konfigurieren → Dein Auto**. Es öffnet ein Menü: **Bildquelle**,
 **Fahrzeugdaten** (unten) und, sobald der Konfigurator die Bildquelle ist,
