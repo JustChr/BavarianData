@@ -9,6 +9,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **Preconditioning on the cable is labelled as such.** Some cars report
+  *charging* while they only heat or cool themselves for a departure time, with
+  the battery already full. Such a run used to look like a separate charge. It
+  is still recorded with its energy and cost, but the card now marks it
+  *preconditioning*, its record and the end events carry
+  `preconditioning_only: true`, and the *Notify when charging completes*
+  blueprint sends nothing for it. A charge that also heats, with the battery
+  gaining, stays a normal charge. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#preconditioning-on-the-cable)
+
 ## [0.9.34-beta.9] - 2026-11-29
 
 ### Fixed

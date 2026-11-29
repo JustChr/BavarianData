@@ -143,7 +143,7 @@ Events**). Each carries `vin`, `entry_id` and `vehicle` (the car's name).
 | Event | Fires when | Data |
 | --- | --- | --- |
 | `bavariandata_charging_started` | a session begins | `soc`, `target_soc`, `status` |
-| `bavariandata_charging_stopped` | a session ends (any reason) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true` when it reached its target) |
+| `bavariandata_charging_stopped` | a session ends (any reason) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `preconditioning_only` (`true` when the car only heated or cooled itself), `complete` (`true` when it reached its target) |
 | `bavariandata_charging_complete` | a session ends **at/above** the target SoC, also one that finished while Home Assistant was restarting | as `charging_stopped` |
 | `bavariandata_charging_interrupted` | a session ends short of the target with the cable still in | as `charging_stopped`, plus `reason` |
 | `bavariandata_charging_paused` | charging stops short of the target with the cable in, for more than 2 minutes | `soc`, `target_soc`, `status` |
@@ -216,7 +216,9 @@ integration leaves every copy, so an automation made from one keeps working.
   target or on any end. The title names the car, and **Cars** limits it to the
   ones you pick (empty: every car). With **Car picture** on, the message
   carries the car's picture: small beside the text, whole when you press and
-  hold the message. A car without a picture gets the message without one. Until
+  hold the message. A car without a picture gets the message without one. A
+  run where the car only heated or cooled itself on the cable sends nothing
+  ([preconditioning on the cable](Feature-Charging-History-and-Cost#preconditioning-on-the-cable)). Until
   v0.9.20 a charge that reached its target sent two messages when *Only when
   target reached* was off.
 - **Charging on the lock screen** —

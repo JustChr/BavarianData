@@ -745,13 +745,17 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       ? ""
       : `<span class="chg__tag">${this._t("ch_ongoing")}</span>`;
     const solar = this._solarTag(session);
+    // Drew power to heat or cool itself, not to charge (#369).
+    const precon = session.preconditioning_only
+      ? `<span class="chg__tag">${this._t("ch_precon")}</span>`
+      : "";
 
     return `
       <div class="chg__session${isOpen ? " is-open" : ""}">
         <button class="chg__row" data-session="${this._attr(id)}">
           <span class="chg__row-main">
             <span class="chg__date">${date}</span>
-            <span class="chg__meta">${soc}${badge}${solar}${ongoing}${partial}</span>
+            <span class="chg__meta">${soc}${badge}${solar}${precon}${ongoing}${partial}</span>
           </span>
           <span class="chg__figures">
             <span class="chg__energy chg__energy--lead">${energy}</span>
@@ -821,6 +825,9 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     if (mixLabel) facts.push([this._t("ch_mix"), mixLabel]);
     // Why part of it has no price or source.
     if (session.interrupted) facts.push([this._t("ch_restart"), this._t("ch_restart_note")]);
+    if (session.preconditioning_only) {
+      facts.push([this._t("ch_precon_lbl"), this._t("ch_precon_note")]);
+    }
 
     const factRow = facts
       .map(

@@ -114,6 +114,19 @@ vorbei ist, mit steckendem Kabel bis zu fünf Minuten später
 Die Aufbewahrung stellst du mit **Verlauf aufbewahren (Monate)** unter
 **Konfigurieren → Ladekosten & Verlauf** ein (0 = alles behalten).
 
+### Vorklimatisierung am Kabel
+
+Manche Autos melden *lädt*, während sie sich am Kabel nur heizen oder kühlen,
+für eine im Auto eingestellte Abfahrtszeit: Die Batterie ist schon voll, und der
+Strom geht in den Innenraum und die Temperatur der Batterie. So ein Lauf wird
+trotzdem als Ladevorgang aufgezeichnet, mit Energie und Kosten, und zählt in den
+Monatssummen, denn bezahlt hat ihn das Haus. In der Karte ist er als
+**Vorklimatisierung** markiert, und sein Eintrag sagt `preconditioning_only: true`.
+Ein Ladevorgang bekommt die Markierung, wenn das Auto die Vorklimatisierung als
+aktiv gemeldet hat, während er lief, und der Ladestand nicht gestiegen ist. Eine
+Ladung, bei der das Auto zugleich heizt und die Batterie zulegt, bleibt eine
+normale Ladung.
+
 ### Neustart während das Auto lädt
 
 <a id="restarting-while-the-car-is-charging"></a>

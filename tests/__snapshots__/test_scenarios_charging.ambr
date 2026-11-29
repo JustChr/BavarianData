@@ -278,6 +278,25 @@
      63.0  advance 63               est= 41.55 rate=    - charging=off open=n sessions=1 charging_stopped
   '''
 # ---
+# name: test_heating_at_a_full_battery_is_a_preconditioning_session
+  '''
+      0.0  capacity                 est=     - rate=    - charging=off open=n sessions=0
+     10.0  wait 10                  est=     - rate=    - charging=off open=n sessions=0
+     10.0  night charge             est= 99.00 rate=14.00 charging=on  open=y sessions=0 charging_started
+     20.0  wait 20                  est=100.00 rate=14.00 charging=on  open=y sessions=0
+     20.0  full                     est=100.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
+    110.0  wait 110                 est=100.00 rate=    - charging=off open=n sessions=1
+    110.0  preconditioning standby  est=100.00 rate=    - charging=off open=n sessions=1
+    114.0  wait 114                 est=100.00 rate=    - charging=off open=n sessions=1
+    114.0  preconditioning heating  est=100.00 rate=    - charging=off open=n sessions=1 preconditioning
+    115.0  wait 115                 est=100.00 rate=    - charging=off open=n sessions=1
+    115.0  car says charging        est=100.00 rate=13.97 charging=on  open=y sessions=1 charging_started
+    119.0  wait 119                 est=100.00 rate=13.97 charging=on  open=y sessions=1
+    119.0  send soc=100,power=8380  est=100.00 rate=11.17 charging=on  open=y sessions=1
+    123.0  wait 123                 est=100.00 rate=11.17 charging=on  open=y sessions=1
+    123.0  heating done             est=100.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
+  '''
+# ---
 # name: test_pauses_with_the_cable_in_are_one_charge
   '''
       0.0  capacity                 est=     - rate=    - charging=off open=n sessions=0

@@ -124,6 +124,9 @@ variables:
 conditions:
   - condition: template
     value_template: "{{ complete or not only_on_complete }}"
+  # The car only heated or cooled itself on the cable: nothing was charged.
+  - condition: template
+    value_template: "{{ not (trigger.event.data.preconditioning_only | default(false)) }}"
   - condition: template
     value_template: "{{ vins | count == 0 or trigger.event.data.vin in vins }}"
 

@@ -1105,3 +1105,50 @@ def test_a_session_without_its_own_soc_cannot_outgrow_the_pack(snapshot):
         assert h.coordinator.get_session_energy_kwh(h.vin) == pytest.approx(room, abs=0.01)
         assert h.coordinator.get_lifetime_energy_kwh(h.vin) <= room + 0.01
         assert h.render() == snapshot
+
+
+# --- preconditioning (#369) ---------------------------------------------------
+
+PRECON = "vehicle.vehicle.preConditioning.activity"
+
+
+def test_heating_at_a_full_battery_is_a_preconditioning_session(h, snapshot):
+    """Kars's car: charged to 100, then hours later heats on the cable and says "charging"."""
+
+    h.send(10, target=100, soc=99, status="CHARGINGACTIVE", power=10500, step="night charge")
+    h.send(20, soc=100, status="CHARGINGENDED", power=0, step="full")
+    h.send(110, extra={PRECON: "STANDBY"}, step="preconditioning standby")
+    h.send(114, extra={PRECON: "HEATING"}, step="preconditioning heating")
+    h.send(115, soc=100, status="CHARGINGACTIVE", power=10480, step="car says charging")
+    h.send(119, soc=100, power=8380)
+    h.send(123, soc=100, status="CHARGINGENDED", power=0, step="heating done")
+
+    night, precon = sorted(h.sessions(), key=lambda s: s.start)
+    assert not night.preconditioning_only
+    assert precon.preconditioning_only
+    # Still a session: its energy and cost count, only labelled.
+    assert precon.energy_kwh and precon.energy_kwh > 0.5
+    ended = [data for name, data in h.events() if name == "bavariandata_charging_stopped"]
+    assert [data.get("preconditioning_only") for data in ended] == [False, True]
+    assert h.render() == snapshot
+
+
+def test_a_charge_that_also_heats_stays_a_charge(h):
+    """Winter: preconditioning on, but the battery gains."""
+
+    h.send(10, target=80, soc=40, extra={PRECON: "HEATING"}, step="heating")
+    h.send(10, soc=40, status="CHARGINGACTIVE", power=11000, step="charging")
+    h.send(70, soc=55, power=11000)
+    h.send(75, soc=55, status="CHARGINGENDED", power=0)
+
+    (session,) = h.sessions()
+    assert not session.preconditioning_only
+
+
+def test_a_standby_precon_does_not_label_a_top_up(h):
+    h.send(10, target=100, soc=99, extra={PRECON: "STANDBY"}, step="standby")
+    h.send(10, soc=99, status="CHARGINGACTIVE", power=3480)
+    h.send(30, soc=99, status="CHARGINGENDED", power=0)
+
+    (session,) = h.sessions()
+    assert not session.preconditioning_only
