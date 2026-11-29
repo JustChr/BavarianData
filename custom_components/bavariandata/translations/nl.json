@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} staat niet meer in je BMW-account",
       "description": "BMW CarData vermeldt {vehicle} niet meer als auto van {account}, dus er komt niets nieuws meer binnen. Heb je hem verkocht of weggedaan, verwijder dan zijn apparaat in Home Assistant. Daarmee verdwijnen ook zijn laad- en ritgeschiedenis, afbeeldingen en statistieken. Is hij nog van jou, controleer dan in de MyBMW-app of je de hoofdgebruiker bent."
+    },
+    "impossible_trips": {
+      "title": "Ritten die niet kunnen kloppen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ritten die niet kunnen kloppen",
+            "description": "Deze ritten leggen meer afstand af dan een auto in hun duur kan rijden, meestal omdat BMW één positie ver weg stuurde. Aangevinkte ritten worden definitief verwijderd uit de rittenlijst, de statistieken en de export.",
+            "data": {
+              "remove": "Te verwijderen ritten"
+            },
+            "data_description": {
+              "remove": "Vink een rit uit om hem te houden; er wordt dan niet meer naar gevraagd."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData draait op dit moment niet voor dit account. Probeer het opnieuw zodra het gestart is.",
+          "nothing_left": "Er zijn geen ritten meer om te controleren."
+        }
+      }
     }
   },
   "services": {

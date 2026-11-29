@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} ne figure plus sur votre compte BMW",
       "description": "BMW CarData ne liste plus {vehicle} comme voiture de {account} : plus rien de nouveau n'arrivera pour elle. Si vous l'avez vendue ou cédée, supprimez son appareil dans Home Assistant. Cela supprime aussi son historique de recharge et de trajets, ses images et ses statistiques. Si elle est toujours à vous, vérifiez dans l'application MyBMW que vous en êtes l'utilisateur principal."
+    },
+    "impossible_trips": {
+      "title": "Trajets impossibles",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Trajets impossibles",
+            "description": "Ces trajets couvrent plus de distance qu'une voiture ne pourrait en parcourir dans leur durée, généralement parce que BMW a envoyé une position isolée très éloignée. Les trajets cochés sont supprimés définitivement de la liste des trajets, des statistiques et de l'export.",
+            "data": {
+              "remove": "Trajets à supprimer"
+            },
+            "data_description": {
+              "remove": "Décochez un trajet pour le conserver ; il ne vous sera plus proposé."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData ne fonctionne pas pour ce compte en ce moment. Réessayez une fois qu'il aura démarré.",
+          "nothing_left": "Il n'y a plus de trajets à vérifier."
+        }
+      }
     }
   },
   "services": {

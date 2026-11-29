@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} už není ve vašem účtu BMW",
       "description": "BMW CarData už neuvádí {vehicle} jako auto účtu {account}, takže pro něj nic nového nepřijde. Pokud jste ho prodali nebo předali, smažte jeho zařízení v Home Assistant. Tím se odstraní i historie nabíjení a jízd, obrázky a statistiky. Pokud je stále vaše, ověřte v aplikaci MyBMW, že jste jeho hlavním uživatelem."
+    },
+    "impossible_trips": {
+      "title": "Nemožné jízdy",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nemožné jízdy",
+            "description": "Tyto jízdy pokrývají větší vzdálenost, než by auto za jejich dobu dokázalo ujet, obvykle proto, že BMW poslalo jedinou polohu daleko od vozu. Zaškrtnuté jízdy budou trvale odstraněny ze seznamu jízd, ze statistik i z exportu.",
+            "data": {
+              "remove": "Jízdy k odstranění"
+            },
+            "data_description": {
+              "remove": "Zrušte zaškrtnutí jízdy, chcete-li ji ponechat; už nebude nabízena."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData pro tento účet právě neběží. Zkuste to znovu, až se spustí.",
+          "nothing_left": "Nezbývají žádné jízdy ke kontrole."
+        }
+      }
     }
   },
   "services": {

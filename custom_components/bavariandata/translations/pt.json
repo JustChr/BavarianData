@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} já não está na sua conta BMW",
       "description": "O BMW CarData já não lista {vehicle} como carro de {account}, pelo que não chegará nada de novo. Se o vendeu ou cedeu, elimine o respetivo dispositivo no Home Assistant. Isso remove também o histórico de carregamentos e viagens, as imagens e as estatísticas. Se ainda for seu, confirme na aplicação MyBMW que é o utilizador principal."
+    },
+    "impossible_trips": {
+      "title": "Viagens impossíveis",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Viagens impossíveis",
+            "description": "Estas viagens cobrem mais distância do que um automóvel conseguiria percorrer no tempo que demoraram, normalmente porque a BMW enviou uma única posição muito afastada. As viagens assinaladas são removidas definitivamente da lista de viagens, das estatísticas e da exportação.",
+            "data": {
+              "remove": "Viagens a remover"
+            },
+            "data_description": {
+              "remove": "Desmarque uma viagem para a manter; não voltará a ser proposta."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "O BavarianData não está em execução para esta conta neste momento. Tente novamente quando tiver arrancado.",
+          "nothing_left": "Não há mais viagens para verificar."
+        }
+      }
     }
   },
   "services": {

@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} finns inte längre på ditt BMW-konto",
       "description": "BMW CarData listar inte längre {vehicle} som en bil på {account}, så inget nytt kommer in för den. Har du sålt eller lämnat ifrån dig den, ta bort dess enhet i Home Assistant. Det tar också bort dess laddnings- och resehistorik, bilder och statistik. Är den fortfarande din, kontrollera i MyBMW-appen att du är dess huvudanvändare."
+    },
+    "impossible_trips": {
+      "title": "Resor som inte kan stämma",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Resor som inte kan stämma",
+            "description": "De här resorna täcker längre sträcka än en bil kunde köra på den tid de tog, oftast för att BMW skickade en enstaka position långt bort. Markerade resor tas bort för gott från reselistan, statistiken och exporten.",
+            "data": {
+              "remove": "Resor att ta bort"
+            },
+            "data_description": {
+              "remove": "Avmarkera en resa för att behålla den; den föreslås då inte igen."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData körs inte för det här kontot just nu. Försök igen när det har startat.",
+          "nothing_left": "Det finns inga resor kvar att kontrollera."
+        }
+      }
     }
   },
   "services": {

@@ -32,6 +32,7 @@ from .cardata_history import (
 from .sessions import drop_house_figures_elsewhere, flag_unbilled_meter_energy
 from .models import SCHEMA_VERSION, ChargingSession, merge_session, prune_sessions
 from .fuel import CHANGED_REFUEL
+from .impossible_trips import impossible_trips
 from .fuel import note_reading as note_fuel_reading
 from .fuel import report as fuel_report
 from .odometer import km_per_day, note_reading
@@ -106,6 +107,9 @@ class HistoryStore:
         # plug-in whose runs fold into one record when it comes out (#369).
         # Kept so a restart during a night's wait still knows the evening.
         self._plug_ins: dict[str, str] = {}
+        # Trips the user kept when the repair offered them as impossible (#407),
+        # per VIN, so the repair never offers them again.
+        self._kept_trips: dict[str, list[str]] = {}
         self._loaded = False
 
     async def async_load(self) -> None:
@@ -197,6 +201,10 @@ class HistoryStore:
         for vin, stamp in (data.get("plug_ins") or {}).items():
             if isinstance(stamp, str) and parse_time(stamp) is not None:
                 self._plug_ins[vin] = stamp
+        # Additive, like ``plug_ins``.
+        for vin, kept in (data.get("kept_trips") or {}).items():
+            if isinstance(kept, list):
+                self._kept_trips[vin] = [str(trip_id) for trip_id in kept]
 
         if debug_enabled():
             # Confirms the store survived a restart, and how much of it did --
@@ -610,6 +618,26 @@ class HistoryStore:
             found = found[:limit]
         return found
 
+    def impossible_trips(self) -> list[Trip]:
+        """Stored trips no car could have driven, not yet kept by the user (#407)."""
+
+        kept = {trip_id for ids in self._kept_trips.values() for trip_id in ids}
+        return impossible_trips((trip for trips in self._trips.values() for trip in trips), kept)
+
+    @callback
+    def async_settle_impossible(self, remove: list[Trip], keep: list[Trip]) -> None:
+        """Remove the trips the user ticked in the repair, remember the ones kept."""
+
+        gone = {trip.id for trip in remove}
+        for vin in {trip.vin for trip in remove}:
+            self._trips[vin] = [trip for trip in self._trips.get(vin, []) if trip.id not in gone]
+        for trip in keep:
+            kept = self._kept_trips.setdefault(trip.vin, [])
+            if trip.id not in kept:
+                kept.append(trip.id)
+        if remove or keep:
+            self.async_schedule_save()
+
     def find_trip(self, vin: str, trip_id: str) -> Trip | None:
         """A single stored trip by id, for the reclassification service."""
 
@@ -652,6 +680,7 @@ class HistoryStore:
             "fuel": {vin: dict(log) for vin, log in self._fuel.items()},
             "outside": {vin: dict(reading) for vin, reading in self._outside.items()},
             "plug_ins": dict(self._plug_ins),
+            "kept_trips": {vin: list(ids) for vin, ids in self._kept_trips.items()},
         }
 
     async def async_save_now(self) -> None:
@@ -672,6 +701,7 @@ class HistoryStore:
             self._fuel,
             self._outside,
             self._plug_ins,
+            self._kept_trips,
         ):
             records.pop(vin, None)
         self.async_schedule_save()
@@ -689,4 +719,5 @@ class HistoryStore:
         self._fuel = {}
         self._outside = {}
         self._plug_ins = {}
+        self._kept_trips = {}
         await self._store.async_remove()

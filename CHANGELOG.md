@@ -15,6 +15,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   logged as a 0-minute trip of twice that distance. A move faster than any car
   drives now neither starts nor extends a trip. Thanks to @FrankBesseling
   ([#407](https://github.com/JustChr/BavarianData/issues/407)).
+  [Trips](https://github.com/JustChr/BavarianData/wiki/Feature-Trips#a-position-far-away)
+
+### Added
+- **Remove trips that can't be real.** Trips recorded before the fix above may
+  still be in your history. When there are any, *Settings → Repairs* shows
+  *Trips that can't be real* with a list of them, all ticked: Submit removes the
+  ticked ones from the trip list, the statistics and the export, and a trip you
+  untick is kept and not offered again. Only trips of 10 km or more that would
+  have needed over 250 km/h on average are listed.
+  [Trips](https://github.com/JustChr/BavarianData/wiki/Feature-Trips#a-position-far-away)
 
 ## [0.9.35-beta.4] - 2026-11-29
 

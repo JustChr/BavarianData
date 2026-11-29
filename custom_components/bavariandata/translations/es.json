@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} ya no está en tu cuenta de BMW",
       "description": "BMW CarData ya no incluye {vehicle} entre los coches de {account}, así que no llegará nada nuevo. Si lo vendiste o cediste, elimina su dispositivo en Home Assistant. Eso también borra su historial de cargas y trayectos, sus imágenes y sus estadísticas. Si sigue siendo tuyo, comprueba en la app MyBMW que eres su usuario principal."
+    },
+    "impossible_trips": {
+      "title": "Trayectos imposibles",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Trayectos imposibles",
+            "description": "Estos trayectos cubren más distancia de la que un coche podría recorrer en el tiempo que duraron, normalmente porque BMW envió una posición suelta muy lejana. Los trayectos marcados se eliminan de forma definitiva de la lista de trayectos, las estadísticas y la exportación.",
+            "data": {
+              "remove": "Trayectos que eliminar"
+            },
+            "data_description": {
+              "remove": "Desmarca un trayecto para conservarlo; no se te volverá a preguntar por él."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData no se está ejecutando para esta cuenta en este momento. Inténtalo de nuevo cuando se haya iniciado.",
+          "nothing_left": "No quedan trayectos por revisar."
+        }
+      }
     }
   },
   "services": {

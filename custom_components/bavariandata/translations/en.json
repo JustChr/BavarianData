@@ -3331,6 +3331,27 @@
     "vehicle_left_account": {
       "title": "{vehicle} is no longer on your BMW account",
       "description": "BMW CarData no longer lists {vehicle} as a car of {account}, so nothing new will arrive for it. If you sold it or gave it up, delete its device in Home Assistant (Settings → Devices & services → Devices, open the car, Delete). That also removes its charging and trip history, its pictures and its statistics. If it's still yours, check in the MyBMW app that you are its primary user."
+    },
+    "impossible_trips": {
+      "title": "Trips that can't be real",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Trips that can't be real",
+            "description": "These trips cover more distance than a car could drive in the time they took, usually because BMW sent one position far away. Ticked trips are removed for good, from the trip list, the statistics and the export.",
+            "data": {
+              "remove": "Trips to remove"
+            },
+            "data_description": {
+              "remove": "Untick a trip to keep it; it won't be asked about again."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "BavarianData isn't running for this account right now. Try again once it has started.",
+          "nothing_left": "There are no trips left to check."
+        }
+      }
     }
   },
   "services": {
