@@ -117,6 +117,29 @@ def test_short_or_implausible_windows_are_dropped():
     assert [w["l_per_100km"] for w in fuel.windows(log)] == [17.0]
 
 
+def test_a_hybrid_has_no_floor():
+    """#240: a 530e driven mostly on electricity burns under 2 l/100 km.
+
+    On a petrol car that figure is a missed refuel; on a plug-in hybrid it is
+    the car, so the window stands (the ceiling still holds)."""
+
+    log = {}
+    _drive(log, 0, 10, 10_000)
+    _drive(log, 10, 60, 10_000)
+    _drive(log, 900, 41, 11_000)
+    _drive(log, 910, 60, 11_000)  # 19 L over 1 000 km
+    assert fuel.windows(log) == []
+    assert [w["l_per_100km"] for w in fuel.windows(log, hybrid=True)] == [1.9]
+    report = fuel.report(log, START + timedelta(days=2), hybrid=True)
+    assert report["average"]["l_per_100km"] == 1.9
+    _drive(log, 1500, 53, 11_400)  # 7 L over 400 km
+    assert fuel.report(log, START + timedelta(days=2))["since_refuel"]["l_per_100km"] is None
+    assert (
+        fuel.report(log, START + timedelta(days=2), hybrid=True)["since_refuel"]["l_per_100km"]
+        == 1.8
+    )
+
+
 def test_since_the_last_refuel():
     log = {}
     _drive(log, 0, 10, 10_000)
@@ -280,6 +303,25 @@ def test_a_tank_size_turns_the_level_into_litres_while_bmws_are_stale():
         # Litres that follow the tank again are BMW's own.
         h.send(h.minute + 5, extra={FUEL: 52})
         assert h.coordinator.fuel_report(h.vin)["tank"]["litres"] == 52
+    finally:
+        h.close()
+
+
+def test_a_plug_in_hybrid_shows_its_low_consumption():
+    """#240: Rob's 530e, level only with a 60 L tank, 1.9 l/100 km between refuels."""
+
+    h = CoordinatorHarness()
+    try:
+        h.coordinator.apply_basic_data(h.vin, {"driveTrain": "PHEV"})
+        h.coordinator.car_details = {h.vin: {"fuel_tank_l": 60.0}}
+        h.send(0, soc=50, odometer=10_000, extra={LEVEL: 30, ENGINE: 20})
+        h.send(30, soc=50, odometer=10_000, extra={LEVEL: 95})
+        h.send(3 * 24 * 60, soc=50, odometer=11_000, extra={LEVEL: 63})
+        h.send(h.minute + 30, soc=50, odometer=11_000, extra={LEVEL: 95})
+        report = h.coordinator.fuel_report(h.vin)
+        # 57 L down to 37.8 L over 1 000 km.
+        assert report["refuels"][0]["l_per_100km"] == 1.9
+        assert report["average"]["l_per_100km"] == 1.9
     finally:
         h.close()
 

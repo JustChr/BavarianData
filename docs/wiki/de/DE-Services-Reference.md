@@ -192,7 +192,8 @@ antwortet mit einer leeren Liste.
 - **`average`** — `{l_per_100km, km, litres, windows}` über die letzten 12 Monate:
   gesamte Liter durch gesamte km aller messbaren Strecken zwischen zwei
   Tankvorgängen. `null`, bis es eine gibt. Eine Strecke zählt ab 150 km und nur,
-  wenn sie zwischen 2 und 30 l/100 km ergibt.
+  wenn sie zwischen 2 und 30 l/100 km ergibt (bei einem Plug-in-Hybrid alles bis
+  30).
 - **`since_refuel`** — `{km, litres, l_per_100km}` seit dem neuesten Tankvorgang; der
   Wert erst, wenn die Strecke 150 km lang ist.
 - **`tank`** — `litres`, `percent` und `range_km` jetzt.

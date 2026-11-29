@@ -9,6 +9,15 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A plug-in hybrid's low fuel consumption is shown.** The Fuel view left out
+  any stretch between two refuels that came out below 2 l/100 km. On a petrol or
+  diesel car that means a missed refuel, but a plug-in hybrid driven mostly on
+  electricity really gets there, so on a hybrid every stretch that used fuel now
+  counts. Thanks to @Rob801801
+  ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
+  [Fuel view](https://github.com/JustChr/BavarianData/wiki/The-Dashboard-Card#fuel-view-fuel)
+
 ## [0.9.35-beta.3] - 2026-11-29
 
 ### Changed
