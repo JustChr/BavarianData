@@ -464,6 +464,9 @@ class SessionBuilder:
         # Seconds the car waited, paused with the cable in, before carrying on
         # (see ``ChargingSession.paused_s``).
         self.paused_s = 0
+        # Preconditioning was reported active while this session was open (see
+        # ``ChargingSession.preconditioning_only``).
+        self.preconditioning_seen = False
 
     def note_pause(self, seconds: float) -> None:
         """Count a pause the charge came back from as waiting, not charging."""
@@ -579,6 +582,8 @@ class SessionBuilder:
         snapshot = self._snapshot()
         if self.paused_s:
             snapshot["paused_s"] = self.paused_s
+        if self.preconditioning_seen:
+            snapshot["preconditioning_seen"] = True
         return snapshot
 
     def _snapshot(self) -> dict[str, Any]:
@@ -654,6 +659,7 @@ class SessionBuilder:
         paused = data.get("paused_s")
         if isinstance(paused, int | float) and not isinstance(paused, bool):
             builder.note_pause(paused)
+        builder.preconditioning_seen = data.get("preconditioning_seen") is True
         return builder
 
     def close(
@@ -705,4 +711,13 @@ class SessionBuilder:
             grid_kwh=grid_kwh,
             grid_source=None if grid_kwh is None else "meter",
             paused_s=self.paused_s,
+            preconditioning_only=self.preconditioning_seen and not _gained(soc_start, self.soc_end),
         )
+
+
+def _gained(soc_start: float | None, soc_end: float | None) -> bool:
+    """Whether the battery rose over a session. Unknown counts as a charge."""
+
+    if soc_start is None or soc_end is None:
+        return True
+    return soc_end > soc_start

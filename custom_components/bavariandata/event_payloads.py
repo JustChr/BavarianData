@@ -68,6 +68,8 @@ class ChargingEndEvent(ChargingEvent):
     # The session's cost, as its record holds it (amount, currency, source).
     cost: NotRequired[dict[str, Any] | None]
     session_id: NotRequired[str]
+    # The car only heated or cooled itself (the session record's flag, #369).
+    preconditioning_only: NotRequired[bool]
     complete: bool
 
 

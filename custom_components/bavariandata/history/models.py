@@ -104,6 +104,10 @@ class ChargingSession:
     # Whether the battery was preconditioned for this charge. Only BMW's
     # charging history says so; ``None`` means nobody told us.
     preconditioned: bool | None = None
+    # The car drew power to heat or cool itself, not to charge: preconditioning
+    # was active while it reported charging and the battery didn't gain (#369).
+    # Still a session with its energy and cost, labelled as what it was.
+    preconditioning_only: bool = False
     # Seconds inside ``start``..``end`` the car spent paused with the cable in,
     # waiting -- for a start time set in the car, say (#369). Not charging time:
     # ``duration_s`` leaves them out, so the average power is the charger's.
@@ -191,6 +195,7 @@ class ChargingSession:
             "grid_source": self.grid_source,
             "charge_method": self.charge_method,
             "preconditioned": self.preconditioned,
+            "preconditioning_only": self.preconditioning_only,
         }
 
     @classmethod
@@ -232,6 +237,7 @@ class ChargingSession:
             preconditioned=data.get("preconditioned")
             if isinstance(data.get("preconditioned"), bool)
             else None,
+            preconditioning_only=data.get("preconditioning_only") is True,
             paused_s=_seconds(data.get("paused_s")),
         )
 

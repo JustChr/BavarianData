@@ -62,6 +62,7 @@ from .history.held_energy import HeldEnergy
 from .history.meter_rate import MeterRate
 from .history.meter_reading import HOLD, RESET, judge
 from .history.models import ChargingSession
+from .vehicle_triggers import PRECONDITIONING_DESCRIPTOR, preconditioning_active
 from .history.pricing import (
     MODE_FIXED,
     CostAccumulator,
@@ -417,6 +418,13 @@ class VehicleCharging:
             return
         builder.sample(now, power_w / 1000.0)
         builder.note_soc(self._session_soc_percent(vin))
+        if not builder.preconditioning_seen and preconditioning_active(
+            self._host._live_values(vin, (PRECONDITIONING_DESCRIPTOR,)).get(
+                PRECONDITIONING_DESCRIPTOR
+            )
+        ):
+            # Heating or cooling itself while it reports charging (#369).
+            builder.preconditioning_seen = True
         if builder.charge_method is None:
             builder.charge_method = streamed_charge_method(
                 self._host._live_values(vin, CHARGE_METHOD_DESCRIPTORS)
@@ -812,6 +820,7 @@ class VehicleCharging:
             payload["energy_kwh"] = session.energy_kwh
             payload["cost"] = session.cost
             payload["session_id"] = session.id
+            payload["preconditioning_only"] = session.preconditioning_only
         self._host._fire(EVENT_CHARGING_STOPPED, payload)
         if payload["complete"]:
             self._host._fire(EVENT_CHARGING_COMPLETE, payload)
@@ -1172,6 +1181,7 @@ class VehicleCharging:
             energy_kwh=session.energy_kwh,
             cost=session.cost,
             session_id=session.id,
+            preconditioning_only=session.preconditioning_only,
             complete=_charge_complete(session.soc_end, session.target_soc),
         )
         self._host._fire(EVENT_CHARGING_STOPPED, payload)

@@ -117,6 +117,29 @@ def test_a_wait_for_the_start_time_survives_the_snapshot_and_the_record():
     assert back.avg_power_kw == round(16.2 / 1.5, 3)
 
 
+def test_preconditioning_survives_the_snapshot_and_the_record():
+    """#369: a heating run cut by a restart is still labelled when it ends."""
+
+    models = load_module("history.models")
+    builder = SessionBuilder("WBY1", START, soc_start=100.0, target_soc=100.0)
+    builder.sample(START, 10.5)
+    builder.note_soc(100.0)
+    builder.preconditioning_seen = True
+    restored = SessionBuilder.from_dict(json.loads(json.dumps(builder.to_dict())))
+    assert restored is not None and restored.preconditioning_seen
+
+    record = restored.close(START + timedelta(minutes=8), energy_kwh=1.3)
+    back = models.ChargingSession.from_dict(json.loads(json.dumps(record.to_dict())))
+    assert back is not None and back.preconditioning_only is True
+
+
+def test_preconditioning_alone_does_not_label_a_charge_that_gained():
+    builder = _charging_builder()  # 69 -> 88 %
+    builder.preconditioning_seen = True
+    assert not builder.close(START + timedelta(minutes=95), energy_kwh=15.9).preconditioning_only
+    assert "preconditioning_seen" not in _charging_builder().to_dict()
+
+
 def test_a_charge_that_never_waited_stores_no_pause():
     record = _charging_builder().close(START + timedelta(minutes=95), energy_kwh=15.9)
 

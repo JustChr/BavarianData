@@ -101,6 +101,18 @@ over, up to five minutes later with the cable in
 Retention is set by **`history_retain_months`** under
 **Configure → Charging costs & history** (0 = keep everything).
 
+### Preconditioning on the cable
+
+Some cars report *charging* while they only heat or cool themselves on the
+cable, for a departure time set in the car: the battery is already full and the
+power goes into the cabin and the battery's temperature. Such a run is still
+recorded as a session, with its energy and cost, and counts in the month's
+totals, since the house paid for it. It is labelled **preconditioning** in the
+card, and its record says `preconditioning_only: true`. A session gets the
+label when the car reported preconditioning as active while it was open and the
+battery level didn't rise. A charge that also heats, with the battery gaining,
+stays a normal charge.
+
 ### Restarting while the car is charging
 
 A charge that is still running is written to the store as it goes, so restarting

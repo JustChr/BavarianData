@@ -64,6 +64,15 @@ def _phone(hass: HomeAssistant) -> str:
 async def _charge_ends(hass: HomeAssistant, tmp_path: Path, **inputs) -> dict:
     """Run the blueprint for one finished charge of ``VIN``; the phone's one call."""
 
+    (call,) = await _session_ends(hass, tmp_path, {}, **inputs)
+    assert call.data["title"] == "i5 eDrive40: charging complete"
+    assert call.data["message"] == "Battery at 80% (target 80%)."
+    return dict(call.data)
+
+
+async def _session_ends(hass: HomeAssistant, tmp_path: Path, extra: dict, **inputs) -> list:
+    """Run the blueprint for one session end of ``VIN``; the phone's calls."""
+
     # Blueprint files go to this test's own folder, not the plugin's shared one.
     hass.config.config_dir = str(tmp_path)
     calls = async_mock_service(hass, "notify", "mobile_app_pixel_10")
@@ -85,13 +94,25 @@ async def _charge_ends(hass: HomeAssistant, tmp_path: Path, **inputs) -> dict:
     await hass.async_block_till_done()
     hass.bus.async_fire(
         "bavariandata_charging_stopped",
-        {"vin": VIN, "soc": 80.0, "target_soc": 80.0, "complete": True, "vehicle": "i5 eDrive40"},
+        {
+            "vin": VIN,
+            "soc": 80.0,
+            "target_soc": 80.0,
+            "complete": True,
+            "vehicle": "i5 eDrive40",
+            **extra,
+        },
     )
     await hass.async_block_till_done()
-    (call,) = calls
-    assert call.data["title"] == "i5 eDrive40: charging complete"
-    assert call.data["message"] == "Battery at 80% (target 80%)."
-    return dict(call.data)
+    return list(calls)
+
+
+async def test_a_preconditioning_run_sends_nothing(hass: HomeAssistant, tmp_path: Path) -> None:
+    """#369: the car heated itself on the cable at a full battery."""
+
+    _car(hass, VIN)
+
+    assert await _session_ends(hass, tmp_path, {"preconditioning_only": True}) == []
 
 
 async def test_picture_of_the_car_that_stopped(hass: HomeAssistant, tmp_path: Path) -> None:
