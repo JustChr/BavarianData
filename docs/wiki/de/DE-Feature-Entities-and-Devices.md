@@ -282,6 +282,35 @@ nach dem Einstecken leer, prüfe, ob die Stecker-Felder in deiner Datenauswahl
 angehakt sind: **Konfigurieren → Gestreamte Daten auswählen** hakt sie für dich
 an. Sind sie angehakt und kommen trotzdem nie an, sendet dein Auto sie nicht.
 
+## Kann ich eine Entität deaktivieren?
+
+<a id="can-i-disable-an-entity"></a>
+
+Ja, jede. Nichts, was BavarianData berechnet, liest die eigenen Entitäten: die
+Ladezustands-Vorhersage, Ladevorgänge und Kosten, Fahrten, die evcc- und
+ABRP-Anbindung und der Servicekalender arbeiten direkt mit dem Stream. Deaktiviere
+einen Sensor unter *Einstellungen → Geräte & Dienste → BavarianData → dein Auto*,
+dann sind nur dieser Sensor und sein Verlauf weg.
+
+Entitäten nutzen dagegen:
+
+- Die [Dashboard-Karte](DE-The-Dashboard-Card) zeigt die Entitäten, die sie
+  findet. Deaktivierst du eine, verschwindet ihre Kachel oder Zeile; wo es mehrere
+  Kandidaten gibt (Verriegelung, Reichweite, Ladezustand), nimmt sie den nächsten.
+- Deine eigenen Automationen, Skripte und Dashboards, und die
+  [Blueprints](DE-Feature-Automations), in denen du selbst eine Entität gewählt hast.
+
+Viele Entitäten sehen gleich aus, weil BMW dasselbe auf mehreren Wegen sendet: ein
+Feld über den Stream, ein anderes nur bei der
+[täglichen Aktualisierung](DE-Feature-API-Quota#the-daily-refresh). Die Abschnitte
+oben sagen, welche du behalten solltest, für die
+[Verriegelung](#which-lock-entity-to-use), die
+[Reichweite](#which-range-entity-to-use), den
+[Ladezustand](#which-state-of-charge-entity-to-use) und das
+[Kabel](#which-plug-entity-to-use). Ein Sensor, der sich nur bei der täglichen
+Aktualisierung ändert (die meisten Ladeeinstellungen: Timer-Art, Ladefenster,
+AC-Begrenzung, Phasen), kann mitten im Laden einen veralteten Stand zeigen.
+
 ## Entitätsnamen und deine Sprache
 
 <a id="entity-names-and-your-language"></a>
