@@ -79,6 +79,7 @@ export default {
   ti_open: "Öppet",
   odometer: "Mätarställning",
   ti_location: "Plats",
+  directions: "Vägbeskrivning",
   ti_lock: "Låsning",
   ti_distance_month: "Kört denna månad",
   ti_battery_12v: "12 V-batteri",

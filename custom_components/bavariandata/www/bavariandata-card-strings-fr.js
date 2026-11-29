@@ -79,6 +79,7 @@ export default {
   ti_open: "Ouvert",
   odometer: "Kilométrage",
   ti_location: "Position",
+  directions: "Itinéraire",
   ti_lock: "Verrouillage",
   ti_distance_month: "Parcouru ce mois-ci",
   ti_battery_12v: "Batterie 12 V",

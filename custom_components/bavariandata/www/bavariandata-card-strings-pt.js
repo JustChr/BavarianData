@@ -79,6 +79,7 @@ export default {
   ti_open: "Aberto",
   odometer: "Conta-quilómetros",
   ti_location: "Localização",
+  directions: "Direções",
   ti_lock: "Trancamento",
   ti_distance_month: "Percorrido este mês",
   ti_battery_12v: "Bateria de 12 V",

@@ -282,14 +282,21 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
             ? `<div class="grid">
                 ${secondary
                   .map(
-                    (m) => `
+                    (m) => {
+                      const cell = `
                   <button class="cell${m.tone ? ` cell--${m.tone}` : ""}" data-entity="${this._esc(m.st.entity_id)}">
                     <ha-icon icon="${this._esc(m.icon)}"${m.color ? ` style="color:${m.color}"` : ""}></ha-icon>
                     <div class="cell__body">
                       <span class="cell__val">${m.val == null ? this._fmt(m.st) : m.val}</span>
                       <span class="cell__lbl">${m.label}</span>
                     </div>
-                  </button>`
+                  </button>`;
+                      if (!m.go) return cell;
+                      // A link can't sit inside the button: they share a wrapper.
+                      const go = this._attr(this._t("directions"));
+                      return `<div class="cell-wrap">${cell}
+                  <a class="cell__go" href="${this._attr(m.go)}" target="_blank" rel="noopener noreferrer" title="${go}" aria-label="${go}"><ha-icon icon="mdi:directions"></ha-icon></a></div>`;
+                    }
                   )
                   .join("")}
               </div>`
@@ -337,6 +344,22 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
    * it: the thumbnail, the number and range, a thin bar, the top line, the
    * lock and plug as glyphs, and the power while charging. Everything that
    * reaches markup comes back escaped. */
+  /** Directions to the car in the phone's map app (D#397): Apple Maps on
+   * Apple devices, Google Maps elsewhere. Only a link: nothing leaves the
+   * house until it is tapped. ``null`` without a position. */
+  _directionsUrl(st) {
+    const a = st && st.attributes;
+    if (!a || a.latitude == null || a.longitude == null) return null;
+    const lat = Number(a.latitude);
+    const lon = Number(a.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    const at = `${lat},${lon}`;
+    const agent = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+    return /iPhone|iPad|iPod|Macintosh/.test(agent)
+      ? `https://maps.apple.com/?daddr=${at}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${at}`;
+  }
+
   _smallModel(deviceId, entities, name) {
     const m = this._overviewModel(deviceId, entities);
     const refused = this._accountAttribute(deviceId, "login_refused") === true;
@@ -805,8 +828,12 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
           color: summary.overall.c,
         });
       }
-      case "location":
-        return tile(this._t("ti_location"), this._st(entities.find((id) => id.startsWith("device_tracker."))), "mdi:map-marker");
+      case "location": {
+        // A tap is the tracker's dialog, map and all; the corner link opens
+        // the phone's map app with directions to the car (D#397).
+        const st = this._st(entities.find((id) => id.startsWith("device_tracker.")));
+        return tile(this._t("ti_location"), st, "mdi:map-marker", { go: this._directionsUrl(st) });
+      }
       case "lock": {
         const m = ctx.closures || this._closureModel(entities);
         if (!m.lockId) return null;

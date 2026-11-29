@@ -79,6 +79,7 @@ export default {
   ti_open: "Otevřeno",
   odometer: "Počet km",
   ti_location: "Poloha",
+  directions: "Navigovat",
   ti_lock: "Zamčení",
   ti_distance_month: "Najeto tento měsíc",
   ti_battery_12v: "12V baterie",

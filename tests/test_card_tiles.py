@@ -221,3 +221,24 @@ def test_a_wheel_is_judged_in_one_unit_whatever_unit_each_sensor_displays():
         timeout=60,
     )
     assert json.loads(result.stdout) == ["ok", "ok", "ok", "low", "na"]
+
+
+def test_the_location_tile_links_directions_to_the_car():
+    """D#397: the tap stays the tracker's dialog; a corner link opens the map app."""
+
+    tracker = {
+        "state": "not_home",
+        "attributes": {"friendly_name": "Car Location", "latitude": 48.1372, "longitude": 11.5755},
+        "last_changed": "2026-09-08T15:16:31Z",
+    }
+    html = _render({**DIESEL, "device_tracker.car_location": tracker})["html"]
+    assert 'data-entity="device_tracker.car_location"' in html
+    # Under Node there is no Apple user agent: Google Maps, as on Android.
+    assert (
+        'href="https://www.google.com/maps/dir/?api=1&amp;destination=48.1372,11.5755"' in html
+    )
+    assert 'target="_blank" rel="noopener noreferrer"' in html
+
+
+def test_no_position_no_directions():
+    assert "cell__go" not in _render(DIESEL)["html"]

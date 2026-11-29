@@ -236,7 +236,7 @@ doing.
 | `plug` | Whether the cable is in |
 | `time_to_full` | When the charge will be done (the clock time) |
 | `tires` | The lowest and highest tire pressure, green, amber or red as in the [Tires view](#tires-cluster-tire) |
-| `location` | The zone the car is in, from its device tracker |
+| `location` | The zone the car is in, from its device tracker. A tap opens the tracker with its map; the arrow in the corner opens directions to the car in your phone's map app (Apple Maps on an iPhone, iPad or Mac, Google Maps elsewhere). Nothing is sent until you tap it. |
 | `lock` | Locked, unlocked or secured |
 | `distance_month` | The distance driven this month |
 | `battery_12v` | The 12 V battery |
