@@ -70,6 +70,8 @@ refused and nothing changes.
 
 ## Your car
 
+<a id="vehicle-image"></a>
+
 Screen: **Configure → Your car**. It opens a menu: **Picture source**, **Car details**
 (below), and **Upholstery** once the configurator is the picture source:
 
