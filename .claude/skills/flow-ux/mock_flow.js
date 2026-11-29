@@ -11,8 +11,8 @@
 //
 // Run from a directory with playwright-core installed (see the shoot skill):
 //   HA_URL=http://<host> HA_TOKEN=<token> \
-//     node mock_flow.js <trips|trips_new|charging|bridge|phone|lease|menu|share|image|upholstery|abrp> <real|staged> <lang> <width> <outdir>
-// ``phone`` is staged only: Trips for a car on end-of-trip reports with Record
+//     node mock_flow.js <screen> <real|staged> <lang> <width> <outdir>
+// Screens: the keys of SCREENS below. ``phone`` is staged only: Trips for a car on end-of-trip reports with Record
 // route on, and the follow-up Route from a phone screen its submit leads to.
 // A new per-car screen: add it to SCREENS, starting from the real step the
 // server returns (written to real-<screen>-step.json) so the schema is HA's own.
@@ -65,13 +65,63 @@ const SCREENS = {
     menu: { en: "Share live data", de: "Live-Daten teilen" },
     step: "share_live_data",
   },
-  // Vehicle image's menu, shown only with the configurator as the source (real only).
+  // Your car's menu: Picture source, Car details, Upholstery with the configurator (real only).
   image: {
-    menu: { en: "Vehicle image", de: "Fahrzeugbild" },
+    menu: { en: "Your car", de: "Dein Auto" },
     step: "vehicle_image",
   },
+  // Your car → Picture source, as it is (real only; Submit would fetch, never pressed).
+  picture: {
+    via: { en: "Your car", de: "Dein Auto" },
+    menu: { en: "Picture source", de: "Bildquelle" },
+    step: "image_source",
+  },
+  // Trips as it is (real only); its Home zone picker shows empty.
+  trips_real: {
+    menu: { en: "Trips", de: "Fahrten" },
+    step: "action_trips",
+  },
+  // Solar & energy sources as it is (real only), the value of own solar a dropdown.
+  energy: {
+    menu: { en: "Solar & energy sources", de: "Solar & Energiequellen" },
+    step: "action_energy_sources",
+    // The new choice shown, the user's own feed-in value left out.
+    values: { price_solar_mode: "entity" },
+    secrets: ["price_solar"],
+  },
+  // Car details on the live car (real only): an i5 sends everything, so the note.
+  car_details: {
+    via: { en: "Your car", de: "Dein Auto" },
+    menu: { en: "Car details", de: "Fahrzeugdaten" },
+    step: "action_car_details",
+  },
+  // Car details for a plug-in hybrid that sends no battery size, staged only:
+  // both fields, built as HA serializes them (see test_flow_snapshots).
+  car_details_form: {
+    via: { en: "Your car", de: "Dein Auto" },
+    menu: { en: "Car details", de: "Fahrzeugdaten" },
+    step: "action_car_details",
+    build: (base) => {
+      const size = (name, min, max, step, unit) => ({
+        description: { suggested_value: null },
+        name,
+        optional: true,
+        required: false,
+        selector: { number: { max, min, mode: "box", step, unit_of_measurement: unit } },
+      });
+      return {
+        ...base,
+        type: "form",
+        step_id: "action_car_details",
+        data_schema: [size("battery_nominal_kwh", 5, 200, 0.1, "kWh"), size("fuel_tank_l", 10, 150, 1, "L")],
+        description_placeholders: { vehicle: "530e" },
+        errors: {},
+        last_step: null,
+      };
+    },
+  },
   upholstery: {
-    via: { en: "Vehicle image", de: "Fahrzeugbild" },
+    via: { en: "Your car", de: "Dein Auto" },
     menu: { en: "Upholstery", de: "Polsterung" },
     step: "action_upholstery",
   },
@@ -384,6 +434,8 @@ async function shot(page, name) {
         phase = "form";
         return route.fulfill({ json: screen.build(await response.json()) });
       }
+      // A menu on the way there (``via``) saves nothing.
+      if (phase === "menu" && "next_step_id" in body) return route.continue();
       return route.abort();
     });
   } else if (screen.followup) {
