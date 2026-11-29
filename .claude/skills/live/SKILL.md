@@ -59,7 +59,7 @@ Send it as `Authorization: Bearer <token>`; the websocket takes the same token
 
 ## Proving a beta
 
-`ship` leaves each beta's predictions in `current-status.md`. To check them:
+`release` leaves each beta's predictions in `current-status.md`. To check them:
 
 1. **Is the beta installed?** The integration's `update.*` entity names the
    installed build. If it isn't, it can be installed by version through
@@ -73,7 +73,7 @@ Send it as `Authorization: Bearer <token>`; the websocket takes the same token
 3. **Record the verdict** next to the prediction in `current-status.md`: held
    (with the measured value), failed (with what happened instead, which is a bug
    for a scenario first), or waived by Chris. Once all have held, say the stable
-   is ready. Releasing it is still `ship`, and still only when asked.
+   is ready. Releasing it is still `release`, and still only when asked.
 
 ## MQTT
 

@@ -1,12 +1,12 @@
 ---
 name: land
-description: Land a finished change on main — check, branch, commit, push, open a PR, wait for CI, rebase-merge, pull. Use when asked to commit, merge, "land it", push a change to main, or open a PR for work in this repo. Not a release — pushing to main ships nothing to HACS users; use the ship skill for that.
+description: Land a finished change on main — check, branch, commit, push, open a PR, wait for CI, rebase-merge, pull. Use when asked to commit, merge, "land it", push a change to main, or open a PR for work in this repo. Not a release — pushing to main ships nothing to HACS users; use the release skill for that.
 ---
 
 # Land a change on `main`
 
 The maintainer's rule: **merge to `main` once CI is green, without asking.
-Release only when asked** (that is `ship`, not this).
+Release only when asked** (that is `release`, not this).
 
 ## 1. Is the change complete?
 
