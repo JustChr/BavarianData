@@ -585,6 +585,7 @@
       "invalid_result": "Resultatet kunde inte läsas. Kör bokmärket Activate BMW data på BMW-portalens stream setup-sida och klistra in exakt det som det kopierade till urklipp.",
       "price_required": "Ange ett fast pris per kWh, eller välj en annan priskälla.",
       "price_entity_required": "Välj den entitet som rapporterar ditt pris per kWh, eller välj en annan priskälla.",
+      "price_source_none": "Du har angett ett pris, men priskällan är ”Ingen”, så laddningar får ingen kostnad. Välj den priskälla som passar eller rensa priset.",
       "mqtt_missing": "Bryggan publicerar via Home Assistants MQTT-integration, och du har ingen konfigurerad. Lägg till den under Inställningar → Enheter och tjänster (tillägget Mosquitto broker är det vanliga valet) och kom sedan tillbaka.",
       "phone_required": "Välj även telefonen: sensorn säger bara när telefonen är i bilen.",
       "configurator_unsupported": "BMW:s konfigurator ritar inte {vehicle}: den täcker bara BMW- och MINI-bilar. Behåll den officiella bilden.",

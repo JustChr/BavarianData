@@ -464,6 +464,10 @@ async def test_configure_charging_costs(hass: HomeAssistant, no_bmw, snapshot) -
     result = await _configure(hass, entry, walk, "action_charging_costs")
     result = await _submit(hass, walk, result, {**shared, "price_mode": "fixed"})
     result = await _submit(hass, walk, result, {**shared, "price_mode": "entity"})
+    # D#371: a price sensor under the source None would bill nothing.
+    result = await _submit(
+        hass, walk, result, {**shared, "price_mode": "none", "price_entity": "sensor.price"}
+    )
     await _submit(
         hass,
         walk,

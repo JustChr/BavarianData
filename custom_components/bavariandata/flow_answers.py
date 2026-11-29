@@ -192,9 +192,17 @@ def abrp_check_error(result: SendResult) -> tuple[str, str] | None:
 
 
 def price_error(shared: Mapping[str, Any]) -> str | None:
-    """The error a tariff missing its price gets, or ``None``."""
+    """The error a tariff missing its price gets, or ``None``.
+
+    A price filled in under the source *None* is refused too: the screen would
+    show a tariff that bills nothing (D#371).
+    """
 
     mode = shared.get(OPTION_PRICE_MODE, MODE_NONE)
+    if mode == MODE_NONE and (
+        shared.get(OPTION_PRICE_FIXED) is not None or shared.get(OPTION_PRICE_ENTITY)
+    ):
+        return "price_source_none"
     if mode == MODE_FIXED and shared.get(OPTION_PRICE_FIXED) is None:
         return "price_required"
     if mode == MODE_ENTITY and not shared.get(OPTION_PRICE_ENTITY):
