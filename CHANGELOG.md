@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.3] - 2026-11-29
+
 ### Changed
 - **One plug-in is one charge, as soon as you unplug.** BMW records everything
   from plug-in to unplug as one charge: the short charge right after plugging
