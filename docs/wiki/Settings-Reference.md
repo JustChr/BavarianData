@@ -204,7 +204,9 @@ for what it does with these.
 | **Grid power (+ import / − export)** | sensor (power) | Signed power at the meter: **positive while importing**. Required. |
 | **House battery power** | sensor (power) | Optional. Without it you get a two-way PV/grid split. Expected **positive while discharging**. |
 | **My battery sensor is positive when charging** | on/off | Flips the sign convention. There is no way to tell from the value itself, so this has to be stated. |
-| **Value of own solar per kWh** | number | What a kWh off your own roof is worth — usually your feed-in tariff. **Empty = solar is costed at your import price**, exactly as before, and only the mix is new. |
+| **Value of own solar** | Import price · Fixed value · Price entity | What a kWh off your own roof is worth — usually your feed-in tariff. Default **Import price**: solar is costed like grid energy, and only the mix is new. **Fixed value** uses the number below; **Price entity** follows a dynamic feed-in price, read while the car charges, like the import price entity. If that entity can't be read, the solar part is left unpriced and the cost is marked partial. A value filled in under a source that doesn't use it is refused. |
+| **Fixed value per kWh** | number | Only used with **Fixed value**. |
+| **Feed-in price entity** | sensor | Only used with **Price entity**. Its state must be a price per kWh. |
 
 Both power sensors are needed: with only one, the split would have to assume the
 other. Sensors reporting **kW** are converted automatically; one with no unit at

@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Fotovoltaico e fonti di energia",
-        "description": "Registra da dove proviene l'energia di ogni ricarica: il tuo tetto, la batteria di casa o la rete.\n\nServono sia **Potenza FV** sia **Potenza di rete**. Vengono campionate durante la ricarica e l'energia viene attribuita man mano che arriva, così una ricarica iniziata col sole e finita al buio viene ripartita tra le due invece di essere attribuita all'ultima. L'auto è trattata come un carico qualsiasi e riceve lo stesso mix del resto della casa in quel momento — nessuna convenzione che la carica con il prelievo dalla rete, né una che le dà il sole per prima.\n\nLa potenza di rete deve essere **positiva in prelievo**. La batteria di casa è facoltativa; senza di essa ottieni una ripartizione in due. I sensori in kW vengono convertiti automaticamente e uno senza unità viene letto in watt.\n\n**Valore del proprio fotovoltaico** è quanto vale per te un kWh del tuo tetto — di solito la tariffa di immissione, il denaro a cui rinunci non immettendolo in rete. Lascialo vuoto e il fotovoltaico viene valorizzato al prezzo di acquisto, come prima; cambia solo il mix. L'energia della batteria di casa è sempre valorizzata al prezzo di acquisto: il suo contenuto può venire dal tetto a mezzogiorno o da una ricarica di rete a basso costo alle tre di notte, e questa integrazione non può saperlo.",
+        "description": "Registra da dove viene l'energia di ogni ricarica: il tuo tetto, la batteria di casa o la rete. Servono sia **Potenza FV** sia **Potenza di rete**. Vengono campionate durante la ricarica, e l'auto riceve lo stesso mix del resto della casa in quel momento.",
         "data": {
           "pv_power_entity": "Potenza FV",
           "grid_power_entity": "Potenza di rete (+ prelievo / − immissione)",
           "battery_power_entity": "Potenza della batteria di casa (facoltativo)",
           "battery_power_invert": "Il mio sensore della batteria è positivo in carica",
-          "price_solar": "Valore del proprio fotovoltaico per kWh"
+          "price_solar_mode": "Valore del proprio fotovoltaico",
+          "price_solar": "Valore fisso per kWh",
+          "price_solar_entity": "Entità prezzo di immissione"
         },
         "data_description": {
-          "pv_power_entity": "Produzione totale del tuo o dei tuoi inverter.",
+          "pv_power_entity": "Produzione totale del tuo inverter o dei tuoi inverter. I sensori in kW vengono convertiti; uno senza unità è letto in watt.",
           "grid_power_entity": "Potenza con segno al contatore: positiva quando prelevi dalla rete, negativa quando immetti.",
-          "battery_power_entity": "Lascia vuoto se non hai un accumulo domestico. Atteso positivo in scarica — spunta la casella qui sotto se il tuo è al contrario.",
+          "battery_power_entity": "Lascia vuoto se non hai un accumulo domestico. Atteso positivo in scarica. La sua energia è sempre valutata al prezzo di acquisto: l'integrazione non può sapere se l'ha riempita il tetto o un'ora economica della rete.",
           "battery_power_invert": "Molte integrazioni pubblicano la potenza della batteria positiva in carica. Dal valore da solo non si può capire, quindi indica com'è il tuo.",
-          "price_solar": "Lascia vuoto per valorizzare il fotovoltaico al prezzo di acquisto. Impostalo sulla tariffa di immissione per vedere quanto ti è costata davvero una ricarica."
+          "price_solar_mode": "Quanto vale un kWh del tuo tetto, di solito la tua tariffa di immissione. Prezzo di acquisto valuta il fotovoltaico come la rete.",
+          "price_solar": "Usato solo con «Valore fisso».",
+          "price_solar_entity": "Usato solo con «Entità prezzo»: un prezzo di immissione dinamico, letto mentre l'auto ricarica. Il suo stato deve essere un prezzo per kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Inserisci un prezzo fisso per kWh oppure scegli un'altra fonte di prezzo.",
       "price_entity_required": "Scegli l'entità che riporta il tuo prezzo per kWh oppure un'altra fonte di prezzo.",
       "price_source_none": "Hai inserito un prezzo, ma la fonte del prezzo è «Nessuna», quindi le ricariche non avranno costi. Scegli la fonte corrispondente oppure cancella il prezzo.",
+      "solar_source_import": "È inserito un valore, ma Prezzo di acquisto lo ignora. Cancellalo o scegli la fonte a cui appartiene.",
+      "solar_fixed_required": "Inserisci un valore fisso per kWh o scegli un'altra fonte.",
+      "solar_entity_required": "Scegli l'entità che riporta il tuo prezzo di immissione per kWh, o un'altra fonte.",
       "mqtt_missing": "Il bridge pubblica tramite l'integrazione MQTT di Home Assistant, e non ne hai configurata una. Aggiungila in Impostazioni → Dispositivi e servizi (il componente aggiuntivo Mosquitto broker è la scelta abituale), poi torna qui.",
       "phone_required": "Scegli anche il telefono: questo sensore dice solo quando il telefono è in auto.",
       "configurator_unsupported": "Il configuratore BMW non disegna {vehicle}: copre solo auto BMW e MINI. Tieni l'immagine ufficiale.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Nessuna",
         "fixed": "Prezzo fisso",
+        "entity": "Entità prezzo"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Prezzo di acquisto",
+        "fixed": "Valore fisso",
         "entity": "Entità prezzo"
       }
     },

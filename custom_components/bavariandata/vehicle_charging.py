@@ -53,6 +53,7 @@ from .const import (
     EVENT_CHARGING_RESUMED,
     EVENT_CHARGING_STARTED,
     EVENT_CHARGING_STOPPED,
+    SOLAR_MODE_IMPORT,
 )
 from .debug import debug_enabled, mask_vin
 from .evcc import PLUG_DESCRIPTORS, plug_state
@@ -1405,9 +1406,14 @@ class VehicleCharging:
             return None
         if config.mode == MODE_FIXED:
             return config.fixed_price
-        if not config.price_entity:
+        return self._entity_price(config.price_entity)
+
+    def _entity_price(self, entity_id: str | None) -> float | None:
+        """A price entity's state as a number, or ``None`` if it can't be read."""
+
+        if not entity_id:
             return None
-        state = self._host.hass.states.get(config.price_entity)
+        state = self._host.hass.states.get(entity_id)
         if state is None or state.state in ("unknown", "unavailable", ""):
             return None
         try:
@@ -1596,9 +1602,18 @@ class VehicleCharging:
         if not split:
             accumulator.add(billable_kwh, price_now)
             return
-        solar_price = self._host.pricing.solar_price
+        config = self._host.pricing
         for source, amount in split.items():
-            price = solar_price if source == SOURCE_PV and solar_price is not None else price_now
+            price = price_now
+            if source == SOURCE_PV and config.solar_mode != SOLAR_MODE_IMPORT:
+                # The fixed value, or the feed-in price in force right now
+                # (D#400); one that can't be read leaves that part unpriced
+                # rather than quietly billed at the import price.
+                price = (
+                    config.solar_price
+                    if config.solar_mode == MODE_FIXED
+                    else self._entity_price(config.solar_price_entity)
+                )
             accumulator.add(amount, price)
 
     def apply_soc_estimate(

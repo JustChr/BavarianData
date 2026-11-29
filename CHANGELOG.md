@@ -30,6 +30,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
   [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
 
+- **A dynamic feed-in price for your own solar.** Configure → *Solar & energy
+  sources* now asks where the **Value of own solar** comes from: the import price
+  (as before when left empty), a fixed value (as before when set), or a **price
+  entity**, read while the car charges, for a contract whose feed-in price moves
+  like the import price does. Your current setting carries over. Thanks to
+  @Kars-de-Jong ([#400](https://github.com/JustChr/BavarianData/discussions/400)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#solar--energy-sources)
 - **Directions to the car.** The card's *Location* tile has an arrow in its
   corner that opens directions to the car in your phone's map app (Apple Maps
   on Apple devices, Google Maps elsewhere). A tap on the tile itself still opens

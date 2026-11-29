@@ -274,11 +274,12 @@ Zwei Folgen, die man kennen sollte:
 
 ### Was es kostet
 
-Setze **Wert des eigenen Solarstroms pro kWh** — meist deine Einspeisevergütung,
-also das Geld, auf das du verzichtest, wenn du nicht einspeist —, und die Kosten
-einer Ladung zeigen, was sie dich wirklich gekostet hat. Bleibt das Feld leer,
-wird Solarstrom mit deinem Bezugspreis bewertet, bisherige Summen behalten also
-ihre Bedeutung und nur der Mix ist neu.
+Setze **Wert des eigenen Solarstroms** — meist deine Einspeisevergütung, also das
+Geld, auf das du verzichtest, wenn du nicht einspeist —, und die Kosten einer
+Ladung zeigen, was sie dich wirklich gekostet hat: ein fester Wert oder eine
+**Preis-Entität** für einen dynamischen Einspeisepreis, gelesen während das Auto
+lädt. Bleibt es beim **Bezugspreis**, wird Solarstrom wie Netzstrom bewertet,
+bisherige Summen behalten also ihre Bedeutung und nur der Mix ist neu.
 
 Energie aus dem Hausspeicher wird **immer** mit dem Bezugspreis bewertet, der zu
 diesem Zeitpunkt galt. Ihr Inhalt kann mittags vom Dach oder nachts um drei aus

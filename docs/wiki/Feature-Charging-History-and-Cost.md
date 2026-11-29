@@ -244,10 +244,11 @@ Two consequences worth knowing:
 
 ### What it costs
 
-Set **Value of own solar per kWh** — usually your feed-in tariff, the money you
-give up by not exporting — and a charge's cost becomes what it really cost you.
-Leave it empty and solar is billed at your import price, so existing totals keep
-their old meaning and only the mix is new information.
+Set **Value of own solar** — usually your feed-in tariff, the money you give up
+by not exporting — and a charge's cost becomes what it really cost you: a fixed
+value, or a **price entity** for a dynamic feed-in price, read while the car
+charges. Left at **Import price**, solar is billed like grid energy, so existing
+totals keep their old meaning and only the mix is new information.
 
 House-battery energy is **always** billed at the import price in force at the
 time. Its contents could have come from the roof at noon or from a cheap-hour

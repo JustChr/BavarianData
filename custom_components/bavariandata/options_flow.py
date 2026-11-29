@@ -38,6 +38,9 @@ from .const import (
     OPTION_GRID_POWER_ENTITY,
     OPTION_IMAGE_SOURCE,
     OPTION_PRICE_SOLAR,
+    OPTION_PRICE_SOLAR_ENTITY,
+    OPTION_PRICE_SOLAR_MODE,
+    SOLAR_MODE_IMPORT,
     OPTION_PV_POWER_ENTITY,
     OPTION_REFRESH_ON_START,
     OPTION_STREAM_SECTIONS,
@@ -53,8 +56,8 @@ from .descriptors import default_sections, descriptors_for_sections, section_lab
 from .device_flow import CardataAuthError
 from .distance import async_apply_sensor_units, car_distance_unit, car_fuel_unit
 from .flow_activator import StreamActivatorFlow, schedule_vehicle_discovery
-from .flow_answers import in_catalogue_order, units_line
-from .history.pricing import PricingConfig, vehicle_pricing
+from .flow_answers import in_catalogue_order, solar_price_error, units_line
+from .history.pricing import MODE_ENTITY, MODE_FIXED, PricingConfig, solar_mode, vehicle_pricing
 from .options_cars import PerCarScreens
 from .units import UNIT_CHOICES, unit_choices
 
@@ -440,6 +443,18 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                     OPTION_BATTERY_POWER_INVERT,
                     default=bool(options.get(OPTION_BATTERY_POWER_INVERT, False)),
                 ): selector.BooleanSelector(),
+                # What own solar is worth (D#400): the import price, a fixed
+                # value, or a live feed-in price -- the charging screen's
+                # Price source pattern.
+                vol.Required(
+                    OPTION_PRICE_SOLAR_MODE, default=solar_mode(options)
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[SOLAR_MODE_IMPORT, MODE_FIXED, MODE_ENTITY],
+                        translation_key=OPTION_PRICE_SOLAR_MODE,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
                 vol.Optional(
                     OPTION_PRICE_SOLAR,
                     description={"suggested_value": options.get(OPTION_PRICE_SOLAR)},
@@ -448,6 +463,10 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                         min=0, step="any", mode=selector.NumberSelectorMode.BOX
                     )
                 ),
+                vol.Optional(
+                    OPTION_PRICE_SOLAR_ENTITY,
+                    description={"suggested_value": options.get(OPTION_PRICE_SOLAR_ENTITY)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
             }
         )
 
@@ -464,8 +483,18 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                 data_schema=schema,
                 errors={"base": "mix_needs_both"},
             )
+        solar_error = solar_price_error(user_input)
+        if solar_error:
+            return self.async_show_form(
+                step_id="action_energy_sources",
+                data_schema=self.add_suggested_values_to_schema(schema, user_input),
+                errors={OPTION_PRICE_SOLAR_MODE: solar_error},
+            )
 
         options.update(user_input)
+        # Cleared fields leave the submitted data altogether: none, not unchanged.
+        for key in (OPTION_PRICE_SOLAR, OPTION_PRICE_SOLAR_ENTITY):
+            options[key] = user_input.get(key)
         # Applied in place rather than by reloading the entry: BMW allows one
         # concurrent stream per account, so a reload risks racing the reconnect.
         runtime = self._get_runtime()

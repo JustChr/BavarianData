@@ -1223,3 +1223,49 @@ def test_the_meter_is_believed_once_the_battery_proves_the_charge():
         assert session.grid_source == "meter"
         # (74 - 50 - 1) % of 29 kWh at least.
         assert session.energy_kwh >= 6.67 - 0.01
+
+
+# --- the value of own solar from a feed-in price entity (D#400) ----------------
+
+
+def _feed_in_harness(home):
+    pricing = load_module("history.pricing")
+    h = _house_harness(home)
+    h.coordinator.pricing = pricing.PricingConfig(
+        mode=pricing.MODE_FIXED,
+        fixed_price=0.30,
+        pv_power_entity="sensor.pv",
+        grid_power_entity="sensor.grid",
+        solar_mode=pricing.MODE_ENTITY,
+        solar_price_entity="sensor.feed_in",
+    )
+    return h
+
+
+def test_own_solar_is_billed_at_the_live_feed_in_price():
+    """D#400: a Dutch dynamic contract's feed-in price is neither fixed nor the import price."""
+
+    home = (48.1, 11.5)
+    with _feed_in_harness(home) as h:
+        h.hass.set_state("sensor.feed_in", 0.07)
+        h.fix(5, *home)
+        _charge_and_unplug(h)
+
+        (session,) = h.sessions()
+        pv, grid = session.energy_mix["pv"], session.energy_mix["grid"]
+        assert session.cost["amount"] == pytest.approx(pv * 0.07 + grid * 0.30, abs=0.01)
+        assert "partial" not in session.cost
+
+
+def test_an_unreadable_feed_in_price_leaves_the_solar_part_unpriced():
+    """Not quietly billed at the import price: the cost says it is partial."""
+
+    home = (48.1, 11.5)
+    with _feed_in_harness(home) as h:
+        h.hass.set_state("sensor.feed_in", "unavailable")
+        h.fix(5, *home)
+        _charge_and_unplug(h)
+
+        (session,) = h.sessions()
+        assert session.cost["amount"] == pytest.approx(session.energy_mix["grid"] * 0.30, abs=0.01)
+        assert session.cost["partial"] is True

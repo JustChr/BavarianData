@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Solar & energy sources",
-        "description": "Record where each charge's energy came from: your roof, your house battery, or the grid.\n\nBoth **PV power** and **Grid power** are needed. They are sampled while the car charges and the energy is attributed as it arrives, so a charge that starts in sunshine and finishes after dark is split between the two rather than filed under whichever came last. The car is treated as just another load and gets the same mix the rest of the house got at that moment — no convention that charges the car with the grid import, and none that gives it the sunshine first.\n\nGrid power must be **positive when importing**. The house battery is optional; without it you get a two-way split. Sensors in kW are converted automatically, and one with no unit at all is read as watts.\n\n**Value of own solar** is what a kWh off your own roof is worth to you — usually your feed-in tariff, the money you give up by not exporting it. Leave it empty and solar is costed at your import price, exactly as before, so only the mix is new. House-battery energy is always costed at the import price: its contents could have come from the roof at noon or from a cheap-hour grid charge at three in the morning, and this integration cannot tell which.",
+        "description": "Records where each charge's energy came from: your roof, your house battery or the grid. **PV power** and **Grid power** are both needed. They are sampled while the car charges, and the car gets the same mix as the rest of the house at that moment.",
         "data": {
           "pv_power_entity": "PV power",
           "grid_power_entity": "Grid power (+ import / − export)",
           "battery_power_entity": "House battery power (optional)",
           "battery_power_invert": "My battery sensor is positive when charging",
-          "price_solar": "Value of own solar per kWh"
+          "price_solar_mode": "Value of own solar",
+          "price_solar": "Fixed value per kWh",
+          "price_solar_entity": "Feed-in price entity"
         },
         "data_description": {
-          "pv_power_entity": "Total generation from your inverter(s).",
+          "pv_power_entity": "Total generation from your inverter(s). Sensors in kW are converted; one with no unit is read as watts.",
           "grid_power_entity": "Signed power at the meter: positive while drawing from the grid, negative while exporting.",
-          "battery_power_entity": "Leave empty if you have no home storage. Expected positive while discharging — tick the box below if yours is the other way round.",
+          "battery_power_entity": "Leave empty if you have no home storage. Expected positive while discharging. Its energy is always costed at the import price: the integration can't tell whether the roof or a cheap grid hour filled it.",
           "battery_power_invert": "Many integrations publish battery power positive while charging. There is no way to tell from the value itself, so say which yours is.",
-          "price_solar": "Leave empty to cost solar at the import price. Set it to your feed-in tariff to see what a charge really cost you."
+          "price_solar_mode": "What a kWh off your own roof is worth, usually your feed-in tariff. Import price costs solar like grid energy.",
+          "price_solar": "Only used with 'Fixed value'.",
+          "price_solar_entity": "Only used with 'Price entity': a dynamic feed-in price, read while the car charges. Its state must be a price per kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Enter a fixed price per kWh, or choose a different price source.",
       "price_entity_required": "Pick the entity that reports your price per kWh, or choose a different price source.",
       "price_source_none": "You filled in a price, but the price source is None, so charges get no cost. Set the price source to match, or clear the price.",
+      "solar_source_import": "A value is filled in, but Import price ignores it. Clear it, or choose the source it belongs to.",
+      "solar_fixed_required": "Enter a fixed value per kWh, or choose a different source.",
+      "solar_entity_required": "Pick the entity that reports your feed-in price per kWh, or choose a different source.",
       "mqtt_missing": "The bridge publishes through Home Assistant's MQTT integration, and you don't have one set up. Add it under Settings → Devices & services (the Mosquitto broker add-on is the usual choice), then come back.",
       "phone_required": "Pick the phone too: this sensor only says when the phone is in the car.",
       "configurator_unsupported": "BMW's configurator doesn't draw {vehicle}: it covers BMW and MINI cars only. Keep the official picture.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "None",
         "fixed": "Fixed price",
+        "entity": "Price entity"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Import price",
+        "fixed": "Fixed value",
         "entity": "Price entity"
       }
     },

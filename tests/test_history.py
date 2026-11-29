@@ -1127,3 +1127,13 @@ def test_a_charge_raised_to_its_soc_floor_is_no_capacity_sample():
 
     floored = _charge(28.0, 100.0, 20.59, energy_floored=True)
     assert health.usable_capacity([floored] * 10).samples == 0
+
+
+def test_a_stored_solar_value_from_before_the_source_reads_as_fixed():
+    """D#400: before the source existed, a number meant "this value", none the import price."""
+
+    assert pricing.solar_mode({"price_solar": 0.08}) == "fixed"
+    assert pricing.solar_mode({}) == "import"
+    assert pricing.solar_mode({"price_solar": ""}) == "import"
+    assert pricing.solar_mode({"price_solar": 0.08, "price_solar_mode": "entity"}) == "entity"
+    assert pricing.solar_mode({"price_solar_mode": "nonsense"}) == "import"

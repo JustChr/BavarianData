@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Solar & Energiequellen",
-        "description": "Erfasst, woher die Energie jeder Ladung kam: vom eigenen Dach, aus dem Hausspeicher oder aus dem Netz.\n\n**PV-Leistung** und **Netzleistung** sind beide erforderlich. Sie werden während des Ladens abgefragt und die Energie wird laufend zugeordnet — eine Ladung, die in der Sonne beginnt und nach Sonnenuntergang endet, wird also aufgeteilt und nicht nach dem letzten Messwert verbucht. Das Auto gilt dabei als gewöhnlicher Verbraucher und bekommt denselben Mix wie der restliche Haushalt in diesem Moment — ohne Konvention, die dem Auto den Netzbezug zuschiebt, und ohne eine, die ihm die Sonne zuerst gibt.\n\nDie Netzleistung muss **positiv beim Bezug** sein. Der Hausspeicher ist optional; ohne ihn gibt es eine zweiteilige Aufteilung. Sensoren in kW werden automatisch umgerechnet, ein Sensor ganz ohne Einheit wird als Watt gelesen.\n\n**Wert des eigenen Solarstroms** ist, was dir eine kWh vom eigenen Dach wert ist — in der Regel die Einspeisevergütung, also das Geld, auf das du verzichtest, wenn du sie nicht einspeist. Bleibt das Feld leer, wird Solarstrom wie bisher mit dem Bezugspreis bewertet und nur der Mix ist neu. Energie aus dem Hausspeicher wird immer mit dem Bezugspreis bewertet: sie kann mittags vom Dach oder nachts um drei aus dem Netz gekommen sein, und das ist hier nicht unterscheidbar.",
+        "description": "Hält fest, woher die Energie jeder Ladung kam: vom Dach, aus dem Hausspeicher oder aus dem Netz. **PV-Leistung** und **Netzleistung** werden beide gebraucht. Sie werden während des Ladens abgetastet, und das Auto bekommt denselben Mix wie das übrige Haus in diesem Moment.",
         "data": {
           "pv_power_entity": "PV-Leistung",
           "grid_power_entity": "Netzleistung (+ Bezug / − Einspeisung)",
           "battery_power_entity": "Hausspeicher-Leistung (optional)",
           "battery_power_invert": "Mein Speichersensor ist beim Laden positiv",
-          "price_solar": "Wert des eigenen Solarstroms pro kWh"
+          "price_solar_mode": "Wert des eigenen Solarstroms",
+          "price_solar": "Fester Wert pro kWh",
+          "price_solar_entity": "Einspeisepreis-Entität"
         },
         "data_description": {
-          "pv_power_entity": "Gesamterzeugung deiner Wechselrichter.",
+          "pv_power_entity": "Gesamterzeugung deines Wechselrichters bzw. deiner Wechselrichter. Sensoren in kW werden umgerechnet; einer ohne Einheit wird als Watt gelesen.",
           "grid_power_entity": "Vorzeichenbehaftete Leistung am Zähler: positiv beim Bezug, negativ bei der Einspeisung.",
-          "battery_power_entity": "Leer lassen, wenn es keinen Hausspeicher gibt. Erwartet wird positiv beim Entladen — sonst das Feld darunter ankreuzen.",
+          "battery_power_entity": "Leer lassen, wenn du keinen Hausspeicher hast. Erwartet positiv beim Entladen. Seine Energie wird immer zum Bezugspreis berechnet: Die Integration kann nicht erkennen, ob ihn das Dach oder eine günstige Netzstunde gefüllt hat.",
           "battery_power_invert": "Viele Integrationen liefern die Speicherleistung positiv beim Laden. Am Wert selbst ist das nicht erkennbar, deshalb die Nachfrage.",
-          "price_solar": "Leer lassen, um Solarstrom mit dem Bezugspreis zu bewerten. Mit der Einspeisevergütung zeigt die Ladung, was sie wirklich gekostet hat."
+          "price_solar_mode": "Was eine kWh vom eigenen Dach wert ist, meist deine Einspeisevergütung. Bezugspreis berechnet Solarstrom wie Netzstrom.",
+          "price_solar": "Nur bei „Fester Wert“ verwendet.",
+          "price_solar_entity": "Nur bei „Preis-Entität“ verwendet: ein dynamischer Einspeisepreis, gelesen während das Auto lädt. Ihr Zustand muss ein Preis pro kWh sein."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Gib einen festen Preis pro kWh ein, oder wähle eine andere Preisquelle.",
       "price_entity_required": "Wähle die Entität, die deinen Preis pro kWh liefert, oder wähle eine andere Preisquelle.",
       "price_source_none": "Du hast einen Preis eingetragen, aber die Preisquelle ist „Keine“, also bekommen Ladevorgänge keine Kosten. Stell die passende Preisquelle ein oder lösch den Preis.",
+      "solar_source_import": "Ein Wert ist eingetragen, aber Bezugspreis nutzt ihn nicht. Leere ihn oder wähle die Quelle, zu der er gehört.",
+      "solar_fixed_required": "Gib einen festen Wert pro kWh ein oder wähle eine andere Quelle.",
+      "solar_entity_required": "Wähle die Entität, die deinen Einspeisepreis pro kWh meldet, oder wähle eine andere Quelle.",
       "mqtt_missing": "Die Brücke veröffentlicht über die MQTT-Integration von Home Assistant, und die ist bei dir nicht eingerichtet. Füge sie unter Einstellungen → Geräte & Dienste hinzu (üblich ist das Mosquitto-Broker-Add-on) und komm dann zurück.",
       "phone_required": "Wähle auch das Handy: Dieser Sensor sagt nur, wann das Handy im Auto ist.",
       "configurator_unsupported": "Der BMW-Konfigurator zeichnet {vehicle} nicht: Er kennt nur BMW- und MINI-Autos. Behalte das offizielle Bild.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Keine",
         "fixed": "Fester Preis",
+        "entity": "Preis-Entität"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Bezugspreis",
+        "fixed": "Fester Wert",
         "entity": "Preis-Entität"
       }
     },

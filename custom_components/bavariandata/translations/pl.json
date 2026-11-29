@@ -317,20 +317,24 @@
       },
       "action_energy_sources": {
         "title": "Fotowoltaika i źródła energii",
-        "description": "Zapisuje, skąd pochodziła energia każdego ładowania: z Twojego dachu, z domowego magazynu energii lub z sieci.\n\nPotrzebne są zarówno **Moc PV**, jak i **Moc sieci**. Są próbkowane podczas ładowania, a energia jest przypisywana na bieżąco, więc ładowanie rozpoczęte w słońcu i zakończone po zmroku zostaje podzielone między oba źródła zamiast trafić do ostatniego. Auto jest traktowane jak każdy inny odbiornik i dostaje ten sam miks co reszta domu w danej chwili — żadnej konwencji, która ładuje je z poboru z sieci, ani takiej, która daje mu słońce w pierwszej kolejności.\n\nMoc sieci musi być **dodatnia przy poborze**. Domowy magazyn jest opcjonalny; bez niego otrzymasz podział na dwa. Czujniki w kW są przeliczane automatycznie, a czujnik bez jednostki jest odczytywany w watach.\n\n**Wartość własnej energii słonecznej** to, ile jest dla Ciebie warta kWh z własnego dachu — zwykle stawka za oddanie do sieci, czyli pieniądze, z których rezygnujesz, nie oddając jej. Pozostaw puste, a energia słoneczna będzie wyceniana po cenie zakupu, jak dotąd; nowy jest tylko miks. Energia z domowego magazynu jest zawsze wyceniana po cenie zakupu: jej zawartość mogła pochodzić z dachu w południe lub z taniego ładowania z sieci o trzeciej w nocy, a ta integracja nie jest w stanie tego rozróżnić.",
+        "description": "Zapisuje, skąd pochodziła energia każdego ładowania: z dachu, z domowego magazynu czy z sieci. Potrzebne są oba: **Moc PV** i **Moc sieci**. Są próbkowane podczas ładowania, a samochód dostaje ten sam miks co reszta domu w danej chwili.",
         "data": {
           "pv_power_entity": "Moc PV",
           "grid_power_entity": "Moc sieci (+ pobór / − oddawanie)",
           "battery_power_entity": "Moc domowego magazynu (opcjonalnie)",
           "battery_power_invert": "Mój czujnik magazynu jest dodatni podczas ładowania",
-          "price_solar": "Wartość własnej energii słonecznej za kWh"
+          "price_solar_mode": "Wartość własnej energii słonecznej",
+          "price_solar": "Stała wartość za kWh",
+          "price_solar_entity": "Encja ceny oddawanej energii"
         },
         "data_description": {
-          "pv_power_entity": "Całkowita produkcja Twojego falownika (falowników).",
+          "pv_power_entity": "Całkowita produkcja falownika lub falowników. Czujniki w kW są przeliczane; czujnik bez jednostki jest czytany jako waty.",
           "grid_power_entity": "Moc ze znakiem na liczniku: dodatnia przy poborze z sieci, ujemna przy oddawaniu.",
-          "battery_power_entity": "Pozostaw puste, jeśli nie masz domowego magazynu. Oczekiwana dodatnia podczas rozładowania — zaznacz pole poniżej, jeśli u Ciebie jest odwrotnie.",
+          "battery_power_entity": "Zostaw puste, jeśli nie masz domowego magazynu. Oczekiwana wartość dodatnia przy rozładowaniu. Jego energia jest zawsze liczona po cenie zakupu: integracja nie wie, czy napełnił go dach, czy tania godzina z sieci.",
           "battery_power_invert": "Wiele integracji publikuje moc magazynu dodatnią podczas ładowania. Z samej wartości nie da się tego rozpoznać, więc wskaż, jak jest u Ciebie.",
-          "price_solar": "Pozostaw puste, aby wyceniać energię słoneczną po cenie zakupu. Ustaw stawkę za oddanie do sieci, aby zobaczyć, ile naprawdę kosztowało ładowanie."
+          "price_solar_mode": "Ile jest warta kWh z własnego dachu, zwykle Twoja stawka za oddaną energię. Cena zakupu liczy energię słoneczną jak sieciową.",
+          "price_solar": "Używane tylko przy „Stała wartość”.",
+          "price_solar_entity": "Używane tylko przy „Encja ceny”: dynamiczna cena oddawanej energii, odczytywana podczas ładowania. Jej stan musi być ceną za kWh."
         }
       },
       "bridge_vehicle": {
@@ -613,6 +617,9 @@
       "price_required": "Wpisz stałą cenę za kWh lub wybierz inne źródło ceny.",
       "price_entity_required": "Wybierz encję podającą Twoją cenę za kWh lub wybierz inne źródło ceny.",
       "price_source_none": "Wpisano cenę, ale źródło ceny to „Brak”, więc ładowania nie będą miały kosztu. Wybierz pasujące źródło ceny lub usuń cenę.",
+      "solar_source_import": "Wpisano wartość, ale Cena zakupu jej nie używa. Wyczyść ją albo wybierz źródło, do którego należy.",
+      "solar_fixed_required": "Wpisz stałą wartość za kWh albo wybierz inne źródło.",
+      "solar_entity_required": "Wybierz encję podającą Twoją cenę oddawanej energii za kWh albo inne źródło.",
       "mqtt_missing": "Most publikuje przez integrację MQTT Home Assistant, a nie masz jej skonfigurowanej. Dodaj ją w Ustawienia → Urządzenia oraz usługi (zwykle wybiera się dodatek Mosquitto broker), a następnie wróć.",
       "phone_required": "Wybierz też telefon: ten czujnik mówi tylko, kiedy telefon jest w aucie.",
       "configurator_unsupported": "Konfigurator BMW nie rysuje {vehicle}: obsługuje tylko samochody BMW i MINI. Zostaw oficjalne zdjęcie.",
@@ -644,6 +651,13 @@
       "options": {
         "none": "Brak",
         "fixed": "Stała cena",
+        "entity": "Encja ceny"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Cena zakupu",
+        "fixed": "Stała wartość",
         "entity": "Encja ceny"
       }
     },

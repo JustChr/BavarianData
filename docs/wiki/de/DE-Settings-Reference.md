@@ -221,7 +221,9 @@ unter [Ladeverlauf & Kosten → Woher die Energie kam](DE-Feature-Charging-Histo
 | **Netzleistung (+ Bezug / − Einspeisung)** | Sensor (Leistung) | Vorzeichenbehaftete Leistung am Zähler: **positiv beim Bezug**. Pflicht. |
 | **Hausspeicher-Leistung (optional)** | Sensor (Leistung) | Optional. Ohne ihn gibt es eine zweiteilige Aufteilung PV/Netz. Erwartet wird **positiv beim Entladen**. |
 | **Mein Speichersensor ist beim Laden positiv** | an/aus | Dreht die Vorzeichen-Konvention um. Am Wert selbst ist das nicht erkennbar, deshalb muss es angegeben werden. |
-| **Wert des eigenen Solarstroms pro kWh** | Zahl | Was dir eine kWh vom eigenen Dach wert ist — meist deine Einspeisevergütung. **Leer = Solarstrom wird mit deinem Bezugspreis bewertet**, genau wie bisher, und nur der Mix ist neu. |
+| **Wert des eigenen Solarstroms** | Bezugspreis · Fester Wert · Preis-Entität | Was dir eine kWh vom eigenen Dach wert ist — meist deine Einspeisevergütung. Standard **Bezugspreis**: Solarstrom wird wie Netzstrom bewertet, und nur der Mix ist neu. **Fester Wert** nutzt die Zahl darunter; **Preis-Entität** folgt einem dynamischen Einspeisepreis, gelesen während das Auto lädt, wie die Entität für den Bezugspreis. Lässt sich die Entität nicht lesen, bleibt der Solaranteil ohne Preis und die Kosten gelten als unvollständig. Ein Wert unter einer Quelle, die ihn nicht nutzt, wird abgelehnt. |
+| **Fester Wert pro kWh** | Zahl | Nur bei **Fester Wert** verwendet. |
+| **Einspeisepreis-Entität** | Sensor | Nur bei **Preis-Entität** verwendet. Ihr Zustand muss ein Preis pro kWh sein. |
 
 Beide Leistungssensoren werden gebraucht: Mit nur einem müsste die Aufteilung den
 anderen annehmen. Sensoren in **kW** werden automatisch umgerechnet, einer ganz ohne
