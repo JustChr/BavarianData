@@ -319,6 +319,9 @@ def test_card_loads_no_external_resources() -> None:
     allowed = {
         "http://www.w3.org/2000/svg",  # the SVG namespace, not a fetch
         "https://github.com/JustChr/BavarianData",  # console banner link
+        # The location tile's directions link (D#397): opened by a tap, never loaded.
+        "https://maps.apple.com/?daddr=${at}",
+        "https://www.google.com/maps/dir/?api=1&destination=${at}",
     }
     assert not (urls - allowed), f"card references external URL(s): {sorted(urls - allowed)}"
 

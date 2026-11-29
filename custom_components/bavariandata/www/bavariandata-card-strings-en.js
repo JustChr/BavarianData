@@ -79,6 +79,7 @@ export default {
   ti_open: "Open",
   odometer: "Odometer",
   ti_location: "Location",
+  directions: "Directions",
   ti_lock: "Lock",
   ti_distance_month: "Driven this month",
   ti_battery_12v: "12 V battery",

@@ -30,6 +30,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
   [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
 
+- **Directions to the car.** The card's *Location* tile has an arrow in its
+  corner that opens directions to the car in your phone's map app (Apple Maps
+  on Apple devices, Google Maps elsewhere). A tap on the tile itself still opens
+  the tracker with its map. Thanks to @tailscale1
+  ([#397](https://github.com/JustChr/BavarianData/discussions/397)).
+  [Dashboard card](https://github.com/JustChr/BavarianData/wiki/The-Dashboard-Card#choosing-the-tiles)
+
 ### Changed
 - **No tank sensors on an electric car.** Some electric cars stream a fuel
   system all the same (an iX3, an i4, a MINI Cooper SE), which made sensors such

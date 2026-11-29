@@ -249,7 +249,7 @@ das Auto gerade tut.
 | `plug` | Ob das Kabel steckt |
 | `time_to_full` | Wann die Ladung fertig ist (die Uhrzeit) |
 | `tires` | Den niedrigsten und höchsten Reifendruck, grün, gelb oder rot wie in der [Reifen-Ansicht](#tires-cluster-tire) |
-| `location` | Die Zone, in der das Auto steht, aus seinem Device Tracker |
+| `location` | Die Zone, in der das Auto steht, aus seinem Device Tracker. Ein Tippen öffnet den Tracker mit seiner Karte; der Pfeil in der Ecke öffnet die Route zum Auto in der Karten-App deines Handys (Apple Karten auf iPhone, iPad oder Mac, sonst Google Maps). Gesendet wird erst, wenn du ihn antippst. |
 | `lock` | Verriegelt, entriegelt oder gesichert |
 | `distance_month` | Die diesen Monat gefahrene Strecke |
 | `battery_12v` | Die 12-V-Batterie |

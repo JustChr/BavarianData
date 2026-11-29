@@ -341,6 +341,17 @@ export default (Base) => class StylesPart extends Base {
         color: var(--primary-text-color);
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       }
+      /* The location tile and its directions link (D#397). */
+      .cell-wrap { position: relative; display: grid; }
+      .cell-wrap > .cell { padding-right: 48px; }
+      .cell__go {
+        position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+        width: 36px; height: 36px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--card-background-color);
+        color: var(--primary-color);
+      }
+      .cell__go ha-icon { --mdc-icon-size: 20px; color: inherit; }
       .cell__lbl {
         font-size: 0.78rem; color: var(--bd-muted);
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
