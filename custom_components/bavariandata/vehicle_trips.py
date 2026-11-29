@@ -60,6 +60,7 @@ from .history.classify import COMMUTE_CHAIN_MAX_LEGS, classify_trip, commute_cha
 from .history.trip_builder import (
     GpsTracker,
     TripBuilder,
+    is_gps_jump,
     is_gps_movement,
     is_noise_trip,
     silence_implies_stop,
@@ -391,6 +392,7 @@ class VehicleTrips:
         # registered *before* asking whether both coordinates are known: on a
         # fresh install the very first latitude has no longitude yet, and
         # dropping it unregistered left every later fix paired one behind.
+        prev_fix_ts = self._host._peek(vin).gps.last_fix_ts
         if not self._gps_fix_ready(vin, now, set(parts or GPS_PAIR_PARTS)):
             return
         latitude = self._host.places.coordinate(vin, "latitude")
@@ -410,6 +412,24 @@ class VehicleTrips:
             prev_fix = self._host._peek(vin).gps.last_fix_at
             gap_s = (now - prev_fix).total_seconds() if prev_fix is not None else None
             self._host._car(vin).gps.last_fix_at = now
+
+            fix_ts_now = self._host._peek(vin).gps.last_fix_ts
+            span_s = (
+                (fix_ts_now - prev_fix_ts).total_seconds()
+                if fix_ts_now is not None and prev_fix_ts is not None
+                else gap_s
+            )
+            if is_gps_jump(step_km, span_s):
+                # A wild fix, or the hop back from one: no car drives that fast.
+                # It neither opens nor extends a trip (#407).
+                self._host.trip_log.cap(
+                    "[trip.gps] %s JUMP ignored (%dm in %ss)",
+                    vin,
+                    round(step_km * 1000),
+                    int(span_s or 0),
+                    substrate=True,
+                )
+                return
 
             if moving:
                 if (

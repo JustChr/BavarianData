@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A wild position no longer makes a trip.** When BMW sent one position far
+  from where a parked car stood and the next one back home, the two jumps were
+  logged as a 0-minute trip of twice that distance. A move faster than any car
+  drives now neither starts nor extends a trip. Thanks to @FrankBesseling
+  ([#407](https://github.com/JustChr/BavarianData/issues/407)).
+
 ## [0.9.35-beta.4] - 2026-11-29
 
 ### Fixed
