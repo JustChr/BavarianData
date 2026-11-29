@@ -393,6 +393,15 @@ gilt BMWs Wert für die ganze Ladung. Dieser Dienst **verbraucht**
 API-Kontingent (eine oder mehrere deiner 50 pro Tag). Ohne **Von** und **Bis**
 holt er die letzten 30 Tage.
 
+BMW führt **einen Eintrag vom Einstecken bis zum Abziehen**: eine kurze Ladung
+direkt nach dem Einstecken, das Warten auf eine Startzeit, die eigentliche Ladung
+und die Vorklimatisierung vor der Abfahrt sind dort ein Eintrag. Live zeichnet
+BavarianData jeden Ladeabschnitt auf, wie er passiert. Kommt BMWs Verlauf an, wird
+jeder Abschnitt innerhalb von BMWs Eintrag zu einem Ladevorgang wie bei BMW: die
+Werte des Zählers, die Energie, die Kosten und der Energiemix addiert, die Lücken
+als Pausenzeit gezählt. BMWs Kennzeichen *vorkonditioniert* beschreibt dann diesen
+ganzen Ladevorgang, so wie BMW es meint.
+
 <a id="repairing-charges-from-before-v096"></a>
 
 ### Ladungen von vor v0.9.6 reparieren

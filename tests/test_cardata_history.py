@@ -729,3 +729,103 @@ def test_blocks_that_are_not_a_list_make_no_curve() -> None:
 )
 def test_a_location_ranks_zone_over_address_over_nothing(location, rank) -> None:
     assert cardata_history._location_rank(location) == rank
+
+
+# --- one BMW record, several metered runs (#369) ---------------------------------
+
+
+def _run(start_min: float, end_min: float, *, grid: float, soc: tuple, **overrides):
+    """A charging run as a car on a wallbox meter records it live."""
+
+    data = {
+        "vin": "WBY1",
+        "start": START_DT + timedelta(minutes=start_min),
+        "end": START_DT + timedelta(minutes=end_min),
+        "energy_kwh": round(grid * 0.95, 3),
+        "grid_kwh": grid,
+        "grid_source": "meter",
+        "soc_start": soc[0],
+        "soc_end": soc[1],
+        "cost": {"amount": round(grid * 0.3, 2), "currency": "EUR", "source": "tariff"},
+        "energy_mix": {"grid": grid, "solar_percent": 0.0},
+        "power_curve": [[0, 10.6], [60, 10.6]],
+        "location": {"zone": "Home"},
+    }
+    data.update(overrides)
+    return ChargingSession(**data)
+
+
+def test_the_runs_of_one_plug_in_fold_into_bmws_record():
+    """#369: BMW keeps one record from plug-in to unplug; we recorded three runs.
+
+    A short charge at plug-in, the scheduled night charge, and preconditioning
+    before the departure, all on the wallbox meter. They stayed three sessions
+    after the import, and BMW's ``preconditioned`` landed on the run nearest
+    BMW's start -- the short charge, which had nothing to do with it.
+    """
+
+    short = _run(0, 9, grid=1.2, soc=(20, 22))
+    night = _run(740, 920, grid=30.0, soc=(22, 80))
+    precon = _run(968, 976, grid=1.3, soc=(80, 80), preconditioning_only=True)
+    imported = session_from_cardata(
+        "WBY1",
+        _raw(
+            endTime=START_EPOCH + 984 * 60,
+            energyConsumedFromPowerGridKwh=33.0,
+            displayedStartSoc=20,
+            displayedSoc=80,
+            isPreconditioningActivated=True,
+        ),
+        **_HOME,
+    )
+
+    result, added, updated = merge_cardata_sessions([short, night, precon], [imported])
+
+    assert (added, updated, len(result)) == (0, 1, 1)
+    (whole,) = result
+    assert (whole.start, whole.end) == (short.start, START_DT + timedelta(minutes=984))
+    assert (whole.soc_start, whole.soc_end) == (20, 80)
+    # The meter measured every run exactly: their sum, not BMW's estimate.
+    assert (whole.grid_kwh, whole.grid_source) == (32.5, "meter")
+    assert whole.energy_kwh == pytest.approx((1.2 + 30.0 + 1.3) * 0.95, abs=0.002)
+    assert whole.cost == {"amount": 9.75, "currency": "EUR", "source": "tariff"}
+    assert whole.energy_mix == {"grid": 32.5, "solar_percent": 0.0}
+    # BMW's flag now describes the whole record, as BMW means it, and the
+    # record is a charge, not only preconditioning.
+    assert whole.preconditioned is True
+    assert whole.preconditioning_only is False
+    # The gaps between the runs are time paused with the cable in.
+    assert whole.paused_s == (740 - 9) * 60 + (968 - 920) * 60 + (984 - 976) * 60
+    # One curve across the runs, dropping to zero in each gap.
+    assert [0, 10.6] in whole.power_curve and [9 * 60, 0.0] in whole.power_curve
+    assert [740 * 60, 10.6] in whole.power_curve
+
+
+def test_a_metered_charge_outside_bmws_record_stays_its_own():
+    """Only runs inside BMW's window fold: the next plug-in is another charge."""
+
+    inside = _run(0, 50, grid=10.0, soc=(20, 40))
+    next_day = _run(60 * 24, 60 * 24 + 50, grid=9.0, soc=(30, 45))
+    imported = session_from_cardata("WBY1", _raw(), **_HOME)
+
+    result, _added, _updated = merge_cardata_sessions([inside, next_day], [imported])
+
+    assert len(result) == 2
+    assert next_day in result and next_day.grid_kwh == 9.0
+
+
+def test_a_folded_plug_in_says_what_it_could_not_price_or_attribute():
+    """A run billed with no price leaves the sum partial; one with no mix, no mix."""
+
+    priced = _run(0, 9, grid=1.2, soc=(20, 22), power_curve=[[t * 30, 3.6] for t in range(100)])
+    unpriced = _run(740, 920, grid=30.0, soc=(22, 80), cost=None, energy_mix=None)
+    imported = session_from_cardata(
+        "WBY1", _raw(endTime=START_EPOCH + 930 * 60, energyConsumedFromPowerGridKwh=32.0), **_HOME
+    )
+
+    (whole,), _added, _updated = merge_cardata_sessions([priced, unpriced], [imported])
+
+    assert whole.cost == {"amount": 0.36, "currency": "EUR", "source": "tariff", "partial": True}
+    assert whole.energy_mix is None
+    assert len(whole.power_curve) <= 120
+    assert whole.grid_kwh == 31.2

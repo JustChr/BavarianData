@@ -46,6 +46,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#entering-what-a-charge-cost)
 
 ### Changed
+- **BMW's history makes one charge of one plug-in.** BMW records a plug-in as
+  one charge: the short charge right after plugging in, the wait for a start
+  time, the charge itself and preconditioning before leaving. With a wallbox
+  meter, BavarianData kept those as separate records even after BMW's history
+  arrived, and BMW's *preconditioned* flag landed on whichever came first. Now
+  they become one record like BMW's, with the meter's figures, the energy, the
+  cost and the energy mix added up and the gaps counted as paused time. Live,
+  each run is still recorded and announced as it happens. Thanks to
+  @Kars-de-Jong ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost)
 - **No tank sensors on an electric car.** Some electric cars stream a fuel
   system all the same (an iX3, an i4, a MINI Cooper SE), which made sensors such
   as *Remaining fuel* that never mean anything. A car whose BMW data says it is

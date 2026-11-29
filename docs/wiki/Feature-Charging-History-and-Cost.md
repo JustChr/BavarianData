@@ -347,6 +347,14 @@ If BMW's record also takes in short pieces of the same charge that the meter
 didn't measure, BMW's figure is used for the whole charge. This one **does** spend API quota (one or more of your 50 a day).
 Without **From** and **To** it fetches the last 30 days.
 
+BMW keeps **one record from plug-in to unplug**: a short charge right after
+plugging in, the wait for a start time, the charge itself and preconditioning
+before you leave are all one entry there. Live, BavarianData records each run as
+it happens. When BMW's history arrives, every run inside BMW's record becomes one
+session like BMW's: the meter's figures, the energy, the cost and the energy mix
+added up, the gaps counted as paused time. BMW's *preconditioned* flag then
+describes that whole session, as BMW means it.
+
 ### Repairing charges from before v0.9.6
 
 Until v0.9.6 the state of charge never reached the stream, so every charge from

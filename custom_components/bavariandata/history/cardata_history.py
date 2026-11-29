@@ -21,10 +21,12 @@ insert a duplicate.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
+from itertools import pairwise
 from typing import Any
 from collections.abc import Callable
 
 from ..readings import as_float
+from .energy_mix import MixAccumulator
 from .models import ChargingSession
 from .pricing import entered_cost, is_entered
 from .sessions import house_supplies_this_session
@@ -308,11 +310,20 @@ def _absorb_fragments(
         for session in result
         if session is not keep
         and not session.enriched
-        and session.grid_kwh is None
+        and (session.grid_kwh is None or _metered(session))
+        and not is_entered(session.cost)
         and _contained(session, inc, pad)
     ]
     if not victims:
         return 0
+    if any(_metered(victim) for victim in victims):
+        # The runs of one plug-in on the wallbox meter (#369): BMW keeps one
+        # record from plug-in to unplug, so they become one, their exact
+        # figures summed rather than replaced by BMW's.
+        _fold_runs(keep, victims, inc)
+        for victim in victims:
+            result.remove(victim)
+        return len(victims)
 
     # Widen ``keep`` to span the union of the fragments and BMW's own window so
     # the surviving record's timeline, SoC swing and peak describe the whole
@@ -353,6 +364,113 @@ def _absorb_fragments(
     for victim in victims:
         result.remove(victim)
     return len(victims)
+
+
+def _metered(session: ChargingSession) -> bool:
+    return session.grid_source == "meter" and session.grid_kwh is not None
+
+
+def _fold_runs(keep: ChargingSession, victims: list[ChargingSession], inc: ChargingSession) -> None:
+    """Make ``keep`` the whole plug-in: every run's figures, summed.
+
+    A car on a schedule charges briefly at plug-in, waits for its start time,
+    charges, and preconditions before leaving; live, those are separate runs,
+    and BMW's history one record (#369). The meter measured each run exactly,
+    so the sum is the plug-in's grid energy. The gaps between runs are time
+    paused with the cable in, and the curve drops to zero across them.
+    """
+
+    runs = sorted([keep, *victims], key=lambda session: session.start)
+    start = runs[0].start
+    ends = [end for end in (inc.end, *(run.end for run in runs)) if end is not None]
+    end = max(ends) if ends else keep.end
+
+    energies = [run.energy_kwh for run in runs]
+    if all(value is not None for value in energies):
+        keep.energy_kwh = round(sum(value for value in energies if value is not None), 3)
+    if all(_metered(run) for run in runs):
+        keep.grid_kwh = round(sum(run.grid_kwh or 0.0 for run in runs), 3)
+        keep.grid_source = "meter"
+    elif inc.grid_kwh is not None:
+        keep.grid_kwh = inc.grid_kwh
+        keep.grid_source = inc.grid_source or "bmw"
+
+    keep.cost = _summed_cost(keep.cost, runs)
+    keep.energy_mix = _summed_mix(runs)
+    keep.power_curve = _joined_curve(runs, start)
+
+    soc_starts = [s for s in (inc.soc_start, *(run.soc_start for run in runs)) if s is not None]
+    soc_ends = [s for s in (inc.soc_end, *(run.soc_end for run in runs)) if s is not None]
+    if soc_starts:
+        keep.soc_start = min(soc_starts)
+    if soc_ends:
+        keep.soc_end = max(soc_ends)
+    peaks = [p for p in (inc.peak_power_kw, *(run.peak_power_kw for run in runs)) if p is not None]
+    if peaks:
+        keep.peak_power_kw = max(peaks)
+
+    paused = sum(run.paused_s for run in runs)
+    for before, after in pairwise(runs):
+        if before.end is not None:
+            paused += max(0, int((after.start - before.end).total_seconds()))
+    if runs[-1].end is not None and end is not None:
+        paused += max(0, int((end - runs[-1].end).total_seconds()))
+    keep.paused_s = paused
+    keep.start, keep.end = start, end
+    keep.late_start = runs[0].late_start
+    keep.interrupted = any(run.interrupted for run in runs)
+    keep.energy_floored = any(run.energy_floored for run in runs)
+    keep.preconditioning_only = all(run.preconditioning_only for run in runs)
+    keep.end_reason = runs[-1].end_reason or keep.end_reason
+
+
+def _summed_cost(cost: dict[str, Any] | None, runs: list[ChargingSession]) -> dict[str, Any] | None:
+    """The runs' tariff costs added up; BMW's own or an entered amount stays."""
+
+    if cost is not None and cost.get("source") != "tariff":
+        return cost
+    tariff = [run.cost for run in runs if run.cost and run.cost.get("source") == "tariff"]
+    if not tariff or len({entry.get("currency") for entry in tariff}) != 1:
+        return cost
+    summed: dict[str, Any] = {
+        "amount": round(sum(float(entry.get("amount") or 0.0) for entry in tariff), 2),
+        "currency": tariff[0].get("currency"),
+        "source": "tariff",
+    }
+    unpriced = sum(float(entry.get("unpriced_kwh") or 0.0) for entry in tariff)
+    if any(entry.get("partial") for entry in tariff) or len(tariff) < len(runs):
+        summed["partial"] = True
+        if unpriced:
+            summed["unpriced_kwh"] = round(unpriced, 3)
+    return summed
+
+
+def _summed_mix(runs: list[ChargingSession]) -> dict[str, Any] | None:
+    """Where the plug-in's energy came from, the runs' mixes added up."""
+
+    if any(not run.energy_mix for run in runs):
+        return None
+    totals: dict[str, float] = {}
+    for run in runs:
+        for source, value in (run.energy_mix or {}).items():
+            if source != "solar_percent" and isinstance(value, (int, float)):
+                totals[source] = totals.get(source, 0.0) + float(value)
+    return MixAccumulator.from_dict({"totals": totals}).as_record()
+
+
+def _joined_curve(runs: list[ChargingSession], start: datetime) -> list[list[float]]:
+    """The runs' curves on one timeline, at zero between them."""
+
+    joined: list[list[float]] = []
+    for index, run in enumerate(runs):
+        offset = (run.start - start).total_seconds()
+        joined.extend([round(offset + at), power] for at, power in run.power_curve)
+        if index < len(runs) - 1 and run.end is not None:
+            joined.append([round((run.end - start).total_seconds()), 0.0])
+    if len(joined) > MAX_CURVE_POINTS:
+        step = -(-len(joined) // MAX_CURVE_POINTS)
+        joined = joined[::step]
+    return joined
 
 
 def _soc_arc_was_frozen(target: ChargingSession, incoming: ChargingSession, pad: timedelta) -> bool:
