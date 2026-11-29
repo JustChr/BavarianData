@@ -9,12 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.34-beta.8] - 2026-11-29
+
 ### Added
 - **The daily refresh asks BMW for every field of your data groups.** It used to
   fetch only what the stream can't carry, so a field your car never streams
   stayed empty even when BMW held a value. Now the same single request also asks
   for every field of the data groups you chose; one your car does send stays
-  the stream's. The container is replaced once after the update (about three
+  the stream's. A field that arrives this way for the first time gets its
+  entity like any other (diagnostic ones disabled); no existing entity, name or
+  ID changes. The container is replaced once after the update (about three
   requests). Thanks to @Orion-Omega (D#388).
 
 ### Fixed
@@ -28,8 +32,7 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   read the tank (litres and percent) only from the stream, so a car that never
   streams it, or where it isn't ticked in Data Selection, got no *Tank level*.
   The daily refresh now asks for it too, in the same request, so it costs no
-  extra quota. After the update the container is replaced once (about three
-  requests). Thanks to @xUniverse (#385).
+  extra quota. Thanks to @xUniverse (#385).
 - **Charging costs won't let a price go unused.** Filling in a price sensor or
   a fixed price while *Price source* stayed on *None* saved without a word, and
   every charge was then recorded with no cost. Configure → Charging costs now
