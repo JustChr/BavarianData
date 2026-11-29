@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Doors, lids and other on/off fields no longer get a broken second sensor.**
+  On beta.8 the wider daily refresh read them in BMW's REST wording ("CLOSED",
+  "true") and made a text sensor next to each binary sensor. After a restart
+  those sensors failed to load ("Error adding entity" in the log). REST answers
+  now take the stream's form, and the extra sensors are removed at startup;
+  the binary sensors and their history are untouched.
+
 ## [0.9.34-beta.8] - 2026-11-29
 
 ### Added

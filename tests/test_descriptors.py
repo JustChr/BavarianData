@@ -186,3 +186,26 @@ def test_sensor_platform_creates_the_coordinates_per_car_and_disabled():
     # Disabled through the entity's registry default (sensor.py imports Home
     # Assistant, so that half is read, not run).
     assert "_attr_entity_registry_enabled_default = False" in _SENSOR_SRC
+
+
+def test_rest_answers_take_the_stream_shape_only_for_streamed_fields():
+    door = "vehicle.cabin.door.row1.driver.isOpen"
+    assert D.rest_as_streamed(door, "OPEN") is True
+    assert D.rest_as_streamed(door, "CLOSED") is False
+    assert D.rest_as_streamed(door, "INVALID") is None
+    assert D.rest_as_streamed(door, False) is False
+    ac = "vehicle.powertrain.electric.battery.charging.acLimit.isActive"
+    assert D.rest_as_streamed(ac, "true") is True
+    assert D.rest_as_streamed(ac, "False") is False
+    # Never streamed: the entity was made from REST's own text.
+    care = "vehicle.powertrain.electric.battery.charging.batteryCarePersisted.isActive"
+    assert D.rest_as_streamed(care, "true") == "true"
+    assert D.rest_as_streamed("vehicle.madeUp.field", "true") == "true"
+    status = "vehicle.drivetrain.electricEngine.charging.status"
+    assert D.rest_as_streamed(status, "CHARGINGACTIVE") == "CHARGINGACTIVE"
+
+
+def test_open_closed_flags_are_streamed_and_documented_as_words():
+    for descriptor in D.OPEN_CLOSED_FLAGS:
+        meta = _META_MOD.DESCRIPTOR_META[descriptor]
+        assert meta.get("streamable", True), descriptor

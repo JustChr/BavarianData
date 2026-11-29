@@ -106,3 +106,31 @@ def test_a_field_the_car_never_streams_arrives_over_rest(h):
     h.send(60, stamped=50, rest=True, extra={ECT: 88}, step="REST: coolant 88")
 
     assert h.coordinator.get_state(h.vin, ECT).value == 88
+
+
+AC_LIMIT = "vehicle.powertrain.electric.battery.charging.acLimit.isActive"
+CARE = "vehicle.powertrain.electric.battery.charging.batteryCarePersisted.isActive"
+
+
+def test_rest_spells_a_streamed_flag_the_way_the_stream_does(h):
+    """Beta.8: REST's "CLOSED"/"true" made text sensors beside the binary ones."""
+
+    h.send(
+        60,
+        stamped=50,
+        rest=True,
+        extra={DOOR: "CLOSED", AC_LIMIT: "true", CARE: "true"},
+        step="REST: door CLOSED, AC limit true, battery care true",
+    )
+
+    assert h.coordinator.get_state(h.vin, DOOR).value is False
+    assert h.coordinator.get_state(h.vin, AC_LIMIT).value is True
+    # BMW never streams battery care: its sensor was made from REST's text.
+    assert h.coordinator.get_state(h.vin, CARE).value == "true"
+
+
+def test_a_door_rest_cannot_read_is_no_reading(h):
+    h.send(20, door=False, step="stream: door closed")
+    h.send(60, stamped=50, rest=True, extra={DOOR: "INVALID"}, step="REST: door INVALID")
+
+    assert h.coordinator.get_state(h.vin, DOOR).value is False

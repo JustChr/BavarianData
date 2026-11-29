@@ -21,7 +21,7 @@ from .const import (
     HV_BATTERY_DESCRIPTORS,
 )
 from .debug import debug_enabled, mask_vin
-from .descriptors import container_descriptors
+from .descriptors import container_descriptors, rest_as_streamed
 from .history.efficiency import TREND_MONTHS, efficiency_profile
 from .history.weather_consumption import consumption_by_temperature
 from .history.fuel import litres_current
@@ -650,6 +650,8 @@ class CardataCoordinator:
         value: Any = descriptor_payload.get("value")
         # The integration speaks kilometres: a car that sends miles for one
         # descriptor (issue #62) must not have the number shown as km.
+        if batch.source == REST:
+            value = rest_as_streamed(descriptor, value)
         value, unit = miles_to_km(value, normalize_unit(descriptor_payload.get("unit")))
         timestamp = descriptor_payload.get("timestamp")
         parsed_ts = parse_time(timestamp)

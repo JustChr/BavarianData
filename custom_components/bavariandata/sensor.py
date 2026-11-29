@@ -1318,7 +1318,14 @@ async def async_setup_entry(
             entity_registry.async_remove(entity_id)
 
     for entity_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
-        if entity_entry.domain != "sensor" or entity_entry.disabled_by is not None:
+        if entity_entry.domain != "sensor":
+            continue
+        if entity_registry.async_get_entity_id("binary_sensor", DOMAIN, entity_entry.unique_id):
+            # A boolean field is its binary sensor. Beta.8 made a text twin
+            # from REST's "true"/"CLOSED", which failed on the stream's boolean.
+            entity_registry.async_remove(entity_entry.entity_id)
+            continue
+        if entity_entry.disabled_by is not None:
             continue
         if not plan.restore(entity_entry.unique_id):
             entity_registry.async_remove(entity_entry.entity_id)

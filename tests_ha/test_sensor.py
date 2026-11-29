@@ -164,6 +164,28 @@ async def test_descriptor_sensors_come_back_as_they_were_saved(hass: HomeAssista
     assert coordinator.get_state(VIN, ODOMETER) is None
 
 
+async def test_a_text_twin_of_a_binary_sensor_is_removed(hass: HomeAssistant, no_bmw) -> None:
+    """Beta.8 made sensors from REST's "CLOSED" beside the doors' binary sensors."""
+
+    door = "vehicle.cabin.door.row1.driver.isOpen"
+    entry = _entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    twin = registry.async_get_or_create("sensor", DOMAIN, f"{VIN}_{door}", config_entry=entry)
+    binary = registry.async_get_or_create(
+        "binary_sensor", DOMAIN, f"{VIN}_{door}", config_entry=entry
+    )
+    ids = _registered(hass, entry, (ODOMETER,))
+    mock_restore_cache(hass, [State(binary.entity_id, "on"), State(twin.entity_id, "open")])
+
+    await _set_up(hass, entry)
+
+    assert registry.async_get(twin.entity_id) is None
+    assert hass.states.get(twin.entity_id) is None
+    assert registry.async_get(binary.entity_id) is not None
+    assert registry.async_get(ids[ODOMETER]) is not None
+
+
 async def test_every_sensor_listens_for_its_own_car_only(hass: HomeAssistant, no_bmw) -> None:
     entry = _entry()
     entry.add_to_hass(hass)

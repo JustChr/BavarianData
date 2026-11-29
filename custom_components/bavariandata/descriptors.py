@@ -177,6 +177,45 @@ def container_descriptors(
     return sorted(d for d in candidates if container_retrievable(d))
 
 
+# Flags the stream sends as booleans but REST spells as BMW's catalogue words.
+OPEN_CLOSED_FLAGS: frozenset[str] = frozenset(
+    {
+        "vehicle.body.hood.isOpen",
+        "vehicle.body.trunk.isOpen",
+        "vehicle.body.trunk.window.isOpen",
+        "vehicle.cabin.door.row1.driver.isOpen",
+        "vehicle.cabin.door.row1.passenger.isOpen",
+        "vehicle.cabin.door.row2.driver.isOpen",
+        "vehicle.cabin.door.row2.passenger.isOpen",
+    }
+)
+_OPEN_CLOSED = {"OPEN": True, "CLOSED": False}
+
+
+def rest_as_streamed(descriptor: str, value: object) -> object:
+    """A REST reading of a field the stream carries, in the stream's shape.
+
+    REST answers a boolean as the text ``"true"``/``"false"`` and a door or
+    lid as ``"OPEN"``/``"CLOSED"``, where the stream sends ``True``/``False``.
+    Taken as they come, the first REST answer made a text sensor beside the
+    field's binary sensor, which then failed on the stream's boolean (beta.8).
+    A door's ``INVALID``/``UNKNOWN`` is no reading. Fields the stream never
+    carries keep REST's shape: their entities were made from it.
+    """
+
+    if not isinstance(value, str):
+        return value
+    meta = DESCRIPTOR_META.get(descriptor)
+    if meta is None or not meta.get("streamable", True):
+        return value
+    word = value.strip()
+    if word.lower() in ("true", "false"):
+        return word.lower() == "true"
+    if descriptor in OPEN_CLOSED_FLAGS:
+        return _OPEN_CLOSED.get(word.upper())
+    return value
+
+
 def streaming_scope(descriptor: str) -> str:
     """Return the ``cardata:streaming:`` scope for a single descriptor."""
 
