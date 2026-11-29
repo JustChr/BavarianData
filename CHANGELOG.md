@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.1] - 2026-11-29
+
 ### Changed
 - **Preconditioning on the cable is labelled as such.** Some cars report
   *charging* while they only heat or cool themselves for a departure time, with
