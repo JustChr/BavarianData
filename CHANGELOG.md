@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.2] - 2026-11-29
+
 ### Added
 - **Pick your own home zone.** Configure → Trips now starts with **Home zone**:
   Home Assistant's Home unless you choose another zone, for a Home Assistant that
@@ -69,6 +71,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   electric no longer gets them, and the ones earlier releases made are removed
   at startup. Thanks to @tailscale1
   ([#395](https://github.com/JustChr/BavarianData/discussions/395)).
+- **For integrations that read ours:** on a car whose basic data says `BEV`,
+  every entity with a `unique_id` of `<VIN>_vehicle.drivetrain.fuelSystem.*` or
+  `<VIN>_vehicle.drivetrain.internalCombustionEngine.*` is removed. With a home
+  zone other than `zone.home`, the car's `device_tracker` reports `home` inside
+  that zone and HA's own Home by its name, and the connection sensor carries a
+  `home_zone` attribute. The charging CSV export has a new last column,
+  `cost_fees`.
 
 ### Fixed
 - **Battery health no longer fails to load with two charges that disagree.**
