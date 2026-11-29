@@ -207,6 +207,22 @@ def test_no_stored_cars_means_no_devices(stored) -> None:
 # -- the registry ---------------------------------------------------------------
 
 
+def test_an_electric_car_loses_the_tank_sensors_an_earlier_release_made() -> None:
+    """D#395: fuel entities on a car BMW's basic data calls electric."""
+
+    tank = f"{VIN}_vehicle.drivetrain.fuelSystem.remainingFuel"
+    rows = [row("sensor.cooper_se_tank", tank), row("sensor.cooper_se_header", f"{VIN}_{HEADER}")]
+    fixes = setup.registry_fixes(
+        rows,
+        metadata,
+        combustion_only=lambda _vin: False,
+        plug_in_hybrid=lambda _vin: False,
+        battery_electric=lambda vin: vin == VIN,
+    )
+    assert [(fix.entity_id, fix.remove) for fix in fixes] == [("sensor.cooper_se_tank", True)]
+    assert "electric" in fixes[0].reason
+
+
 def test_registry_fixes_re_enable_first_then_remove_each_entity_once() -> None:
     petrol = "WBAEXAMPLE0000002"
     rows = [

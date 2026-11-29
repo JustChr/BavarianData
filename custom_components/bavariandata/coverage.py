@@ -199,6 +199,22 @@ def is_plug_in_hybrid(seen: Collection[str], drive_train: str | None = None) -> 
     return has_high_voltage(seen_set) and has_combustion(seen_set)
 
 
+def is_battery_electric(drive_train: str | None) -> bool:
+    """Whether BMW's basic data says the car is electric only (``BEV``).
+
+    Only from basic data: an i4 (#53), an iX3 and a MINI Cooper SE (D#395)
+    stream a fuel system all the same, so the descriptors cannot tell.
+    """
+
+    return _basic_drive_train(drive_train) == DRIVE_TRAIN_ELECTRIC
+
+
+def is_fuel_descriptor(descriptor: str) -> bool:
+    """Whether a descriptor describes a fuel system or an engine."""
+
+    return descriptor.startswith(COMBUSTION_PREFIXES)
+
+
 def is_ev_only_descriptor(descriptor: str) -> bool:
     """Whether a descriptor only means something on a car with a traction battery.
 

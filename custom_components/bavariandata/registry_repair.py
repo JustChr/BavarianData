@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Any
 from collections.abc import Callable, Iterable, Mapping
 
-from .coverage import is_ev_only_descriptor
+from .coverage import is_ev_only_descriptor, is_fuel_descriptor
 
 # The integration's own entities that only mean something with a high-voltage
 # battery: the state-of-charge estimate, its rate and time to target, the charged-energy
@@ -125,6 +125,24 @@ def ev_entities_to_remove(rows: Iterable[Any], combustion_only: Callable[[str], 
         if not (separator and vin) or row.entity_id in selected:
             continue
         if is_ev_only_descriptor(descriptor) and combustion_only(vin):
+            selected.append(row.entity_id)
+    return selected
+
+
+def fuel_entities_to_remove(
+    rows: Iterable[Any], battery_electric: Callable[[str], bool]
+) -> list[str]:
+    """Entity ids of fuel-system entities on a car BMW's basic data calls electric.
+
+    An iX3, an i4 and a MINI Cooper SE stream a tank all the same (D#395); on
+    such a car it is a permanent zero or nonsense. Removed for the same reason
+    as :func:`ev_entities_to_remove`.
+    """
+
+    selected: list[str] = []
+    for row in rows:
+        vin, separator, descriptor = (row.unique_id or "").partition("_")
+        if separator and vin and is_fuel_descriptor(descriptor) and battery_electric(vin):
             selected.append(row.entity_id)
     return selected
 

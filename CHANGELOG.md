@@ -30,6 +30,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
   [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
 
+### Changed
+- **No tank sensors on an electric car.** Some electric cars stream a fuel
+  system all the same (an iX3, an i4, a MINI Cooper SE), which made sensors such
+  as *Remaining fuel* that never mean anything. A car whose BMW data says it is
+  electric no longer gets them, and the ones earlier releases made are removed
+  at startup. Thanks to @tailscale1
+  ([#395](https://github.com/JustChr/BavarianData/discussions/395)).
+
 ### Fixed
 - **A charge the car slept through is no longer filed far too small.** Some
   cars, MINIs especially, send one power reading when they start charging and

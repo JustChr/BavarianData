@@ -80,6 +80,7 @@ PER_CAR: dict[str, Callable[[Any, str], Any]] = {
     "pricing_for": lambda c, v: c.pricing_for(v),
     "trip_settings_for": lambda c, v: c.trip_settings_for(v),
     "report_trips": lambda c, v: c.report_trips(v),
+    "is_battery_electric": lambda c, v: c.is_battery_electric(v),
     "battery_nominal_kwh": lambda c, v: c.battery_nominal_kwh(v),
     "bmw_battery_nominal_kwh": lambda c, v: c.bmw_battery_nominal_kwh(v),
     "battery_capacity_kwh": lambda c, v: c.battery_capacity_kwh(v),

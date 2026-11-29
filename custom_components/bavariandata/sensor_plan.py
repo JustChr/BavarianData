@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from collections.abc import Callable, Iterable, Mapping
 
 from .car_signals import DESC_ODOMETER
-from .coverage import HIGH_VOLTAGE_SIGNALS, is_ev_only_descriptor
+from .coverage import HIGH_VOLTAGE_SIGNALS, is_ev_only_descriptor, is_fuel_descriptor
 from .descriptors import OPT_IN_LOCATION_DESCRIPTORS, TRACKER_ONLY_LOCATION_DESCRIPTORS
 from .tyre import has_tyre_data
 
@@ -90,6 +90,8 @@ class SensorHost(Protocol):
     def is_plug_in_hybrid(self, vin: str) -> bool: ...
 
     def is_combustion_only(self, vin: str) -> bool: ...
+
+    def is_battery_electric(self, vin: str) -> bool: ...
 
 
 # Makes the entities for a batch, in order, and adds them to Home Assistant;
@@ -326,6 +328,9 @@ class SensorPlan:
         if is_ev_only_descriptor(descriptor) and self._host.is_combustion_only(vin):
             # BMW streams some battery fields to petrol cars too (a trip-end
             # battery level, the EV charge target); they never mean anything.
+            return
+        if is_fuel_descriptor(descriptor) and self._host.is_battery_electric(vin):
+            # And a tank to electric cars: an iX3, an i4, a MINI Cooper SE (D#395).
             return
         # The position belongs to the device tracker. Heading never becomes a
         # sensor; latitude and longitude are made by ``locations``.
