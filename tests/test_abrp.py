@@ -27,7 +27,7 @@ VIN = "WBAEXAMPLE0000001"
 OTHER = "WBAEXAMPLE0000002"
 
 
-def snap(*, parked=None, dc=None, lat=None, lon=None, alt=None, **bridge):
+def snap(*, parked=None, dc=None, lat=None, lon=None, alt=None, driven=None, **bridge):
     return abrp.AbrpSnapshot(
         bridge=evcc.BridgeSnapshot(vin=VIN, **bridge),
         parked=parked,
@@ -35,6 +35,7 @@ def snap(*, parked=None, dc=None, lat=None, lon=None, alt=None, **bridge):
         latitude=lat,
         longitude=lon,
         altitude=alt,
+        soc_driven_km=driven,
     )
 
 
@@ -108,6 +109,43 @@ def test_half_a_fix_is_no_position():
     assert "lat" not in point(snap(soc=60, lat=48.1), position=True)
 
 
+# A level the car read a short way back is still true: a short trip, or a car
+# that reads its level every few km while it drives.
+def test_a_level_read_a_short_way_back_is_sent():
+    assert point(snap(soc=91, parked=False, driven=9.9))["soc"] == 91.0
+
+
+# An iX3 kept 91 % for a 243 km drive. Past the threshold the level is held
+# back, and everything else still goes.
+def test_a_level_read_far_back_is_held_and_the_rest_still_goes():
+    sent = point(
+        snap(
+            soc=91,
+            charging=False,
+            parked=False,
+            odometer_km=77195,
+            range_km=262,
+            driven=abrp.SOC_STALE_AFTER_KM,
+        )
+    )
+    assert sent == {
+        "utc": UTC,
+        "is_charging": 0,
+        "is_dcfc": 0,
+        "is_parked": 0,
+        "odometer": 77195.0,
+        "est_battery_range": 262.0,
+    }
+
+
+def test_an_unknown_distance_holds_nothing_back():
+    assert point(snap(soc=91, driven=None))["soc"] == 91.0
+
+
+def test_a_point_of_nothing_but_the_time_is_not_sent():
+    assert point(snap(soc=91, driven=243)) is None
+
+
 # --------------------------------------------------------------------------
 # Reading the coordinator
 # --------------------------------------------------------------------------
@@ -130,11 +168,15 @@ def test_dc_charging(method, expected):
 
 
 class FakeCoordinator:
-    def __init__(self, values=None, *, open_trip=False, reports=False, **bridge):
+    def __init__(self, values=None, *, open_trip=False, reports=False, driven=None, **bridge):
         self.values = values or {}
         self.open_trip = open_trip
         self.reports = reports
+        self.driven = driven
         self.bridge = bridge
+
+    def soc_driven_km(self, vin):
+        return self.driven
 
     def bridge_snapshot(self, vin):
         return evcc.BridgeSnapshot(vin=vin, **self.bridge)
@@ -169,6 +211,11 @@ def test_snapshot_dc_only_while_charging():
     values = {abrp.DESC_CHARGING_METHOD: "DC_DYNAMIC"}
     assert abrp.abrp_snapshot(FakeCoordinator(values, charging=True), VIN).dc is True
     assert abrp.abrp_snapshot(FakeCoordinator(values, charging=False), VIN).dc is None
+
+
+def test_snapshot_reads_how_far_the_level_has_gone():
+    assert abrp.abrp_snapshot(FakeCoordinator(driven=12.0), VIN).soc_driven_km == 12.0
+    assert abrp.abrp_snapshot(FakeCoordinator(), VIN).soc_driven_km is None
 
 
 def test_snapshot_position():

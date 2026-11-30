@@ -32,6 +32,14 @@ werden. Ohne jeden Ladestand wird gar nichts gesendet. BMWs Stream kann bei eine
 geparkten Auto stundenlang still sein, deshalb werden die letzten bekannten Werte
 alle 30 Sekunden wiederholt. So hält ABRP das Auto nicht für offline.
 
+Manche Autos melden während der Fahrt keinen neuen Ladestand (ein iX3 etwa
+behielt auf einer ganzen Autobahnfahrt den Wert vom Start). ABRP nimmt alles
+Gesendete als gemessen, deshalb wird der Ladestand weggelassen, sobald das Auto
+seit dem letzten gemeldeten Wert 10 km gefahren ist, bis es einen neuen meldet.
+ABRP rechnet so lange mit seiner eigenen Schätzung. Alles andere wird weiter
+gesendet. Ein Auto, das den Ladestand während der Fahrt meldet, und kurze Fahrten
+sind nicht betroffen.
+
 ## Einrichten
 
 1. **In der ABRP-App:** Speichere dein Auto und öffne es, dann **Live data →

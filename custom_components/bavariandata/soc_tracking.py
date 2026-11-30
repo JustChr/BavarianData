@@ -103,6 +103,13 @@ class SocTracking:
     meter_rate_per_hour: float | None = None
     meter_window_points: float = 0.0
     meter_window_hours: float = 0.0
+    # The odometer when the SoC reading last taken was measured, so anyone can
+    # ask how far the car has gone on that one reading (``driven_since_reading``).
+    # Set from the end of the batch that brought the reading, by the coordinator
+    # (``anchor_reading_km``): a car that sends its trip's odometer and its SoC
+    # in one burst on parking is then at zero, not at the whole trip.
+    reading_km: float | None = None
+    reading_km_pending: bool = False
 
     def update_max_energy(self, value: float | None) -> None:
         if value is None:
@@ -133,6 +140,7 @@ class SocTracking:
             # missing one and can't be ordered against them.
             return
         self.last_reading_stamp = timestamp
+        self.reading_km_pending = True
         ts = timestamp or datetime.now(UTC)
         # Remember the last reading taken while the car was *not* charging. A
         # session that opens well above it caught only part of a charge already
@@ -158,6 +166,29 @@ class SocTracking:
         self.meter_at = None
         self.meter_dip = None
         self.meter_dip_at = None
+
+    def anchor_reading_km(self, km: float | None) -> None:
+        """Note the odometer for the SoC reading taken since the last call.
+
+        Called at the end of every batch; only a reading still waiting for its
+        odometer takes it. Without an odometer the reading waits for the first
+        one -- after a restart, that is the first the stream sends.
+        """
+
+        if self.reading_km_pending and km is not None:
+            self.reading_km = km
+            self.reading_km_pending = False
+
+    def driven_since_reading(self, km: float | None) -> float | None:
+        """How far the car has gone since its SoC was last read, or ``None``.
+
+        ``None`` while either odometer is unknown: then nothing can be said,
+        and the last reading stands as it always has.
+        """
+
+        if self.reading_km is None or km is None:
+            return None
+        return max(km - self.reading_km, 0.0)
 
     def adopt_estimate(
         self, percent: float, at: datetime, *, meter_kwh: float | None = None

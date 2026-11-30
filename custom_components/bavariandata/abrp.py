@@ -15,6 +15,15 @@ car told us; a point without a charge level isn't sent at all, since that is the
 one value ABRP is there for. A heartbeat repeats the last known values with a
 fresh time (Iternio drops a car it hasn't heard from for a while); it never
 makes one up.
+
+**A stale level is held back.** Some cars send no new level while they drive
+(an iX3 kept 91 % for a 243 km drive, then reported 12 % on arrival). ABRP
+takes what it is sent as measured, so a level that no longer holds would steer
+its own model and teach it a wrong consumption for later trips too. Once the
+car has gone :data:`SOC_STALE_AFTER_KM` on one reading, the point goes without
+a level, and ABRP runs on its own until the car reads its level again. Range,
+odometer, speed and position keep flowing. A car that reports its level while
+driving never gets that far, and a short trip leaves its level true.
 """
 
 from __future__ import annotations
@@ -51,6 +60,11 @@ DESC_ALTITUDE = "vehicle.cabin.infotainment.navigation.currentLocation.altitude"
 # How the car charges: values start ``AC_`` or ``DC_`` (``AC_TYPE2PLUG``,
 # ``DC_DYNAMIC``), or say ``NOCHARGING``.
 DESC_CHARGING_METHOD = "vehicle.drivetrain.electricEngine.charging.method"
+
+# How far a car may go on one level reading before that level is held back. A
+# car that reports its level in 1 % steps reads it again every 4-5 km, so it
+# never gets here; on a BMW battery car 10 km is about 2-3 % of the pack.
+SOC_STALE_AFTER_KM = 10.0
 
 
 class SendResult(enum.Enum):
@@ -145,6 +159,15 @@ class AbrpSnapshot:
     latitude: float | None = None
     longitude: float | None = None
     altitude: float | None = None
+    # How far the car has gone since its level was last read; ``None`` unknown.
+    soc_driven_km: float | None = None
+
+    @property
+    def soc_stale(self) -> bool:
+        """Whether the level is too old to send (see :data:`SOC_STALE_AFTER_KM`)."""
+
+        driven = self.soc_driven_km
+        return driven is not None and driven >= SOC_STALE_AFTER_KM
 
 
 def _value(coordinator: Any, vin: str, descriptor: str) -> Any:
@@ -194,6 +217,7 @@ def abrp_snapshot(coordinator: Any, vin: str) -> AbrpSnapshot:
         latitude=latitude,
         longitude=longitude,
         altitude=_float(_value(coordinator, vin, DESC_ALTITUDE)),
+        soc_driven_km=_float(coordinator.soc_driven_km(vin)),
     )
 
 
@@ -210,15 +234,17 @@ def telemetry(snapshot: AbrpSnapshot, *, now: datetime, position: bool) -> dict[
     true one. ``power`` is ABRP's sign, negative while charging; it is known
     while charging and, standing still and not charging, zero. While driving
     the car streams no power, so none is sent.
+
+    A stale level (:attr:`AbrpSnapshot.soc_stale`) is left out and the rest
+    still goes; a point that would then hold nothing but the time is not sent.
     """
 
     bridge = snapshot.bridge
     if bridge.soc is None:
         return None
-    point: dict[str, Any] = {
-        "utc": int(now.astimezone(UTC).timestamp()),
-        "soc": _rounded(bridge.soc, 1),
-    }
+    point: dict[str, Any] = {"utc": int(now.astimezone(UTC).timestamp())}
+    if not snapshot.soc_stale:
+        point["soc"] = _rounded(bridge.soc, 1)
 
     def _put(key: str, value: Any) -> None:
         if value is not None:
@@ -245,7 +271,7 @@ def telemetry(snapshot: AbrpSnapshot, *, now: datetime, position: bool) -> dict[
         point["lat"] = round(snapshot.latitude, 6)
         point["lon"] = round(snapshot.longitude, 6)
         _put("elevation", _rounded(snapshot.altitude, 0))
-    return point
+    return point if len(point) > 1 else None
 
 
 async def async_send(
@@ -257,7 +283,10 @@ async def async_send(
         async with session.post(
             SEND_URL,
             headers={"Authorization": f"APIKEY {key}"},
-            data={"token": token, "tlm": json.dumps(dict(point), separators=(",", ":"))},
+            data={
+                "token": token,
+                "tlm": json.dumps(dict(point), separators=(",", ":")),
+            },
             timeout=TIMEOUT,
         ) as response:
             if response.status in (401, 403):

@@ -23,7 +23,10 @@ from datetime import timedelta
 
 import pytest
 
+from .conftest import load_module
 from .harness import CoordinatorHarness
+
+abrp = load_module("abrp")
 
 HOME = (48.1000, 16.3000)
 STEP = 0.01  # degrees per fix, ~1.3 km
@@ -778,3 +781,63 @@ def test_a_drive_after_an_unstamped_fix_is_still_a_trip(h):
 
     (trip,) = h.trips()
     assert trip.distance_km > 5
+
+
+# --------------------------------------------------------------------------
+# What ABRP is told about the level while the car drives
+# --------------------------------------------------------------------------
+
+
+def _abrp_point(h: CoordinatorHarness) -> dict | None:
+    """The point ABRP would get now (``abrp.telemetry``), position switched off."""
+
+    return abrp.telemetry(abrp.abrp_snapshot(h.coordinator, h.vin), now=h.clock.now, position=False)
+
+
+def test_abrp_holds_back_a_level_the_car_keeps_while_driving(h):
+    """A level the car doesn't update while it drives stops going to ABRP.
+
+    An iX3 (25 Nov 2026) read 91 % before a 243 km drive, sent its odometer
+    every ~3 km and no level at all, and read 12 % a minute after parking.
+    ABRP was told 91 % throughout. Now the level goes for the first few km --
+    still true then -- and is held back after; the odometer keeps flowing, and
+    the reading on arrival goes out at once.
+    """
+
+    h.send(1, soc=91, odometer=77185)
+    assert _abrp_point(h)["soc"] == 91.0
+
+    with_level, without_level = [], []
+    for i, km in enumerate(range(77188, 77429, 3)):
+        h.send(2 + 1.5 * i, odometer=km)
+        sent = _abrp_point(h)
+        assert sent["odometer"] == km
+        if "soc" in sent:
+            assert sent["soc"] == 91.0
+            with_level.append(km)
+        else:
+            without_level.append(km)
+        # The integration's own figure is untouched: only ABRP is spared it.
+        assert h.coordinator.current_soc(h.vin) == 91.0
+
+    # 3, 6 and 9 km on the reading: still true. From 12 km on: held back.
+    assert with_level == [77188, 77191, 77194]
+    assert without_level == list(range(77197, 77429, 3))
+
+    h.send(h.minute + 1, soc=12)
+    assert _abrp_point(h)["soc"] == 12.0
+
+
+def test_abrp_keeps_every_level_a_car_reads_while_driving(h):
+    """A car that reads its level as it drives sends it to ABRP as before.
+
+    One reading every 4 km, an odometer step between: the level is never more
+    than a few km old, so every point carries it.
+    """
+
+    h.send(1, soc=80, odometer=10000)
+    for step in range(1, 11):
+        h.send(1 + 3 * step, odometer=10000 + 4 * step - 2)
+        assert _abrp_point(h)["soc"] == 80 - (step - 1)
+        h.send(2 + 3 * step, odometer=10000 + 4 * step, soc=80 - step)
+        assert _abrp_point(h)["soc"] == 80 - step
