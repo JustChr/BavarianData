@@ -9,6 +9,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **ABRP no longer gets a charge level the car stopped updating while it drives.**
+  Some cars report no new level from setting off until they park, so ABRP was
+  told the level the car left with for the whole drive (an iX3, for example, sent
+  91 % over 243 km and arrived with 12 %). ABRP takes what it is sent as measured,
+  so that steered its own model and could teach it a wrong consumption. Now, once
+  the car has driven 10 km since its last reading, the level is left out until
+  the car reports a new one, and ABRP plans on its own meanwhile. Range,
+  odometer, speed and position keep going. Cars that report their level while
+  driving, and short trips, are unchanged.
+
 ## [0.9.35-beta.5] - 2026-11-30
 
 ### Fixed

@@ -30,6 +30,13 @@ level at all, nothing is sent. BMW's stream can be quiet for hours on a parked
 car, so the last known values are repeated every 30 seconds. That keeps ABRP from
 dropping the car as offline.
 
+Some cars report no new charge level while they drive (an iX3, for example, kept
+the level it set off with for a whole motorway trip). ABRP takes what it is sent
+as measured, so once the car has driven 10 km since its last reading, the charge
+level is left out until the car reports a new one, and ABRP uses its own estimate
+meanwhile. Everything else keeps going. A car that reports its level while
+driving, and a short trip, are not affected.
+
 ## Set it up
 
 1. **In the ABRP app:** save your car and open it, then go to **Live data →

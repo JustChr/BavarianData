@@ -760,6 +760,9 @@ class CardataCoordinator:
             self._note_odometer_day(vin, now)
         if DESC_FUEL_L in data or DESC_FUEL_LEVEL in data:
             self._note_fuel(vin, now)
+        # After the whole batch: a SoC reading that came with it takes the
+        # batch's odometer, so a parking burst carrying both starts at zero.
+        tracking.anchor_reading_km(self.odometer_km(vin))
 
         for descriptor in batch.new_sensor:
             async_dispatcher_send(self.hass, self.signal_new_sensor, vin, descriptor)
@@ -1503,6 +1506,19 @@ class CardataCoordinator:
 
     def get_soc_estimate(self, vin: str) -> float | None:
         return self._peek(vin).charge.soc_estimate
+
+    def soc_driven_km(self, vin: str) -> float | None:
+        """How far the car has gone since its SoC was last read, or ``None``.
+
+        What tells a stale level from a true one: a parked or charging car
+        stays at zero, and a car that reports its level while driving keeps
+        coming back to it. ``None`` until both odometers are known.
+        """
+
+        tracking = self._peek(vin).charge.tracking
+        if tracking is None:
+            return None
+        return tracking.driven_since_reading(self.odometer_km(vin))
 
     def get_charge_eta(self, vin: str) -> int | None:
         return self._peek(vin).charge.charge_eta
