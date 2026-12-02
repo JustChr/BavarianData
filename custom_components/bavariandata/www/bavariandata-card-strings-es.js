@@ -244,6 +244,7 @@ export default {
   ch_tab_sessions: "Cargas",
   ch_tab_places: "Lugares",
   ch_kpi_energy: "Cargado",
+  ch_kpi_energy_precon: "Cargado, de ello {v} kWh de preclimatización",
   ch_kpi_per_kwh: "{v} por kWh",
   ch_kpi_per_kwh_min: "al menos {v} por kWh",
   ch_kpi_sessions: "Sesiones",

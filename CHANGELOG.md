@@ -21,6 +21,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   ([#369](https://github.com/JustChr/BavarianData/issues/369)).
   [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#preconditioning-on-the-cable)
 
+### Changed
+- **Real range no longer drops when the car preconditions on the cable.**
+  Warming or cooling the car while plugged in used to count as energy driven,
+  so a daily warm-up made consumption read several kWh/100 km high and the
+  real range 15–20 % low. The battery-side consumption and the real range now
+  leave preconditioning out, since that energy never came out of the battery.
+  The cost and the grid-side consumption keep it, since you paid for it, and
+  the month's figures in the card say how much of the charged energy was
+  preconditioning.
+  [Efficiency](https://github.com/JustChr/BavarianData/wiki/Feature-Efficiency-and-Range#which-side-of-the-charger)
+
 ## [0.9.35] - 2026-12-02
 
 Needs Home Assistant 2026.10 or newer. One plug-in is one charge, as BMW records

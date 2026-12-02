@@ -49,6 +49,13 @@ Ein Wert ist nie eine Mischung aus beiden. Lässt sich eine Ladung im Fenster nu
 auf einer Seite lesen, meldet die andere Seite einfach nichts, statt über eine
 Lücke hinweg zu summieren.
 
+**Vorklimatisierung am Kabel** zählt nur auf einer Seite. Der netzseitige Wert
+behält sie, denn bezahlt hast du sie fürs Fahren. Der batterieseitige Wert und
+damit die reale Reichweite lassen sie weg: Diese Energie hat das Auto am Kabel
+aus dem Netz geheizt oder gekühlt, sie kam nie aus dem Akku. Ohne das würde eine
+tägliche Vorklimatisierung von etwa 1,5 kWh bei 35 km Arbeitsweg rund
+4 kWh/100 km dazurechnen und die reale Reichweite um 15–20 % zu niedrig zeigen.
+
 ## Reale Reichweite
 
 <a id="real-range"></a>

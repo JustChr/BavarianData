@@ -136,6 +136,10 @@ def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> d
         # could attribute theirs (see ``energy_mix.merge_mix``). ``None`` when
         # none of them could, which is not the same as "no solar".
         "energy_mix": merge_mix([session.energy_mix for session in sessions]),
+        # Of ``energy_kwh``, what only warmed or cooled the car on the cable. In
+        # the total and the cost, since the house paid for it; left out of the
+        # battery-side consumption (see ``_side_energy``).
+        "preconditioning_kwh": round(sum(preconditioning_kwh(s) for s in sessions), 3),
     }
 
     if costed and len(currencies) <= 1:
@@ -300,11 +304,51 @@ SIDE_BATTERY = "battery"
 SIDE_GRID = "grid"
 
 
+def preconditioning_kwh(session: ChargingSession, side: str = SIDE_AUTO) -> float:
+    """The part of a session's energy that only warmed or cooled the car.
+
+    A record of one warm-up is all of it; a folded plug-in, the runs labelled
+    so. ``side`` as for :func:`energy_balance`; ``SIDE_AUTO`` reads each run
+    as the session itself is read, the measured grid figure first.
+    """
+
+    def pick(energy: float | None, grid: float | None) -> float:
+        if side == SIDE_BATTERY:
+            value = energy
+        elif side == SIDE_GRID:
+            value = grid
+        else:
+            value = grid if grid is not None else energy
+        return value or 0.0
+
+    if session.runs:
+        return sum(
+            pick(run.energy_kwh, run.grid_kwh) for run in session.runs if run.preconditioning_only
+        )
+    if session.preconditioning_only:
+        return pick(session.energy_kwh, session.grid_kwh)
+    return 0.0
+
+
+def _driving_share(energy: float | None, warm_up: float) -> float | None:
+    return None if energy is None else max(energy - warm_up, 0.0)
+
+
 def _side_energy(session: ChargingSession, side: str) -> float | None:
+    """A session's energy as a balance reads it on ``side``.
+
+    Battery-side, a warm-up on the cable is left out: it came from the grid
+    while plugged in and never out of the battery, so counting it would drive
+    it as kilometres and pull the real range down (charging model, 2026-12-02).
+    Grid-side it stays: it was paid for to drive.
+    """
+
     if side == SIDE_BATTERY:
-        return session.energy_kwh
+        return _driving_share(session.energy_kwh, preconditioning_kwh(session, SIDE_BATTERY))
     if side == SIDE_GRID:
         return session.grid_kwh
+    if session.grid_kwh is None:
+        return _driving_share(session.energy_kwh, preconditioning_kwh(session, SIDE_BATTERY))
     return session.effective_energy_kwh
 
 

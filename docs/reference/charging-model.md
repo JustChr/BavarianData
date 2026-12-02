@@ -87,12 +87,12 @@ A known position decides. Without one, the rule depends on the charge method:
 
 - **Label:** a run is `preconditioning_only` when the car reported `HEATING`/`COOLING` during it and the SoC did not rise (`sessions.py`, `_gained`). A charge that also heats while the SoC rises stays a charge. A standby preconditioning doesn't label a top-up.
 - **Left out of:** battery health's capacity samples (`history/health.py`) and the meter-driven SoC model (`history/meter_rate.py`). Folding a warm-up into the night's charge made the battery look ~2 % bigger.
-- **Consumption: split by side** **(not built; decided 2026-12-02)**:
+- **Consumption: split by side** (decided 2026-12-02; `_side_energy` / `preconditioning_kwh` in `history/summary.py`):
   - Grid-side figures (cost, grid kWh/100 km) keep the warm-up: it was paid for to drive.
   - Battery-side consumption, and so real range, leaves it out. That energy came from the grid while plugged in, never out of the battery.
-  - The month shows "of which preconditioning".
+  - The month shows "of which preconditioning" (`summarise` → `preconditioning_kwh`; the card's month tile).
 
-  Today `energy_balance` (`history/summary.py`) counts it everywhere. On the i5 that is 0.3 % (30 days to 2 Dec 2026). With a daily warm-up it is about +4 kWh/100 km, and real range reads 15–20 % low.
+  Before, it counted everywhere. On the i5 that was 0.3 % (30 days to 2 Dec 2026). With a daily warm-up it is about +4 kWh/100 km, and real range read 15–20 % low.
 
 ## The plug-in fold
 
@@ -137,7 +137,7 @@ Some warm-ups never get the car's word: preconditioning started from the app dre
 
 1. **Silent preconditioning** (#369, Kars, 2 Dec 2026): built as the *silent run*, below. Without a meter there is nothing to measure, and BMW's `preconditioned` flag stays a label.
 2. **DC without position** (D#180): decided above; build the *location unknown* label.
-3. **Preconditioning in consumption:** decided above; build the split.
+3. **Preconditioning in consumption:** built (see *Preconditioning*).
 4. **Charges with no power at all** (D#180, a MINI's DC 38 → 100 %, 0 kWh, on an older build): the SoC floor covers them when the start SoC is fresh. If not, they record 0 kWh. `scripts/live_checks.py` flags any charge that gained ≥ 10 % with no energy.
 
 ## Holding the model
