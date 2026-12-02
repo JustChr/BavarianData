@@ -1234,6 +1234,113 @@ def test_a_run_the_house_could_not_read_leaves_its_energy_unknown_in_the_plug_in
         assert mix["solar_percent"] == known["solar_percent"]
 
 
+WALLBOX = "sensor.wallbox_energy"
+
+
+def _night_then_silence(h: CoordinatorHarness) -> None:
+    """Kars's 2 Dec 2026: the night's charge, then a warm-up the car never announced.
+
+    The charge ends on the car's word. Hours later preconditioning started from
+    the app draws 0.79 kWh from the wallbox, and the car never says it charges.
+    """
+
+    h.send(10, plug="CONNECTED", target=80, step="plugged in")
+    h.meter(10, 1000.0)
+    h.send(10, soc=40, status="CHARGINGACTIVE", power=11000, step="charges")
+    h.meter(130, 1031.0)
+    h.send(130, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.advance_to(300, step="parked on the cable")
+    h.meter(301, 1031.3)
+    h.meter(311, 1031.6)
+    h.meter(321, 1031.79)
+    h.advance_to(340, step="warm-up over")
+
+
+def test_a_warm_up_the_car_never_announced_is_a_run_of_its_plug_in():
+    """#369: the meter counted what the car never said; the plug-in keeps it."""
+
+    with CoordinatorHarness(wallbox_meter=WALLBOX) as h:
+        _night_then_silence(h)
+        (charge,) = h.sessions()  # the warm-up is still open: it may go on
+        assert charge.grid_kwh == pytest.approx(31.0)
+        # The car never said it charged: nothing was announced for it.
+        started = [name for name, _ in h.events() if name.endswith("_started")]
+        assert len(started) == 1
+
+        h.send(400, plug="DISCONNECTED", step="unplugged, drives off")
+
+        (session,) = h.sessions()
+        assert session.grid_kwh == pytest.approx(31.0 + 0.79, abs=0.01)
+        night, warm_up = session.runs
+        assert (night.preconditioning_only, warm_up.preconditioning_only) == (False, True)
+        assert warm_up.grid_kwh == pytest.approx(0.79, abs=0.005)
+        assert h.at(300) <= warm_up.start <= h.at(301)
+        assert h.at(321) <= warm_up.end <= h.at(321.5)  # read on the 30 s heartbeat
+
+
+def test_a_warm_up_left_on_the_cable_is_filed_after_an_hour_still():
+    """No unplug comes: an hour without a step ends the silent run."""
+
+    with CoordinatorHarness(wallbox_meter=WALLBOX) as h:
+        _night_then_silence(h)
+        h.advance_to(321 + 61, step="an hour still")
+
+        _charge, warm_up = sorted(h.sessions(), key=lambda s: s.start)
+        assert warm_up.preconditioning_only
+        assert warm_up.grid_kwh == pytest.approx(0.79, abs=0.005)
+
+
+def test_a_climb_the_car_then_announces_is_that_runs_start():
+    """The meter moves a tick before the car's word: one run, not a silent one too."""
+
+    with CoordinatorHarness(wallbox_meter=WALLBOX) as h:
+        h.send(10, plug="CONNECTED", soc=40, target=80, step="plugged in, waits")
+        h.meter(10, 1000.0)
+        h.advance_to(60)
+        h.meter(61, 1000.4)
+        h.advance_to(62)
+        h.send(62, soc=40, status="CHARGINGACTIVE", power=11000, step="the car's word")
+        h.meter(120, 1011.0)
+        h.send(120, soc=55, status="CHARGINGENDED", power=0, step="done")
+        h.advance_to(140)
+
+        (session,) = h.sessions()
+        assert not session.preconditioning_only
+
+
+def test_a_climb_away_from_home_is_no_silent_run():
+    """The house's meter says nothing about a car charging elsewhere."""
+
+    home = (48.1, 11.5)
+    with CoordinatorHarness(wallbox_meter=WALLBOX, home=home) as h:
+        h.hass.add_zone("Home", *home, radius_m=100)
+        h.fix(5, 48.3, 11.9)
+        h.send(10, plug="CONNECTED", soc=60, step="plugged in at a friend's")
+        h.meter(10, 1000.0)
+        h.advance_to(60)
+        h.meter(61, 1003.0)  # someone at home charges something else
+        h.advance_to(120)
+
+        assert h.sessions() == []
+
+
+def test_two_cars_on_the_cable_leave_a_climb_to_neither():
+    """Two cars plugged in on one meter: a silent climb could be either's."""
+
+    pricing = load_module("history.pricing")
+    with CoordinatorHarness(wallbox_meter=WALLBOX, twin=0) as h:
+        h.coordinator.vehicle_pricing[h.twin_vin] = pricing.PricingConfig(
+            grid_energy_entity=WALLBOX
+        )
+        h.send(10, plug="CONNECTED", soc=60, step="both plugged in")
+        h.meter(10, 1000.0)
+        h.advance_to(60)
+        h.meter(61, 1001.0)
+        h.advance_to(120)
+
+        assert h.sessions() == []
+
+
 def test_an_unplug_inside_the_last_runs_close_folds_once_it_has_closed(h):
     """The cable came out a minute after the warm-up stopped: its close was still pending."""
 

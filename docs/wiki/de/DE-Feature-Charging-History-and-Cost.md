@@ -158,6 +158,18 @@ des Ladevorgangs dieses Einsteckens
 ([einmal einstecken, ein Ladevorgang](#one-plug-in-one-session)), der dann eine
 normale Ladung ist, mit der Vorklimatisierung als einem seiner Abschnitte.
 
+Manche Autos melden bei einer Vorklimatisierung gar nicht *lädt*, zum Beispiel
+wenn sie in der App gestartet wurde. Mit einem
+[Wallbox-Zähler](DE-Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history) sieht BavarianData sie trotzdem: Solange das
+Kabel zu Hause steckt und keine Ladung läuft, beobachtet es den Zähler, und
+Energie, die der Zähler zählt, ohne dass das Auto etwas meldet, wird als eigener
+Abschnitt aufgezeichnet, als **Vorklimatisierung** markiert, wenn der Ladestand
+nicht gestiegen ist. Er hat eigene Zeiten, Kosten und Energieherkunft, und es
+gehen keine Lade-Ereignisse dafür raus, denn das Auto hat nie geladen. Beim
+Abziehen wird er wie jeder andere Abschnitt Teil des Ladevorgangs dieses
+Einsteckens. Stecken zwei Autos am selben Zähler, lässt sich ein Anstieg keinem
+zuordnen, und es wird nichts aufgezeichnet.
+
 ### Neustart während das Auto lädt
 
 <a id="restarting-while-the-car-is-charging"></a>

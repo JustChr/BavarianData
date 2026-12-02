@@ -71,6 +71,7 @@ from .history.pricing import (
     billable_energy,
     resolve_cost,
 )
+from .history.silent_draw import SilentDraw, SilentRun
 from .history.sessions import (
     SOC_START_FRESH,
     SessionBuilder,
@@ -834,6 +835,8 @@ class VehicleCharging:
         plugged_at = history.plugged_at(vin)
         if plugged_at is None:
             return
+        # A warm-up the car never announced is one of this plug-in's runs.
+        self._stop_silent_draw(vin)
         if not keep_open:
             history.async_set_plugged_at(vin, None)
         session = self._host._peek(vin).session
@@ -865,6 +868,123 @@ class VehicleCharging:
             )
         async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
         self._host._log_battery_health(vin)
+
+    def watch_silent_draw(self, vin: str, now: datetime) -> None:
+        """Watch the wallbox between runs while the cable is in at home (#369).
+
+        Preconditioning started from the app draws from the wallbox without the
+        car ever saying it charges, so no run opens and the energy is lost. The
+        meter counts it: a climb with no run open becomes a run of its own
+        (``history/silent_draw.py``). Run from the heartbeat.
+        """
+
+        session = self._host._peek(vin).session
+        if not self._silent_draw_is_this_cars(vin):
+            self._stop_silent_draw(vin)
+            return
+        draw = session.silent
+        if draw is None:
+            draw = self._host._car(vin).session.silent = SilentDraw(
+                currency=self._host.pricing.currency
+            )
+        tracking = self._host._peek(vin).charge.tracking
+        run = draw.observe(
+            now,
+            self._session_grid_meter_kwh(vin, None),
+            soc=None if tracking is None else tracking.last_soc_percent,
+            shares=self._supply_shares(),
+            bill=self._bill_split,
+        )
+        if run is not None:
+            self._file_silent_run(vin, run)
+
+    def _silent_draw_is_this_cars(self, vin: str) -> bool:
+        """Whether a climb of the meter now can only be this car's draw.
+
+        The cable in at home, no run open or closing, and no other car on the
+        meter: charging (any account), or plugged in on this account, since a
+        car warming itself up silently can't be told from another.
+        """
+
+        history = self._host.history
+        session = self._host._peek(vin).session
+        if history is None or history.plugged_at(vin) is None:
+            return False
+        if session.builder is not None or session.close_timer is not None:
+            return False
+        if self._plug_state_live(vin) is not True:
+            return False
+        meter = self._host.pricing_for(vin).grid_energy_entity
+        if not meter or not meter_counts_this_session(
+            self._host.places.charging_location(vin), self._host.places.home_zone_name()
+        ):
+            return False
+        if self._meter_shared(vin):
+            return False
+        return not any(
+            other != vin
+            and self._host.pricing_for(other).grid_energy_entity == meter
+            and self._host._plug_state(other) is True
+            for other, _tracking in self._host._tracked_cars()
+        )
+
+    def _stop_silent_draw(self, vin: str, *, run_opens_at: datetime | None = None) -> None:
+        """End the watch, filing a silent run that counts.
+
+        ``run_opens_at``: the car just announced a run. A climb still going
+        then is that run's own start, a tick early, and is the run's.
+        """
+
+        draw = self._host._peek(vin).session.silent
+        if draw is None:
+            return
+        if run_opens_at is not None and draw.climbing_since(run_opens_at, CHARGE_CLOSE_DEBOUNCE_S):
+            self._host._car(vin).session.silent = None
+            return
+        run = draw.stop()
+        self._host._car(vin).session.silent = None
+        if run is not None:
+            self._file_silent_run(vin, run)
+
+    def _file_silent_run(self, vin: str, run: SilentRun) -> None:
+        """Store a silent run as a record; the plug-in's fold takes it in."""
+
+        history = self._host.history
+        if history is None:
+            return
+        location = self._host.places.charging_location(vin)
+        session = ChargingSession(
+            vin=vin,
+            start=run.start,
+            end=run.end,
+            soc_start=run.soc_start,
+            soc_end=run.soc_end,
+            energy_kwh=run.kwh,
+            grid_kwh=run.kwh,
+            grid_source="meter",
+            location=location,
+            location_assumed=location is None,
+            cost=resolve_cost(accumulated=run.cost.as_cost()),
+            energy_mix=run.mix.as_record(),
+            mileage_km=self._host.odometer_km(vin),
+            preconditioning_only=not run.gained,
+        )
+        try:
+            history.add_session(session)
+        except Exception:  # noqa: BLE001 - never let bookkeeping break the stream
+            _LOGGER.exception("Could not record a silent run for %s", mask_vin(vin))
+            return
+        if debug_enabled():
+            _LOGGER.debug(
+                "[charge] %s SILENT run %s..%s %s kWh soc=%s->%s",
+                vin,
+                run.start.isoformat(),
+                run.end.isoformat(),
+                run.kwh,
+                run.soc_start,
+                run.soc_end,
+            )
+        async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
 
     def close_held_charge_on_unplug(self, vin: str) -> None:
         """Close a charge held for the plug as soon as the cable comes out.
@@ -975,6 +1095,7 @@ class VehicleCharging:
     def _open_session_record(self, vin: str, tracking: SocTracking, started_at: datetime) -> None:
         if self._host.history is None:
             return
+        self._stop_silent_draw(vin, run_opens_at=started_at)
         location = self._host.places.charging_location(vin)
         builder = self._host._car(vin).session.builder = SessionBuilder(
             vin,

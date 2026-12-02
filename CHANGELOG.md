@@ -9,6 +9,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Preconditioning the car never announced is recorded.** Some cars warm
+  up on the cable without ever saying they charge, for example when you start
+  preconditioning from the app, so that energy was missing from the charge.
+  With a wallbox meter set, BavarianData now watches the meter while the cable
+  is in at home and no charge is running: what it counts becomes a run of its
+  own, with its time, cost and energy mix, labelled preconditioning when the
+  battery level didn't rise. When you unplug it joins the plug-in's session.
+  No charging events go out for it. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#preconditioning-on-the-cable)
+
 ## [0.9.35] - 2026-12-02
 
 Needs Home Assistant 2026.10 or newer. One plug-in is one charge, as BMW records
