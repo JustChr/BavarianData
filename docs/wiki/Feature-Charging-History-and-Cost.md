@@ -131,7 +131,10 @@ Some cars report *charging* while they only heat or cool themselves on the
 cable, for a departure time set in the car: the battery is already full and the
 power goes into the cabin and the battery's temperature. Such a run is still
 recorded as a session, with its energy and cost, and counts in the month's
-totals, since the house paid for it. It is labelled **preconditioning** in the
+totals, since the house paid for it; the month's figures say how much of the
+charged energy was preconditioning. It stays out of the battery-side consumption
+and the real range, though: that energy never came out of the battery
+([efficiency](Feature-Efficiency-and-Range#which-side-of-the-charger)). It is labelled **preconditioning** in the
 card, and its record says `preconditioning_only: true`. A session gets the
 label when the car reported preconditioning as active while it was open and the
 battery level didn't rise. A charge that also heats, with the battery gaining,

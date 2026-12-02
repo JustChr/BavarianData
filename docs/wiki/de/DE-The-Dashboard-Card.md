@@ -280,7 +280,8 @@ erkannt: Setze **Antrieb** (oben), statt die Kacheln zu ersetzen.
 
 <a id="charging-history-view-charging"></a>
 
-Jeder Monat beginnt mit seinen Zahlen: was geladen wurde, was es gekostet hat
+Jeder Monat beginnt mit seinen Zahlen: was geladen wurde (*davon …
+Vorklimatisierung*, wenn sich das Auto am Kabel vorklimatisiert hat), was es gekostet hat
 (mit dem Preis je kWh zu Hause, *mindestens …*, wenn eine Ladung nicht voll
 bepreist wurde) und wie
 viele Ladungen, wie viele davon unterwegs. Darunter ein Balken, woher die

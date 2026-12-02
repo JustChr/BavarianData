@@ -244,6 +244,7 @@ export default {
   ch_tab_sessions: "Sessies",
   ch_tab_places: "Locaties",
   ch_kpi_energy: "Geladen",
+  ch_kpi_energy_precon: "Geladen, waarvan {v} kWh voorklimatisering",
   ch_kpi_per_kwh: "{v} per kWh",
   ch_kpi_per_kwh_min: "minstens {v} per kWh",
   ch_kpi_sessions: "Sessies",

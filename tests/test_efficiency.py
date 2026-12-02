@@ -289,3 +289,81 @@ def test_profile_says_which_input_it_is_missing():
     assert thin["status"] == efficiency.STATUS_NO_CONSUMPTION
     assert thin["range"] is None
     assert thin["trend"] == []
+
+
+# --- preconditioning on the cable (charging model, 2026-12-02) --------------
+
+ChargeRun = models.ChargeRun
+
+
+def _with_warm_up(days_ago: float, *, odo: float, kwh: float, warm_up: float):
+    """A plug-in folded from the night's charge and a morning warm-up, both metered."""
+
+    session = _charge(days_ago, odo=odo, soc=80.0, kwh=kwh + warm_up, grid=kwh + warm_up)
+    start = session.start
+    session.runs = [
+        ChargeRun(start=start, end=start + timedelta(hours=1), energy_kwh=kwh, grid_kwh=kwh),
+        ChargeRun(
+            start=start + timedelta(hours=6),
+            end=start + timedelta(hours=7),
+            energy_kwh=warm_up,
+            grid_kwh=warm_up,
+            preconditioning_only=True,
+        ),
+    ]
+    return session
+
+
+def test_a_warm_up_is_left_out_of_battery_side_consumption_only():
+    """It came from the grid while plugged in, never out of the battery."""
+
+    charges = [
+        _charge(20, odo=10000.0, soc=80.0, kwh=10.0, grid=10.0),
+        _with_warm_up(2, odo=10200.0, kwh=40.0, warm_up=4.0),
+    ]
+    battery = summary.energy_balance(charges, battery_capacity_kwh=CAP, side=summary.SIDE_BATTERY)
+    grid = summary.energy_balance(charges, battery_capacity_kwh=CAP, side=summary.SIDE_GRID)
+    assert battery["kwh_per_100km"] == 20.0  # 40 kWh over 200 km
+    assert grid["kwh_per_100km"] == 22.0  # paid for to drive: 44 kWh
+
+
+def test_a_warm_up_on_its_own_counts_nothing_battery_side():
+    lone = _charge(10, odo=10100.0, soc=80.0, kwh=1.5)
+    lone.preconditioning_only = True
+    charges = [
+        _charge(20, odo=10000.0, soc=80.0, kwh=10.0),
+        lone,
+        _charge(2, odo=10200.0, soc=80.0, kwh=40.0),
+    ]
+    result = summary.energy_balance(charges, battery_capacity_kwh=CAP, side=summary.SIDE_BATTERY)
+    assert result["kwh_per_100km"] == 20.0
+
+
+def test_a_balance_read_auto_drops_the_warm_up_only_where_it_reads_the_battery():
+    """An unmetered warm-up is battery-side; a metered one stays in the grid figure."""
+
+    lone = _charge(10, odo=10100.0, soc=80.0, kwh=1.5)
+    lone.preconditioning_only = True
+    charges = [
+        _charge(20, odo=10000.0, soc=80.0, kwh=10.0),
+        lone,
+        _charge(2, odo=10200.0, soc=80.0, kwh=40.0),
+    ]
+    result = summary.energy_balance(charges, battery_capacity_kwh=CAP)
+    assert (result["source"], result["kwh_per_100km"]) == ("battery", 20.0)
+
+
+def test_the_month_names_its_warm_ups_and_keeps_them_in_the_total():
+    month = summary.summarise([_with_warm_up(2, odo=10200.0, kwh=40.0, warm_up=1.7)])
+    assert month["energy_kwh"] == 41.7
+    assert month["preconditioning_kwh"] == 1.7
+    assert summary.summarise([_charge(2, odo=1.0, soc=80.0, kwh=5.0)])["preconditioning_kwh"] == 0.0
+
+
+def test_real_range_is_not_pulled_down_by_warm_ups():
+    charges = [
+        _charge(20, odo=10000.0, soc=80.0, kwh=10.0, grid=10.0),
+        _with_warm_up(2, odo=10200.0, kwh=40.0, warm_up=8.0),
+    ]
+    result = efficiency.consumption(charges, battery_capacity_kwh=CAP, now=NOW)
+    assert result["kwh_per_100km"] == 20.0

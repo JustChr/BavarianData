@@ -148,7 +148,10 @@ Manche Autos melden *lädt*, während sie sich am Kabel nur heizen oder kühlen,
 für eine im Auto eingestellte Abfahrtszeit: Die Batterie ist schon voll, und der
 Strom geht in den Innenraum und die Temperatur der Batterie. So ein Lauf wird
 trotzdem als Ladevorgang aufgezeichnet, mit Energie und Kosten, und zählt in den
-Monatssummen, denn bezahlt hat ihn das Haus. In der Karte ist er als
+Monatssummen, denn bezahlt hat ihn das Haus; die Zahlen des Monats sagen, wie
+viel der geladenen Energie Vorklimatisierung war. Aus dem batterieseitigen
+Verbrauch und der realen Reichweite bleibt er aber draußen: Diese Energie kam nie
+aus dem Akku ([Effizienz](DE-Feature-Efficiency-and-Range#welche-seite-des-ladegeräts)). In der Karte ist er als
 **Vorklimatisierung** markiert, und sein Eintrag sagt `preconditioning_only: true`.
 Ein Ladevorgang bekommt die Markierung, wenn das Auto die Vorklimatisierung als
 aktiv gemeldet hat, während er lief, und der Ladestand nicht gestiegen ist. Eine

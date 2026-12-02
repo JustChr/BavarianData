@@ -244,6 +244,7 @@ export default {
   ch_tab_sessions: "Nabíjení",
   ch_tab_places: "Místa",
   ch_kpi_energy: "Nabito",
+  ch_kpi_energy_precon: "Nabito, z toho {v} kWh předklimatizace",
   ch_kpi_per_kwh: "{v} za kWh",
   ch_kpi_per_kwh_min: "nejméně {v} za kWh",
   ch_kpi_sessions: "Nabíjení",

@@ -244,6 +244,7 @@ export default {
   ch_tab_sessions: "Sessions",
   ch_tab_places: "Places",
   ch_kpi_energy: "Charged",
+  ch_kpi_energy_precon: "Charged, of which {v} kWh preconditioning",
   ch_kpi_per_kwh: "{v} per kWh",
   ch_kpi_per_kwh_min: "at least {v} per kWh",
   ch_kpi_sessions: "Sessions",

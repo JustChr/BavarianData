@@ -244,6 +244,7 @@ export default {
   ch_tab_sessions: "Ladevorgänge",
   ch_tab_places: "Orte",
   ch_kpi_energy: "Geladen",
+  ch_kpi_energy_precon: "Geladen, davon {v} kWh Vorklimatisierung",
   ch_kpi_per_kwh: "{v} pro kWh",
   ch_kpi_per_kwh_min: "mindestens {v} pro kWh",
   ch_kpi_sessions: "Ladevorgänge",

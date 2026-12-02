@@ -47,6 +47,13 @@ different from *all records*.
 A figure is never a mix of the two. If one charge in a window can only be read
 on one side, that side simply reports nothing rather than summing a hole.
 
+**Preconditioning on the cable** counts on one side only. The grid-side figure
+keeps it, because you paid for it to drive. The battery-side figure, and with it
+the real range, leaves it out: that energy warmed or cooled the car from the
+grid while it was plugged in and never came out of the battery. Without this, a
+daily warm-up of about 1.5 kWh on a 35 km commute would add some 4 kWh/100 km
+and make the real range read 15–20 % low.
+
 ## Real range
 
 ```

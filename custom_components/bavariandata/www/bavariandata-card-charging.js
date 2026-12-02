@@ -575,6 +575,14 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     return out;
   }
 
+  /** The kWh of a session that only warmed or cooled the car: all of a
+   * warm-up's own record, or the runs of a plug-in labelled so. */
+  _preconKwh(s) {
+    const kwh = (r) => Number((r.grid_kwh ?? r.energy_kwh) || 0);
+    if (Array.isArray(s.runs) && s.runs.length) return s.runs.filter((r) => r.preconditioning_only).reduce((sum, r) => sum + kwh(r), 0);
+    return s.preconditioning_only ? kwh(s) : 0;
+  }
+
   /** A month's charging in figures, from its sessions: energy, cost, how many
    * and how many away, where the energy came from, and kWh per day. */
   _monthFigures(sessions) {
@@ -584,11 +592,13 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     let priced = 0;
     let partial = false;
     let away = 0;
+    let precon = 0;
     const mix = { pv: 0, battery: 0, grid: 0, unknown: 0, away: 0 };
     const days = {};
     for (const s of sessions) {
       const e = this._sessionKwh(s) || 0;
       kwh += e;
+      precon += this._preconKwh(s);
       if (s.cost && s.cost.amount != null) {
         cost += Number(s.cost.amount);
         currency = currency || s.cost.currency;
@@ -609,6 +619,8 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     }
     return {
       kwh,
+      // Of it, what only warmed or cooled the car on the cable.
+      precon,
       count: sessions.length,
       away,
       cost: priced ? { amount: cost, currency } : null,
@@ -626,7 +638,10 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
   _monthFiguresHtml(f, month) {
     const kpi = (val, lbl) => `<div class="kpi"><span class="kpi__v">${val}</span><span class="kpi__l">${lbl}</span></div>`;
     const kpis = [
-      kpi(`${this._dec(f.kwh, 1)}<i>kWh</i>`, this._t("ch_kpi_energy")),
+      kpi(
+        `${this._dec(f.kwh, 1)}<i>kWh</i>`,
+        f.precon >= 0.05 ? this._t("ch_kpi_energy_precon", { v: this._dec(f.precon, 1) }) : this._t("ch_kpi_energy")
+      ),
       f.cost
         ? kpi(
             this._fmtCost(f.cost),

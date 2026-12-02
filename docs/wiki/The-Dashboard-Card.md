@@ -264,7 +264,8 @@ wrong: set **Drivetrain** (above) rather than replacing the tiles.
 
 ## Charging history (`view: charging`)
 
-Each month opens with its figures: what was charged, what it cost (with the
+Each month opens with its figures: what was charged (*of which … preconditioning*
+when the car warmed itself on the cable), what it cost (with the
 price per kWh at home, *at least …* when a charge wasn't priced in full) and how many charges,
 how many of them away. Under them, a bar of where the energy came from (sun,
 house battery, grid, away) and the kWh of each day. Then the month's sessions,
