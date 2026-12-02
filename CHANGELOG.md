@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.36-beta.1] - 2026-12-02
+
 ### Added
 - **Preconditioning the car never announced is recorded.** Some cars warm
   up on the cable without ever saying they charge, for example when you start
