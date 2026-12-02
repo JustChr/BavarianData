@@ -815,7 +815,7 @@ def test_a_metered_charge_outside_bmws_record_stays_its_own():
 
 
 def test_a_folded_plug_in_says_what_it_could_not_price_or_attribute():
-    """A run billed with no price leaves the sum partial; one with no mix, no mix."""
+    """A run billed with no price leaves the sum partial; one with no mix, its kWh unknown."""
 
     priced = _run(0, 9, grid=1.2, soc=(20, 22), power_curve=[[t * 30, 3.6] for t in range(100)])
     unpriced = _run(740, 920, grid=30.0, soc=(22, 80), cost=None, energy_mix=None)
@@ -826,6 +826,6 @@ def test_a_folded_plug_in_says_what_it_could_not_price_or_attribute():
     (whole,), _added, _updated = merge_cardata_sessions([priced, unpriced], [imported])
 
     assert whole.cost == {"amount": 0.36, "currency": "EUR", "source": "tariff", "partial": True}
-    assert whole.energy_mix is None
+    assert whole.energy_mix == {"grid": 1.2, "unknown": 30.0, "solar_percent": 0.0}
     assert len(whole.power_curve) <= 120
     assert whole.grid_kwh == 31.2
