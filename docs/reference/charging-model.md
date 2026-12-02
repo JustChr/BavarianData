@@ -1,0 +1,137 @@
+# The charging model
+
+How BavarianData turns what a car, a wallbox and BMW say into charging records.
+This is the rulebook behind `vehicle_charging.py` and `history/`: **change a rule
+here first, then the code.** It exists because #369 alone patched the session
+model four times, each patch right on its own, against a model nobody had
+written down.
+
+Each rule says where it lives. Decisions carry their date. Unbuilt rules are
+marked **(not built)**.
+
+## Units
+
+| Unit | What it is | Where |
+|---|---|---|
+| **Run** | One stretch the car reports as charging, from `CHARGINGACTIVE` until it stops for good. Live events (`bavariandata_charging_*`) are per run. | `SessionBuilder` (`history/sessions.py`) |
+| **Plug-in** | Everything from cable in to cable out: the runs, the waits between them, preconditioning. BMW's charging history keeps one record per plug-in. | `history/plug_in.py` |
+| **Session record** | What the store keeps and every figure reads. One run, until the plug-in ends; then one record per plug-in, its runs kept in `runs`. | `ChargingSession` (`history/models.py`) |
+
+Live stays per run on purpose: *charging finished* has to arrive when the charge
+ends, not when the cable comes out the next morning (blueprints and #180's pause
+rule depend on it). The record becomes per plug-in afterwards (2026-11-29, #369).
+
+## Sources of evidence
+
+| Source | Tells us | Trust |
+|---|---|---|
+| Car stream: `charging.status` | A run started, paused, stopped, finished | Opens and closes runs. Flaps; can stay silent (see *Open cases*). |
+| Car stream: charging power | Energy, by integration | Bursty, can be absent for a whole charge (a MINI's DC charge, D#180). |
+| Car stream: SoC | Bounds on energy (floor and ceiling) | Whole percent, can be an hour stale. |
+| Car stream: plug state | The plug-in's start and end | Missing on some cars; the next drive then ends the plug-in. |
+| Car stream: `preConditioning.activity` | Heating/cooling on the cable | Labels a run, never opens one. |
+| Car stream: charge method | AC or DC | Read once per run. |
+| Car stream: position | Which zone the charge is in | Many cars send none (MINI F56). |
+| **Wallbox meter** (`grid_energy_entity`) | Grid kWh, measured | Best energy figure there is, but only for charges at home. |
+| House sensors (PV, grid, battery power) | Where the energy came from (mix) | Sampled live, at home only. |
+| **BMW charging history** (REST, manual fetch) | Grid kWh, window, SoC, location per plug-in | Authoritative for the plug-in's extent; costs quota. |
+| The user | A cost entered by hand | Always wins over a computed cost. |
+
+**What wins, field by field:**
+
+| Field | Order |
+|---|---|
+| `grid_kwh` | meter (plausible, see *Energy*) > BMW's history > none |
+| `energy_kwh` (battery side) | integrated power, clamped between the SoC floor and ceiling |
+| Window (start/end) | live runs; BMW's record widens a plug-in to its own window on import |
+| Cost | entered by the user > BMW's billed cost > home tariff on the metered (else estimated) kWh > none |
+| Mix | live samples at home, else none; per-run gaps count as `unknown` |
+| Location | live position → zone > BMW's location (never downgraded) > *Home, assumed* |
+| `preconditioned` (BMW's flag) | BMW's history only, for the whole plug-in |
+| `preconditioning_only` (ours) | per run, see *Preconditioning* |
+
+## A run's life
+
+Constants in `car_signals.py`.
+
+- **Opens** on `CHARGINGACTIVE`, with the location, SoC and target read at that moment (`_open_session_record`).
+- **A flap** (stops and comes straight back) is ridden out: the close waits `CHARGE_CLOSE_DEBOUNCE_S` = 120 s.
+- **Stopped with the cable in** it waits `CHARGE_PLUGGED_HOLD_S` = 300 s for a resume (#180: a MINI paused 2–3 min mid-charge). An unplug closes it at once.
+- **`CHARGINGPAUSED` with the cable in** (waiting for a start time) keeps it open, rechecked every 300 s, up to `CHARGE_PAUSED_HOLD_MAX_S` = 24 h (#369: 18:20 → 01:00).
+- **`CHARGINGENDED`** closes and announces at once.
+- **Across a restart** the open run is snapshotted (at most every 300 s, and on stop). On start it resumes if the car still says charging. Otherwise it waits `RESTORED_SESSION_GRACE_S` = 900 s, or until the meter has moved `METER_MOVED_KWH` = 0.1 kWh past the snapshot, which proves the charge outlived the restart. A restored run is `interrupted`.
+- **Caught late** (already charging when first seen) it is `late_start`. Its energy counts as a floor, and it is no sample for battery health.
+
+## Energy
+
+- **Battery side** (`energy_kwh`): charging power integrated over time.
+  - **Ceiling:** the SoC rise × capacity plus a margin, so a stale power reading held over a gap can't inflate it.
+  - **Floor** (`proven_energy_kwh`): (SoC rise − 1 %) × capacity, used when the integral comes out short and the start SoC was read within `SOC_START_FRESH` = 1 h. It sets `energy_floored` (D#395: a MINI's 28 → 100 % filed at 9.5 kWh).
+- **Grid side** (`grid_kwh`), from the meter (`measured_grid_kwh`):
+  - Both readings must exist and the delta must be positive. A zero delta is "the meter didn't see this charge", never a 0 kWh charge.
+  - The delta must fall within 0.9× − 1.5 kWh and 1.8× the battery-side figure, unless the run is `late_start` or `interrupted`, whose battery figure is only a floor.
+- **Charging losses** (`charging_loss_percent`) gross battery-side up to grid-side when there is no meter.
+
+## Location
+
+A known position decides. Without one, the rule depends on the charge method:
+
+- **Known zone Home** → home: meter, house mix and home tariff apply.
+- **Known elsewhere** (another zone, or `{"zone": None}`, a position in no zone) → away: no meter, no mix, no home tariff (#97). BMW's billed cost or a cost entered by hand still counts.
+- **No position at all** → *Home, assumed* (`location_assumed`). This keeps the meter and tariff working for cars without GPS (#97, settled 2026-10-12). The meter's plausibility check still applies.
+- **DC with no position → *location unknown*** **(not built; decided 2026-12-02, D#180).** A fast charge is almost never at the house. It gets no house figures; its cost is entered by hand. AC with no position stays *Home, assumed*. Needs a third label in the card and the export, next to *home* and *away*.
+
+`meter_counts_this_session` / `house_supplies_this_session` (`history/sessions.py`) are the one place this is decided.
+
+## Preconditioning
+
+- **Label:** a run is `preconditioning_only` when the car reported `HEATING`/`COOLING` during it and the SoC did not rise (`sessions.py`, `_gained`). A charge that also heats while the SoC rises stays a charge. A standby preconditioning doesn't label a top-up.
+- **Left out of:** battery health's capacity samples (`history/health.py`) and the meter-driven SoC model (`history/meter_rate.py`). Folding a warm-up into the night's charge made the battery look ~2 % bigger.
+- **Consumption: split by side** **(not built; decided 2026-12-02)**:
+  - Grid-side figures (cost, grid kWh/100 km) keep the warm-up: it was paid for to drive.
+  - Battery-side consumption, and so real range, leaves it out. That energy came from the grid while plugged in, never out of the battery.
+  - The month shows "of which preconditioning".
+
+  Today `energy_balance` (`history/summary.py`) counts it everywhere. On the i5 that is 0.3 % (30 days to 2 Dec 2026). With a daily warm-up it is about +4 kWh/100 km, and real range reads 15–20 % low.
+
+## The plug-in fold
+
+`fold_plug_in` / `plug_in_runs` / `fold_runs` (`history/plug_in.py`), driven by `_fold_plug_in` in `vehicle_charging.py`.
+
+- **When:** the plug reads disconnected, or the next drive starts (a drive means the cable came out, whether the stream said so or not). Cars without a plug signal fold only on BMW import.
+- **Which records:** started after the plug-in (up to `PLUG_IN_PAD` = 15 min early: the "charging" batch can come before the "connected" one) and after the last drive, ended by the unplug. Two or more, or nothing happens.
+- **Refused** (the runs stay apart) if any run is enriched by BMW, has a cost entered by hand, mixes metered with unmetered runs (an exact figure can't be added to an estimate), or sits at a different place.
+- **Summed:**
+  - Energy, only if every run has one.
+  - Grid kWh, only if every run is metered.
+  - Tariff cost; a run without one makes it `partial`.
+  - Mix; a run without one adds its energy as `unknown` (#416).
+  - Curve, at zero across the gaps.
+  - Paused time = the runs' own pauses plus the gaps between them.
+  - Flags: `interrupted` and `energy_floored` if any run had them; `late_start` from the first run (only it can have been caught late); `preconditioning_only` only if all did.
+- **Kept:** the first run's id, and every run in `runs`. Each run's `charging_stopped` id still finds the folded record (`find_session`). Statistics and the Energy dashboard spread the energy over the runs' own hours, not across the waits.
+- Records from before the fold existed (0.9.35-beta.3) stay as recorded.
+
+## BMW history import
+
+`merge_cardata_sessions` (`history/cardata_history.py`). Manual only ("Fetch now"), one request.
+
+- An imported plug-in **enriches** the live record that starts within `DEFAULT_MATCH_TOLERANCE_S` = 30 min of it, rather than adding a duplicate. Live runs inside BMW's window (± `FRAGMENT_PAD_S` = 5 min) fold into it.
+- It brings `grid_kwh` (BMW's measured grid figure), never `energy_kwh`. So imported-only records count for cost and grid figures, not battery health.
+- **Frozen-SoC repair:** our SoC arc is flat but BMW's rose ≥ 2 % → BMW's arc is adopted, our energy and mix dropped, and the cost marked partial.
+
+## Open cases
+
+1. **Silent preconditioning** (#369, Kars, 2 Dec 2026) **(not built).** Preconditioning started from the app: the wallbox drew 0.79 kWh, the car never said `CHARGINGACTIVE`, so no run exists and the energy is lost. BMW's import then flags the plug-in `preconditioned` with no energy behind it.
+   - **Rule:** with a meter, a plug-in's grid energy is what the meter counted from plug-in to unplug. Anything the meter counted outside the announced runs becomes a run of its own: `preconditioning_only` when the SoC didn't rise, with the time it was counted in, the home tariff and the mix sampled while it ran.
+   - **Needs:** a meter reading at plug-in and at unplug, outside any run (today the meter is read only inside a run).
+   - **Without a meter:** nothing to measure; BMW's flag stays a label.
+2. **DC without position** (D#180): decided above; build the *location unknown* label.
+3. **Preconditioning in consumption:** decided above; build the split.
+4. **Charges with no power at all** (D#180, a MINI's DC 38 → 100 %, 0 kWh, on an older build): the SoC floor covers them when the start SoC is fresh. If not, they record 0 kWh. `scripts/live_checks.py` flags any charge that gained ≥ 10 % with no energy.
+
+## Holding the model
+
+- Scenarios: `tests/test_scenarios_charging.py`, which has sections per rule: preconditioning, *one plug-in, one record*, the house's sensors. Unit rules: `tests/test_plug_in.py`, `tests/test_cardata_history.py`.
+- Live: `scripts/live_checks.py`: no overlapping records, a folded charge has ≥ 2 runs and keeps its mix, a charge that gained SoC recorded energy.
+- A change to a rule here changes its scenario in the same PR.

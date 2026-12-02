@@ -17,6 +17,16 @@ default-enabled state and description. It is produced from the catalogue by
 | `customer-api.swagger.json` | OpenAPI/Swagger spec for the CarData customer API. | 1.0.0 |
 | `device-flow.swagger.json` | OpenAPI/Swagger spec for the OAuth device-flow endpoints. | 1.6 |
 
+## This project's own notes
+
+Written here, not by BMW:
+
+| File | What it is |
+| --- | --- |
+| [`charging-model.md`](charging-model.md) | The rulebook for charging records: runs, plug-ins, which evidence wins, the fold, BMW's import, open cases. Change a rule there before the code. |
+| [`stream-scope-investigation.md`](stream-scope-investigation.md) | Why per-descriptor streaming scopes don't work. |
+| [`stream-attribute-activation.md`](stream-attribute-activation.md) | How the stream's data selection is activated in BMW's portal. |
+
 Authoritative, up-to-date documentation lives at
 <https://bmw-cardata.bmwgroup.com/customer/public/api-documentation/Id-Introduction>.
 
