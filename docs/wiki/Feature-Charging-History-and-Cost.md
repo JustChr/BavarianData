@@ -139,6 +139,16 @@ stays a normal charge. When you unplug, a warm-up after a charge becomes part of
 that plug-in's session ([one plug-in, one session](#one-plug-in-one-session)),
 which is then a normal charge with the warm-up as one of its runs.
 
+Some cars never say *charging* for a warm-up at all, for example preconditioning
+started from the app. With a [wallbox meter](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history) set, BavarianData
+still sees it: while the cable is in at home and no charge is running, it watches
+the meter, and energy the meter counts without a word from the car is recorded
+as a run of its own, labelled **preconditioning** when the battery level didn't
+rise. It has its own times, cost and energy mix, and no charging events go out
+for it, since the car never charged. When you unplug it becomes part of the
+plug-in's session like any other run. With two cars plugged in on the same
+meter, a climb can't be told apart, so nothing is recorded.
+
 ### Restarting while the car is charging
 
 A charge that is still running is written to the store as it goes, so restarting

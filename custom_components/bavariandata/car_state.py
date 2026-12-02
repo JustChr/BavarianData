@@ -36,6 +36,7 @@ from .history.energy_mix import MixAccumulator
 from .history.held_energy import HeldEnergy
 from .history.pricing import CostAccumulator
 from .history.sessions import SessionBuilder
+from .history.silent_draw import SilentDraw
 from .history.trip_builder import GpsTracker, TripBuilder
 from .phone_route import PhoneRoute
 from .route_weather import WaypointSampler
@@ -176,6 +177,9 @@ class SessionState(_ReadOnlyWhenEmpty):
     # The cable came out while this run was still open (plugged in, unplugged):
     # the plug-in's runs fold into one record once it has closed (#369).
     fold_after: tuple[datetime, datetime] | None = None
+    # The wallbox meter watched between runs while the cable is in at home: a
+    # climb the car never announced becomes a silent run (#369). In memory only.
+    silent: SilentDraw | None = None
 
 
 @dataclass

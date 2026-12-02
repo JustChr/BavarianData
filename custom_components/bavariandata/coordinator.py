@@ -1491,6 +1491,7 @@ class CardataCoordinator:
         for vin, _tracking in self._tracked_cars():
             if self.charging.integrate_energy(vin, now):
                 async_dispatcher_send(self.hass, self.signal_energy, vin)
+            self.charging.watch_silent_draw(vin, now)
         # A late reading with no fix after it: the car went to sleep standing.
         for vin, at in [
             (vin, car.trip.late_reading_at)

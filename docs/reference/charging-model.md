@@ -112,6 +112,19 @@ A known position decides. Without one, the rule depends on the charge method:
 - **Kept:** the first run's id, and every run in `runs`. Each run's `charging_stopped` id still finds the folded record (`find_session`). Statistics and the Energy dashboard spread the energy over the runs' own hours, not across the waits.
 - Records from before the fold existed (0.9.35-beta.3) stay as recorded.
 
+## Silent runs
+
+`history/silent_draw.py`, driven by `watch_silent_draw` in `vehicle_charging.py` on the 30 s heartbeat.
+
+Some warm-ups never get the car's word: preconditioning started from the app drew 0.79 kWh from Kars's wallbox while the car never said `CHARGINGACTIVE` (#369, 2 Dec 2026). The meter counted it.
+
+- **Watched** while the plug-in is open (`plugged_at`), the plug reads connected, no run is open or closing, the location passes the meter rule, no other car is charging on the meter (any account), and no other car of this account is plugged in on it. Two cars on one cable can't be told apart, so nothing is recorded.
+- **Counts** a step of ≥ `SILENT_STEP_KWH` = 0.1 kWh, so a total wobbling in its last digit opens nothing. Each step is billed and its mix sampled like a run's (`_bill_split`, `_supply_shares`).
+- **Ends** at the unplug or the next drive (filed before the fold, so the fold takes it in), at a run the car announces, or after `SILENT_IDLE_S` = 1 h without a step. The window is long because a meter that reports every 10 min or hourly stands still between reports.
+- **A climb the car then announces** (the meter moved within 120 s of `CHARGINGACTIVE`) is that run's own start, and is dropped rather than filed.
+- **Filed** as a metered record (`grid_kwh` = `energy_kwh` = what the meter counted) if ≥ `SILENT_MIN_KWH` = 0.2 kWh. It is `preconditioning_only` when the SoC didn't rise; a silent rise is a charge. No `bavariandata_charging_*` event fires, since the car never charged.
+- **Limits:** in memory only, so a restart loses an open silent run. Times are on the 30 s heartbeat. A car of *another* account plugged in on the same meter but not charging isn't seen.
+
 ## BMW history import
 
 `merge_cardata_sessions` (`history/cardata_history.py`). Manual only ("Fetch now"), one request.
@@ -122,16 +135,13 @@ A known position decides. Without one, the rule depends on the charge method:
 
 ## Open cases
 
-1. **Silent preconditioning** (#369, Kars, 2 Dec 2026) **(not built).** Preconditioning started from the app: the wallbox drew 0.79 kWh, the car never said `CHARGINGACTIVE`, so no run exists and the energy is lost. BMW's import then flags the plug-in `preconditioned` with no energy behind it.
-   - **Rule:** with a meter, a plug-in's grid energy is what the meter counted from plug-in to unplug. Anything the meter counted outside the announced runs becomes a run of its own: `preconditioning_only` when the SoC didn't rise, with the time it was counted in, the home tariff and the mix sampled while it ran.
-   - **Needs:** a meter reading at plug-in and at unplug, outside any run (today the meter is read only inside a run).
-   - **Without a meter:** nothing to measure; BMW's flag stays a label.
+1. **Silent preconditioning** (#369, Kars, 2 Dec 2026): built as the *silent run*, below. Without a meter there is nothing to measure, and BMW's `preconditioned` flag stays a label.
 2. **DC without position** (D#180): decided above; build the *location unknown* label.
 3. **Preconditioning in consumption:** decided above; build the split.
 4. **Charges with no power at all** (D#180, a MINI's DC 38 → 100 %, 0 kWh, on an older build): the SoC floor covers them when the start SoC is fresh. If not, they record 0 kWh. `scripts/live_checks.py` flags any charge that gained ≥ 10 % with no energy.
 
 ## Holding the model
 
-- Scenarios: `tests/test_scenarios_charging.py`, which has sections per rule: preconditioning, *one plug-in, one record*, the house's sensors. Unit rules: `tests/test_plug_in.py`, `tests/test_cardata_history.py`.
+- Scenarios: `tests/test_scenarios_charging.py`, which has sections per rule: preconditioning, *one plug-in, one record* (silent runs included), the house's sensors. Unit rules: `tests/test_plug_in.py`, `tests/test_cardata_history.py`, `tests/test_silent_draw.py`.
 - Live: `scripts/live_checks.py`: no overlapping records, a folded charge has ≥ 2 runs and keeps its mix, a charge that gained SoC recorded energy.
 - A change to a rule here changes its scenario in the same PR.
