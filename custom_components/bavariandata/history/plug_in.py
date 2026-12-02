@@ -230,7 +230,7 @@ def _summed_mix(records: list[ChargingSession]) -> dict[str, Any] | None:
 
     A run the house's meters could not read adds its grid energy as
     ``unknown``, as a gap inside one run does: one such run used to wipe the
-    whole plug-in's mix, though the others knew theirs (live i5, 30 Nov 2026).
+    whole plug-in's mix, though the others knew theirs.
     """
 
     totals: dict[str, float] = {}

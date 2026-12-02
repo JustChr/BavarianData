@@ -238,6 +238,8 @@ living only in prose.
   `python tools/fetch_catalogues.py` fetches BMW's nine catalogue
   exports and reports changes by descriptor; `python tools/stable_changelog.py`
   drafts a stable's consolidated `[Unreleased]` from its betas;
+  `python scripts/live_checks.py` (with `HA_URL`/`HA_TOKEN` set) checks the live instance
+  against the invariants every build must hold, at zero quota, and is how a beta is proven;
   `python scripts/close_check.py` is the read-only report the `close` skill
   starts from (git leftovers, changes since the last close, changelog, wiki
   drift, memory budgets and stale paths).

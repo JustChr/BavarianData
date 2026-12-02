@@ -66,11 +66,16 @@ Send it as `Authorization: Bearer <token>`; the websocket takes the same token
    `POST /api/services/update/install` (the recipe is in memory; HACS keeps
    offering the stable as `latest_version`). A restart is needed afterwards, and
    it stops the car charging (see below): **ask first**, and Chris restarts.
-2. **Check each prediction at its time, not before.** Use the recorder with an
+2. **Run the standing checks:** `HA_URL=<host> HA_TOKEN=… python scripts/live_checks.py`
+   (host from memory). They are the invariants every build must hold live: a clean
+   log, no open repair, no overlapping or impossible records, folded charges with
+   their runs and mix. A FAIL is a bug: a scenario first, then the fix. A bug found
+   live adds its check there, so the next beta is proven against it too.
+3. **Check each prediction at its time, not before.** Use the recorder with an
    explicit `end_time` so the window brackets the predicted moment. An event that
    hasn't happened yet is *pending*, not *failed*. If the time is hours away,
    offer to schedule the check rather than waiting.
-3. **Record the verdict** next to the prediction in `current-status.md`: held
+4. **Record the verdict** next to the prediction in `current-status.md`: held
    (with the measured value), failed (with what happened instead, which is a bug
    for a scenario first), or waived by Chris. Once all have held, say the stable
    is ready. Releasing it is still `release`, and still only when asked.

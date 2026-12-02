@@ -1199,7 +1199,7 @@ def test_the_runs_of_one_plug_in_become_one_charge_at_the_unplug(h, snapshot):
 
 
 def test_a_run_the_house_could_not_read_leaves_its_energy_unknown_in_the_plug_in():
-    """Live i5, 30 Nov 2026: a night's three runs folded into one charge with no mix.
+    """A plug-in whose one run had no mix keeps the others' mix.
 
     One run the house's meters could not read (here the PV reading gone by
     day) made the whole plug-in's mix vanish, though the other runs knew
