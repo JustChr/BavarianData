@@ -138,7 +138,7 @@ Home zone, `status` reads `ErrNotAvailable`. That is evcc's own word for "no
 value", and evcc then leaves the car out without logging an error. An
 unplugged car still reports `A`, and `plugged`, `charging` and the `state`
 document keep the real values; `state` also carries `"away": true`. A car that
-reports no position at all is treated as at home.
+reports no position at all is treated as at home, except while it reports a DC fast charge.
 
 ### Three things it does deliberately
 

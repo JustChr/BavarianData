@@ -30,7 +30,7 @@ rule depend on it). The record becomes per plug-in afterwards (2026-11-29, #369)
 | Car stream: SoC | Bounds on energy (floor and ceiling) | Whole percent, can be an hour stale. |
 | Car stream: plug state | The plug-in's start and end | Missing on some cars; the next drive then ends the plug-in. |
 | Car stream: `preConditioning.activity` | Heating/cooling on the cable | Labels a run, never opens one. |
-| Car stream: charge method | AC or DC | Read once per run. |
+| Car stream: charge method | AC or DC (`dcStatus`, or `charging.method` `AC_…`/`DC_…`) | Read once per run, as soon as the car says. |
 | Car stream: position | Which zone the charge is in | Many cars send none (MINI F56). |
 | **Wallbox meter** (`grid_energy_entity`) | Grid kWh, measured | Best energy figure there is, but only for charges at home. |
 | House sensors (PV, grid, battery power) | Where the energy came from (mix) | Sampled live, at home only. |
@@ -79,7 +79,9 @@ A known position decides. Without one, the rule depends on the charge method:
 - **Known zone Home** → home: meter, house mix and home tariff apply.
 - **Known elsewhere** (another zone, or `{"zone": None}`, a position in no zone) → away: no meter, no mix, no home tariff (#97). BMW's billed cost or a cost entered by hand still counts.
 - **No position at all** → *Home, assumed* (`location_assumed`). This keeps the meter and tariff working for cars without GPS (#97, settled 2026-10-12). The meter's plausibility check still applies.
-- **DC with no position → *location unknown*** **(not built; decided 2026-12-02, D#180).** A fast charge is almost never at the house. It gets no house figures; its cost is entered by hand. AC with no position stays *Home, assumed*. Needs a third label in the card and the export, next to *home* and *away*.
+- **DC with no position → *location unknown*** (decided 2026-12-02, D#180). A fast charge is almost never at the house. The record's location is `{"zone": None, "unknown": True}` (`LOCATION_UNKNOWN`): no meter, no house mix, no home tariff, cost entered by hand; the card's badge reads *Location unknown*, the month counts it as away, the export leaves the zone empty. AC with no position stays *Home, assumed*.
+  - **DC by:** the car's word (`dcStatus` connected, or a `charging.method` starting `DC`), the peak power above `AC_MAX_KW` = 22 kW, or an average rate above it (SoC rise × capacity ÷ duration). See `charged_like_dc`.
+  - **When:** live, the moment the car says DC (`_note_charge_method`: at the open, each sample, the close), so the meter, mix and tariff stop from then and the evcc bridge reports away. At the close, `file_dc_without_position` also catches DC by peak or rate and strips any home figures already booked. Stored records aren't repaired.
 
 `meter_counts_this_session` / `house_supplies_this_session` (`history/sessions.py`) are the one place this is decided.
 
@@ -136,7 +138,7 @@ Some warm-ups never get the car's word: preconditioning started from the app dre
 ## Open cases
 
 1. **Silent preconditioning** (#369, Kars, 2 Dec 2026): built as the *silent run*, below. Without a meter there is nothing to measure, and BMW's `preconditioned` flag stays a label.
-2. **DC without position** (D#180): decided above; build the *location unknown* label.
+2. **DC without position** (D#180): built (see *Location*).
 3. **Preconditioning in consumption:** built (see *Preconditioning*).
 4. **Charges with no power at all** (D#180, a MINI's DC 38 → 100 %, 0 kWh, on an older build): the SoC floor covers them when the start SoC is fresh. If not, they record 0 kWh. `scripts/live_checks.py` flags any charge that gained ≥ 10 % with no energy.
 

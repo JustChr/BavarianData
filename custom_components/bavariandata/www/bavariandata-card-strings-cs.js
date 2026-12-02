@@ -214,6 +214,7 @@ export default {
   pg_later: "Pozdější dny",
   ch_home: "Doma",
   ch_public: "Venku",
+  ch_place_unknown: "Místo neznámé",
   ch_assumed: "předpokládáno",
   ch_partial: "částečná cena",
   ch_session_one: "1 relace",

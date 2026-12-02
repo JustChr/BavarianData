@@ -258,3 +258,12 @@ def test_typical_stop_and_energy():
     assert place["typical_minutes"] == 120
     assert place["energy_kwh"] == 62.0  # the measured grid figure counts where it exists
     assert place["last_energy_kwh"] == 30
+
+
+def test_a_dc_charging_method_is_dc_without_a_dc_socket():
+    """A MINI Cooper SE streams the method but no DC socket (D#180)."""
+
+    method = "vehicle.drivetrain.electricEngine.charging.method"
+    assert stations.streamed_charge_method({method: "DC_DYNAMIC"}) == "dc"
+    assert stations.streamed_charge_method({method: "AC_TYPE2PLUG"}) == "ac"
+    assert stations.streamed_charge_method({method: "NOCHARGING"}) is None

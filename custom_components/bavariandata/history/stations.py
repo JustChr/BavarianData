@@ -73,16 +73,23 @@ def streamed_charge_method(values: dict[str, Any]) -> str | None:
     """ "dc" or "ac" from the car's own plug descriptors, ``None`` if they don't say.
 
     ``values`` maps descriptor -> current streamed value. A connected DC socket
-    is DC; an AC plug type is AC. Anything else -- no plug, ``INVALID``, a
-    descriptor the car doesn't stream -- is left to the peak power.
+    is DC; a charging method starting ``DC`` (``DC_DYNAMIC``) is DC and one
+    starting ``AC_`` (``AC_TYPE2PLUG``) is AC -- a MINI Cooper SE streams the
+    method but no DC socket (D#180). Anything else -- no plug, ``INVALID``,
+    ``NOCHARGING``, a descriptor the car doesn't stream -- is left to the peak
+    power.
     """
 
     dc = values.get("vehicle.body.chargingPort.dcStatus")
     if isinstance(dc, str) and dc.strip().lower() == "connected":
         return KIND_DC
     method = values.get("vehicle.drivetrain.electricEngine.charging.method")
-    if isinstance(method, str) and method.strip().lower().startswith("ac_"):
-        return KIND_AC
+    if isinstance(method, str):
+        word = method.strip().lower()
+        if word.startswith("dc"):
+            return KIND_DC
+        if word.startswith("ac_"):
+            return KIND_AC
     return None
 
 
@@ -90,10 +97,10 @@ def charge_kind(session: ChargingSession) -> str | None:
     """AC or DC for one visit, or ``None`` when nothing says which.
 
     The car's own word wins when it sent one (recorded on the session as
-    ``charge_method`` at the start of a live charge). Otherwise the peak power
-    decides: BMW's ``charging.method`` names AC plugs only, and its charging
-    history carries no plug type at all, so a peak above :data:`AC_MAX_KW` is
-    the one signal every charge has.
+    ``charge_method`` during a live charge). Otherwise the peak power decides:
+    not every car streams its charging method, and BMW's charging history
+    carries no plug type at all, so a peak above :data:`AC_MAX_KW` is the one
+    signal most charges have.
     """
 
     if session.charge_method in (KIND_AC, KIND_DC):

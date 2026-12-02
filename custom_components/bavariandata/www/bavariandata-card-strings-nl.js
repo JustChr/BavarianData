@@ -214,6 +214,7 @@ export default {
   pg_later: "Latere dagen",
   ch_home: "Thuis",
   ch_public: "Onderweg",
+  ch_place_unknown: "Locatie onbekend",
   ch_assumed: "aangenomen",
   ch_partial: "gedeeltelijke prijs",
   ch_session_one: "1 sessie",

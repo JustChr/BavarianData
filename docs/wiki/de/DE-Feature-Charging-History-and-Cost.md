@@ -264,7 +264,12 @@ Ladung speichert daher keinen Mix. Dasselbe gilt für die Kosten: Dein Tarif ist
 dein Preis zu Hause, also bekommt eine Ladung woanders daraus keine Kosten. Ihre
 Energie zählt trotzdem überall. Hat BMW die Ladung selbst abgerechnet, ergänzt
 [der Import des BMW-Verlaufs](#importing-past-charges-from-bmw) diese Kosten. Ein
-Auto, das gar keine Position meldet, gilt wie bisher als zu Hause. Eine kleinere
+Auto, das gar keine Position meldet, gilt wie bisher als zu Hause, außer bei einer
+**DC-Schnellladung**: Ein Schnelllader steht fast nie am Haus, deshalb heißt so eine
+Ladung **Ort unbekannt** und bekommt weder Energieherkunft des Hauses noch den
+Haustarif; trag selbst ein, was du bezahlt hast. Als DC zählt eine Ladung, wenn das
+Auto es meldet, wenn ihre Leistung über 22 kW lag oder wenn sie im Schnitt schneller
+lud, als ein BMW mit Wechselstrom kann. Eine kleinere
 Zone direkt am Haus, etwa Carport oder Einfahrt, zählt ebenfalls als zu Hause:
 Eine Ladung innerhalb deiner Zone Home und höchstens 150 m von ihrem Mittelpunkt
 entfernt wird unter Home abgelegt, egal welche kleinere Zone Home Assistant
@@ -513,7 +518,8 @@ Untergrenze.
 zu dieser Zone. Außerhalb deiner Zonen benennen BMWs Adresse und Ladepunktbetreiber
 den Ort; der Betreiber wird nur gezeigt, wenn alle Ladepunkte, die BMW zugeordnet
 hat, zum selben gehören. Eine Ladung ganz ohne Position zählt als Zuhause, nach
-derselben Regel wie der Tarif, und ist als *angenommen* markiert. Ladungen
+derselben Regel wie der Tarif, und ist als *angenommen* markiert; eine DC-Ladung
+ohne Position heißt stattdessen *Ort unbekannt*. Ladungen
 unterwegs ohne Position und ohne Adresse teilen sich eine Zeile **Andere Orte**,
 ohne Geschwindigkeiten, weil sie verschiedene Lader mischt.
 

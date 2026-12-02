@@ -31,6 +31,21 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   the month's figures in the card say how much of the charged energy was
   preconditioning.
   [Efficiency](https://github.com/JustChr/BavarianData/wiki/Feature-Efficiency-and-Range#which-side-of-the-charger)
+- **A fast charge from a car that sends no position is no longer filed as
+  home.** Without a position a charge is taken to be at home, so a DC charge
+  on the road got the house's energy mix and home tariff. It now reads
+  *Location unknown* and gets neither; enter what you paid yourself. A charge
+  counts as DC when the car says so, when its power peaked above 22 kW, or when
+  it charged faster than any BMW does on AC. AC charges without a position stay
+  *Home · assumed*. Thanks to @57gkznw55k-beep
+  ([D#180](https://github.com/JustChr/BavarianData/discussions/180)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#where-the-energy-came-from)
+
+### Fixed
+- **A car that names a DC charge only in its charging method is seen charging
+  DC.** BMW's charging method can say `DC_…`, which was read as nothing; a
+  MINI Cooper SE, which streams no DC socket state, had every fast charge
+  taken for AC unless its power gave it away.
 
 ## [0.9.35] - 2026-12-02
 

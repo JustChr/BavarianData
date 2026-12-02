@@ -73,9 +73,11 @@ from .history.pricing import (
 )
 from .history.silent_draw import SilentDraw, SilentRun
 from .history.sessions import (
+    LOCATION_UNKNOWN,
     SOC_START_FRESH,
     SessionBuilder,
     energy_ceiling_kwh,
+    file_dc_without_position,
     house_supplies_this_session,
     meter_counts_this_session,
     meter_energy_bound_kwh,
@@ -83,7 +85,7 @@ from .history.sessions import (
     proven_energy_kwh,
     soc_is_from_session,
 )
-from .history.stations import CHARGE_METHOD_DESCRIPTORS, streamed_charge_method
+from .history.stations import CHARGE_METHOD_DESCRIPTORS, KIND_DC, streamed_charge_method
 from .soc_tracking import SocTracking
 from .vehicle_triggers import charging_interrupted
 
@@ -478,10 +480,7 @@ class VehicleCharging:
         ):
             # Heating or cooling itself while it reports charging (#369).
             builder.preconditioning_seen = True
-        if builder.charge_method is None:
-            builder.charge_method = streamed_charge_method(
-                self._host._live_values(vin, CHARGE_METHOD_DESCRIPTORS)
-            )
+        self._note_charge_method(vin, builder)
         # Throttled inside; this is simply the one place that runs for every
         # sample of every open session, which is exactly the cadence a snapshot
         # of an open session wants.
@@ -507,6 +506,23 @@ class VehicleCharging:
 
         self._sample_power_curve(vin, now, power_w)
         self._book_increment(vin, kwh)
+
+    def _note_charge_method(self, vin: str, builder: SessionBuilder) -> None:
+        """Read AC or DC off the car once it says, at the open, a sample or the close.
+
+        A fast charge the car placed nowhere is not at the house: from then on
+        no meter, house mix or home tariff (the close strips any booked before
+        the car said so, ``file_dc_without_position``).
+        """
+
+        if builder.charge_method is not None:
+            return
+        builder.charge_method = streamed_charge_method(
+            self._host._live_values(vin, CHARGE_METHOD_DESCRIPTORS)
+        )
+        if builder.charge_method == KIND_DC and builder.location is None:
+            builder.location = dict(LOCATION_UNKNOWN)
+            builder.location_assumed = False
 
     def _book_increment(self, vin: str, kwh: float) -> None:
         """Bill one battery-side increment, at the meter where there is one.
@@ -1106,6 +1122,7 @@ class VehicleCharging:
             location_assumed=location is None,
             soc_before=tracking.soc_before_charge,
         )
+        self._note_charge_method(vin, builder)
         self._host._car(vin).session.cost = CostAccumulator(currency=self._host.pricing.currency)
         self._host._car(vin).session.mix = MixAccumulator()
         self._host._car(vin).session.held = HeldEnergy(currency=self._host.pricing.currency)
@@ -1483,6 +1500,7 @@ class VehicleCharging:
         # a charge that tapers, and those are kilowatt-hours the meter did count.
         if self._host._peek(vin).session.builder is not None:
             self._book_increment(vin, 0.0)
+            self._note_charge_method(vin, self._host._peek(vin).session.builder)
         self._settle_session_energy(vin)
         builder: SessionBuilder | None = self._host._peek(vin).session.take("builder")
         accumulator = self._host._peek(vin).session.take("cost")
@@ -1510,6 +1528,8 @@ class VehicleCharging:
         )
         session.mileage_km = self._host.odometer_km(vin)
         session.energy_mix = None if mix is None else mix.as_record()
+        # DC with no position: whatever home figures it booked, it gives back.
+        file_dc_without_position(session, self._host.battery_capacity_kwh(vin))
         if debug_enabled():
             _LOGGER.debug(
                 "[charge] %s CLOSE(%s) energy=%s kWh soc=%s->%s zone=%s "
