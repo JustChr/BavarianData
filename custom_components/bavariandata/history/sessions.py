@@ -21,7 +21,7 @@ from .meter_reading import HOLD, RESET, judge
 from ..readings import parse_time
 from .models import ChargingSession, _iso  # shared ISO serialisation helper
 from .pricing import PARTIAL_TOLERANCE
-from .stations import distance_m
+from .stations import AC_MAX_KW, KIND_DC, charge_kind, distance_m
 
 # A point per minute is plenty to draw a charging curve, and keeps a typical AC
 # session well under a hundred points.
@@ -230,6 +230,57 @@ def drop_house_figures_elsewhere(session: ChargingSession) -> bool:
         session.cost = None
         changed = True
     return changed
+
+
+# Where a DC charge with no position is filed: not Home (a fast charger is
+# almost never at the house), and no known elsewhere either. A position in no
+# zone looks like ``{"zone": None}``; this says nobody knows (D#180, 2026-12-02).
+LOCATION_UNKNOWN: dict[str, Any] = {"zone": None, "unknown": True}
+
+
+def charged_like_dc(session: ChargingSession, capacity_kwh: float | None = None) -> bool:
+    """Whether a charge was DC: the car's word, its peak, or how fast it went.
+
+    The average rate is the last resort for a car that streams neither its
+    method nor its power: more energy per hour than any BMW takes on AC.
+    """
+
+    if charge_kind(session) == KIND_DC:
+        return True
+    if not capacity_kwh or session.end is None:
+        return False
+    if session.soc_start is None or session.soc_end is None:
+        return False
+    hours = (session.end - session.start).total_seconds() / 3600.0
+    if hours <= 0:
+        return False
+    gained_kwh = (session.soc_end - session.soc_start) / 100.0 * capacity_kwh
+    return gained_kwh / hours > AC_MAX_KW
+
+
+def file_dc_without_position(session: ChargingSession, capacity_kwh: float | None = None) -> bool:
+    """File a DC charge the car placed nowhere as *location unknown*.
+
+    Without a position a charge is taken to be at home, which keeps the meter
+    and tariff working for cars without GPS (#97). For a DC charge that guess
+    is almost always wrong: it gets no home figures -- no meter, no house mix,
+    no home tariff -- and its cost is the user's to enter. A record the charge
+    already marked so (the car said DC while it charged) is stripped of what it
+    booked before. Returns whether it is filed so.
+    """
+
+    marked = session.location == LOCATION_UNKNOWN  # the car said DC while it charged
+    if not marked and (session.location is not None and not session.location_assumed):
+        return False
+    if not marked and not charged_like_dc(session, capacity_kwh):
+        return False
+    session.location = dict(LOCATION_UNKNOWN)
+    session.location_assumed = False
+    if session.grid_source == "meter":
+        session.grid_kwh = None
+        session.grid_source = None
+    drop_house_figures_elsewhere(session)
+    return True
 
 
 def flag_unbilled_meter_energy(session: ChargingSession) -> bool:

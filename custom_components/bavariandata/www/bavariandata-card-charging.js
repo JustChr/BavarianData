@@ -1006,6 +1006,10 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     if (assumed) {
       label = `${this._t("ch_home")} · ${this._t("ch_assumed")}`;
       cls += " chg__badge--assumed";
+    } else if (loc.unknown) {
+      // A DC charge from a car that sent no position: not home, place unknown.
+      label = this._t("ch_place_unknown");
+      cls += " chg__badge--assumed";
     } else if (zone && !this._isHomeZone(zone)) {
       label = zone;
       cls += " chg__badge--away";

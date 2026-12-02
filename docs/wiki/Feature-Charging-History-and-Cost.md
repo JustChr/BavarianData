@@ -230,7 +230,12 @@ nothing about what went into the car, so such a charge records no mix. The same
 goes for the cost: your tariff is your home price, so a charge elsewhere gets no
 cost from it. Its energy still counts everywhere. If BMW billed the charge
 itself, [importing BMW's history](#importing-past-charges-from-bmw) adds that
-cost. A car that reports no position at all is treated as at home, as before.
+cost. A car that reports no position at all is treated as at home, as before,
+except for a **DC fast charge**: a fast charger is almost never at the house, so
+such a charge reads **Location unknown** and gets no house mix and no home
+tariff; enter what you paid yourself. A charge counts as DC when the car says
+so, when its power peaked above 22 kW, or when it charged faster on average
+than any BMW does on AC.
 A smaller zone drawn at the house, such as a carport or the drive, counts as
 home too: a charge inside your Home zone and within 150 m of its center is
 filed under Home, whatever smaller zone Home Assistant puts the car in. A zone
@@ -450,7 +455,8 @@ toward speed: their energy is only a lower bound.
 zone. Away from your zones, BMW's address and charge point operator name the
 place; the operator is shown only when every charge point BMW matched belongs to
 the same one. A charge with no position at all counts as Home, the same rule the
-tariff follows, and is marked *assumed*. Charges away from home that have neither
+tariff follows, and is marked *assumed*; a DC charge with no position is
+*location unknown* instead. Charges away from home that have neither
 a position nor an address share one **Other places** row, with no speeds, since it
 mixes chargers.
 

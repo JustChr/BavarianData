@@ -214,6 +214,7 @@ export default {
   pg_later: "Spätere Tage",
   ch_home: "Zuhause",
   ch_public: "Unterwegs",
+  ch_place_unknown: "Ort unbekannt",
   ch_assumed: "angenommen",
   ch_partial: "Teilpreis",
   ch_session_one: "1 Ladevorgang",

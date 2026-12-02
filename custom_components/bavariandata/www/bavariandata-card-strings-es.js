@@ -214,6 +214,7 @@ export default {
   pg_later: "Días posteriores",
   ch_home: "Casa",
   ch_public: "Fuera",
+  ch_place_unknown: "Ubicación desconocida",
   ch_assumed: "supuesto",
   ch_partial: "precio parcial",
   ch_session_one: "1 sesión",

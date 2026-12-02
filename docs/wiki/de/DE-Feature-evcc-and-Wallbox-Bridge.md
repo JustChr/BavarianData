@@ -148,7 +148,7 @@ evccs eigenes Wort für „kein Wert“; evcc lässt das Auto dann aus, ohne ein
 zu protokollieren. Ein nicht angestecktes Auto meldet weiter `A`, und `plugged`,
 `charging` sowie das `state`-Dokument behalten die echten Werte; `state` enthält
 zusätzlich `"away": true`. Ein Auto, das gar keine Position meldet, gilt als zu
-Hause.
+Hause, außer solange es eine DC-Schnellladung meldet.
 
 ### Drei Dinge, die sie bewusst tut
 

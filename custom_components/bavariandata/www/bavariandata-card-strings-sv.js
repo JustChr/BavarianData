@@ -214,6 +214,7 @@ export default {
   pg_later: "Senare dagar",
   ch_home: "Hemma",
   ch_public: "Borta",
+  ch_place_unknown: "Okänd plats",
   ch_assumed: "antaget",
   ch_partial: "delvis pris",
   ch_session_one: "1 session",

@@ -752,6 +752,102 @@ def test_a_charge_elsewhere_gets_no_house_mix_and_no_home_tariff():
         assert session.cost is None
 
 
+METHOD = "vehicle.drivetrain.electricEngine.charging.method"
+
+
+def _gpsless_house_harness() -> CoordinatorHarness:
+    """The house's sensors and tariff, and a car that never sends a position."""
+
+    pricing = load_module("history.pricing")
+    harness = CoordinatorHarness()
+    harness.hass.add_zone("Home", 48.1, 11.5, radius_m=100)
+    harness.coordinator.pricing = pricing.PricingConfig(
+        mode=pricing.MODE_FIXED,
+        fixed_price=0.30,
+        pv_power_entity="sensor.pv",
+        grid_power_entity="sensor.grid",
+    )
+    harness.hass.set_state("sensor.pv", 4000, unit_of_measurement="W")
+    harness.hass.set_state("sensor.grid", 2000, unit_of_measurement="W")
+    return harness
+
+
+def test_a_dc_charge_with_no_position_is_location_unknown():
+    """D#180: Ben's MINI sends no position and fast-charged 38 -> 100 %.
+
+    Without a position a charge is taken to be at home. For a DC charge that
+    is wrong: it is filed *location unknown*, with no house mix and no home
+    tariff, and its cost is the user's to enter.
+    """
+
+    with _gpsless_house_harness() as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE", extra={METHOD: "DC_DYNAMIC"})
+        h.send(40, soc=80)
+        h.send(71, soc=100, status="CHARGINGENDED")
+
+        (session,) = h.sessions()
+        assert session.location == {"zone": None, "unknown": True}
+        assert not session.location_assumed
+        assert session.charge_method == "dc"
+        assert session.energy_mix is None
+        assert session.cost is None
+
+
+def test_a_charge_too_fast_for_ac_with_no_position_is_location_unknown():
+    """A car that streams neither its method nor a position: the rate says DC."""
+
+    with _gpsless_house_harness() as h:
+        h.send(10, soc=20, target=80, status="CHARGINGACTIVE")
+        h.send(70, soc=80, status="CHARGINGENDED")  # 45 kWh of a 75 kWh pack in an hour
+
+        (session,) = h.sessions()
+        assert session.location == {"zone": None, "unknown": True}
+        assert session.cost is None
+
+
+def test_an_ac_charge_with_no_position_stays_home_assumed():
+    """The rule GPS-less cars rely on at home (#97) is untouched."""
+
+    with _gpsless_house_harness() as h:
+        h.send(
+            10,
+            soc=38,
+            target=100,
+            status="CHARGINGACTIVE",
+            power=3480,
+            extra={METHOD: "AC_TYPE2PLUG"},
+        )
+        h.send(70, soc=42, power=3480)
+        h.send(130, status="NOCHARGING", power=0)
+        h.advance_to(133)
+
+        (session,) = h.sessions()
+        assert session.location is None and session.location_assumed
+        assert session.cost["source"] == "tariff"
+
+
+def test_a_dc_charge_at_home_by_position_stays_home():
+    """A DC wallbox at home exists: a known position decides, not the method."""
+
+    home = (48.1, 11.5)
+    with _house_harness(home) as h:
+        h.fix(5, *home)
+        h.send(
+            10,
+            soc=38,
+            target=100,
+            status="CHARGINGACTIVE",
+            power=50000,
+            extra={METHOD: "DC_DYNAMIC"},
+        )
+        h.send(40, soc=80, power=40000)
+        h.send(71, soc=100, status="CHARGINGENDED", power=0)
+
+        (session,) = h.sessions()
+        assert session.location == {"zone": "Home"}
+        assert session.cost["source"] == "tariff"
+
+
 def test_a_charge_at_home_keeps_the_house_mix_and_tariff():
     home = (48.1, 11.5)
     with _house_harness(home) as h:
