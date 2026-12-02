@@ -46,5 +46,11 @@ updates:
     groups:
       site:
         patterns: ["*"]
+    # The demo runs the shipped card on the cluster plugin Home Assistant's own
+    # map uses (1.x, a Leaflet global patch). 2.0 is an ES-module rewrite that
+    # drops MarkerCluster.css; it moves when HA's map does.
+    ignore:
+      - dependency-name: leaflet.markercluster
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "site"
