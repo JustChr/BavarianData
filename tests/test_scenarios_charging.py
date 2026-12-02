@@ -1198,6 +1198,42 @@ def test_the_runs_of_one_plug_in_become_one_charge_at_the_unplug(h, snapshot):
     assert h.render() == snapshot
 
 
+def test_a_run_the_house_could_not_read_leaves_its_energy_unknown_in_the_plug_in():
+    """Live i5, 30 Nov 2026: a night's three runs folded into one charge with no mix.
+
+    One run the house's meters could not read (here the PV reading gone by
+    day) made the whole plug-in's mix vanish, though the other runs knew
+    theirs. Its energy is now the plug-in's ``unknown`` share, as a gap inside
+    one run always was.
+    """
+
+    home = (48.1, 11.5)
+    with _house_harness(home) as h:
+        h.hass.set_state("sun.sun", "above_horizon")
+        h.fix(5, *home)
+        _plug_in_and_wait_for_the_timer(h)
+        h.send(401, status="CHARGINGACTIVE", power=11000, step="charges")
+        h.send(641, soc=80, status="CHARGINGENDED", power=0, step="done")
+        h.hass.set_state("sensor.pv", "unavailable", unit_of_measurement="W")
+        h.send(730, extra={PRECON: "HEATING"}, step="preconditioning heating")
+        h.send(731, soc=80, status="CHARGINGACTIVE", power=10480, step="car says charging")
+        h.send(739, soc=80, status="CHARGINGENDED", power=0, step="heating done")
+        charge, warm_up = sorted(h.sessions(), key=lambda s: s.start)
+        known = dict(charge.energy_mix)
+        assert warm_up.energy_mix is None
+
+        h.send(800, plug="DISCONNECTED", step="unplugged, drives off")
+
+        (session,) = h.sessions()
+        mix = session.energy_mix
+        assert mix is not None
+        assert mix["pv"] == pytest.approx(known["pv"], abs=0.002)
+        assert mix["grid"] == pytest.approx(known["grid"], abs=0.002)
+        assert mix["unknown"] == pytest.approx(warm_up.effective_energy_kwh, abs=0.002)
+        # The sun's share of what could be told, not of the whole plug-in.
+        assert mix["solar_percent"] == known["solar_percent"]
+
+
 def test_an_unplug_inside_the_last_runs_close_folds_once_it_has_closed(h):
     """The cable came out a minute after the warm-up stopped: its close was still pending."""
 

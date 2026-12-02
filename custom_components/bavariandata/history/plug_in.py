@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from .energy_mix import MixAccumulator
+from .energy_mix import SOURCE_UNKNOWN, MixAccumulator
 from .models import ChargeRun, ChargingSession
 from .pricing import is_entered
 
@@ -226,13 +226,21 @@ def _summed_cost(
 
 
 def _summed_mix(records: list[ChargingSession]) -> dict[str, Any] | None:
-    """Where the plug-in's energy came from, the runs' mixes added up."""
+    """Where the plug-in's energy came from, the runs' mixes added up.
 
-    if any(not record.energy_mix for record in records):
-        return None
+    A run the house's meters could not read adds its grid energy as
+    ``unknown``, as a gap inside one run does: one such run used to wipe the
+    whole plug-in's mix, though the others knew theirs (live i5, 30 Nov 2026).
+    """
+
     totals: dict[str, float] = {}
     for record in records:
-        for source, value in (record.energy_mix or {}).items():
+        if not record.energy_mix:
+            unread = record.effective_energy_kwh
+            if unread:
+                totals[SOURCE_UNKNOWN] = totals.get(SOURCE_UNKNOWN, 0.0) + unread
+            continue
+        for source, value in record.energy_mix.items():
             if source != "solar_percent" and isinstance(value, int | float):
                 totals[source] = totals.get(source, 0.0) + float(value)
     return MixAccumulator.from_dict({"totals": totals}).as_record()

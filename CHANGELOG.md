@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A plug-in folded into one charge keeps its energy mix.** When one of its
+  runs had no mix (the house's meters read nothing usable while it ran, for
+  example the solar reading dropping out), the whole charge lost its solar,
+  battery and grid split. That run's energy now counts as unknown and the
+  other runs keep their split, the same as a gap inside a single charge.
+  Charges already folded without a mix stay as they were recorded.
+
 ## [0.9.35-beta.5] - 2026-11-30
 
 ### Fixed
