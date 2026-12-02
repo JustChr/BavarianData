@@ -9,6 +9,173 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35] - 2026-12-02
+
+Needs Home Assistant 2026.10 or newer. One plug-in is one charge, as BMW records
+it; the odometer at both ends of every trip; your own home zone; a Car details
+screen for what BMW doesn't send; and a stray position no longer makes a trip.
+
+### Added
+- **The odometer at both ends of every trip** (#367, thanks @ckkm08). Each trip
+  keeps the odometer when the car set off and when it stopped, what a mileage
+  log asks for. It appears in the trip CSV (two new last columns), in the
+  monthly HTML report's trip journal, in `get_trips` and in the
+  `bavariandata_trip_ended` event, so an automation can write its own log.
+  Trips recorded before this version have no readings.
+- **Pick your own home zone.** Configure → Trips now starts with **Home zone**:
+  Home Assistant's Home unless you choose another zone, for a Home Assistant that
+  runs somewhere else. Commutes, charging at home (the wallbox meter, the home
+  tariff, the energy mix) and the card's charging badges follow it, and inside it
+  the car's location reads *Home*. One zone for the whole account. Thanks to
+  @tailscale1 ([#382](https://github.com/JustChr/BavarianData/discussions/382)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#trips)
+- **Car details: what BMW doesn't send about your car.** Configure → *Vehicle
+  image* is now **Your car**, with a **Car details** screen per car. *Battery
+  size when new* is for a car that sends 0 for it: Battery health then has a
+  figure to compare against. *Tank size* is for a car with an engine: while
+  BMW's liters are out of date (a 530e sends them only with its Teleservice
+  call), the fuel level times the tank size stands in, so the Fuel view finds
+  refuels and shows the consumption between them. Thanks to @Kars-de-Jong
+  ([#381](https://github.com/JustChr/BavarianData/discussions/381)) and
+  @Rob801801 ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#car-details)
+- **A dynamic feed-in price for your own solar.** Configure → *Solar & energy
+  sources* asks where the **Value of own solar** comes from: the import price,
+  a fixed value, or a **price entity** read while the car charges, for a
+  contract whose feed-in price moves. Your current setting carries over. Thanks
+  to @Kars-de-Jong ([#400](https://github.com/JustChr/BavarianData/discussions/400)).
+  [Settings](https://github.com/JustChr/BavarianData/wiki/Settings-Reference#solar--energy-sources)
+- **The card shows a car warming itself up.** While the parked car heats, cools
+  or airs itself before you leave, a badge on the picture says so and when it
+  ends (*Heating · until 07:43*), however it was started.
+- **Directions to the car.** The card's *Location* tile has an arrow that opens
+  directions to the car in your phone's map app. Thanks to @tailscale1
+  ([#397](https://github.com/JustChr/BavarianData/discussions/397)).
+  [Dashboard card](https://github.com/JustChr/BavarianData/wiki/The-Dashboard-Card#choosing-the-tiles)
+- **Time and parking fees on an entered cost.** Next to the amount you paid for
+  a charge, the card takes **of which fees**: a public charger's time or parking
+  fee. The amount stays the total; the charge's details and the export's new
+  last column `cost_fees` show the fees apart. `bavariandata.set_charge_cost`
+  takes them as `fees`. Thanks to @tailscale1
+  ([#398](https://github.com/JustChr/BavarianData/discussions/398)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#entering-what-a-charge-cost)
+- **The daily refresh asks BMW for every field of your data groups**, in the
+  same single request: a field your car never streams, the fuel in the tank
+  among them, now gets BMW's value. A field your car does send stays the
+  stream's; one that arrives for the first time gets its entity like any other
+  (diagnostic ones disabled). The container is replaced once after the update
+  (about three requests). Thanks to @Orion-Omega
+  ([#388](https://github.com/JustChr/BavarianData/discussions/388)) and
+  @xUniverse (#385).
+- **Remove trips that can't be real.** A stray position used to make trips (see
+  Fixed). When your history holds any, *Settings → Repairs* shows *Trips that
+  can't be real* with a list of them: Submit removes the ticked ones from the
+  trip list, the statistics and the export. Only trips of 10 km or more that
+  would have needed over 250 km/h on average are listed.
+  [Trips](https://github.com/JustChr/BavarianData/wiki/Feature-Trips#a-position-far-away)
+
+### Changed
+- **One plug-in is one charge.** BMW records everything from plug-in to unplug
+  as one charge: the short charge right after plugging in, the wait for a start
+  time, the night's charge and preconditioning before you leave. BavarianData
+  now does the same when you pull the cable (or at the next drive, if the unplug
+  never arrives), and when BMW's charging history comes in. The meter's figures,
+  the energy, the cost and the energy mix are added up, the gaps count as paused
+  time, and BMW's *preconditioned* flag belongs to the whole charge. Live, each
+  run is still announced as it happens, so *charging finished* arrives when the
+  charge ends; the session keeps its runs, so the Energy dashboard puts the
+  energy in the hours it flowed, and battery health leaves the warm-up out.
+  Earlier charges stay as they were recorded. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#one-plug-in-one-session)
+- **Preconditioning on the cable is labelled as such.** Some cars report
+  *charging* while they only heat or cool themselves for a departure time, with
+  the battery full. Such a run keeps its energy and cost, but the card marks it
+  *preconditioning*, its record and the end events carry
+  `preconditioning_only: true`, and the *Notify when charging completes*
+  blueprint sends nothing for it. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#preconditioning-on-the-cable)
+- **A charge that waits for its start time is one session.** With a start time
+  set in the car, plugging in often charges for a minute, then the car reports
+  *paused* until the start. That minute used to be filed as its own session.
+  Now, while the car says *paused* and the cable is in (up to a day), it is one
+  session, a restart in the wait included. The wait doesn't count as charging
+  time (duration, average power, station figures, the meter's model, Assist's
+  answers). *Charging resumed* fires when it carries on. Thanks to
+  @Kars-de-Jong ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+- **No tank sensors on an electric car.** Some electric cars stream a fuel
+  system all the same (an iX3, an i4, a MINI Cooper SE), which made sensors such
+  as *Remaining fuel* that never mean anything. A car whose BMW data says it is
+  electric no longer gets them, and existing ones are removed at startup. Thanks
+  to @tailscale1 ([#395](https://github.com/JustChr/BavarianData/discussions/395)).
+- **For integrations that read ours:** on a car whose basic data says `BEV`,
+  every entity with a `unique_id` of `<VIN>_vehicle.drivetrain.fuelSystem.*` or
+  `<VIN>_vehicle.drivetrain.internalCombustionEngine.*` is removed. With a home
+  zone other than `zone.home`, the car's `device_tracker` reports `home` inside
+  that zone, and the connection sensor carries a `home_zone` attribute. The
+  trip CSV has two new last columns (the odometer at start and end) and the
+  charging CSV one (`cost_fees`); `bavariandata_trip_ended` carries the odometer
+  readings, and charging end events `preconditioning_only`.
+
+### Fixed
+- **A stray position no longer makes a trip.** When BMW sent one position far
+  from where a parked car stood and the next one back home, the two jumps were
+  logged as a 0-minute trip of twice that distance. A move faster than any car
+  drives now neither starts nor extends a trip. Thanks to @FrankBesseling
+  ([#407](https://github.com/JustChr/BavarianData/issues/407)).
+- **A Home Assistant restart during a drive no longer splits the trip in two.**
+  The drive carries on from its original start and is saved as one trip with
+  the full distance; weather along the trip covers the part before the restart.
+- **A charge the car slept through is no longer filed far too small.** Some
+  cars, MINIs especially, send one power reading when they start charging and
+  nothing more; on a MINI Cooper SE that reading also used a wrong phase count,
+  so a 28 → 100 % charge was filed at 9.5 kWh where the battery took about 20.
+  A charge is now never filed below what its rise in charge level proves, and
+  the wallbox meter's count is let through where it used to be refused. Thanks
+  to @tailscale1 ([#395](https://github.com/JustChr/BavarianData/discussions/395))
+  and @FrankBesseling ([#371](https://github.com/JustChr/BavarianData/discussions/371)).
+- **A REST answer no longer ends or stalls a running charge.** After a restart
+  or the daily refresh during a charge, BMW's stored copy could be older than
+  what the car had streamed: an old *not charging* ended the charge, and an
+  empty power reading stopped its energy counting. An older or empty REST answer
+  now changes nothing.
+- **ABRP no longer gets a charge level the car stopped updating while it
+  drives.** Some cars send no new level from setting off until they park (an
+  iX3 sent 91 % over 243 km and arrived with 12 %), and ABRP took that as
+  measured. Once the car has driven 10 km since its last reading, the level is
+  left out until a new one arrives; range, odometer, speed and position keep
+  going. Thanks to @harty911, who wrote it
+  ([#411](https://github.com/JustChr/BavarianData/pull/411)).
+- **A plug-in hybrid's low fuel consumption is shown.** The Fuel view left out
+  any stretch between two refuels below 2 l/100 km, which on a petrol or diesel
+  car means a missed refuel but on a hybrid driven mostly on electricity is
+  real. Thanks to @Rob801801
+  ([#240](https://github.com/JustChr/BavarianData/discussions/240)).
+- **Battery health no longer fails to load with two charges that disagree**; it
+  stays at *Learning* until more charges settle it. Thanks to @Orion-Omega
+  ([#388](https://github.com/JustChr/BavarianData/discussions/388)).
+- **A charge no longer says it all came from the grid when solar helped.** The
+  charge detail labeled the wallbox meter's count *From grid*, though it counts
+  everything at the wall; it now reads *At the plug*. Thanks to @FrankBesseling
+  (#371).
+- **Charging costs won't let a price go unused.** A price filled in while
+  *Price source* stayed on *None* saved without a word, and every charge had no
+  cost; Configure → Charging costs now says so. Thanks to @FrankBesseling (#371).
+- **A blueprint you delete stays deleted**, through updates too; the ones you
+  keep still get each update. Thanks to @mucki12 (#380).
+- **Setup no longer waits five minutes when the activator can't report back.**
+  The BavarianData setup page has a box to paste the portal's result into, and
+  that result is readable on every browser (some showed it white on white), with
+  a close button. Thanks to @derekPrivate
+  ([D#370](https://github.com/JustChr/BavarianData/discussions/370)).
+- **The card's text is written the same way in every view**: chart labels no
+  longer stretch or squeeze, scales and figures sit above or below the chart in
+  the card's own font, and percentages read *51%* everywhere, the month report
+  included.
+- **Dutch: the battery's usable energy has a Dutch name** instead of BMW's
+  Norwegian one. Thanks to @FrankBesseling (#371).
+
 ## [0.9.35-beta.6] - 2026-12-02
 
 ### Fixed
