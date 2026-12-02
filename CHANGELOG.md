@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.35-beta.6] - 2026-12-02
+
 ### Fixed
 - **ABRP no longer gets a charge level the car stopped updating while it drives.**
   Some cars report no new level from setting off until they park, so ABRP was
