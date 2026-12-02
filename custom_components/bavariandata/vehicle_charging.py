@@ -1498,9 +1498,10 @@ class VehicleCharging:
         # One last look at the wallbox meter, billed and noted before the settle it
         # may bound. The final energy deltas and the close can be minutes apart on
         # a charge that tapers, and those are kilowatt-hours the meter did count.
-        if self._host._peek(vin).session.builder is not None:
+        open_builder = self._host._peek(vin).session.builder
+        if open_builder is not None:
             self._book_increment(vin, 0.0)
-            self._note_charge_method(vin, self._host._peek(vin).session.builder)
+            self._note_charge_method(vin, open_builder)
         self._settle_session_energy(vin)
         builder: SessionBuilder | None = self._host._peek(vin).session.take("builder")
         accumulator = self._host._peek(vin).session.take("cost")
