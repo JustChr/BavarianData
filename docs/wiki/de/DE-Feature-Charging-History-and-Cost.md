@@ -269,7 +269,7 @@ Auto, das gar keine Position meldet, gilt wie bisher als zu Hause, außer bei ei
 Ladung **Ort unbekannt** und bekommt weder Energieherkunft des Hauses noch den
 Haustarif; trag selbst ein, was du bezahlt hast. Als DC zählt eine Ladung, wenn das
 Auto es meldet, wenn ihre Leistung über 22 kW lag oder wenn sie im Schnitt schneller
-lud, als ein BMW mit Wechselstrom kann. Eine kleinere
+lud, als ein BMW mit Wechselstrom kann (beurteilt erst ab 10 Minuten und 5 %). Eine kleinere
 Zone direkt am Haus, etwa Carport oder Einfahrt, zählt ebenfalls als zu Hause:
 Eine Ladung innerhalb deiner Zone Home und höchstens 150 m von ihrem Mittelpunkt
 entfernt wird unter Home abgelegt, egal welche kleinere Zone Home Assistant

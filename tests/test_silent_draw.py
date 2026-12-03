@@ -114,3 +114,9 @@ def test_a_climb_right_before_the_cars_word_is_that_runs_start():
     assert draw.climbing_since(_at(2), 120)
     assert not draw.climbing_since(_at(5), 120)
     assert not SilentDraw().climbing_since(_at(2), 120)
+
+
+def test_a_warm_up_still_climbing_at_the_cars_word_is_its_own_run():
+    draw = SilentDraw()
+    _feed(draw, (0, 100.0), *[(minute, 100.0 + 0.04 * minute) for minute in range(1, 31)])
+    assert not draw.climbing_since(_at(31), 120)

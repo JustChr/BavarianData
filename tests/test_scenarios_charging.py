@@ -805,6 +805,31 @@ def test_a_charge_too_fast_for_ac_with_no_position_is_location_unknown():
         assert session.cost is None
 
 
+def test_a_short_home_run_whose_soc_ticks_is_not_dc():
+    """A 1 % tick in a 2.5-minute run reads as 25 kW on a 105 kWh pack.
+
+    SoC comes in whole percent, so a short run's rate says nothing: it stays
+    home, keeps its meter and folds into its plug-in (#369's pausing wallbox).
+    """
+
+    with CoordinatorHarness(wallbox_meter=WALLBOX, capacity_kwh=105.0) as h:
+        h.send(10, plug="CONNECTED", soc=50, target=80, step="plugged in")
+        h.meter(10, 1000.0)
+        h.send(20, soc=50, status="CHARGINGACTIVE", power=11000, step="charges")
+        h.meter(22, 1000.4)
+        h.send(22.5, soc=51, status="NOCHARGING", power=0, step="the wallbox pauses")
+        h.advance_to(60)
+        h.send(60, soc=51, status="CHARGINGACTIVE", power=11000, step="resumes")
+        h.meter(180, 1022.4)
+        h.send(180, soc=72, status="CHARGINGENDED", power=0, step="done")
+        h.advance_to(200)
+        h.send(200, plug="DISCONNECTED", step="unplugged")
+
+        (session,) = h.sessions()
+        assert session.location_assumed
+        assert session.grid_kwh == pytest.approx(22.4, abs=0.01)
+
+
 def test_an_ac_charge_with_no_position_stays_home_assumed():
     """The rule GPS-less cars rely on at home (#97) is untouched."""
 
@@ -1402,6 +1427,31 @@ def test_a_climb_the_car_then_announces_is_that_runs_start():
 
         (session,) = h.sessions()
         assert not session.preconditioning_only
+
+
+def test_a_warm_up_that_rolls_into_a_charge_keeps_its_energy():
+    """An app warm-up for half an hour, then the timer charge, the meter never still.
+
+    Only the climb's last tick belongs to the run the car announces; the
+    warm-up before it is a run of its own and stays in the plug-in.
+    """
+
+    with CoordinatorHarness(wallbox_meter=WALLBOX) as h:
+        h.send(10, plug="CONNECTED", soc=40, target=80, step="plugged in, waits")
+        h.meter(10, 1000.0)
+        h.advance_to(30)
+        for minute in range(31, 61):  # a meter that reports every minute
+            h.meter(minute, 1000.0 + 0.04 * (minute - 30))
+            h.advance_to(minute + 0.6)
+        h.send(60.7, soc=40, status="CHARGINGACTIVE", power=11000, step="the timer charge")
+        h.meter(120, 1012.2)
+        h.send(120, soc=55, status="CHARGINGENDED", power=0, step="done")
+        h.send(130, plug="DISCONNECTED", step="unplugged")
+
+        (session,) = h.sessions()
+        assert session.grid_kwh == pytest.approx(12.2, abs=0.05)
+        warm_up, charge = session.runs
+        assert warm_up.preconditioning_only and not charge.preconditioning_only
 
 
 def test_a_climb_away_from_home_is_no_silent_run():
