@@ -141,6 +141,13 @@ Meist kein Fehler. Prüfe drei Dinge:
    aber seine Entität folgt nicht, ist das ein Fehler — öffne ein Issue mit den
    Diagnosedaten im Anhang.
 
+   Kam ein Feld früher an und bleibt jetzt aus, während andere weiter kommen,
+   speichere die Datenauswahl des Autos im Portal erneut, auch wenn das Feld
+   noch angehakt ist (oder nutze **Konfigurieren → Gestreamte Daten auswählen**).
+   BMW hat schon Teile einer gespeicherten Auswahl verloren, und erneutes
+   Speichern brachte die Felder zurück
+   ([D#419](https://github.com/JustChr/BavarianData/discussions/419)).
+
 ## Ein Feld aus dem Portal kommt nie an
 
 <a id="field-never-arrives"></a>

@@ -138,6 +138,12 @@ Usually not a fault. Check three things:
    but its entity doesn't follow, that's a bug — open an issue with the
    diagnostics attached.
 
+   If a field used to arrive and stopped while others keep coming, save the
+   car's Data Selection in the portal again, even if the field is still
+   ticked (or run **Configure → Choose streamed data**). BMW has dropped part of
+   a saved selection before, and saving it again brought the fields back
+   ([D#419](https://github.com/JustChr/BavarianData/discussions/419)).
+
 ## A field the portal lists never shows up
 
 <a id="field-never-arrives"></a>
