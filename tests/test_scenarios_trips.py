@@ -841,3 +841,38 @@ def test_abrp_keeps_every_level_a_car_reads_while_driving(h):
         assert _abrp_point(h)["soc"] == 80 - (step - 1)
         h.send(2 + 3 * step, odometer=10000 + 4 * step, soc=80 - step)
         assert _abrp_point(h)["soc"] == 80 - step
+
+
+# --------------------------------------------------------------------------
+# A car that reports once parked, on live detection (#426)
+# --------------------------------------------------------------------------
+
+AWAY = (48.3000, 16.5000)  # ~27 km from HOME
+
+
+def _bursts(h: CoordinatorHarness, *, odometer: bool) -> None:
+    """Five drives, each told in one burst on arrival: fix and odometer at once."""
+
+    km = 20_000.0
+    h.fix(2, *HOME, **({"odometer": km} if odometer else {}))
+    for leg in range(1, 6):
+        km += 31.0
+        h.fix(leg * 120, *(AWAY if leg % 2 else HOME), **({"odometer": km} if odometer else {}))
+    h.advance_to(5 * 120 + 60)
+
+
+@pytest.mark.parametrize("odometer", [True, False], ids=["odometer", "no-odometer"])
+def test_trips_told_on_arrival_are_not_offered_as_impossible(h, odometer):
+    """therealprof's i3 and 218d: every trip stored in 0 s, all offered for removal.
+
+    A trip told in one burst has no duration, not an impossible speed: the
+    odometer moved the whole distance, and a car whose trips all arrive that
+    way says nothing about speed at all.
+    """
+
+    _bursts(h, odometer=odometer)
+
+    trips = h.trips()
+    assert len(trips) == 5
+    assert all(trip.duration_s == 0 and trip.distance_km >= 10 for trip in trips)
+    assert h.coordinator.history.impossible_trips() == []

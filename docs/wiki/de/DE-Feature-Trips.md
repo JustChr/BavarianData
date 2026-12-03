@@ -83,6 +83,10 @@ entfernt, aus der Fahrtenliste, den Statistiken und dem Export; entferne den Hak
 um eine zu behalten, dann wird sie nicht mehr angeboten. Angeboten werden nur
 Fahrten ab 10 km, die im Schnitt über 250 km/h bräuchten: Eine kurze Fahrt kann
 mit einem zu spät erfassten Start gespeichert sein, und das sind echte Fahrten.
+Nie angeboten wird eine Fahrt, bei der der Kilometerstand um ihre Strecke wuchs,
+und auch nicht die 0-Minuten-Fahrten eines Autos, das jede Fahrt beim Parken in
+einem Zug meldet: Bei so einem Auto sagt die Zeit nichts. Für dieses Auto passen
+[Berichte am Fahrtende](#older-cars-that-report-only-at-the-end-of-a-trip) besser.
 
 ### Ältere Autos, die nur am Fahrtende melden
 

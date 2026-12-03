@@ -9,6 +9,15 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Real trips are no longer offered as "Trips that can't be real".** On a car
+  that tells each drive in one go when it parks, every trip is stored with no
+  duration, and the repair added in 0.9.35 offered all of them for removal,
+  ticked. A trip whose odometer moved its distance is never offered now, and
+  neither are the 0-minute trips of such a car. If you see the repair listing
+  trips you drove, untick them or leave it: once updated it goes away by itself.
+  Thanks to @therealprof ([#426](https://github.com/JustChr/BavarianData/issues/426)).
+
 ## [0.9.36-beta.2] - 2026-12-03
 
 ### Fixed
