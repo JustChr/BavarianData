@@ -55,6 +55,15 @@ def test_a_slow_charge_or_an_unknown_capacity_stays_home_assumed():
     )  # no duration to divide by
 
 
+def test_a_short_run_or_a_small_rise_says_nothing_by_its_rate():
+    # One SoC tick in 2.5 minutes of a 105 kWh pack reads as 25 kW.
+    assert not sessions.charged_like_dc(_charge(2.5, soc=(50.0, 51.0)), capacity_kwh=105.0)
+    # Four points in 9 minutes: 28 kW, still too little to tell.
+    assert not sessions.charged_like_dc(_charge(9, soc=(50.0, 54.0)), capacity_kwh=105.0)
+    # Ten points in 12 minutes: 52 kW, a fast charge.
+    assert sessions.charged_like_dc(_charge(12, soc=(50.0, 60.0)), capacity_kwh=105.0)
+
+
 def test_a_charge_with_a_place_keeps_it():
     placed = _charge(61, charge_method="dc", location={"zone": "Home"}, location_assumed=False)
     assert not sessions.file_dc_without_position(placed)

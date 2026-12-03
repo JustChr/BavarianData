@@ -235,7 +235,7 @@ except for a **DC fast charge**: a fast charger is almost never at the house, so
 such a charge reads **Location unknown** and gets no house mix and no home
 tariff; enter what you paid yourself. A charge counts as DC when the car says
 so, when its power peaked above 22 kW, or when it charged faster on average
-than any BMW does on AC.
+than any BMW does on AC (judged only over at least 10 minutes and 5 %).
 A smaller zone drawn at the house, such as a carport or the drive, counts as
 home too: a charge inside your Home zone and within 150 m of its center is
 filed under Home, whatever smaller zone Home Assistant puts the car in. A zone

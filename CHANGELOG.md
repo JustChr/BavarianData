@@ -9,6 +9,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A warm-up that runs straight into a charge keeps its energy.** When
+  preconditioning from the app was still drawing as the car started charging,
+  and your wallbox meter reports often, the whole warm-up was dropped from the
+  plug-in. It is now kept as a run of its own.
+- **A short charge at home is no longer taken for a fast charge.** On a car
+  without GPS, a run of a few minutes in which the battery level ticked up 1 %
+  could look faster than any AC charge and was filed as *Location unknown*,
+  without its meter reading and split from the rest of the plug-in. Only a
+  charge of at least 10 minutes and 5 % is judged by its speed now.
+
 ## [0.9.36-beta.1] - 2026-12-02
 
 ### Added

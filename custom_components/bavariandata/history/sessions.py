@@ -236,13 +236,19 @@ def drop_house_figures_elsewhere(session: ChargingSession) -> bool:
 # almost never at the house), and no known elsewhere either. A position in no
 # zone looks like ``{"zone": None}``; this says nobody knows (D#180, 2026-12-02).
 LOCATION_UNKNOWN: dict[str, Any] = {"zone": None, "unknown": True}
+# The average rate decides only for a charge long and large enough for it to
+# mean something. SoC comes in whole percent: one tick in a 2.5-minute run of a
+# 105 kWh pack reads as 25 kW, an AC charge at home taken for DC.
+DC_RATE_MIN_S = 600.0
+DC_RATE_MIN_SOC = 5.0
 
 
 def charged_like_dc(session: ChargingSession, capacity_kwh: float | None = None) -> bool:
     """Whether a charge was DC: the car's word, its peak, or how fast it went.
 
     The average rate is the last resort for a car that streams neither its
-    method nor its power: more energy per hour than any BMW takes on AC.
+    method nor its power: more energy per hour than any BMW takes on AC, over
+    at least :data:`DC_RATE_MIN_S` and :data:`DC_RATE_MIN_SOC` points of SoC.
     """
 
     if charge_kind(session) == KIND_DC:
@@ -251,9 +257,10 @@ def charged_like_dc(session: ChargingSession, capacity_kwh: float | None = None)
         return False
     if session.soc_start is None or session.soc_end is None:
         return False
-    hours = (session.end - session.start).total_seconds() / 3600.0
-    if hours <= 0:
+    seconds = (session.end - session.start).total_seconds()
+    if seconds < DC_RATE_MIN_S or session.soc_end - session.soc_start < DC_RATE_MIN_SOC:
         return False
+    hours = seconds / 3600.0
     gained_kwh = (session.soc_end - session.soc_start) / 100.0 * capacity_kwh
     return gained_kwh / hours > AC_MAX_KW
 

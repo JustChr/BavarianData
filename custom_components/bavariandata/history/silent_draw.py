@@ -129,16 +129,18 @@ class SilentDraw:
         return run
 
     def climbing_since(self, at: datetime, within_s: float) -> bool:
-        """Whether a run is open and the meter moved within ``within_s`` of ``at``.
+        """Whether the whole open run lies within ``within_s`` before ``at``.
 
         A run the car announces right then is the same draw: the meter climbed a
-        tick before the car's word arrived.
+        tick before the car's word arrived. A climb that began earlier -- a
+        warm-up that rolls into the timer charge -- is a run of its own.
         """
 
         return (
             self.start is not None
             and self.moved_at is not None
             and (at - self.moved_at).total_seconds() <= within_s
+            and (at - self.start).total_seconds() <= within_s
         )
 
     def _close(self) -> SilentRun | None:
