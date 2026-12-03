@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.36-beta.2] - 2026-12-03
+
 ### Fixed
 - **A warm-up that runs straight into a charge keeps its energy.** When
   preconditioning from the app was still drawing as the car started charging,
