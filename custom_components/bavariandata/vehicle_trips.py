@@ -722,7 +722,7 @@ class VehicleTrips:
         """
 
         now = self._fuel_now(vin)
-        parked = self._host._peek(vin).trip.take("parked_fuel")
+        parked: float | None = self._host._peek(vin).trip.take("parked_fuel")
         if parked is not None and (now is None or parked > now):
             return parked
         return now
