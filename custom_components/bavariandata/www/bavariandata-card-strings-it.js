@@ -388,6 +388,7 @@ export default {
   tr_commute: "Pendolarismo",
   tr_unclassified: "Non classificato",
   tr_consumption: "Consumo medio",
+  tr_fuel_used: "Carburante consumato",
   tr_at_plug: "alla presa",
   tr_at_battery: "alla batteria",
   tr_charge_loss: "{n}% di perdite di ricarica",

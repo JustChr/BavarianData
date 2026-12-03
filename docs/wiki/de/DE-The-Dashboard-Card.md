@@ -503,7 +503,10 @@ weniger brauchte als der Monatsdurchschnitt, gelb, wenn mehr. Tippst du eine an,
 siehst du Verbrauch, Rekuperation und verbrauchten Ladezustand, kannst sie
 anders einstufen und — bei Fahrten, die mit **Route aufzeichnen** gespeichert
 wurden — eine kleine Karte der Route sehen (als saubere Linie mit Start- und
-Zielmarkierung; zum Zeichnen verlässt nichts deinen Browser).
+Zielmarkierung; zum Zeichnen verlässt nichts deinen Browser). Bei einem Benziner
+oder Diesel oder einem Plug-in-Hybrid zeigt eine Fahrt stattdessen ihren
+Kraftstoff: die verbrauchten Liter und l/100 km (oder mpg) bei einer Fahrt, die
+2 Liter oder mehr verbraucht hat ([Kraftstoff pro Fahrt](DE-Feature-Trips#fuel-per-trip)).
 
 Über der Liste fasst eine **Monatsübersicht** die Strecke (mit Differenz zum
 Vormonat), die Aufteilung geschäftlich/privat/Pendeln mit dem Anteil jeder Art an

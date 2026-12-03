@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Fuel per trip for petrol, diesel and plug-in hybrid cars.** Each trip now
+  records the tank as the car set off and as it parked, and the trip list shows
+  the litres used and the consumption in l/100 km (or mpg) beside each trip that
+  used 2 litres or more; shorter ones would only show the tank's reading step.
+  Where BMW's litres don't follow the fill level, set your tank size under
+  Configure → Your car → Car details. Thanks to @therealprof
+  ([#427](https://github.com/JustChr/BavarianData/discussions/427)).
+  [Fuel per trip](https://github.com/JustChr/BavarianData/wiki/Feature-Trips#fuel-per-trip)
+
 ## [0.9.36-beta.3] - 2026-12-03
 
 ### Fixed

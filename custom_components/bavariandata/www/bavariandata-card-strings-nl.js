@@ -388,6 +388,7 @@ export default {
   tr_commute: "Woon-werk",
   tr_unclassified: "Niet ingedeeld",
   tr_consumption: "Gem. verbruik",
+  tr_fuel_used: "Brandstof verbruikt",
   tr_at_plug: "aan de stekker",
   tr_at_battery: "aan de accu",
   tr_charge_loss: "{n}% laadverlies",

@@ -57,6 +57,7 @@ from .const import EVENT_TRIP_ENDED, EVENT_ZONE_ARRIVED
 from .debug import mask_vin
 from .event_payloads import TripEndedEvent, ZoneArrivedEvent
 from .history.classify import COMMUTE_CHAIN_MAX_LEGS, classify_trip, commute_chain
+from .vehicle_report import fuel_stats
 from .history.trip_builder import (
     GpsTracker,
     TripBuilder,
@@ -118,6 +119,8 @@ class TripHost(Protocol):
     def odometer_km(self, vin: str) -> float | None: ...
     def battery_capacity_kwh(self, vin: str) -> float | None: ...
     def is_plug_in_hybrid(self, vin: str) -> bool: ...
+    def is_combustion_only(self, vin: str) -> bool: ...
+    def _fuel_litres(self, vin: str) -> float | None: ...
     def trip_settings_for(self, vin: str) -> TripSettings: ...
     def _fire(self, event_type: str, payload: Mapping[str, Any]) -> None: ...
     def _drive_started(self, vin: str, at: datetime) -> None: ...
@@ -526,6 +529,7 @@ class VehicleTrips:
                         self._host.odometer_km(vin),
                         self._host._current_soc(vin),
                     )
+                    self._host._car(vin).trip.parked_fuel = self._fuel_now(vin)
 
             # Remember where the car is now, for the next trip's start seed.
             self._host._car(vin).gps.last_position = (latitude, longitude)
@@ -698,6 +702,31 @@ class VehicleTrips:
             soc = parked_soc
         return odometer, soc
 
+    def _fuel_now(self, vin: str) -> float | None:
+        """The tank in litres, for a car with an engine; ``None`` for a battery car.
+
+        An iX3 streams a tank level too, and on it any figure is noise.
+        """
+
+        if not (self._host.is_combustion_only(vin) or self._host.is_plug_in_hybrid(vin)):
+            return None
+        return self._host._fuel_litres(vin)
+
+    def _trip_start_fuel(self, vin: str) -> float | None:
+        """The tank a new trip starts from: the parked car's, as for the SoC.
+
+        A car that streams in snapshots sends its tank ahead of the fix that
+        shows it moving, already lower. A tank only falls by driving, so the
+        parked reading wins where it is higher; a lower one means the car was
+        refuelled since, and the current one counts.
+        """
+
+        now = self._fuel_now(vin)
+        parked = self._host._peek(vin).trip.take("parked_fuel")
+        if parked is not None and (now is None or parked > now):
+            return parked
+        return now
+
     async def _open_trip(self, vin: str, now: datetime, *, parked_until: datetime | None) -> None:
         """Start a trip, dated when the drive began rather than when we noticed.
 
@@ -733,6 +762,7 @@ class VehicleTrips:
             mileage_start=mileage_start,
             location_assumed=start_place is None or start_place.get("label") == "Unknown",
             record_track=self._host.trip_settings_for(vin).record_track,
+            fuel_start_l=self._trip_start_fuel(vin),
         )
         # Seed the route from where the drive actually started (see
         # _trip_start_seed), stamped t=0 -- the seed is that moment's position, so
@@ -824,6 +854,7 @@ class VehicleTrips:
                 self._host.odometer_km(vin),
                 self._host._current_soc(vin),
             )
+            self._host._car(vin).trip.parked_fuel = self._fuel_now(vin)
         waypoints = self._host.weather.take_waypoints(vin)
         cap_stats = self._host._peek(vin).trip.take("capture")
         start_zone = self._host._peek(vin).trip.take("start_zone")
@@ -846,6 +877,8 @@ class VehicleTrips:
         end_place = await self.resolve_place(vin)
         soc_end = self.trip_soc_end(vin, builder.start)
         stats, travelled_km = self._read_trip_segment(vin, builder.start)
+        if builder.fuel_start_l is not None:
+            stats = {**stats, **fuel_stats(builder.fuel_start_l, self._fuel_now(vin))}
         energy_kwh = self.trip_energy_kwh(vin, builder.soc_start, soc_end)
         ended_at = self._trip_end_time(vin, now, builder.start, reason)
         self._host._peek(vin).trip.take("door_arrival")
@@ -971,7 +1004,7 @@ class VehicleTrips:
             return
         odometer, soc = self._host.odometer_km(vin), self._host._current_soc(vin)
         trip = closed.trip
-        before = (trip.distance_km, trip.soc_end)
+        before = (trip.distance_km, trip.soc_end, trip.fuel_used_l)
         if (
             odometer is not None
             and closed.mileage_start is not None
@@ -985,9 +1018,14 @@ class VehicleTrips:
             trip.soc_end = soc
             trip.energy_kwh = self.trip_energy_kwh(vin, trip.soc_start, soc)
             closed.soc = soc
-        if (trip.distance_km, trip.soc_end) == before:
+        fuel = self._fuel_now(vin)
+        fuel_end = (trip.stats or {}).get("fuel_end_l")
+        if fuel is not None and fuel_end is not None and fuel < fuel_end:
+            trip.stats = {**trip.stats, **fuel_stats(trip.stats.get("fuel_start_l"), fuel)}
+        if (trip.distance_km, trip.soc_end, trip.fuel_used_l) == before:
             return
         self._host._car(vin).trip.parked_reading = (odometer, soc)
+        self._host._car(vin).trip.parked_fuel = fuel
         self._host.trip_log.cap(
             "[trip] %s LATE reading -> %s: dist %s -> %s, soc_end %s -> %s",
             vin,
@@ -1365,6 +1403,7 @@ class VehicleTrips:
             mileage_start=trip.odometer_start_km,
             location_assumed=trip.location_assumed,
             record_track=self._host.trip_settings_for(vin).record_track,
+            fuel_start_l=(trip.stats or {}).get("fuel_start_l"),
         )
         if builder.mileage_start is None and trip.distance_km:
             builder.gps_km = trip.distance_km
@@ -1372,6 +1411,7 @@ class VehicleTrips:
             builder.track = [list(point) for point in trip.track]
         self._host._peek(vin).trip.take("pending_start")
         self._host._peek(vin).trip.take("parked_reading")
+        self._host._peek(vin).trip.take("parked_fuel")
         self._host.weather.trip_resumed(vin, trip)
         # "Left a zone" was the first part's to fire; this one starts nowhere.
         self._host._peek(vin).trip.take("start_zone")

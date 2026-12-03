@@ -388,6 +388,7 @@ export default {
   tr_commute: "Desplazamiento",
   tr_unclassified: "Sin clasificar",
   tr_consumption: "Consumo medio",
+  tr_fuel_used: "Combustible consumido",
   tr_at_plug: "en el enchufe",
   tr_at_battery: "en la batería",
   tr_charge_loss: "{n}% de pérdidas de carga",

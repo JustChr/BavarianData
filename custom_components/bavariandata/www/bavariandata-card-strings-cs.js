@@ -388,6 +388,7 @@ export default {
   tr_commute: "Dojíždění",
   tr_unclassified: "Nezařazeno",
   tr_consumption: "Prům. spotřeba",
+  tr_fuel_used: "Spotřebované palivo",
   tr_at_plug: "ze zásuvky",
   tr_at_battery: "z baterie",
   tr_charge_loss: "{n}% ztráty nabíjení",

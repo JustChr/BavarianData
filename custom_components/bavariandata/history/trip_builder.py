@@ -151,11 +151,14 @@ class TripBuilder:
         mileage_start: float | None = None,
         location_assumed: bool = False,
         record_track: bool = False,
+        fuel_start_l: float | None = None,
     ) -> None:
         self.vin = vin
         self.start = start
         self.start_place = start_place
         self.soc_start = soc_start
+        # The tank as the car set off, for a car with an engine (D#427).
+        self.fuel_start_l = fuel_start_l
         self.mileage_start = mileage_start
         self.location_assumed = location_assumed
         # Distance summed from the GPS track, for cars that stream neither an

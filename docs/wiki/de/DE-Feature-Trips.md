@@ -466,6 +466,27 @@ unveränderter Wert auf einer kurzen Fahrt echt und bleibt erhalten.
 > `recuperationTotal` ist als Durchschnitt pro 100 km dokumentiert, ein Monat ist
 > also ein nach Strecke gewichtetes Mittel davon, nie eine Summe.
 
+### Kraftstoff pro Fahrt
+
+<a id="fuel-per-trip"></a>
+
+Bei einem Benziner oder Diesel und bei einem Plug-in-Hybrid hält jede Fahrt auch
+den Tank beim Losfahren und beim Parken fest, in `stats` (`fuel_start_l`,
+`fuel_end_l` und, sofern unterwegs nicht getankt wurde, `fuel_used_l`), bei der
+Live-Erkennung wie bei Berichten am Fahrtende. Die Karte zeigt die auf der Fahrt
+verbrauchten Liter, und die Fahrtenliste ihren Verbrauch (`fuel_l_per_100km`, oder
+mpg, wo deine Einheiten es sagen).
+
+Der Verbrauch erscheint nur bei einer Fahrt, die **2 Liter oder mehr** verbraucht
+hat. Der Tank wird in ganzen Litern gemeldet, die um einen schwanken, oder in
+Prozent, und ein Schritt davon ist bei einem 50-Liter-Tank ein halber Liter: Bei
+einer kurzen Fahrt wäre der Schritt der Anzeige der größte Teil des Werts.
+Folgen BMWs Liter dem Füllstand nicht mehr (manche Autos schicken sie nur ab und
+zu), wird der Füllstand mit der Tankgröße verwendet, die du unter **Konfigurieren →
+Dein Auto → Fahrzeugdaten** eingetragen hast; ohne sie zeigt eine Fahrt keinen
+Kraftstoff. Der Wert zwischen zwei Tankstopps in der [Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel)
+bleibt der genauere.
+
 ## Der Monatssensor und die Übersichten
 
 - Ein Sensor **Fahrstrecke (dieser Monat)** pro Fahrzeug trägt die Monatssumme und

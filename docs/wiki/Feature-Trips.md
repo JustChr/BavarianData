@@ -431,6 +431,23 @@ whenever it changes, so on a short hop an unchanged SoC is real and is kept.
 > `recuperationTotal` is documented as an average per 100 km, so a month is a
 > distance-weighted mean of it, never a sum.
 
+### Fuel per trip
+
+For a petrol or diesel car, and a plug-in hybrid, each trip also records the tank
+as the car set off and as it parked, in `stats` (`fuel_start_l`, `fuel_end_l` and,
+unless the car was refuelled on the way, `fuel_used_l`), on live detection and on
+end-of-trip reports alike. The card shows the litres used on the trip, and the trip
+list shows its consumption (`fuel_l_per_100km`, or mpg where your units say so).
+
+The consumption appears only for a trip that used **2 litres or more**. The tank
+reads in whole litres that wobble by one, or in percent, one step of which is half
+a litre in a 50 litre tank, so on a short trip the reading's own step would be
+most of the figure. When BMW's litres stop following the fill level (some cars
+send them only now and then), the fill level is used with the tank size you
+entered under **Configure → Your car → Car details**; without one, a trip shows
+no fuel. The figure between two refuels in the [Fuel view](The-Dashboard-Card#fuel-view-fuel)
+stays the more accurate one.
+
 ## The monthly sensor and summaries
 
 - One **Driving Distance (This Month)** sensor per vehicle carries the monthly

@@ -388,6 +388,7 @@ export default {
   tr_commute: "Pendling",
   tr_unclassified: "Oklassad",
   tr_consumption: "Snittförbrukning",
+  tr_fuel_used: "Förbrukat bränsle",
   tr_at_plug: "vid uttaget",
   tr_at_battery: "vid batteriet",
   tr_charge_loss: "{n}% laddförlust",
