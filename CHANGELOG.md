@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.36-beta.4] - 2026-12-03
+
 ### Added
 - **Fuel per trip for petrol, diesel and plug-in hybrid cars.** Each trip now
   records the tank as the car set off and as it parked, and the trip list shows
