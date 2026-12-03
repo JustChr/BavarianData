@@ -877,6 +877,43 @@ def test_the_trips_view_with_figures(unit: str, snapshot) -> None:
     assert ("kWh/100 km" in html) == (unit == "km")
 
 
+# A fuel car's month (D#427): no kWh anywhere, the tank's fall per trip instead.
+FUEL_TRIPS = {
+    "summary": {"total_km": 45.0, "trip_count": 1},
+    "trips": [
+        {
+            "start": "2026-09-08T06:10:00+00:00",
+            "end": "2026-09-08T06:50:00+00:00",
+            "start_place": {"label": "Home"},
+            "end_place": {"label": "Work"},
+            "distance_km": 45.0,
+            "duration_s": 2400,
+            "consumption_kwh_per_100km": None,
+            "fuel_l_per_100km": 6.7,
+            "classification": "commute",
+            "classification_source": "auto",
+            "stats": {"fuel_start_l": 50.0, "fuel_end_l": 47.0, "fuel_used_l": 3.0},
+        }
+    ],
+    "open": None,
+}
+
+
+@pytest.mark.parametrize("unit", sorted(UNITS))
+def test_a_fuel_cars_trip_shows_its_fuel(unit: str, snapshot) -> None:
+    extra = {"display_units": UNITS[unit]} if UNITS[unit] else {}
+    html = _render(
+        M2,
+        SCREENS["trips"],
+        trips=FUEL_TRIPS,
+        tripsExpanded=FUEL_TRIPS["trips"][0]["start"],
+        **extra,
+    )
+    assert html == snapshot
+    assert "Fuel used" in html
+    assert ("6.7 l/100 km" in html) == (unit == "km")
+
+
 def test_a_trip_type_filters_the_list() -> None:
     rows = 'class="tr__dot tr__seg--commute" title'
     assert rows in _render(I5, SCREENS["trips"], trips=TRIPS)

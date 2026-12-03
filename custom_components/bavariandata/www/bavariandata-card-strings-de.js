@@ -388,6 +388,7 @@ export default {
   tr_commute: "Pendeln",
   tr_unclassified: "Nicht zugeordnet",
   tr_consumption: "Ø Verbrauch",
+  tr_fuel_used: "Kraftstoff verbraucht",
   tr_at_plug: "ab Steckdose",
   tr_at_battery: "ab Akku",
   tr_charge_loss: "{n}% Ladeverlust",

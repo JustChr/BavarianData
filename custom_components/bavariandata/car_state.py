@@ -222,6 +222,8 @@ class TripState(_ReadOnlyWhenEmpty):
     # the next trip's start. A car that streams in snapshots (an i4) sends both
     # ahead of the fix that first shows it moving, already moved on.
     parked_reading: tuple[float | None, float | None] | None = None
+    # The tank as of the same moment, for a car with an engine (D#427).
+    parked_fuel: float | None = None
     # The trip stored last, while a reading that lands after its close may
     # still be its own (see ``_settle_late_reading``), and when one came in.
     closed: ClosedTrip | None = None

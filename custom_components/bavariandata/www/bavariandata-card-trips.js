@@ -472,8 +472,14 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     const cons = trip.consumption_kwh_per_100km;
     const tone =
       cons == null || avg == null ? "" : cons <= avg - 0.5 ? " t-ok" : cons >= avg + 1.5 ? " t-warn" : "";
+    // A fuel car's (or a hybrid's) litres when there is no kWh figure (D#427).
+    const fuelRate = trip.fuel_l_per_100km;
     const consTxt =
-      cons == null ? "" : `<span class="chg__cost-sub${tone}">${this._dec(this._perDist(cons, unit), 1)} ${this._kwhPer(unit)}</span>`;
+      cons != null
+        ? `<span class="chg__cost-sub${tone}">${this._dec(this._perDist(cons, unit), 1)} ${this._kwhPer(unit)}</span>`
+        : fuelRate != null
+        ? `<span class="chg__cost-sub">${this._esc(this._fuelRate(fuelRate, this._fuelUnit(this._resolveDeviceId())))}</span>`
+        : "";
 
     return `
       <div class="chg__session${isOpen ? " is-open" : ""}${live ? " is-live" : ""}">
@@ -506,6 +512,16 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       ]);
     }
     const st = trip.stats || {};
+    // The tank's fall over the drive (D#427). Its rate only from the record,
+    // which withholds one a tank's reading step would decide.
+    if (st.fuel_used_l != null) {
+      const fuel = this._fuelUnit(this._resolveDeviceId());
+      const rate = trip.fuel_l_per_100km;
+      facts.push([
+        this._t("tr_fuel_used"),
+        this._fuelVolume(st.fuel_used_l, fuel, 1) + (rate != null ? ` · ${this._fuelRate(rate, fuel)}` : ""),
+      ]);
+    }
     // BMW's recuperation figure is already an average per 100 km, not a total.
     const recup = st.recuperation_kwh_per_100km ?? st.recuperation_kwh;
     if (recup != null) {

@@ -388,6 +388,7 @@ export default {
   tr_commute: "Domicile-travail",
   tr_unclassified: "Non classé",
   tr_consumption: "Conso. moyenne",
+  tr_fuel_used: "Carburant consommé",
   tr_at_plug: "à la prise",
   tr_at_battery: "à la batterie",
   tr_charge_loss: "{n}% de pertes de recharge",

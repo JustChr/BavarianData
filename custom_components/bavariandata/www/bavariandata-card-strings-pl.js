@@ -388,6 +388,7 @@ export default {
   tr_commute: "Dojazd",
   tr_unclassified: "Niesklasyfikowany",
   tr_consumption: "Śr. zużycie",
+  tr_fuel_used: "Zużyte paliwo",
   tr_at_plug: "przy gniazdku",
   tr_at_battery: "przy akumulatorze",
   tr_charge_loss: "{n}% strat ładowania",

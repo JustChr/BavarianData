@@ -389,6 +389,7 @@ export default {
   tr_commute: "Commute",
   tr_unclassified: "Unclassified",
   tr_consumption: "Avg consumption",
+  tr_fuel_used: "Fuel used",
   tr_at_plug: "at the plug",
   tr_at_battery: "at the battery",
   tr_charge_loss: "{n}% charging loss",

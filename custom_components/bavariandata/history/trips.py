@@ -58,6 +58,12 @@ SOURCE_USER = "user"
 # to whole kWh, i.e. coarser still.
 MIN_CONSUMPTION_SOC_DELTA = 3.0
 
+# The least fuel a trip must have used before its l/100 km is shown (D#427).
+# A tank reads in whole litres that wobble by one, or in percent, one step of
+# which is half a litre in a 50 l tank: below two litres the reading's own step
+# is most of the figure.
+MIN_FUEL_USED_L = 2.0
+
 
 def place(zone: str | None = None, address: str | None = None) -> dict[str, Any]:
     """Build a place record from a zone name and/or an address string.
@@ -182,6 +188,32 @@ class Trip:
         return round(self.energy_kwh / self.distance_km * 100, 1)
 
     @property
+    def fuel_used_l(self) -> float | None:
+        """The litres the tank fell over the drive, ``None`` if unknown or refuelled."""
+
+        used = (self.stats or {}).get("fuel_used_l")
+        if isinstance(used, bool) or not isinstance(used, (int, float)):
+            return None
+        return float(used)
+
+    @property
+    def fuel_l_per_100km(self) -> float | None:
+        """Fuel used per 100 km, from the tank at the start and the end (D#427).
+
+        ``None`` below :data:`MIN_FUEL_USED_L`, where the tank's own reading
+        step is most of the figure. A plug-in hybrid gets it too: the litres
+        over the whole distance are what a fuel log asks for, whatever share
+        the battery drove.
+        """
+
+        used = self.fuel_used_l
+        if used is None or used < MIN_FUEL_USED_L:
+            return None
+        if not self.distance_km or self.distance_km <= 0:
+            return None
+        return round(used / self.distance_km * 100, 1)
+
+    @property
     def soc_drop(self) -> float | None:
         """How far the SoC fell over the drive, or ``None`` if unknown.
 
@@ -218,6 +250,8 @@ class Trip:
             # place. ``from_dict`` ignores it -- the property stays the source
             # of truth on the way back in.
             "consumption_kwh_per_100km": self.consumption_kwh_per_100km,
+            # Shipped for the same reason, and ignored by ``from_dict`` too.
+            "fuel_l_per_100km": self.fuel_l_per_100km,
             "classification": self.classification,
             "classification_source": self.classification_source,
             "stats": self.stats,

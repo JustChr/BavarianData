@@ -1,4 +1,206 @@
 # serializer version: 1
+# name: test_a_fuel_cars_trip_shows_its_fuel[km]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Car · 1 trip</span>
+            </div>
+            
+        <div class="xbar">
+          <button class="xbtn" data-export="csv" data-kind="trips"
+                  title="Download this month as a spreadsheet">
+            <ha-icon icon="mdi:file-delimited-outline">
+  </ha-icon>CSV
+          </button>
+          <button class="xbtn" data-export="html" data-kind="both"
+                  title="Open a printable month report (print it to get a PDF)">
+            <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>Report
+          </button>
+        </div>
+          </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <span class="mnav__label">September 2026</span>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month"
+                  disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">45 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  </div>
+  </div>
+          
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session is-open">
+          <button class="chg__row" data-trip="2026-09-08T06:10:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Work</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 40 min</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">45 km</span>
+              <span class="chg__cost-sub">6.7 l/100 km</span>
+            </span>
+          </button>
+          
+        <div class="chg__detail">
+          
+          
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Fuel used</span>
+  <span class="chg__fact-val">3 L · 6.7 l/100 km</span>
+  </div>
+  </div>
+          <div class="tr__classify">
+            <span class="tr__classify-lbl">Classify</span>
+            <span class="tr__cls-btns">
+  <button class="tr__cls-btn tr__badge--business" data-trip-class="2026-09-08T06:10:00+00:00" data-class="business">Business</button>
+  <button class="tr__cls-btn tr__badge--private" data-trip-class="2026-09-08T06:10:00+00:00" data-class="private">Private</button>
+  <button class="tr__cls-btn tr__badge--commute is-active" data-trip-class="2026-09-08T06:10:00+00:00" data-class="commute">Commute</button>
+  </span>
+          </div>
+        </div>
+      
+        </div>
+      </div>
+        </ha-card>
+  '''
+# ---
+# name: test_a_fuel_cars_trip_shows_its_fuel[mi]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Car · 1 trip</span>
+            </div>
+            
+        <div class="xbar">
+          <button class="xbtn" data-export="csv" data-kind="trips"
+                  title="Download this month as a spreadsheet">
+            <ha-icon icon="mdi:file-delimited-outline">
+  </ha-icon>CSV
+          </button>
+          <button class="xbtn" data-export="html" data-kind="both"
+                  title="Open a printable month report (print it to get a PDF)">
+            <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>Report
+          </button>
+        </div>
+          </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <span class="mnav__label">September 2026</span>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month"
+                  disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">28 <i>mi</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  </div>
+  </div>
+          
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>28 mi</span>
+  </div>
+        <div class="chg__session is-open">
+          <button class="chg__row" data-trip="2026-09-08T06:10:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Work</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 40 min</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">28 mi</span>
+              <span class="chg__cost-sub">42.2 mpg</span>
+            </span>
+          </button>
+          
+        <div class="chg__detail">
+          
+          
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Fuel used</span>
+  <span class="chg__fact-val">3 L · 42.2 mpg</span>
+  </div>
+  </div>
+          <div class="tr__classify">
+            <span class="tr__classify-lbl">Classify</span>
+            <span class="tr__cls-btns">
+  <button class="tr__cls-btn tr__badge--business" data-trip-class="2026-09-08T06:10:00+00:00" data-class="business">Business</button>
+  <button class="tr__cls-btn tr__badge--private" data-trip-class="2026-09-08T06:10:00+00:00" data-class="private">Private</button>
+  <button class="tr__cls-btn tr__badge--commute is-active" data-trip-class="2026-09-08T06:10:00+00:00" data-class="commute">Commute</button>
+  </span>
+          </div>
+        </div>
+      
+        </div>
+      </div>
+        </ha-card>
+  '''
+# ---
 # name: test_a_hybrid_shows_bmws_lifetime_figures
   '''
   <ha-card>

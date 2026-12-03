@@ -523,3 +523,76 @@ def test_a_second_phone_that_was_not_in_the_car_adds_nothing(two_phones) -> None
 
     (trip,) = two_phones.trips()
     assert trip.track == []
+
+
+# --------------------------------------------------------------------------
+# Fuel per trip on live detection (D#427)
+# --------------------------------------------------------------------------
+
+
+def _live_drive(h: CoordinatorHarness, start: float, km0: int, fuel0: float, fuel1: float):
+    """A 45 km drive from Home, streamed live, the tank read as it parks."""
+
+    h.fix(start, *HOME, odometer=km0, extra={FUEL: fuel0})
+    for i in range(1, 10):
+        lat = HOME[0] + (WORK[0] - HOME[0]) * i / 9
+        lon = HOME[1] + (WORK[1] - HOME[1]) * i / 9
+        h.fix(start + i * 4, lat, lon, odometer=km0 + 5 * i)
+    h.fix(start + 40, *WORK, odometer=km0 + 45, extra={FUEL: fuel1})
+    h.advance_to(start + 80)
+
+
+def test_a_live_trip_of_a_fuel_car_carries_its_fuel(h) -> None:
+    h.coordinator.trip_settings = LIVE
+    _live_drive(h, 5, 50_000, 50.0, 47.0)
+
+    (trip,) = h.trips()
+    assert trip.stats["fuel_start_l"] == 50.0
+    assert trip.stats["fuel_end_l"] == 47.0
+    assert trip.fuel_used_l == 3.0
+    assert trip.fuel_l_per_100km == pytest.approx(6.7, abs=0.05)
+    assert trip.to_dict()["fuel_l_per_100km"] == trip.fuel_l_per_100km
+
+
+def test_a_short_trip_shows_no_fuel_per_100_km(h) -> None:
+    """One litre is a tank's reading step, not a consumption."""
+
+    h.coordinator.trip_settings = LIVE
+    _live_drive(h, 5, 50_000, 50.0, 49.0)
+
+    (trip,) = h.trips()
+    assert trip.fuel_used_l == 1.0
+    assert trip.fuel_l_per_100km is None
+
+
+def test_a_refuel_while_parked_is_not_the_next_trips(h) -> None:
+    """The tank rose while parked: the drive starts from the full tank."""
+
+    h.coordinator.trip_settings = LIVE
+    _live_drive(h, 5, 50_000, 30.0, 27.0)
+    h.send(120, extra={FUEL: 60.0})  # refuelled at Work
+    h.fix(130, *WORK, odometer=50_045)
+    for i in range(1, 10):
+        lat = WORK[0] + (HOME[0] - WORK[0]) * i / 9
+        lon = WORK[1] + (HOME[1] - WORK[1]) * i / 9
+        h.fix(130 + i * 4, lat, lon, odometer=50_045 + 5 * i)
+    h.fix(170, *HOME, odometer=50_090, extra={FUEL: 57.0})
+    h.advance_to(220)
+
+    back = max(h.trips(), key=lambda trip: trip.start)
+    assert back.stats["fuel_start_l"] == 60.0
+    assert back.fuel_used_l == 3.0
+
+
+def test_a_battery_car_gets_no_fuel_on_its_trips() -> None:
+    """An iX3 streams a tank level too; on a battery car it means nothing."""
+
+    with CoordinatorHarness() as h:
+        h.coordinator.device_metadata[h.vin] = {"extra_attributes": {"drive_train": "BEV"}}
+        h.coordinator.trip_settings = LIVE
+        h.send(1, soc=80, capacity=80)
+        _live_drive(h, 5, 50_000, 50.0, 47.0)
+
+        (trip,) = h.trips()
+        assert "fuel_used_l" not in trip.stats
+        assert trip.fuel_l_per_100km is None
