@@ -72,7 +72,10 @@ a list of each such trip, all ticked. Submit removes the ticked trips for good,
 from the trip list, the statistics and the export; untick one to keep it, and it
 isn't offered again. Only trips of 10 km or more that would need over 250 km/h
 on average are offered: a short hop can be stored with a start that came late,
-and those are real drives.
+and those are real drives. A trip whose odometer moved its distance is never
+offered, and neither are the 0-minute trips of a car that tells each drive in one
+go when it parks: for such a car the time says nothing. That car is better on
+[end-of-trip reports](#older-cars-that-report-only-at-the-end-of-a-trip).
 
 ### Older cars that report only at the end of a trip
 

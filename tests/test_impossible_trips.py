@@ -58,9 +58,10 @@ def test_kept_trips_are_not_offered_again_and_the_rest_come_newest_first():
     older = _trip(120.0, 0, start=START - timedelta(days=2))
     newer = _trip(170.3, 0)
     kept = _trip(80.0, 0, start=START - timedelta(days=1))
-    real = _trip(30.0, 1800, start=START - timedelta(days=3))
+    # Timed drives around them, as on any car that streams while it drives.
+    real = [_trip(30.0, 1800, start=START - timedelta(days=3, hours=h)) for h in range(4)]
 
-    found = impossible.impossible_trips([older, real, kept, newer], {kept.id})
+    found = impossible.impossible_trips([older, *real, kept, newer], {kept.id})
 
     assert found == [newer, older]
 
@@ -83,3 +84,29 @@ def test_a_trip_without_places_still_gets_a_line():
     assert impossible.trip_label(trip, local=lambda at: at) == (
         "2026-11-23 12:44 · ? → ? · 170.3 km · 2 min"
     )
+
+
+def test_a_trip_the_odometer_confirms_is_never_offered():
+    # #426: told in one burst on arrival, 31 km in 0 s, the odometer moved 31 km.
+    assert not impossible.is_impossible(
+        _trip(31.0, 0, odometer_start_km=20_000.0, odometer_end_km=20_031.0)
+    )
+    # The #407 ghost left the odometer standing.
+    assert impossible.is_impossible(
+        _trip(170.3, 0, odometer_start_km=20_000.0, odometer_end_km=20_000.0)
+    )
+
+
+def test_a_car_that_tells_its_trips_in_bursts_has_its_0_s_trips_left_alone():
+    bursts = [_trip(31.0, 0, start=START + timedelta(hours=hour)) for hour in range(4)]
+    assert impossible.impossible_trips(bursts, set()) == []
+    # Another car's ghost among its timed drives is still offered.
+    other = "WBATEST0000000002"
+    timed = [_trip(20.0, 1800, vin=other, start=START + timedelta(hours=h)) for h in range(5)]
+    ghost = _trip(170.3, 0, vin=other, start=START + timedelta(hours=9))
+    assert impossible.impossible_trips([*bursts, *timed, ghost], set()) == [ghost]
+
+
+def test_two_ghosts_alone_are_not_bursts():
+    ghosts = [_trip(170.3, 0, start=START + timedelta(hours=hour)) for hour in range(2)]
+    assert len(impossible.impossible_trips(ghosts, set())) == 2

@@ -8,6 +8,12 @@ route's point times are arrival times, and a short hop can be stored with no
 duration. So these are only *offered*, through a repair the user decides on,
 and only the clear cases: a long distance at an impossible average speed.
 
+A trip with no duration is not fast, though. A car that tells a drive in one
+burst when it parks (#426: an i3 and a 218d on live detection) stores every
+trip in 0 s, and 0.9.35 offered all of them. So a trip the odometer confirms
+is never offered, and neither is a 0 s trip of a car whose trips mostly come
+that way: for such a car a duration of 0 says nothing.
+
 Home Assistant-free (see ``models.py``).
 """
 
@@ -23,6 +29,13 @@ from .trips import Trip
 # start that came late (a 1 km and a 2 km drive of the i5, both "in 0 s"), and
 # a ghost that short barely shows in any figure.
 MIN_KM = 10.0
+# The odometer confirms a trip that moved at least this share of its distance.
+# A ghost from a wild fix leaves it standing; a real drive moves it all the way.
+ODOMETER_CONFIRMS = 0.5
+# A car with at least this many trips stored in 0 s, making up at least this
+# share of its trips, tells its drives in bursts: its 0 s trips are not judged.
+BURST_MIN_TRIPS = 3
+BURST_SHARE = 0.5
 
 
 def is_impossible(trip: Trip) -> bool:
@@ -32,13 +45,40 @@ def is_impossible(trip: Trip) -> bool:
     duration = trip.duration_s  # None for a report trip's unknown duration
     if distance is None or duration is None or distance < MIN_KM:
         return False
+    if _odometer_confirms(trip, distance):
+        return False
     return distance > SEGMENT_MAX_KMH * max(duration, 1) / 3600
+
+
+def _odometer_confirms(trip: Trip, distance: float) -> bool:
+    start, end = trip.odometer_start_km, trip.odometer_end_km
+    if start is None or end is None:
+        return False
+    return end - start >= ODOMETER_CONFIRMS * distance
+
+
+def _tells_in_bursts(trips: list[Trip]) -> bool:
+    """Whether one car's stored trips mostly have no duration: told on arrival."""
+
+    timed = [trip for trip in trips if trip.duration_s is not None]
+    zero = sum(1 for trip in timed if trip.duration_s == 0)
+    return zero >= BURST_MIN_TRIPS and zero >= BURST_SHARE * len(timed)
 
 
 def impossible_trips(trips: Iterable[Trip], kept: Collection[str]) -> list[Trip]:
     """The impossible trips the user hasn't already chosen to keep, newest first."""
 
-    found = [trip for trip in trips if trip.id not in kept and is_impossible(trip)]
+    by_car: dict[str, list[Trip]] = {}
+    for trip in trips:
+        by_car.setdefault(trip.vin, []).append(trip)
+    found: list[Trip] = []
+    for car_trips in by_car.values():
+        bursts = _tells_in_bursts(car_trips)
+        found.extend(
+            trip
+            for trip in car_trips
+            if trip.id not in kept and is_impossible(trip) and not (bursts and trip.duration_s == 0)
+        )
     found.sort(key=lambda trip: trip.start, reverse=True)
     return found
 
