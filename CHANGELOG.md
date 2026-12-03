@@ -9,6 +9,67 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.36] - 2026-12-03
+
+Needs Home Assistant 2026.10 or newer. Fixes 0.9.35's *Trips that can't be
+real* repair, which could offer real trips for removal. Also: fuel per trip for
+cars with an engine, preconditioning left out of the real range, and fast
+charges without a position no longer filed as home.
+
+### Added
+- **Fuel per trip for petrol, diesel and plug-in hybrid cars.** Each trip now
+  records the tank as the car set off and as it parked, and the trip list shows
+  the litres used and the consumption in l/100 km (or mpg) beside each trip that
+  used 2 litres or more; shorter ones would only show the tank's reading step.
+  Where BMW's litres don't follow the fill level, set your tank size under
+  Configure → Your car → Car details. Thanks to @therealprof
+  ([#427](https://github.com/JustChr/BavarianData/discussions/427)).
+  [Fuel per trip](https://github.com/JustChr/BavarianData/wiki/Feature-Trips#fuel-per-trip)
+- **Preconditioning the car never announced is recorded.** Some cars warm
+  up on the cable without ever saying they charge, for example when you start
+  preconditioning from the app, so that energy was missing from the charge.
+  With a wallbox meter set, BavarianData now watches the meter while the cable
+  is in at home and no charge is running: what it counts becomes a run of its
+  own, with its time, cost and energy mix, labelled preconditioning when the
+  battery level didn't rise. A warm-up that runs straight into a charge keeps
+  its energy too. When you unplug it joins the plug-in's session. No charging
+  events go out for it. Thanks to @Kars-de-Jong
+  ([#369](https://github.com/JustChr/BavarianData/issues/369)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#preconditioning-on-the-cable)
+
+### Changed
+- **Real range no longer drops when the car preconditions on the cable.**
+  Warming or cooling the car while plugged in used to count as energy driven,
+  so a daily warm-up made consumption read several kWh/100 km high and the
+  real range 15–20 % low. The battery-side consumption and the real range now
+  leave preconditioning out, since that energy never came out of the battery.
+  The cost and the grid-side consumption keep it, since you paid for it, and
+  the month's figures in the card say how much of the charged energy was
+  preconditioning.
+  [Efficiency](https://github.com/JustChr/BavarianData/wiki/Feature-Efficiency-and-Range#which-side-of-the-charger)
+- **A fast charge from a car that sends no position is no longer filed as
+  home.** Without a position a charge is taken to be at home, so a DC charge
+  on the road got the house's energy mix and home tariff. It now reads
+  *Location unknown* and gets neither; enter what you paid yourself. A charge
+  counts as DC when the car says so, when its power peaked above 22 kW, or when
+  it charged faster than any BMW does on AC over at least 10 minutes and 5 %.
+  AC charges without a position stay *Home · assumed*. Thanks to
+  @57gkznw55k-beep ([D#180](https://github.com/JustChr/BavarianData/discussions/180)).
+  [Charging history](https://github.com/JustChr/BavarianData/wiki/Feature-Charging-History-and-Cost#where-the-energy-came-from)
+
+### Fixed
+- **Real trips are no longer offered as "Trips that can't be real".** On a car
+  that tells each drive in one go when it parks, every trip is stored with no
+  duration, and the repair added in 0.9.35 offered all of them for removal,
+  ticked. A trip whose odometer moved its distance is never offered now, and
+  neither are the 0-minute trips of such a car. If you see the repair listing
+  trips you drove, untick them or leave it: once updated it goes away by itself.
+  Thanks to @therealprof ([#426](https://github.com/JustChr/BavarianData/issues/426)).
+- **A car that names a DC charge only in its charging method is seen charging
+  DC.** BMW's charging method can say `DC_…`, which was read as nothing; a
+  MINI Cooper SE, which streams no DC socket state, had every fast charge
+  taken for AC unless its power gave it away.
+
 ## [0.9.36-beta.4] - 2026-12-03
 
 ### Added
