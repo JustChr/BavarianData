@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.36-beta.3] - 2026-12-03
+
 ### Fixed
 - **Real trips are no longer offered as "Trips that can't be real".** On a car
   that tells each drive in one go when it parks, every trip is stored with no
