@@ -76,6 +76,18 @@ def test_a_plug_in_folds_into_its_first_run():
     assert kept.ids == [first.id, *(record.id for record in removed)]
 
 
+def test_a_folded_plug_in_keeps_its_last_runs_target():
+    """The target was lowered between runs: the plug-in ended at the later one."""
+
+    sessions = _night()
+    sessions[0].target_soc = 100
+    sessions[1].target_soc = 80
+    sessions[2].target_soc = None
+    kept, _removed = _fold(sessions)
+
+    assert kept.target_soc == 80
+
+
 def test_a_folded_record_survives_the_store():
     kept, _removed = _fold(_night())
     again = models.ChargingSession.from_dict(kept.to_dict())

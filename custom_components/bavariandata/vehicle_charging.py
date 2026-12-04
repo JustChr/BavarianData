@@ -1519,6 +1519,12 @@ class VehicleCharging:
         if builder is None or self._host.history is None:
             return None
 
+        # The target the charge ended at, not the one it began with: a target
+        # lowered mid-charge is the one it stopped at (the i5, 4 Dec 2026). One
+        # that went unknown keeps the last the car gave.
+        tracking = self._host._peek(vin).charge.tracking
+        if tracking is not None and tracking.target_soc_percent is not None:
+            builder.target_soc = tracking.target_soc_percent
         energy_kwh = self._host.get_session_energy_kwh(vin)
         session = builder.close(
             at or datetime.now(UTC),
