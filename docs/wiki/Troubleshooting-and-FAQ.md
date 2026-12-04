@@ -374,6 +374,7 @@ What's left is exactly what distinguishes the common failures from each other:
 | How BMW answered REST requests since the last restart: how many worked, how many failed, and the last failure (which request, the HTTP status, BMW's `CU-` code) | Whether fetching works at all, even while the stream does. |
 | The car's model and drivetrain | Which overview the card should draw, and which electric-only entities should exist. |
 | How the car reports, since the last restart (counts only, no values) | Whether the charge level streams or only comes with a fetch, whether the car reports while driving or once after parking, and which fields repeat unchanged. |
+| How the car's stored trips are timed (counts only: with a duration, in 0 seconds, with none) | Whether the car tells each drive in one go when it parks, and so whether the *Trips that can't be real* repair judges its trips at all. |
 
 ## Debug logging
 

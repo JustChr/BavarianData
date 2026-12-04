@@ -395,6 +395,7 @@ Konto stammen — was zählt, weil BMW pro Konto nur einen laufenden Stream erla
 | Wie BMW seit dem letzten Neustart auf REST-Anfragen geantwortet hat: wie viele geklappt haben, wie viele nicht, und der letzte Fehler (welche Anfrage, der HTTP-Status, BMWs `CU-`-Code) | Ob Abrufe überhaupt funktionieren, auch wenn der Stream läuft. |
 | Modell und Antrieb des Autos | Welche Übersicht die Karte zeichnen soll und welche reinen E-Entitäten es geben darf. |
 | Wie das Auto meldet, seit dem letzten Neustart (nur Zählungen, keine Werte) | Ob der Ladestand gestreamt wird oder nur mit einem Abruf kommt, ob das Auto während der Fahrt meldet oder einmal nach dem Parken, und welche Felder unverändert wiederkommen. |
+| Wie die gespeicherten Fahrten des Autos getaktet sind (nur Zählungen: mit Dauer, in 0 Sekunden, ohne) | Ob das Auto jede Fahrt auf einmal beim Parken meldet, und damit ob die Reparatur *Fahrten, die nicht stimmen können* seine Fahrten überhaupt prüft. |
 
 ## Debug-Protokollierung
 

@@ -65,6 +65,30 @@ def _tells_in_bursts(trips: list[Trip]) -> bool:
     return zero >= BURST_MIN_TRIPS and zero >= BURST_SHARE * len(timed)
 
 
+def duration_counts(trips: Iterable[Trip]) -> dict[str, int | bool]:
+    """How one car's stored trips are timed, as counts: what diagnostics show.
+
+    Settles from a download what #426 could not: whether a car tells its drives
+    in bursts on arrival (``zero_seconds``), reports only once parked
+    (``no_duration``), or streams while it drives (``timed``), and so whether
+    the repair judges its trips at all. Counts only, never a time or a place.
+    """
+
+    stored = list(trips)
+    return {
+        "stored": len(stored),
+        "no_duration": sum(1 for trip in stored if trip.duration_s is None),
+        "zero_seconds": sum(1 for trip in stored if trip.duration_s == 0),
+        "timed": sum(1 for trip in stored if (trip.duration_s or 0) > 0),
+        "with_odometer": sum(
+            1
+            for trip in stored
+            if trip.odometer_start_km is not None and trip.odometer_end_km is not None
+        ),
+        "tells_in_bursts": _tells_in_bursts(stored),
+    }
+
+
 def impossible_trips(trips: Iterable[Trip], kept: Collection[str]) -> list[Trip]:
     """The impossible trips the user hasn't already chosen to keep, newest first."""
 

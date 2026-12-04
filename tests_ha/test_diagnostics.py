@@ -43,6 +43,15 @@ async def test_the_download_says_what_arrived_and_names_no_one(hass: HomeAssista
     assert car["descriptor_count"] >= 1
     assert car["last_message_at"]
     assert car["vin_fingerprint"]
+    # Counts only (#426): no trips stored yet, so none to tell apart.
+    assert car["trips"] == {
+        "stored": 0,
+        "no_duration": 0,
+        "zero_seconds": 0,
+        "timed": 0,
+        "with_odometer": 0,
+        "tells_in_bursts": False,
+    }
 
     text = json.dumps(payload, default=str)
     for secret in (VIN, "gcid-1", "client-1", "refresh", "access"):
