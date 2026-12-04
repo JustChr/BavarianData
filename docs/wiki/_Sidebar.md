@@ -36,6 +36,7 @@
 - [Entities & devices](Feature-Entities-and-Devices)
 - [Multiple cars & accounts](Feature-Multiple-Cars-and-Accounts)
 - [API quota](Feature-API-Quota)
+- [Privacy & your data](Privacy-and-Your-Data)
 
 **Reference**
 - [Settings](Settings-Reference)
@@ -83,6 +84,7 @@
 - [Entitäten & Geräte](DE-Feature-Entities-and-Devices)
 - [Mehrere Fahrzeuge & Konten](DE-Feature-Multiple-Cars-and-Accounts)
 - [API-Kontingent](DE-Feature-API-Quota)
+- [Datenschutz & deine Daten](DE-Privacy-and-Your-Data)
 
 **Nachschlagen**
 - [Einstellungen](DE-Settings-Reference)

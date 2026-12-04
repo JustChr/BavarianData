@@ -69,6 +69,7 @@ hat mehrere Ansichten:
 - [Entitäten & Geräte](DE-Feature-Entities-and-Devices) — was angelegt wird und wie es heißt
 - [Mehrere Fahrzeuge & Konten](DE-Feature-Multiple-Cars-and-Accounts) — ein Eintrag je Konto, und wie du sagst, welches Auto gemeint ist
 - [API-Kontingent](DE-Feature-API-Quota) — die Grenze von 50 Anfragen pro Tag
+- [Datenschutz & deine Daten](DE-Privacy-and-Your-Data) — was wohin geht, was gespeichert wird und der Schalter dafür
 
 ## Nachschlagen
 

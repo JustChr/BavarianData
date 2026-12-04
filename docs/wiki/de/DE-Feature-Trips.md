@@ -244,6 +244,8 @@ Zwei Dinge, bevor du darauf automatisierst:
 
 ## Privatsphäre von Haus aus
 
+<a id="privacy-by-default"></a>
+
 Endpunkte werden als **Ortsnamen gespeichert, nie als Koordinaten**:
 
 - Ein Punkt innerhalb einer **Zone** von Home Assistant zeigt den Namen der Zone.
