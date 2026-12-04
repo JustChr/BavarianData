@@ -120,7 +120,7 @@ BMWs Autorisierungs-Backend ist manchmal unzuverlässig und kann *access denied*
 melden, obwohl deine Anmeldung offensichtlich geklappt hat und du nie eine
 Zustimmungsseite gesehen hast. **Das ist eine bekannte Eigenart auf BMW-Seite,
 kein Fehler der Integration**, und es gibt einen verlässlichen Umweg — siehe
-[Fehlerbehebung → „access denied“](DE-Troubleshooting-and-FAQ#onboarding-fails-with-access-denied).
+[Fehlerbehebung → „access denied“](DE-Troubleshooting-Setup-and-Stream#onboarding-fails-with-access-denied).
 
 ## Später neu autorisieren
 

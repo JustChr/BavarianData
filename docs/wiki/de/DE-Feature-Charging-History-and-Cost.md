@@ -541,7 +541,7 @@ die Position, und der Import ergänzt sie bei den Ladungen, die du schon hast.
 Die Orte kommen von `get_charging_places` (unten), das **kein Kontingent** kostet.
 DC-Laden und BMWs Betreibernamen wurden noch in keinen echten Fahrzeugdaten
 gesehen. Zeigt deines etwas Merkwürdiges, helfen
-[Diagnosedaten](DE-Troubleshooting-and-FAQ#download-diagnostics).
+[Diagnosedaten](DE-Troubleshooting-Getting-Help#download-diagnostics).
 
 ## Auslesen
 

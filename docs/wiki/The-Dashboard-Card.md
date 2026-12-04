@@ -20,7 +20,7 @@ resource makes the card *available*; you place it where you want it:
 
 > Automatic registration needs storage-mode resources, which is the default. If
 > your dashboard resources are YAML-managed you must add the resource yourself —
-> see [Troubleshooting](Troubleshooting-and-FAQ#config-error-after-reload).
+> see [Troubleshooting](Troubleshooting-The-Card#config-error-after-reload).
 
 The card has several **views**. The default is the Overview; set `view:` or
 `cluster:` for another. Use **one card per view** and add several cards to a
@@ -31,7 +31,7 @@ dashboard's first screen are [further down](#small-cards-and-the-garage-view-gla
 > If the card doesn't show up after an update, **hard-refresh the browser**. If
 > it renders in a browser but the **companion app** shows *Custom element doesn't
 > exist*, clear the app's frontend cache — see
-> [Troubleshooting](Troubleshooting-and-FAQ#custom-element-doesnt-exist-app).
+> [Troubleshooting](Troubleshooting-The-Card#custom-element-doesnt-exist-app).
 
 - [Overview](#overview)
 - [The hub](#the-hub-hub-true)

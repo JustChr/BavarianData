@@ -132,7 +132,7 @@ Five steps — the Wiki has the detail and screenshots for each.
    **Settings → Devices & Services → Add Integration → BavarianData**, paste the
    client ID, and approve the device on BMW's site. If BMW says *access denied*
    even though your login worked, that's a
-   [known BMW-side quirk with a workaround](https://github.com/JustChr/BavarianData/wiki/Troubleshooting-and-FAQ#onboarding-fails-with-access-denied).
+   [known BMW-side quirk with a workaround](https://github.com/JustChr/BavarianData/wiki/Troubleshooting-Setup-and-Stream#onboarding-fails-with-access-denied).
 4. **[Choose which data to stream](https://github.com/JustChr/BavarianData/wiki/Getting-Started-4-Choose-Data)** —
    turn the fields on with the one-click **Activate BMW data** bookmarklet —
    guided and manual setup use the same one, manual after you pick the clusters.

@@ -24,7 +24,7 @@ nicht gemeldet; wenn deiner funktioniert, schreib es in die
 
 Die einzige Ausnahme ist **BMW Motorrad**: Motorräder werden in CarData geführt,
 BMW streamt für sie aber keine Daten
-([mehr](DE-Troubleshooting-and-FAQ#does-bavariandata-work-with-a-bmw-motorcycle)).
+([mehr](DE-Troubleshooting-Values#does-bavariandata-work-with-a-bmw-motorcycle)).
 
 ## Was du bekommst, nach Antrieb
 
@@ -68,7 +68,7 @@ CarData sollte funktionieren; die Liste zeigt nur, was schon gesehen wurde.
   und kein Auto sendet alle. Mit
   [`get_coverage_report`](DE-Services-Reference#get_coverage_report) siehst du,
   welche der ausgewählten dein Auto tatsächlich liefert, und
-  [warum ein gelistetes Feld nie ankommen kann](DE-Troubleshooting-and-FAQ#field-never-arrives).
+  [warum ein gelistetes Feld nie ankommen kann](DE-Troubleshooting-Values#field-never-arrives).
 - **Wie oft.** Manche Autos senden einen Wert nur, wenn er sich ändert, andere
   wiederholen im Wachzustand alles etwa alle halbe Minute. Ein geparktes Auto
   kann stundenlang still sein; das ist normal.
@@ -84,5 +84,5 @@ Es funktioniert mit ziemlicher Sicherheit trotzdem. Sobald es läuft, schreib es
 in die [Diskussionen](https://github.com/JustChr/BavarianData/discussions), mit
 Modell und Antrieb, damit der nächste Besitzer dieses Autos es hier findet. Sieht
 etwas falsch aus, eröffne ein [Issue](https://github.com/JustChr/BavarianData/issues)
-und hänge einen [Diagnose-Download](DE-Troubleshooting-and-FAQ#download-diagnostics)
+und hänge einen [Diagnose-Download](DE-Troubleshooting-Getting-Help#download-diagnostics)
 an: Er zeigt, was dein Auto sendet.

@@ -62,9 +62,9 @@ verlässt deinen Rechner nur, wenn du ihn irgendwohin schickst.
 
 <a id="when-you-ask-for-help"></a>
 
-- **[Diagnosedaten](DE-Troubleshooting-and-FAQ#download-diagnostics)** lassen FIN,
+- **[Diagnosedaten](DE-Troubleshooting-Getting-Help#download-diagnostics)** lassen FIN,
   Token und Positionen weg. Lies die Datei trotzdem, bevor du sie anhängst.
-- **[Debug-Protokollierung](DE-Troubleshooting-and-FAQ#debug-logging)** schreibt
+- **[Debug-Protokollierung](DE-Troubleshooting-Getting-Help#debug-logging)** schreibt
   die volle FIN und GPS-Positionen ins Protokoll von Home Assistant, deshalb ist
   sie standardmäßig aus. Schalte sie danach wieder aus und schwärze ein
   Protokoll, bevor du es teilst.
