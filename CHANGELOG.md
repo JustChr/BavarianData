@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A charge's record keeps the target it ended at:** when you changed the
+  charge target while the car was charging, the stored charge kept the target
+  from when it started (for example 100 % after you lowered it to 80 %), while
+  the notifications already said 80 %. The record now keeps the last target the
+  car sent. A plug-in with several charging runs keeps its last run's target.
+
 ## [0.9.37-beta.3] - 2026-12-04
 
 ### Added

@@ -55,6 +55,7 @@ rule depend on it). The record becomes per plug-in afterwards (2026-11-29, #369)
 Constants in `car_signals.py`.
 
 - **Opens** on `CHARGINGACTIVE`, with the location, SoC and target read at that moment (`_open_session_record`).
+- **Its target** is the one it ended at: a target changed mid-charge replaces the opening one at the close. A target that went unknown keeps the last the car gave.
 - **A flap** (stops and comes straight back) is ridden out: the close waits `CHARGE_CLOSE_DEBOUNCE_S` = 120 s.
 - **Stopped with the cable in** it waits `CHARGE_PLUGGED_HOLD_S` = 300 s for a resume (#180: a MINI paused 2–3 min mid-charge). An unplug closes it at once.
 - **`CHARGINGPAUSED` with the cable in** (waiting for a start time) keeps it open, rechecked every 300 s, up to `CHARGE_PAUSED_HOLD_MAX_S` = 24 h (#369: 18:20 → 01:00).
@@ -110,6 +111,7 @@ A known position decides. Without one, the rule depends on the charge method:
   - Mix; a run without one adds its energy as `unknown` (#416).
   - Curve, at zero across the gaps.
   - Paused time = the runs' own pauses plus the gaps between them.
+  - Target: the last run's (the last known one).
   - Flags: `interrupted` and `energy_floored` if any run had them; `late_start` from the first run (only it can have been caught late); `preconditioning_only` only if all did.
 - **Kept:** the first run's id, and every run in `runs`. Each run's `charging_stopped` id still finds the folded record (`find_session`). Statistics and the Energy dashboard spread the energy over the runs' own hours, not across the waits.
 - Records from before the fold existed (0.9.35-beta.3) stay as recorded.

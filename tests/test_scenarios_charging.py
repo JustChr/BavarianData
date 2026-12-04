@@ -202,6 +202,36 @@ def test_a_finished_charge_is_said_at_once_with_the_cable_in(h, snapshot):
     assert h.render() == snapshot
 
 
+def test_a_target_lowered_mid_charge_is_the_records_target(h):
+    """The i5 on 4 Dec 2026: started at a 100 % target, lowered to 80 % at 18:36 UTC.
+
+    The record kept the 100 it read at the start, while the events said 80.
+    A target that later goes unknown keeps the last one the car gave.
+    """
+
+    h.send(10, plug="CONNECTED", step="plugged in")
+    h.send(10, target=100, step="target 100")
+    h.send(10, soc=50, status="CHARGINGACTIVE", power=6100)
+    h.send(120, target=80, step="target lowered to 80")
+    h.send(200, soc=80, status="CHARGINGENDED", power=0, step="ended at 80")
+
+    sessions = h.sessions()
+    assert [s.target_soc for s in sessions] == [80]
+    stopped = dict(h.events())["bavariandata_charging_stopped"]
+    assert stopped["target_soc"] == 80
+    assert stopped["complete"] is True
+
+
+def test_a_target_gone_unknown_mid_charge_keeps_the_last_one(h):
+    h.send(10, plug="CONNECTED", step="plugged in")
+    h.send(10, target=90, step="target 90")
+    h.send(10, soc=50, status="CHARGINGACTIVE", power=6100)
+    h.send(60, target=None, step="target unknown")
+    h.send(120, soc=70, status="CHARGINGENDED", power=0, step="ended")
+
+    assert [s.target_soc for s in h.sessions()] == [90]
+
+
 def test_stopped_at_the_target_is_done_after_the_flap_debounce(h):
     """NOCHARGING at the target is no pause: it closes once a blip is ruled out.
 

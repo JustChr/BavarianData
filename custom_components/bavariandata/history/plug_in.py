@@ -168,6 +168,11 @@ def fold_runs(
     keep.energy_floored = any(record.energy_floored for record in records)
     keep.preconditioning_only = all(record.preconditioning_only for record in records)
     keep.end_reason = records[-1].end_reason or keep.end_reason
+    # The plug-in ended at its last run's target: one lowered between runs is
+    # the one it stopped at.
+    targets = [record.target_soc for record in records if record.target_soc is not None]
+    if targets:
+        keep.target_soc = targets[-1]
 
 
 def fold_plug_in(
