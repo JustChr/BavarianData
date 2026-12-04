@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37-beta.2] - 2026-12-04
+
 ### Fixed
 - **Charging profile is translated:** it showed BMW's raw `IMMEDIATE_CHARGING`
   in every language. It now reads *Immediate charging* (*Sofortladen*, …) or
