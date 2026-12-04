@@ -74,6 +74,16 @@ _DESCRIPTOR_ENUM_OVERRIDES: dict[str, tuple[str, ...]] = {
         "3-PHASES",
         "INVALID",
     ),
+    # value_range only points at an XML appendix, so the mode parsed as no enum
+    # and showed the raw IMMEDIATE_CHARGING (seen on the i5, untranslated). The
+    # two values are BMW's own, from profile.preference's description: the
+    # preference is SMART_CHARGING or CHARGING_WINDOW when the mode is
+    # DELAYED_CHARGING, and NO_PRESELECTION when it is IMMEDIATE_CHARGING. Any
+    # other value still shows, lowercased (sensor_values.enum_state).
+    "vehicle.drivetrain.electricEngine.charging.profile.mode": (
+        "IMMEDIATE_CHARGING",
+        "DELAYED_CHARGING",
+    ),
     # The car also sends NO_DISPLAY_DEPARTURE_TIME, which value_range does not
     # list (seen on an iX, issue #300).
     "vehicle.powertrain.electric.departureTime.displayControl": (

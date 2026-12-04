@@ -1701,7 +1701,11 @@
         "name": "Configuration RCP terminée"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Profil de chargement"
+        "name": "Profil de chargement",
+        "state": {
+          "immediate_charging": "Charge immédiate",
+          "delayed_charging": "Charge différée"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Préférence du profil de charge",

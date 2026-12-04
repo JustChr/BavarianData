@@ -1832,7 +1832,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
         "device_class": None,
         "state_class": None,
         "unit": None,
-        "options": [],
+        "options": ['immediate_charging', 'delayed_charging'],
         "entity_category": None,
         "enabled_default": True,
         "streamable": True,

@@ -1701,7 +1701,11 @@
         "name": "RCP-Konfiguration abgeschlossen"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Ladeprofil"
+        "name": "Ladeprofil",
+        "state": {
+          "immediate_charging": "Sofortladen",
+          "delayed_charging": "Zeitversetztes Laden"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Präferenz für das Ladeprofil",

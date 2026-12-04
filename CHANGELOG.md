@@ -9,6 +9,15 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Charging profile is translated:** it showed BMW's raw `IMMEDIATE_CHARGING`
+  in every language. It now reads *Immediate charging* (*Sofortladen*, …) or
+  *Delayed charging*, and the automation editor offers both as states. For
+  integrations and templates that read it: the state of
+  `<VIN>_vehicle.drivetrain.electricEngine.charging.profile.mode` changes from
+  `IMMEDIATE_CHARGING` to `immediate_charging` (and `delayed_charging`), with
+  device class `enum`.
+
 ## [0.9.37-beta.1] - 2026-12-04
 
 ### Added

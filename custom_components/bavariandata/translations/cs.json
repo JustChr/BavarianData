@@ -1701,7 +1701,11 @@
         "name": "Konfigurace RCP dokončena"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Režim nabíjení"
+        "name": "Režim nabíjení",
+        "state": {
+          "immediate_charging": "Okamžité nabíjení",
+          "delayed_charging": "Odložené nabíjení"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Předvolby nabíjecího profilu",

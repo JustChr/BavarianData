@@ -1701,7 +1701,11 @@
         "name": "RCP-konfigurationen är klar"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Laddningsprofil"
+        "name": "Laddningsprofil",
+        "state": {
+          "immediate_charging": "Direktladdning",
+          "delayed_charging": "Fördröjd laddning"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Inställning av laddningsprofil",
