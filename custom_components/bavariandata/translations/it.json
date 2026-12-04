@@ -1701,7 +1701,11 @@
         "name": "Config RCP completa"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Profilo di ricarica"
+        "name": "Profilo di ricarica",
+        "state": {
+          "immediate_charging": "Ricarica immediata",
+          "delayed_charging": "Ricarica differita"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Preferenza del profilo di ricarica",

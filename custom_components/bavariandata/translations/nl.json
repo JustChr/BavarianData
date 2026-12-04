@@ -1701,7 +1701,11 @@
         "name": "RCP-configuratie voltooid"
       },
       "vehicle_drivetrain_electricengine_charging_profile_mode": {
-        "name": "Laadprofiel"
+        "name": "Laadprofiel",
+        "state": {
+          "immediate_charging": "Direct laden",
+          "delayed_charging": "Uitgesteld laden"
+        }
       },
       "vehicle_drivetrain_electricengine_charging_profile_preference": {
         "name": "Voorkeur laadprofiel",

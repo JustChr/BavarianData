@@ -182,6 +182,16 @@ def test_enum_options_have_english_state_labels():
             assert option in states, f"{key} missing state label for {option}"
 
 
+def test_the_charging_profile_mode_is_a_translated_state():
+    """BMW points this field's values at an XML appendix; the i5 showed the raw
+    IMMEDIATE_CHARGING. Its two modes come from profile.preference's description."""
+
+    descriptor = "vehicle.drivetrain.electricEngine.charging.profile.mode"
+    assert META[descriptor]["options"] == ["immediate_charging", "delayed_charging"]
+    key = KEYS.translation_key(descriptor)
+    assert LANGUAGES["de"]["entity"]["sensor"][key]["state"]["immediate_charging"] == "Sofortladen"
+
+
 def test_every_state_label_exists_in_every_language():
     """No enum state falls back to English outside English (issue #300).
 
