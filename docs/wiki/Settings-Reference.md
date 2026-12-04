@@ -40,6 +40,10 @@ The menu labels below are exactly as they appear in the UI.
 
 **Configure → Fetch from BMW now**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-fetch-now.png?v=2026-12-04" alt="The Fetch from BMW now submenu: Discover vehicles, Fetch telematics data, Fetch basic vehicle info, Fetch charging history, Fetch tire diagnosis and Fetch charging settings" width="460" />
+</p>
+
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
 | **Discover vehicles** | action ⚡ | Fetch vehicle mappings and add any car not yet known as a device. See [Services](Services-Reference). |
@@ -50,6 +54,10 @@ The menu labels below are exactly as they appear in the UI.
 | **Fetch charging settings** | action ⚡ | Location-based charging settings. " |
 
 **Configure → Connection**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-connection.png?v=2026-12-04" alt="The Connection submenu: Re-authorize with BMW, Refresh tokens now, Reset telemetry container and Debug logging" width="460" />
+</p>
 
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
