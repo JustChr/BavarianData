@@ -110,3 +110,34 @@ def test_a_car_that_tells_its_trips_in_bursts_has_its_0_s_trips_left_alone():
 def test_two_ghosts_alone_are_not_bursts():
     ghosts = [_trip(170.3, 0, start=START + timedelta(hours=hour)) for hour in range(2)]
     assert len(impossible.impossible_trips(ghosts, set())) == 2
+
+
+def test_diagnostics_count_how_a_cars_trips_are_timed():
+    # #426: an i3 and a 218d tell each drive on arrival, so every trip is 0 s;
+    # the download should say so without anyone reading the trips themselves.
+    bursts = [_trip(30.0 + n, 0, start=START - timedelta(days=n)) for n in range(3)]
+    bursts[0].odometer_start_km, bursts[0].odometer_end_km = 1000.0, 1030.0
+    report = _trip(12.0, 0, duration_unknown=True)
+    timed = _trip(20.0, 1500)
+
+    counts = impossible.duration_counts([*bursts, report, timed])
+
+    assert counts == {
+        "stored": 5,
+        "no_duration": 1,
+        "zero_seconds": 3,
+        "timed": 1,
+        "with_odometer": 1,
+        "tells_in_bursts": True,
+    }
+
+
+def test_a_car_that_streams_while_it_drives_does_not_tell_in_bursts():
+    trips = [_trip(30.0, 1800, start=START - timedelta(days=n)) for n in range(4)]
+    trips.append(_trip(1.0, 0))
+
+    counts = impossible.duration_counts(trips)
+
+    assert counts["tells_in_bursts"] is False
+    assert (counts["zero_seconds"], counts["timed"]) == (1, 4)
+    assert impossible.duration_counts([])["stored"] == 0

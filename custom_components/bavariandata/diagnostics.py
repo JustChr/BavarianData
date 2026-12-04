@@ -33,6 +33,7 @@ from .const import (
     REQUEST_LIMIT,
 )
 from .diagnostics_privacy import fingerprint, granted_scopes, safe_options
+from .history.impossible_trips import duration_counts
 
 # Redacted by key wherever they appear in the payload (including inside the
 # stream ``parameters`` and each vehicle entry). ``topic`` is here because its
@@ -126,6 +127,11 @@ async def async_get_config_entry_diagnostics(
                 "behaviour": None
                 if (profile := coordinator.car_profiles.get(vin)) is None
                 else profile.as_dict(datetime.now(UTC)),
+                # How its stored trips are timed (#426), counts only: whether
+                # the car tells its drives on arrival, across every restart.
+                "trips": None
+                if runtime.history is None
+                else duration_counts(runtime.history.trips(vin)),
                 # Not a value from the car's stream but the answer to "what kind
                 # of car is this", which decides the card's whole overview and
                 # which EV-only entities exist. Neither is sensitive -- they are

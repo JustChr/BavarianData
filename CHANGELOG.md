@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Diagnostics count how each car's trips are timed:** how many are stored
+  with a duration, in 0 seconds, or with none, how many carry their odometer,
+  and whether the car tells its drives in one go when it parks. Counts only,
+  never a time or a place. It answers from the file whether the *Trips that
+  can't be real* repair judges a car's trips at all (#426).
+
 ## [0.9.36] - 2026-12-03
 
 Needs Home Assistant 2026.10 or newer. Fixes 0.9.35's *Trips that can't be
