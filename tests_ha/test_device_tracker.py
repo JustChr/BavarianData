@@ -6,13 +6,21 @@ again (that can take hours), seeded from its last state.
 
 from __future__ import annotations
 
+import base64
+from datetime import timedelta
+
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import mock_restore_cache
+from pytest_homeassistant_custom_component.common import (
+    async_fire_time_changed,
+    mock_restore_cache,
+)
 
-from custom_components.bavariandata.const import DOMAIN
+from custom_components.bavariandata.const import DOMAIN, SIGNAL_VEHICLE_IMAGE
+from custom_components.bavariandata.device_tracker import PICTURE_RENEW
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .conftest import VIN
 from .conftest import make_entry as _entry
@@ -194,3 +202,115 @@ async def test_the_accounts_own_home_zone_is_home(hass: HomeAssistant, no_bmw) -
         == home.name
     )
     assert await fix(0.0, 0.0, "2026-11-29T10:10:00.000Z") == "not_home"
+
+
+PNG = bytes((0x89, 0x50, 0x4E, 0x47)) + b"-official"
+IMAGES = f"{DOMAIN}_vehicle_images"
+
+
+async def _car_with_picture(hass: HomeAssistant, hass_storage) -> tuple[str, str]:
+    """A car with a kept picture and a position; returns (tracker, image) entity ids."""
+    hass_storage[IMAGES] = {
+        "version": 1,
+        "key": IMAGES,
+        "data": {
+            VIN: {"data": base64.b64encode(PNG).decode(), "updated": "2026-10-01T10:00:00+00:00"}
+        },
+    }
+    entry = _entry()
+    await _set_up(hass, entry)
+    stamp = dt_util.utcnow().isoformat()
+    await entry.runtime_data.coordinator.async_handle_message(
+        {
+            "vin": VIN,
+            "data": {
+                LAT: {"value": 48.1, "unit": None, "timestamp": stamp},
+                LON: {"value": 11.5, "unit": None, "timestamp": stamp},
+                "vehicle.vehicle.travelledDistance": {
+                    "value": 1000,
+                    "unit": "km",
+                    "timestamp": stamp,
+                },
+            },
+        }
+    )
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    tracker = registry.async_get_entity_id("device_tracker", DOMAIN, f"{VIN}_tracker")
+    image = registry.async_get_entity_id("image", DOMAIN, f"{VIN}_vehicle_image")
+    assert tracker and image
+    return tracker, image
+
+
+def _picture(hass: HomeAssistant, tracker: str) -> str | None:
+    return hass.states.get(tracker).attributes.get("entity_picture")
+
+
+async def test_the_map_shows_the_car_s_picture_without_a_login(
+    hass: HomeAssistant, no_bmw, hass_storage, hass_client_no_auth
+) -> None:
+    tracker, image = await _car_with_picture(hass, hass_storage)
+
+    picture = _picture(hass, tracker)
+    assert picture and picture.startswith(f"/api/image_proxy/{image}?authSig=")
+    client = await hass_client_no_auth()
+    response = await client.get(picture)
+    assert response.status == 200
+    assert await response.read() == PNG
+    # The bare address still wants a login.
+    assert (await client.get(f"/api/image_proxy/{image}")).status == 403
+
+
+async def test_the_signature_is_renewed_before_it_runs_out(
+    hass: HomeAssistant, no_bmw, hass_storage, hass_client_no_auth, freezer
+) -> None:
+    tracker, _image = await _car_with_picture(hass, hass_storage)
+    first = _picture(hass, tracker)
+
+    freezer.tick(PICTURE_RENEW + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    renewed = _picture(hass, tracker)
+    assert renewed and renewed != first
+    assert (await (await hass_client_no_auth()).get(renewed)).status == 200
+
+
+async def test_the_picture_follows_the_image_entity(
+    hass: HomeAssistant, no_bmw, hass_storage
+) -> None:
+    tracker, image = await _car_with_picture(hass, hass_storage)
+    registry = er.async_get(hass)
+
+    registry.async_update_entity(image, new_entity_id="image.my_car")
+    await hass.async_block_till_done()
+    assert _picture(hass, tracker).startswith("/api/image_proxy/image.my_car?")
+
+    # Turned off: no picture on the map rather than a broken one.
+    registry.async_update_entity("image.my_car", disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    assert _picture(hass, tracker) is None
+
+
+async def test_no_picture_when_the_image_entity_is_off(hass: HomeAssistant, no_bmw) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    tracker = registry.async_get_or_create(
+        "device_tracker", DOMAIN, f"{VIN}_tracker", config_entry=entry
+    ).entity_id
+    registry.async_get_or_create(
+        "image",
+        DOMAIN,
+        f"{VIN}_vehicle_image",
+        config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    mock_restore_cache(hass, [State(tracker, "not_home", {"latitude": 48.1, "longitude": 11.5})])
+    await _set_up(hass, entry)
+
+    assert _picture(hass, tracker) is None
+    # Another car's picture changing doesn't touch it.
+    async_dispatcher_send(hass, SIGNAL_VEHICLE_IMAGE, "WBATEST0000000009")
+    await hass.async_block_till_done()
+    assert _picture(hass, tracker) is None

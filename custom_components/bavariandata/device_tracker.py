@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
-
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_HOME
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .const import DOMAIN, SIGNAL_VEHICLE_IMAGE
 from .coordinator import CardataCoordinator
 from .entity import CardataEntity
 from .gps_fix import FixGate
@@ -31,6 +35,15 @@ LOCATION_DESCRIPTORS = (
 # What the tracker shows: the car's live position (the segment's end only
 # creates a tracker, above).
 DESC_LAT, DESC_LON = LOCATION_DESCRIPTORS[0], LOCATION_DESCRIPTORS[1]
+
+# The car's picture on Home Assistant's map is the image entity's own address,
+# signed: the map loads it without a login header. The image entity's token
+# changes every 5 minutes, and following it would write the tracker's state as
+# often; a signature lasts PICTURE_VALID and is renewed every PICTURE_RENEW, so
+# the tracker writes its state for the picture twice a week. HA forgets its
+# signing key on a restart, and the tracker signs again when it starts.
+PICTURE_VALID = timedelta(days=7)
+PICTURE_RENEW = timedelta(days=3)
 
 
 async def async_setup_entry(
@@ -82,12 +95,16 @@ class CardataDeviceTracker(CardataEntity, TrackerEntity):
 
     _attr_translation_key = "car"
     _attr_name = None
+    # A signed address doesn't belong in the database, and it is renewed anyway.
+    _unrecorded_attributes = frozenset({"entity_picture"})
 
     def __init__(self, coordinator: CardataCoordinator, vin: str) -> None:
         """Initialize the tracker."""
         super().__init__(coordinator, vin, "device_tracker")
         self._attr_unique_id = f"{vin}_tracker"
         self._fix = FixGate()
+        self._picture: str | None = None
+        self._picture_of: str | None = None  # the image entity it shows
 
     @property
     def force_update(self) -> bool:
@@ -105,9 +122,64 @@ class CardataDeviceTracker(CardataEntity, TrackerEntity):
         await super().async_added_to_hass()
         await self._async_restore_location()
         self._offer_fix()
+        self._picture = self._signed_picture()
         self.async_on_remove(
             self._coordinator.router.subscribe(self.vin, (DESC_LAT, DESC_LON), self._handle_update)
         )
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_VEHICLE_IMAGE, self._handle_image)
+        )
+        self.async_on_remove(
+            async_track_time_interval(self.hass, self._renew_picture, PICTURE_RENEW)
+        )
+        # The image entity registered after the tracker, renamed or turned off.
+        self.async_on_remove(
+            self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._handle_registry)
+        )
+
+    def _image_entity(self) -> str | None:
+        """The car's image entity, unless it is missing or turned off."""
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id("image", DOMAIN, f"{self._vin}_vehicle_image")
+        entry = registry.async_get(entity_id) if entity_id else None
+        if entry is None or entry.disabled_by is not None:
+            return None
+        return entry.entity_id
+
+    def _signed_picture(self) -> str | None:
+        """The car's picture for the map, or ``None`` without an image entity."""
+        self._picture_of = entity_id = self._image_entity()
+        if entity_id is None:
+            return None
+        return async_sign_path(
+            self.hass, f"/api/image_proxy/{entity_id}", PICTURE_VALID, use_content_user=True
+        )
+
+    @callback
+    def _renew_picture(self, _now: datetime | None = None) -> None:
+        picture = self._signed_picture()
+        if picture is None and self._picture is None:
+            return
+        self._picture = picture
+        self.async_write_ha_state()
+
+    @callback
+    def _handle_registry(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        if event.data["entity_id"].startswith("image.") and (
+            self._image_entity() != self._picture_of
+        ):
+            self._renew_picture()
+
+    @callback
+    def _handle_image(self, vin: str) -> None:
+        """A new picture (or the image entity's first): a new address busts the cache."""
+        if vin == self._vin:
+            self._renew_picture()
+
+    @property
+    def entity_picture(self) -> str | None:
+        """The car's picture, which Home Assistant's map shows as the marker."""
+        return self._picture
 
     async def _async_restore_location(self) -> None:
         """Show where the car was last left instead of "unknown" after a restart.

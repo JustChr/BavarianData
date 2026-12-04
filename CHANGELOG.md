@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Your car's picture on Home Assistant's map:** the car's location tracker
+  now shows the vehicle image as its map marker instead of the round initials.
+  The picture's address is signed so the map can load it, renewed every few
+  days, and kept out of the recorder. With the vehicle image turned off, the
+  marker stays as it was.
+
 ### Fixed
 - **Lifetime counters no longer show BMW's `-5`:** on a car without a plug-in
   hybrid drivetrain, BMW can send the hybrid's lifetime fuel and distance
