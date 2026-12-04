@@ -19,7 +19,7 @@ reported yet; if yours works, say so in
 [Discussions](https://github.com/JustChr/BavarianData/discussions).
 
 The one exception is **BMW Motorrad**: motorcycles are listed in CarData, but BMW
-streams no data for them ([more](Troubleshooting-and-FAQ#does-bavariandata-work-with-a-bmw-motorcycle)).
+streams no data for them ([more](Troubleshooting-Values#does-bavariandata-work-with-a-bmw-motorcycle)).
 
 ## What you get, by drivetrain
 
@@ -57,7 +57,7 @@ Any car with CarData should work; this list is only what has been seen.
   and no car sends them all. Run
   [`get_coverage_report`](Services-Reference#get_coverage_report) to see which of
   the ones you selected your car actually delivers, and
-  [why a listed field may never arrive](Troubleshooting-and-FAQ#field-never-arrives).
+  [why a listed field may never arrive](Troubleshooting-Values#field-never-arrives).
 - **How often.** Some cars send a value only when it changes, others repeat
   everything every half minute while awake. A parked car can be quiet for hours;
   that is normal.
@@ -71,5 +71,5 @@ It almost certainly works anyway. Once it runs, say so in
 [Discussions](https://github.com/JustChr/BavarianData/discussions) with the model
 and drivetrain, so the next owner of that car finds it here. If something looks
 wrong, open an [issue](https://github.com/JustChr/BavarianData/issues) and attach a
-[diagnostics download](Troubleshooting-and-FAQ#download-diagnostics): it shows
+[diagnostics download](Troubleshooting-Getting-Help#download-diagnostics): it shows
 what your car sends.

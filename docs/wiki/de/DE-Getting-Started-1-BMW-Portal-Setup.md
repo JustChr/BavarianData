@@ -18,7 +18,7 @@ und die ID überall verwenden, für jedes Fahrzeug im Konto.
 - **CarData API** und **CarData Streaming** im BMW-Portal abonniert.
 - Ein **Auto**. BMW-Motorräder (BMW Motorrad) werden in CarData zwar geführt,
   BMW streamt für sie aber keine Daten
-  ([mehr](DE-Troubleshooting-and-FAQ#does-bavariandata-work-with-a-bmw-motorcycle)).
+  ([mehr](DE-Troubleshooting-Values#does-bavariandata-work-with-a-bmw-motorcycle)).
 
 Es hilft, vorher einmal
 [BMWs CarData-Dokumentation](https://bmw-cardata.bmwgroup.com/customer/public/api-documentation/Id-Introduction)

@@ -318,5 +318,49 @@
       "title": "Datenschutz: was BavarianData wohin schickt",
       "description": "Jeder Dienst, mit dem die BMW- & MINI-Integration für Home Assistant sprechen kann, was er bekommt, was gespeichert wird und der Schalter dafür. Ab Werk alles aus."
     }
+  },
+  "Troubleshooting-Setup-and-Stream": {
+    "slug": "troubleshooting-setup",
+    "en": {
+      "title": "BMW CarData setup, stream & quota problems in Home Assistant",
+      "description": "Fixes for access_denied at sign-in, no stream data, MQTT rc=5 not authorized, one stream per account, HTTP 400 on a fetch and the 50-a-day quota."
+    },
+    "de": {
+      "title": "BMW CarData: Probleme mit Einrichtung, Stream & Kontingent",
+      "description": "Hilfe bei access_denied beim Anmelden, fehlenden Stream-Daten, MQTT rc=5 nicht autorisiert, einem Stream pro Konto, HTTP 400 und dem Tageskontingent."
+    }
+  },
+  "Troubleshooting-Values": {
+    "slug": "troubleshooting-values",
+    "en": {
+      "title": "BMW sensor stuck, unknown or wrong in Home Assistant",
+      "description": "Why a BMW CarData sensor stays unknown, never arrives, shows an absurd value or stands still while charging, and what the integration cannot do."
+    },
+    "de": {
+      "title": "BMW-Sensor hängt, ist unbekannt oder falsch in Home Assistant",
+      "description": "Warum ein BMW-CarData-Sensor unbekannt bleibt, nie ankommt, einen absurden Wert zeigt oder beim Laden stehen bleibt, und was die Integration nicht kann."
+    }
+  },
+  "Troubleshooting-The-Card": {
+    "slug": "troubleshooting-card",
+    "en": {
+      "title": "BavarianData card missing or showing an error",
+      "description": "No dashboard after setup, \"Custom element doesn't exist\" in the app, Configuration error after a reload, or key names instead of text: the fixes."
+    },
+    "de": {
+      "title": "BavarianData-Karte fehlt oder zeigt einen Fehler",
+      "description": "Kein Dashboard nach der Einrichtung, „Custom element doesn't exist“ in der App, Konfigurationsfehler nach dem Neuladen oder Schlüsselnamen statt Text: die Lösungen."
+    }
+  },
+  "Troubleshooting-Getting-Help": {
+    "slug": "troubleshooting-help",
+    "en": {
+      "title": "Diagnostics, debug logging & getting help with BavarianData",
+      "description": "Download diagnostics safely, turn on debug logging, capture a drive for trip detection, remove the integration completely, and where to ask."
+    },
+    "de": {
+      "title": "Diagnosedaten, Debug-Protokoll & Hilfe zu BavarianData",
+      "description": "Diagnosedaten sicher herunterladen, Debug-Protokollierung einschalten, eine Fahrt aufzeichnen, die Integration vollständig entfernen und wo du fragen kannst."
+    }
   }
 }

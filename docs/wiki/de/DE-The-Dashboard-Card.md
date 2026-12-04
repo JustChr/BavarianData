@@ -23,7 +23,7 @@ Karte *verfügbar*; wohin sie kommt, bestimmst du:
 > Die automatische Registrierung braucht Ressourcen im Speichermodus, das ist der
 > Standard. Werden deine Dashboard-Ressourcen per YAML verwaltet, musst du die
 > Ressource selbst hinzufügen — siehe
-> [Fehlerbehebung](DE-Troubleshooting-and-FAQ#config-error-after-reload).
+> [Fehlerbehebung](DE-Troubleshooting-The-Card#config-error-after-reload).
 
 Die Karte hat mehrere **Ansichten**. Standard ist die Übersicht; mit `view:` oder
 `cluster:` wählst du eine andere. Nutze **eine Karte pro Ansicht** und stelle
@@ -34,7 +34,7 @@ ersten Bildschirm eines Dashboards stehen [weiter unten](#small-cards-and-the-ga
 > Erscheint die Karte nach einem Update nicht, **lade den Browser hart neu**.
 > Funktioniert sie im Browser, aber die **Companion App** meldet *Custom element
 > doesn't exist*, leere den Frontend-Cache der App — siehe
-> [Fehlerbehebung](DE-Troubleshooting-and-FAQ#custom-element-doesnt-exist-app).
+> [Fehlerbehebung](DE-Troubleshooting-The-Card#custom-element-doesnt-exist-app).
 
 - [Übersicht](#overview)
 - [Der Hub](#the-hub-hub-true)

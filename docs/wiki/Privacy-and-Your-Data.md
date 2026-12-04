@@ -52,9 +52,9 @@ leaves your machine unless you send it somewhere.
 
 ## When you ask for help
 
-- **[Diagnostics](Troubleshooting-and-FAQ#download-diagnostics)** leave out the
+- **[Diagnostics](Troubleshooting-Getting-Help#download-diagnostics)** leave out the
   VIN, tokens and positions. Read the file before you attach it anyway.
-- **[Debug logging](Troubleshooting-and-FAQ#debug-logging)** writes the full VIN
+- **[Debug logging](Troubleshooting-Getting-Help#debug-logging)** writes the full VIN
   and GPS positions into Home Assistant's log, which is why it is off by default.
   Turn it off again when you are done, and redact a log before sharing it.
 - Nobody working on BavarianData will ask you for your VIN or your car's

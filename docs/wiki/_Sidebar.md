@@ -42,6 +42,10 @@
 - [Settings](Settings-Reference)
 - [Services](Services-Reference)
 - [Troubleshooting & FAQ](Troubleshooting-and-FAQ)
+  - [Setup, stream & quota](Troubleshooting-Setup-and-Stream)
+  - [A value looks wrong](Troubleshooting-Values)
+  - [The card](Troubleshooting-The-Card)
+  - [Diagnostics & help](Troubleshooting-Getting-Help)
 - [Deep reference](Reference)
 
 ---
@@ -90,4 +94,8 @@
 - [Einstellungen](DE-Settings-Reference)
 - [Dienste](DE-Services-Reference)
 - [Fehlerbehebung & FAQ](DE-Troubleshooting-and-FAQ)
+  - [Einrichtung, Stream & Kontingent](DE-Troubleshooting-Setup-and-Stream)
+  - [Ein Wert stimmt nicht](DE-Troubleshooting-Values)
+  - [Die Karte](DE-Troubleshooting-The-Card)
+  - [Diagnose & Hilfe](DE-Troubleshooting-Getting-Help)
 - [Technische Referenz](DE-Reference)

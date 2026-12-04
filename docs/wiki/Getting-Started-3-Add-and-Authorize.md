@@ -116,7 +116,7 @@ BMW's authorization backend is sometimes flaky and can report *access denied*
 even though your login clearly worked and you never saw a consent page. **This
 is a known BMW-side quirk, not a fault in the integration**, and it has a
 reliable workaround — see
-[Troubleshooting → "access denied"](Troubleshooting-and-FAQ#onboarding-fails-with-access-denied).
+[Troubleshooting → "access denied"](Troubleshooting-Setup-and-Stream#onboarding-fails-with-access-denied).
 
 ## Re-authorizing later
 

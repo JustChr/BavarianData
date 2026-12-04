@@ -476,7 +476,7 @@ carry the position, and the import adds it to the charges you already have.
 The places come from `get_charging_places` (below), which costs **no quota**.
 DC charging and BMW's operator names have not been seen on a real car's data yet.
 If yours shows something odd, a
-[diagnostics report](Troubleshooting-and-FAQ#download-diagnostics) helps.
+[diagnostics report](Troubleshooting-Getting-Help#download-diagnostics) helps.
 
 ## Reading it back
 
