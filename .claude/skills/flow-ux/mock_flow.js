@@ -65,6 +65,15 @@ const SCREENS = {
     menu: { en: "Share live data", de: "Live-Daten teilen" },
     step: "share_live_data",
   },
+  // The two other submenus, as they are (real only; an entry is never picked).
+  fetch: {
+    menu: { en: "Fetch from BMW now", de: "Jetzt von BMW abrufen" },
+    step: "fetch_now",
+  },
+  connection: {
+    menu: { en: "Connection", de: "Verbindung" },
+    step: "connection",
+  },
   // Your car's menu: Picture source, Car details, Upholstery with the configurator (real only).
   image: {
     menu: { en: "Your car", de: "Dein Auto" },
@@ -211,7 +220,7 @@ const SCREENS = {
 const [screenName, mode, lang, width, outdir] = process.argv.slice(2);
 const screen = SCREENS[screenName];
 if (!screen || !["real", "staged"].includes(mode) || ((screen.followup || screen.build) && mode !== "staged"))
-  throw new Error("usage: <trips|trips_new|charging|bridge|phone|lease|menu|share|image|upholstery|abrp> <real|staged> <lang> <width> <outdir>");
+  throw new Error("usage: <trips|trips_new|charging|bridge|phone|lease|menu|share|fetch|connection|image|upholstery|abrp> <real|staged> <lang> <width> <outdir>");
 const NEXT = { en: "Next", de: "Weiter" };
 
 // The working tree's strings for one step, as the frontend keys them.

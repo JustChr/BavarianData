@@ -41,6 +41,10 @@ erscheinen (der Screenshot zeigt die englische).
 
 **Konfigurieren → Jetzt von BMW abrufen**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-fetch-now-de.png?v=2026-12-04" alt="Das Untermenü Jetzt von BMW abrufen: Fahrzeuge suchen, Telematikdaten abrufen, Fahrzeug-Basisdaten abrufen, Ladehistorie abrufen, Reifendiagnose abrufen und Ladeeinstellungen abrufen" width="460" />
+</p>
+
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
 | **Fahrzeuge suchen** | Aktion ⚡ | Ruft die Fahrzeugzuordnungen ab und legt noch unbekannte Fahrzeuge als Gerät an. Siehe [Dienste](DE-Services-Reference). |
@@ -51,6 +55,10 @@ erscheinen (der Screenshot zeigt die englische).
 | **Ladeeinstellungen abrufen** | Aktion ⚡ | Standortbasierte Ladeeinstellungen. " |
 
 **Konfigurieren → Verbindung**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-connection-de.png?v=2026-12-04" alt="Das Untermenü Verbindung: Neu bei BMW autorisieren, Token jetzt erneuern, Telemetrie-Container zurücksetzen und Debug-Protokollierung" width="460" />
+</p>
 
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |

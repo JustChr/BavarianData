@@ -137,8 +137,8 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `activate_stream_paste` | Reconfigure: paste-result fallback (http HA) | 🟢 Getting-Started-4 → "Picking clusters and switching them on" (shared with the manual path) | 📷 |
 | `activate_stream_done` | Reconfigure: activation confirmation | 🟢 Getting-Started-4 → "Picking clusters and switching them on" (shared with the manual path) | 📷 |
 | `init` | Configure menu: the nine settings + the two submenus below | 🟢 Settings-Reference → "The Configure menu" (EN + DE) | 📷 (have, 2026-11-04: `bavariandata-configure-menu.png`, with Share live data and Units) |
-| `fetch_now` | Submenu "Fetch from BMW now": Discover vehicles + the five fetches (all spend quota) | 🟢 Settings-Reference → "The Configure menu" (EN + DE) | 📷 owed |
-| `connection` | Submenu "Connection": re-authorize, refresh tokens, reset container, debug logging | 🟢 Settings-Reference → "The Configure menu" (EN + DE) | 📷 owed |
+| `fetch_now` | Submenu "Fetch from BMW now": Discover vehicles + the five fetches (all spend quota) | 🟢 Settings-Reference → "The Configure menu" (EN + DE) | 📷 (have, 2026-12-04: `bavariandata-fetch-now.png` + `-de`) |
+| `connection` | Submenu "Connection": re-authorize, refresh tokens, reset container, debug logging | 🟢 Settings-Reference → "The Configure menu" (EN + DE) | 📷 (have, 2026-12-04: `bavariandata-connection.png` + `-de`) |
 | `action_refresh_tokens` | Refresh tokens | 🟢 Settings-Reference → "The Configure menu" (Connection) | 📷 |
 | `action_reauth` | Re-authorize with BMW | 🟢 Settings-Reference → "The Configure menu" (Connection) + Getting-Started-3 → "Re-authorizing later" | 📷 |
 | `action_reset_container` | Reset telematics container | 🟢 Settings-Reference → "The Configure menu" (Connection) | 📷 |
@@ -429,7 +429,6 @@ clone/push to `…/BavarianData.wiki.git` 404s and there is no API to force it.)
 
 What the matrix still owes, as of 2026-12-04 (the prose for each is written):
 
-- **Configure submenus:** *Fetch from BMW now* and *Connection*.
 - **Setup and re-authorization:** `authorize`, `authorize_failed`, `reauth` /
   *Re-authorize with BMW*. Submitting a Client ID on the live instance deletes
   the entry with that ID, so these need a staged dialog (`flow-ux`'s `mock_flow.js`).
