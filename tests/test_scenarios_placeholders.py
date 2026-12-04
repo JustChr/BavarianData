@@ -113,3 +113,69 @@ def test_anything_else_is_a_reading(descriptor, value):
 def test_a_zero_elsewhere_is_a_reading():
     # The rule is this one descriptor's: a 0 % live charge is real on an empty car.
     assert not placeholders.is_placeholder("vehicle.drivetrain.batteryManagement.header", 0)
+
+
+# kvanbiesen#512, a BMW 120i (no hybrid): BMW sends ``-5`` for the plug-in
+# hybrid's lifetime counters, every one stamped the same old day. A lifetime
+# counter only ever grows, so no negative value is a measurement; HA also logs
+# a warning for a negative ``total_increasing`` state.
+FUEL_ENGINE_ON = "vehicle.drivetrain.fuelSystem.consumptionOverLifeTime.inChargeDepleting.referenceDistanceEngineOn"
+GRID_ENGINE_OFF = (
+    "vehicle.drivetrain.electricEngine.charging.consumptionOverLifeTime.engineOff.gridEnergy"
+)
+NEGATIVES = pytest.mark.parametrize(
+    ("descriptor", "real", "unit"),
+    [(FUEL_ENGINE_ON, 1234.0, "km"), (GRID_ENGINE_OFF, 410.5, "kWh")],
+    ids=["fuel counter", "grid counter"],
+)
+
+
+@NEGATIVES
+def test_a_negative_lifetime_counter_creates_no_entity(h, descriptor, real, unit):
+    h.send(10, extra={descriptor: -5}, step="-5")
+
+    assert _state(h, descriptor) is None
+    assert descriptor not in h.coordinator.seen_descriptors(h.vin)
+
+
+@NEGATIVES
+def test_a_negative_lifetime_counter_clears_a_reading(h, descriptor, real, unit):
+    h.send(10, extra={descriptor: real}, step="a real reading")
+    h.send(90, extra={descriptor: -5}, step="-5")
+
+    assert _state(h, descriptor) is not None and _state(h, descriptor).value is None
+
+
+@NEGATIVES
+def test_a_saved_negative_counter_does_not_come_back(h, descriptor, real, unit):
+    h.coordinator.restore_descriptor_state(
+        h.vin, descriptor, "-5", unit, "2026-06-29T13:36:54.132Z"
+    )
+
+    assert _state(h, descriptor) is None
+
+
+@NEGATIVES
+@pytest.mark.parametrize("value", [-5, -5.0, "-5", "-0.1"])
+def test_a_negative_counter_in_any_spelling_is_a_placeholder(descriptor, real, unit, value):
+    assert placeholders.is_placeholder(descriptor, value)
+
+
+@NEGATIVES
+@pytest.mark.parametrize("value", [0, 0.0, "0", 12.5, None, "n/a"])
+def test_zero_and_up_are_counter_readings(descriptor, real, unit, value):
+    # A new car's counter starts at 0; that one is real.
+    assert not placeholders.is_placeholder(descriptor, value)
+
+
+def test_every_lifetime_counter_takes_the_rule():
+    meta = load_module("descriptor_metadata").DESCRIPTOR_META
+    counters = {d for d, m in meta.items() if m.get("state_class") == "total_increasing"}
+    assert counters, "the catalogue lost its lifetime counters"
+    for descriptor in counters:
+        assert placeholders.is_placeholder(descriptor, -5), descriptor
+
+
+def test_a_negative_elsewhere_is_a_reading():
+    # Outside temperature, a current flowing back: negatives are real there.
+    assert not placeholders.is_placeholder("vehicle.drivetrain.batteryManagement.header", -5)

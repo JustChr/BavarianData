@@ -13,6 +13,13 @@ as-new size. An i5 eDrive40 has sent it as ``0.0`` since delivery, shown as a
 battery of 0.0 kWh. No battery has that size, so a zero there is the same
 stand-in.
 
+BMW's lifetime counters (the ``total_increasing`` descriptors: OBFCM fuel and
+grid counters, the odometer) only ever grow. A BMW 120i with no hybrid
+drivetrain gets the plug-in hybrid counters as ``-5`` (kvanbiesen#512), all
+stamped the same old day; Home Assistant also warns about a negative
+``total_increasing`` state. So a negative counter is the same stand-in. A zero
+there stays a reading: a new car's counter starts at 0.
+
 A placeholder clears the value rather than being skipped: an entity that
 already holds the zero (restored, or from before this rule) must go to unknown,
 not keep it for good.
@@ -25,11 +32,20 @@ from __future__ import annotations
 
 from typing import Any
 
+from .descriptor_metadata import DESCRIPTOR_META
+
 TRIP_END_HV_SOC = "vehicle.trip.segment.end.drivetrain.batteryManagement.hvSoc"
 BATTERY_SIZE_MAX = "vehicle.drivetrain.batteryManagement.batterySizeMax"
 
 # Descriptors whose zero means "no reading".
 ZERO_MEANS_NONE: frozenset[str] = frozenset({TRIP_END_HV_SOC, BATTERY_SIZE_MAX})
+
+# Lifetime counters, whose negative value means "no reading".
+NEGATIVE_MEANS_NONE: frozenset[str] = frozenset(
+    descriptor
+    for descriptor, meta in DESCRIPTOR_META.items()
+    if meta.get("state_class") == "total_increasing"
+)
 
 
 def is_placeholder(descriptor: str, value: Any) -> bool:
@@ -38,9 +54,12 @@ def is_placeholder(descriptor: str, value: Any) -> bool:
     Restored states come back as text, so ``"0"`` counts as well as ``0``.
     """
 
-    if descriptor not in ZERO_MEANS_NONE or isinstance(value, bool):
+    zero = descriptor in ZERO_MEANS_NONE
+    negative = descriptor in NEGATIVE_MEANS_NONE
+    if not (zero or negative) or isinstance(value, bool):
         return False
     try:
-        return float(value) == 0
+        number = float(value)
     except TypeError, ValueError:
         return False
+    return (zero and number == 0) or (negative and number < 0)

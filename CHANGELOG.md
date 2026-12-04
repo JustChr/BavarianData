@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Lifetime counters no longer show BMW's `-5`:** on a car without a plug-in
+  hybrid drivetrain, BMW can send the hybrid's lifetime fuel and distance
+  counters as `-5`, which showed as a reading and made Home Assistant log a
+  warning for each one. A negative lifetime counter is now treated as no
+  reading: the sensor stays unknown, and a stored `-5` is not restored after a
+  restart. A counter at 0 still counts.
+
 ## [0.9.37-beta.2] - 2026-12-04
 
 ### Fixed
