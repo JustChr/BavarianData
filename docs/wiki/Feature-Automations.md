@@ -248,7 +248,7 @@ integration leaves every copy, so an automation made from one keeps working.
   it picks up a charge that is still running. The card uses symbols and units
   rather than words, so it reads the same in every language.
 
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-11-04" alt="The same card once a charge stopped short of its target: 82 % / 85 % · +2.7 kWh · 0.66 EUR · 21 min, 82 % in the corner, the bar nearly at the target" width="420" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-12-04" alt="The same card once the charge reached its target: ✓ 80 % · +25.1 kWh · 6.13 EUR · 4 h 24 min, 80 % in the corner, the bar full" width="420" />
 
   The Dynamic Island keeps the level reached until the card clears.
 
