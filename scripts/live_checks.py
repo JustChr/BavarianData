@@ -43,6 +43,13 @@ MAX_TRIP_KMH = 250.0
 # A charge that gained this much and recorded no energy lost its power samples
 # (D#180: a MINI's DC charge, 38 -> 100 %, 0 kWh).
 SOC_RISE_WITHOUT_ENERGY = 10.0
+# Unix seconds and milliseconds from 2001 to 2103: a date shown as a number.
+EPOCH_RANGES = ((1e9, 4.2e9), (1e12, 4.2e12))
+# An ALL_CAPS token as a state: BMW's raw value, which no label translated.
+RAW_TOKEN = re.compile(r"[A-Z][A-Z0-9_\-]{2,}")
+UNSET = {"unknown", "unavailable", "None"}
+# Entity ids join a VIN to the rest with "_", which \b counts as part of a word.
+VIN = re.compile(r"(?<![A-Za-z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Za-z0-9])", re.IGNORECASE)
 
 
 @dataclass
@@ -164,6 +171,80 @@ def check_trips(report: Report, trips: list[dict[str, Any]], since: datetime) ->
     _verdict(report, "trips: a drive of minutes has a distance", nothing, "WARN")
 
 
+def _number(text: str) -> float | None:
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def check_states(report: Report, states: list[dict[str, Any]]) -> None:
+    """What every entity of ours shows: a state Home Assistant can read as meant.
+
+    Our entities are the ones with a ``descriptor`` attribute; a BMW field's
+    descriptor starts with ``vehicle.``, a derived sensor's is its own key.
+    Findings name the descriptor, never the entity id (it can hold a VIN).
+    """
+
+    epoch, bad_time, off_options, raw, no_cluster = [], [], [], [], []
+    for state in states:
+        attrs = state.get("attributes") or {}
+        descriptor = attrs.get("descriptor")
+        value = str(state.get("state"))
+        if not isinstance(descriptor, str) or value in UNSET:
+            continue
+        where = f"{descriptor} = {value[:40]}"
+        number = _number(value)
+        # BMW's Unix seconds (or milliseconds) shown as a bare number (D#433).
+        if (
+            number is not None
+            and not attrs.get("unit_of_measurement")
+            and any(low <= number <= high for low, high in EPOCH_RANGES)
+        ):
+            epoch.append(where)
+        if attrs.get("device_class") == "timestamp" and _when(value) is None:
+            bad_time.append(where)
+        options = attrs.get("options")
+        if isinstance(options, list) and value not in options:
+            off_options.append(where)
+        # A BMW token nobody translated: an enum the catalogue did not document.
+        if RAW_TOKEN.fullmatch(value):
+            raw.append(where)
+        # The card groups by these; only an unavailable entity may lack them.
+        if descriptor.startswith("vehicle.") and not (
+            attrs.get("cluster") and attrs.get("category")
+        ):
+            no_cluster.append(descriptor)
+
+    _verdict(report, "states: no Unix time shown as a bare number", epoch, "FAIL")
+    _verdict(report, "states: every timestamp reads as a date", bad_time, "FAIL")
+    _verdict(report, "states: every enum state is one of its options", off_options, "FAIL")
+    _verdict(report, "states: no raw BMW token left untranslated", raw, "WARN")
+    _verdict(report, "states: every BMW field has its cluster and category", no_cluster, "FAIL")
+
+
+def check_foreign_log(report: Report, log: str, states: list[dict[str, Any]]) -> None:
+    """Home Assistant's own warnings about our entities.
+
+    They come from HA's loggers, not ours ("Updating state for sensor.x took",
+    an invalid unit, the recorder refusing a state), so the error-log check
+    above misses them. The loader's note on every custom integration is not one.
+    """
+
+    ours = {
+        str(s.get("entity_id"))
+        for s in states
+        if isinstance((s.get("attributes") or {}).get("descriptor"), str)
+    }
+    found = []
+    for line in log.splitlines():
+        if f"[{LOGGER}" in line or not SERIOUS.search(line) or "[homeassistant.loader]" in line:
+            continue
+        if "bavariandata" in line or any(entity in line for entity in ours):
+            found.append(VIN.sub("***", line)[:160])
+    _verdict(report, "error log: nothing from Home Assistant about our entities", found, "WARN")
+
+
 def _verdict(report: Report, check: str, found: list[str], level: str) -> None:
     if found:
         report.add(
@@ -223,14 +304,16 @@ async def main(days: int) -> int:
         )
 
         # Our own loggers only: HA's loader notes every custom integration.
+        log = str(await get("/api/error_log"))
         errors = [
-            line
-            for line in str(await get("/api/error_log")).splitlines()
-            if f"[{LOGGER}" in line and SERIOUS.search(line)
+            line for line in log.splitlines() if f"[{LOGGER}" in line and SERIOUS.search(line)
         ]
         _verdict(
             report, "error log: nothing from the integration", [e[:160] for e in errors], "FAIL"
         )
+        states = await get("/api/states")
+        check_foreign_log(report, log, states)
+        check_states(report, states)
 
         issues = await _repairs(http, url, token)
         report.add(
