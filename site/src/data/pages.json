@@ -307,5 +307,16 @@
       "title": "Technische Referenz zu BMW CarData",
       "description": "Der Deskriptor-Katalog, Notizen zu BMWs API und Streaming und die Untersuchungen hinter dem Design der Integration."
     }
+  },
+  "Privacy-and-Your-Data": {
+    "slug": "privacy",
+    "en": {
+      "title": "Privacy: what BavarianData sends where",
+      "description": "Every service the BMW & MINI Home Assistant integration can talk to, what each receives, what is stored on disk, and the switch for each. All off by default."
+    },
+    "de": {
+      "title": "Datenschutz: was BavarianData wohin schickt",
+      "description": "Jeder Dienst, mit dem die BMW- & MINI-Integration für Home Assistant sprechen kann, was er bekommt, was gespeichert wird und der Schalter dafür. Ab Werk alles aus."
+    }
   }
 }

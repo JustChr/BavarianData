@@ -67,6 +67,7 @@ you add the card to a dashboard yourself. It has several views:
 - [Entities & devices](Feature-Entities-and-Devices) — what appears, and how it's named
 - [Multiple cars & accounts](Feature-Multiple-Cars-and-Accounts) — one entry per account, and how to say which car you mean
 - [API quota](Feature-API-Quota) — the 50-requests-a-day cap
+- [Privacy & your data](Privacy-and-Your-Data) — what is sent where, what is stored, and the switch for each
 
 ## Reference
 
