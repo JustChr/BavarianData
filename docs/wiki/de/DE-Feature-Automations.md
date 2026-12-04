@@ -264,7 +264,7 @@ liegen, sodass Automationen daraus weiter funktionieren.
   wieder auf. Die Karte nutzt Symbole und Einheiten statt
   Wörter und liest sich so in jeder Sprache gleich.
 
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-11-04" alt="Dieselbe Karte nach einem Ladevorgang, der vor dem Ziel endete: 82 % / 85 % · +2.7 kWh · 0.66 EUR · 21 min, 82 % in der Ecke, der Balken fast beim Ziel" width="420" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-12-04" alt="Dieselbe Karte, nachdem der Ladevorgang sein Ziel erreicht hat: ✓ 80 % · +25.1 kWh · 6.13 EUR · 4 h 24 min, 80 % in der Ecke, der Balken voll" width="420" />
 
   Die Dynamic Island zeigt den erreichten Ladestand, bis die Karte verschwindet.
 
