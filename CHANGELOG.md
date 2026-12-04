@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37-beta.3] - 2026-12-04
+
 ### Added
 - **Your car's picture on Home Assistant's map:** the car's location tracker
   now shows the vehicle image as its map marker instead of the round initials.
