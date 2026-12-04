@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37-beta.1] - 2026-12-04
+
 ### Added
 - **Diagnostics count how each car's trips are timed:** how many are stored
   with a duration, in 0 seconds, or with none, how many carry their odometer,
@@ -21,7 +23,9 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   1796296721, the seconds BMW sends. It is now a timestamp that Home Assistant
   shows as a date and time, and automations can compare it with other
   times. The value saved before the update comes back as a date
-  too (D#433).
+  too (D#433). For integrations and templates that read it: the state of
+  `<VIN>_vehicle.trip.segment.end.time` changes from `1796296721` to
+  `2026-12-03T11:18:41+00:00`, with device class `timestamp`.
 
 ## [0.9.36] - 2026-12-03
 
