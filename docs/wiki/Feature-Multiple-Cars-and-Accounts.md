@@ -116,6 +116,31 @@ ones every car shares follow under **All vehicles**. See
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-picker.png?v=2026-10-11b" alt="The vehicle question with two cars: a Vehicle dropdown and a Next button" width="460" />
 </p>
 
+<a id="two-cars-of-the-same-model"></a>
+
+### Two cars of the same model
+
+Each car is a device named after its model, and Home Assistant builds the
+entity IDs from that name. Two cars of the same model therefore get the same
+IDs, the second with `_2` on the end (`sensor.ix3_50_xdrive_…` and
+`sensor.ix3_50_xdrive_…_2`). Underneath, each entity is tied to its own car's
+VIN, so nothing mixes up; the IDs are just hard to read.
+
+Give each car its own name and let Home Assistant rename the IDs with it:
+
+1. **Settings → Devices & services → Devices**, open one of the cars.
+2. Select the **pencil** icon and enter a name, for example *iX3 Anna*.
+3. When Home Assistant asks whether to rename the entity IDs too, say **yes**.
+   They become `sensor.ix3_anna_…`.
+
+Your name stays: BavarianData never overwrites a device name you set. The
+[card](The-Dashboard-Card) finds a car's entities through its device, so it keeps
+working. Automations, scripts and dashboards that use the old entity IDs need
+the new ones.
+
+The VIN is deliberately not part of the entity IDs: it would end up in every
+screenshot and every shared piece of configuration.
+
 ## Removing an entry
 
 Removing one entry leaves the other running: its stream, services and card are

@@ -129,6 +129,31 @@ Siehe [Einstellungen](DE-Settings-Reference#trips).
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-picker.png?v=2026-10-11b" alt="Die Fahrzeugabfrage bei zwei Autos: eine Fahrzeug-Auswahl und die Schaltfläche Weiter" width="460" />
 </p>
 
+### Zwei Autos desselben Modells
+
+<a id="two-cars-of-the-same-model"></a>
+
+Jedes Auto ist ein Gerät mit dem Namen seines Modells, und Home Assistant bildet
+daraus die Entitäts-IDs. Zwei Autos desselben Modells bekommen deshalb dieselben
+IDs, das zweite mit `_2` am Ende (`sensor.ix3_50_xdrive_…` und
+`sensor.ix3_50_xdrive_…_2`). Darunter hängt jede Entität an der FIN ihres
+eigenen Autos, es wird also nichts vermischt; die IDs sind nur schwer zu lesen.
+
+Gib jedem Auto einen eigenen Namen und lass Home Assistant die IDs mit umbenennen:
+
+1. **Einstellungen → Geräte & Dienste → Geräte**, eines der Autos öffnen.
+2. Das **Stift**-Symbol wählen und einen Namen eingeben, zum Beispiel *iX3 Anna*.
+3. Wenn Home Assistant fragt, ob auch die Entitäts-IDs umbenannt werden sollen,
+   mit **Ja** bestätigen. Sie heißen dann `sensor.ix3_anna_…`.
+
+Dein Name bleibt: BavarianData überschreibt nie einen Gerätenamen, den du gesetzt
+hast. Die [Karte](DE-The-Dashboard-Card) findet die Entitäten eines Autos über
+sein Gerät und funktioniert weiter. Automationen, Skripte und Dashboards mit den
+alten Entitäts-IDs brauchen die neuen.
+
+Die FIN ist bewusst nicht Teil der Entitäts-IDs: Sie stünde sonst in jedem
+Screenshot und jeder geteilten Konfiguration.
+
 ## Einen Eintrag entfernen
 
 <a id="removing-an-entry"></a>
