@@ -130,6 +130,12 @@ _OVERRIDES: dict[str, tuple[str | None, str | None, str | None]] = {
         "measurement",
         None,
     ),
+    # When the last drive ended. The catalogue describes a date ("15.05.2017
+    # 15:51:00 UTC") but types it int32, and the car sends Unix seconds, so the
+    # entity showed a bare 1796296721 (D#433). As a timestamp Home Assistant
+    # shows a date; sensor_values.timestamp_state turns the seconds into one.
+    # The other "...Time" fields are strings in the catalogue and stay as sent.
+    "vehicle.trip.segment.end.time": ("timestamp", None, None),
 }
 
 

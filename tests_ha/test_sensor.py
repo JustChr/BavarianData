@@ -235,6 +235,34 @@ async def test_every_sensor_listens_for_its_own_car_only(hass: HomeAssistant, no
     await hass.async_block_till_done()
 
 
+LAST_TRIP_TIME = "vehicle.trip.segment.end.time"
+
+
+async def test_the_last_trip_time_shows_a_date(hass: HomeAssistant, no_bmw) -> None:
+    """BMW sends Unix seconds; the entity shows a date, after a restart too (D#433)."""
+
+    entry = _entry()
+    entry.add_to_hass(hass)
+    ids = _registered(hass, entry, (LAST_TRIP_TIME,))
+    # What the build before this one saved: the bare seconds as the state.
+    mock_restore_cache_with_extra_data(hass, [_saved(ids[LAST_TRIP_TIME], "1796296721")])
+
+    await _set_up(hass, entry)
+    coordinator = entry.runtime_data.coordinator
+    state = hass.states.get(ids[LAST_TRIP_TIME])
+    assert state.attributes["device_class"] == "timestamp"
+    assert "unit_of_measurement" not in state.attributes
+    assert state.state == "2026-12-03T11:18:41+00:00"
+    # The coordinator keeps what BMW sent.
+    assert coordinator.get_state(VIN, LAST_TRIP_TIME).value == 1796296721
+
+    await coordinator.async_handle_message(
+        {"vin": VIN, "data": {LAST_TRIP_TIME: {"value": 1796300000, "timestamp": STAMP}}}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(ids[LAST_TRIP_TIME]).state == "2026-12-03T12:13:20+00:00"
+
+
 async def test_a_new_estimate_or_energy_reading_reaches_its_sensor(
     hass: HomeAssistant, no_bmw
 ) -> None:

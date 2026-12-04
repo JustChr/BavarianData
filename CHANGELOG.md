@@ -16,6 +16,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   never a time or a place. It answers from the file whether the *Trips that
   can't be real* repair judges a car's trips at all (#426).
 
+### Fixed
+- **Last trip time shows a date:** it showed a bare number such as
+  1796296721, the seconds BMW sends. It is now a timestamp that Home Assistant
+  shows as a date and time, and automations can compare it with other
+  times. The value saved before the update comes back as a date
+  too (D#433).
+
 ## [0.9.36] - 2026-12-03
 
 Needs Home Assistant 2026.10 or newer. Fixes 0.9.35's *Trips that can't be

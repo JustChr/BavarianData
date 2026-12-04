@@ -6,12 +6,61 @@ so each set is pinned here by name.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from .conftest import load_module
 
 values = load_module("sensor_values")
 health_module = load_module("history.health")
+
+
+# -- timestamps (D#433) -------------------------------------------------------
+
+# The live i5's last trip, as BMW sends it: Unix seconds.
+LAST_TRIP = 1796296721
+LAST_TRIP_AT = datetime.fromtimestamp(LAST_TRIP, UTC)
+
+
+def test_the_last_trip_time_is_a_date_not_unix_seconds() -> None:
+    assert values.timestamp_state(LAST_TRIP) == LAST_TRIP_AT
+    assert values.timestamp_state(LAST_TRIP).tzinfo is not None
+
+
+def test_a_restored_last_trip_time_comes_back_as_the_same_date() -> None:
+    # HA's saved datetime, the old build's text, and the state as displayed.
+    assert values.timestamp_state(LAST_TRIP_AT) == LAST_TRIP_AT
+    assert values.timestamp_state(str(LAST_TRIP)) == LAST_TRIP_AT
+    assert values.timestamp_state(LAST_TRIP_AT.isoformat()) == LAST_TRIP_AT
+    local = LAST_TRIP_AT.astimezone(timezone(timedelta(hours=1)))
+    assert values.timestamp_state(local.isoformat()) == LAST_TRIP_AT
+
+
+def test_a_last_trip_time_in_milliseconds_is_read_too() -> None:
+    assert values.timestamp_state(LAST_TRIP * 1000) == LAST_TRIP_AT
+
+
+def test_a_naive_datetime_is_taken_as_utc() -> None:
+    naive = LAST_TRIP_AT.replace(tzinfo=None)
+    assert values.timestamp_state(naive) == LAST_TRIP_AT
+
+
+def test_no_time_shows_unknown_instead_of_an_error() -> None:
+    for value in (None, 0, "0", -5, "", "soon", True, float("nan"), 1e300, [1]):
+        assert values.timestamp_state(value) is None, value
+
+
+def test_the_coordinator_gets_back_the_seconds_bmw_sent() -> None:
+    assert values.timestamp_reading(LAST_TRIP_AT) == LAST_TRIP
+    assert values.timestamp_reading(LAST_TRIP_AT.replace(tzinfo=None)) == LAST_TRIP
+    assert values.timestamp_reading(str(LAST_TRIP)) == LAST_TRIP
+    assert values.timestamp_reading("soon") == "soon"
+
+
+def test_the_last_trip_time_is_a_timestamp_sensor() -> None:
+    meta = load_module("descriptor_metadata").DESCRIPTOR_META["vehicle.trip.segment.end.time"]
+    classes = load_module("sensor_classes").sensor_classes(meta)
+    assert (classes.device_class, classes.state_class, classes.unit) == ("timestamp", None, None)
 
 
 # -- enums --------------------------------------------------------------------

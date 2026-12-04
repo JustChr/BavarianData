@@ -67,6 +67,7 @@ _DEVICE_CLASS_MAP = {
     "duration": SensorDeviceClass.DURATION,
     "volume": SensorDeviceClass.VOLUME,
     "volume_storage": SensorDeviceClass.VOLUME_STORAGE,
+    "timestamp": SensorDeviceClass.TIMESTAMP,
 }
 _STATE_CLASS_MAP = {
     "measurement": SensorStateClass.MEASUREMENT,
@@ -163,6 +164,7 @@ class CardataSensor(CardataRestoreSensor):
         # strings from BMW (e.g. "percent") must not override it.
         self._fixed_unit = False
         self._is_enum = False
+        self._is_timestamp = False
 
         meta = DESCRIPTOR_META.get(descriptor)
         if meta:
@@ -184,6 +186,10 @@ class CardataSensor(CardataRestoreSensor):
                 self._attr_device_class = device_class
                 if classes.whole_numbers:
                     self._attr_suggested_display_precision = 0
+            # Home Assistant takes only a datetime, and no unit, on a timestamp.
+            self._is_timestamp = device_class is SensorDeviceClass.TIMESTAMP
+            if self._is_timestamp:
+                self._fixed_unit = True
         elif self._descriptor == "vehicle.vehicle.travelledDistance":
             self._attr_state_class = SensorStateClass.TOTAL_INCREASING
 
@@ -206,7 +212,14 @@ class CardataSensor(CardataRestoreSensor):
                     restored, self._attr_options = sensor_values.enum_state(
                         restored, self._attr_options or []
                     )
-                self._attr_native_value, _items = structured_state(restored)
+                if self._is_timestamp:
+                    # Back as HA's saved datetime, or as the old text of a
+                    # build that showed the bare seconds; the coordinator keeps
+                    # what BMW sent.
+                    self._attr_native_value = sensor_values.timestamp_state(restored)
+                    restored = sensor_values.timestamp_reading(restored)
+                else:
+                    self._attr_native_value, _items = structured_state(restored)
                 if unit is not None and not self._fixed_unit:
                     self._attr_native_unit_of_measurement = unit
                     # If unit is a length/distance type, enable conversion. The
@@ -250,7 +263,10 @@ class CardataSensor(CardataRestoreSensor):
         # A list (service items, Check Control messages) is shown as its count:
         # stringified it overflows Home Assistant's 255-character state limit
         # and is recorded as unknown. The list itself goes out as an attribute.
-        self._attr_native_value, items = structured_state(value)
+        if self._is_timestamp:
+            self._attr_native_value, items = sensor_values.timestamp_state(value), None
+        else:
+            self._attr_native_value, items = structured_state(value)
         if self._history is not None:
             self._history.update(items, state.timestamp, dt_util.utcnow().isoformat())
         if not self._fixed_unit:

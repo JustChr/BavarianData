@@ -9,10 +9,14 @@ are a contract: the dashboard card and users' automations read them.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 from collections.abc import Mapping
 
 from .history.health import MIN_SAMPLES
+
+# Above this a stamp is taken for milliseconds: 1e11 seconds is the year 5138.
+_MILLISECONDS_FROM = 1e11
 
 # How many trend points to publish in the battery-health attributes. Battery
 # health changes at most once per charge, so this attribute is rewritten rarely
@@ -54,6 +58,50 @@ def enum_state(value: Any, options: list[str]) -> tuple[Any, list[str]]:
     if value not in options:
         options = [*options, value]
     return value, options
+
+
+def timestamp_state(value: Any) -> datetime | None:
+    """Return a timestamp sensor's state: an aware datetime, or ``None``.
+
+    BMW sends the last trip's end as Unix seconds (D#433); a restart hands back
+    the datetime Home Assistant saved, or on the first restart after an update
+    the old state as text (``"1796296721"``). All of them become one aware
+    datetime. Home Assistant refuses anything else on a timestamp sensor, so a
+    value that cannot be read -- or a zero, which is no time at all -- is
+    ``None`` (unknown) rather than an error.
+    """
+
+    if isinstance(value, datetime):
+        return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            value = float(text)
+        except ValueError:
+            try:
+                return timestamp_state(datetime.fromisoformat(text))
+            except ValueError:
+                return None
+    if not isinstance(value, int | float) or value != value or value <= 0:
+        return None
+    seconds = value / 1000 if value >= _MILLISECONDS_FROM else value
+    try:
+        return datetime.fromtimestamp(seconds, UTC)
+    except OverflowError, OSError, ValueError:
+        return None
+
+
+def timestamp_reading(value: Any) -> Any:
+    """Return a restored timestamp as the coordinator keeps it: Unix seconds.
+
+    The entity shows a datetime, but the coordinator holds what BMW sent, so
+    its state and the diagnostics look the same after a restart as before.
+    """
+
+    moment = timestamp_state(value)
+    return value if moment is None else int(moment.timestamp())
 
 
 def quota_attributes(quota: Any, prefix: str = "api_quota_") -> dict[str, Any]:

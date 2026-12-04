@@ -3039,7 +3039,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
     'vehicle.trip.segment.end.time': {
         "section": 'electric',
         "category": 'Trip',
-        "device_class": None,
+        "device_class": 'timestamp',
         "state_class": None,
         "unit": None,
         "options": [],
