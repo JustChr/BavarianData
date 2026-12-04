@@ -288,7 +288,7 @@ entities (from `tools/derived_entities.json`) need explicit prose:
 | `tyre_status`, `tyre_<position>` (×4) | Tire wear / condition from the REST diagnosis | 🟢 Feature-Entities-and-Devices + The-Dashboard-Card |
 | `api_quota_remaining` | Diagnostic | 🟢 Feature-Entities-and-Devices → derived table + Feature-API-Quota → "Watching it" |
 | `connection_status`, `last_message`, `last_telematic_api` | Diagnostics | 🟢 Feature-Entities-and-Devices → derived table (*Stream Connection Status*, *Last Message Received*, *Last Telematics API Call*) |
-| `car` (device_tracker) | Location | 🟢 Feature-Entities-and-Devices → "Device tracker" |
+| `car` (device_tracker) | Location; the car's picture as its map marker (signed `entity_picture`, unrecorded) | 🟢 Feature-Entities-and-Devices → "Device tracker" (EN + DE) |
 | `last_vehicle_report` (disabled by default; the car's own time of its last odometer report) | Diagnostic for logbooks | 🟢 Feature-Entities-and-Devices → derived table (EN + DE) |
 | GPS latitude / longitude sensors (disabled by default, opt-in for add-ons that only take `sensor.*`) | Position as plain sensors | 🟢 Feature-Entities-and-Devices → "Device tracker" (EN + DE) |
 | `vehicle_image` (image) | Cached render | 🟢 Feature-Entities-and-Devices → "Vehicle image" |

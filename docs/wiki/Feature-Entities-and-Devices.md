@@ -134,6 +134,11 @@ that model ([more](The-Dashboard-Card#the-cars-shape)).
 Each VIN gets a **device_tracker** ("car") carrying the vehicle's location from
 the GPS stream, usable on the HA map and in zone-based automations.
 
+On Home Assistant's map the car shows as its own picture, the one the
+[vehicle image](#vehicle-image) shows. If you turn the vehicle image off, the
+map falls back to the usual round marker. The picture's address is signed so
+the map can load it, renewed every few days, and kept out of the recorder.
+
 **Need the position as plain sensors?** Some add-ons only let you pick
 `sensor.*` entities, not a tracker's attributes (DriveLoom's vehicle setup, for
 example). Each car also has **GPS latitude** and **GPS longitude** sensors, but

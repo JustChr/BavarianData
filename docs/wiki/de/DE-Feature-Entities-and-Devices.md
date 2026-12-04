@@ -115,6 +115,8 @@ ist also als solcher erkennbar.
 
 ## Fahrzeugbild
 
+<a id="vehicle-image"></a>
+
 Jede FIN bekommt außerdem eine **Bild**-Entität mit BMWs gerendertem Bild des
 Autos. Es wird **zwischengespeichert und übersteht Neustarts**, verbraucht also
 nicht bei jedem Start Kontingent; manuell aktualisieren kannst du es mit
@@ -147,6 +149,12 @@ Karte: eine BMW-Limousine, bei einem MINI Countryman dessen eigene
 Jede FIN bekommt einen **device_tracker** („Standort“) mit der Position des
 Fahrzeugs aus dem GPS-Stream, nutzbar auf der HA-Karte und in zonenbasierten
 Automationen.
+
+Auf der Karte von Home Assistant zeigt sich das Auto mit seinem eigenen Bild,
+dem des [Fahrzeugbilds](DE-Feature-Entities-and-Devices#vehicle-image).
+Schaltest du das Fahrzeugbild aus, zeigt die Karte wieder die übliche runde
+Markierung. Die Adresse des Bildes ist signiert, damit die Karte es laden kann,
+wird alle paar Tage erneuert und landet nicht im Recorder.
 
 **Die Position als normale Sensoren?** Manche Erweiterungen lassen nur
 `sensor.*`-Entitäten zu, nicht die Attribute eines Trackers (etwa die
