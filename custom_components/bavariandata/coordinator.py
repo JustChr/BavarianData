@@ -62,6 +62,8 @@ from .car_state import NO_CAR, DescriptorState, Vehicle
 from .coverage import is_battery_electric, is_combustion_only, is_plug_in_hybrid
 from .soc_tracking import SocTracking
 from .steering import steering_side
+from .target_split import MARKERS as SPLIT_MARKERS
+from .target_split import TARGET as SPLIT_TARGET
 from .trip_capture import TRIP_CAPTURE_FILE, TripLog
 from .vehicle_charging import VehicleCharging
 from .vehicle_events import VehicleEvents
@@ -699,6 +701,8 @@ class CardataCoordinator:
             vehicle_state.get(descriptor), value, parsed_ts, replay=descriptor in _REPLAYED
         ):
             return
+        if not self._sort_target(batch, vehicle_state, descriptor, descriptor_payload):
+            return
         if value is None and descriptor in EMPTY_WHEN_NULL:
             # BMW's word for "no Check Control messages" (structured_values).
             value = []
@@ -771,6 +775,35 @@ class CardataCoordinator:
                 batch.segment_fresh = True
 
         async_dispatcher_send(self.hass, self.signal_update, vin, descriptor)
+
+    def _sort_target(
+        self,
+        batch: _Batch,
+        vehicle_state: dict[str, DescriptorState],
+        descriptor: str,
+        descriptor_payload: dict[str, Any],
+    ) -> bool:
+        """Whether to read this descriptor, for a car that streams two targets.
+
+        A light snapshot's target on a car learned as split is held back
+        (``target_split``); a full snapshot's marker that follows it frees it.
+        """
+
+        if descriptor == SPLIT_TARGET:
+            return (
+                self._car(batch.vin)
+                .charge.target_filter()
+                .take(descriptor_payload, rest=batch.source == REST)
+            )
+        if descriptor in SPLIT_MARKERS:
+            freed = (
+                self._car(batch.vin)
+                .charge.target_filter()
+                .marker(descriptor_payload.get("timestamp"))
+            )
+            if freed is not None:
+                self._read_descriptor(batch, vehicle_state, SPLIT_TARGET, freed)
+        return True
 
     def _after_batch(
         self,
