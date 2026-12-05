@@ -61,7 +61,7 @@ EN_GB = json.loads((_TRANS / "en-GB.json").read_text(encoding="utf-8"))
 # loaded by Home Assistant — differently: a full language must cover every flow
 # step, a delta must cover none of them.
 FULL_LANGUAGES = {
-    f"{lang}.json" for lang in ("en", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv")
+    f"{lang}.json" for lang in ("en", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv", "hu")
 }
 DELTA_LANGUAGES = {"en-GB.json"}
 

@@ -286,7 +286,7 @@ can say something out of date in the middle of a charge.
 
 <a id="entity-names-and-your-language"></a>
 
-Entity names follow Home Assistant's own language setting. Eleven are shipped:
+Entity names follow Home Assistant's own language setting. Twelve are shipped:
 
 | HA language | What you get |
 | --- | --- |
@@ -301,6 +301,7 @@ Entity names follow Home Assistant's own language setting. Eleven are shipped:
 | **Português** | *Pressão do pneu medida no pneu dianteiro esquerdo*, *Estado dos pneus* |
 | **Čeština** | *Změřený tlak v pneumatice vpředu vlevo*, *Stav pneumatik* |
 | **Svenska** | *Uppmätt däcktryck vänster fram*, *Däckstatus* |
+| **Magyar** | *Tire pressure (front left)*, *Gumiabroncsok állapota* |
 
 Outside English, the names of BMW's fields are **BMW's own**, from the catalogue
 BMW publishes in each language — so they match the wording in the BMW portal, not
@@ -312,6 +313,12 @@ vorn*), as the English names do. The setup screens, options, services, repair
 notices, the month report and the dashboard card are translated too. Portuguese is
 European Portuguese; a Brazilian Portuguese install falls back to English in
 Home Assistant, while the card still shows Portuguese.
+
+Hungarian is the exception to BMW's own names: BMW doesn't publish its catalogue
+in Hungarian, so the names of BMW's fields stay English there. Everything the
+integration writes itself is Hungarian: its own entities (*Valós hatótáv*,
+*Gumiabroncsok állapota*), the states, the setup screens, options, services,
+repair notices, the month report and the dashboard card.
 
 Switch under *Profile → Language*; the names change on the next reload. The
 bundled card follows the same setting.

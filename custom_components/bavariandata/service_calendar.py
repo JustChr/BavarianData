@@ -127,6 +127,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "lease_end": "Leasingen slutar",
         "lease_end_desc": "Återlämningsdag. Miltak: {allowance}.",
     },
+    "hu": {
+        "due_by": "Esedékes: {month} végéig.",
+        "distance_too": "Vagy {distance} múlva, amelyik előbb bekövetkezik.",
+        "estimate": "Az Ön vezetése alapján becsülve: még {distance}, napi kb. {pace} mellett.",
+        "due_soon": "{title} (hamarosan esedékes)",
+        "overdue": "{title} (lejárt)",
+        "lease_end": "Lízing vége",
+        "lease_end_desc": "Visszaadás napja. Kilométerkeret: {allowance}.",
+    },
 }
 
 # The month as it reads inside ``due_by`` -- the grammatical case that phrase
@@ -273,6 +282,20 @@ MONTHS: dict[str, tuple[str, ...]] = {
         "november",
         "december",
     ),
+    "hu": (
+        "január",
+        "február",
+        "március",
+        "április",
+        "május",
+        "június",
+        "július",
+        "augusztus",
+        "szeptember",
+        "október",
+        "november",
+        "december",
+    ),
 }
 
 # "{month} {year}" unless a language joins them differently. French needs the
@@ -281,6 +304,7 @@ MONTHS: dict[str, tuple[str, ...]] = {
 _MONTH_YEAR: dict[str, str] = {
     "es": "{month} de {year}",
     "pt": "{month} de {year}",
+    "hu": "{year}. {month}",
 }
 
 # Thousands separator per language (a narrow no-break space where it is a space).
@@ -295,6 +319,7 @@ _THOUSANDS: dict[str, str] = {
     "pl": " ",
     "cs": " ",
     "sv": " ",
+    "hu": " ",
 }
 
 

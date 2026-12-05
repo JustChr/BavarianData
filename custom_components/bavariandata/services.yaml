@@ -387,6 +387,7 @@ export_history:
             - pt
             - cs
             - sv
+            - hu
 get_coverage_report:
   fields:
     device_id:

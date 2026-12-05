@@ -554,6 +554,58 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "source": "Registrerat av BavarianData från BMW CarData-strömmen.",
     },
+    "hu": {
+        "report_title": "Vezetési és töltési jelentés",
+        "month": "Hónap",
+        "vehicle": "Jármű",
+        "generated": "Készült",
+        "charging": "Töltés",
+        "trips": "Utak",
+        "no_charging": "Ebben a hónapban nem rögzült töltés.",
+        "no_trips": "Ebben a hónapban nem rögzült út.",
+        "sessions": "Töltések",
+        "energy": "Energia",
+        "solar": "Saját napelemről",
+        "solar_measured": "{pv} / {known} kWh mérve",
+        "cost": "Költség",
+        "distance": "Távolság",
+        "trip_count": "Utak",
+        "consumption": "Átl. fogyasztás",
+        "consumption_col": "Fogyasztás (kWh/{per})",
+        "odometer_col": "Kilométeróra ({unit})",
+        "at_the_plug": "a csatlakozónál",
+        "at_the_battery": "az akkumulátornál",
+        "recuperation": "Visszanyert",
+        "cost_per_100km": "Költség / {per}",
+        "business": "Üzleti",
+        "private": "Magán",
+        "commute": "Ingázás",
+        "unclassified": "Besorolatlan",
+        "date": "Dátum",
+        "start": "Kezdet",
+        "end": "Vég",
+        "duration": "Időtartam",
+        "location": "Hely",
+        "soc": "Töltöttség",
+        "peak": "Csúcs",
+        "from": "Honnan",
+        "to": "Hová",
+        "class": "Típus",
+        "assumed": "feltételezett",
+        "estimated": "becsült",
+        "total": "Összesen",
+        "disclaimer": (
+            "Ez egy útnapló és költségelszámolási segédlet, nem adóügyi célra "
+            "elfogadott útnyilvántartás. Nem nyújtja azokat a "
+            "változtathatatlansági és naprakészségi garanciákat, amelyeket egy "
+            "adóhatóság megkövetel."
+        ),
+        "footnote_partial": (
+            "Legalább egy költségadat alsó becslés: az adott töltés energiájának "
+            "egy része úgy töltődött, hogy nem volt ismert ár."
+        ),
+        "source": "A BavarianData rögzítette a BMW CarData adatfolyamából.",
+    },
 }
 
 

@@ -87,7 +87,7 @@ def test_bmw_names_every_descriptor_in_every_localized_export():
 
     gen = _load("generate_translations", str(_TOOLS / "generate_translations.py"))
     exports = {p.stem for p in (_TOOLS / "catalogue_i18n").glob("*.html")}
-    assert exports == set(gen.LANGUAGES) - {"de"}
+    assert exports == set(gen.LANGUAGES) - {"de"} - gen.NO_BMW_CATALOGUE
     for entry in CATALOGUE["descriptors"]:
         if entry["name_de"]:  # only in the English CSV otherwise
             assert set(entry["names_i18n"]) == exports, entry["descriptor"]

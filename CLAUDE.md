@@ -59,10 +59,11 @@ the project-authored `tools/curated_titles.json` and
 - `custom_components/bavariandata/catalogue.json`
 - `custom_components/bavariandata/descriptor_metadata.py`
 - `custom_components/bavariandata/translations/<lang>.json` (en, de, fr, it,
-  es, nl, pl, pt, cs, sv) — **only the `entity` block**; every other section
+  es, nl, pl, pt, cs, sv, hu) — **only the `entity` block**; every other section
   (`config`/`options`/`services`/`issues`…) is hand-maintained and preserved by
   the generator. Outside English, entity names are BMW's own, from its
-  per-language catalogue exports in `tools/catalogue_i18n/`, except where
+  per-language catalogue exports in `tools/catalogue_i18n/` (Hungarian has
+  none, so its descriptor names fall back to English), except where
   `titles_i18n` in `tools/curated_titles.json` overrides one (BMW names some
   driver/passenger fields by side, wrong on right-hand drive)
 - `custom_components/bavariandata/translations/en-GB.json` — fully generated,
@@ -76,7 +77,7 @@ Entities without a BMW descriptor (derived/diagnostic sensors, device tracker,
 vehicle image) are named from `tools/derived_entities.json` — never a hardcoded
 `_attr_name`, or non-English installs silently fall back to English. Their
 states are labeled in its `states` section; BMW's enum values in `_STATE_ROWS`
-(`generate_translations.py`), one row per raw token in all ten languages. A
+(`generate_translations.py`), one row per raw token in all eleven languages. A
 state Home Assistant should translate is a lowercase slug, and
 `tests/test_catalogue.py` fails on any state label missing in any language (#300).
 
@@ -215,7 +216,7 @@ living only in prose.
 - **Skills** (`.claude/skills/`): `regen` (the generators, in order),
   `release` (cut a beta or stable; named so because Claude Code has a built-in
   `/ship`, which would shadow it), `land` (check → PR → green CI → rebase-merge; not a
-  release), `translate` (carry English text into all ten languages, with the
+  release), `translate` (carry English text into all eleven languages, with the
   glossary and what stays English), `flow-ux` (mock up and check any setup or
   Configure screen against plain-language rules before building it; its
   `mock_flow.js` shoots a screen in the real HA dialog, or stages one the
@@ -320,8 +321,10 @@ zip asset). The manifest's `categories` (`vehicles_transport.cars_evs`,
   reworded English string exists in all of them with the same `{placeholders}`;
   the card's tables and the `STRINGS` of `history/export.py` and
   `service_calendar.py` are held to the same.
-- Ten full languages ship (en, de, fr, it, es, nl, pl, pt, cs, sv — the eight
-  largest European languages BMW localizes its catalogue into, after en/de).
+- Eleven full languages ship (en, de, fr, it, es, nl, pl, pt, cs, sv — the eight
+  largest European languages BMW localizes its catalogue into, after en/de —
+  and hu, which BMW doesn't localize: `NO_BMW_CATALOGUE` in
+  `generate_translations.py`, BMW's field names stay English there).
   English and German stay first-class for the **wiki**; the others cover the
   product only. English itself is **US English**
   (`tire`, `color`, `authorize`) — `en-GB.json` and the card's `en-GB` table are

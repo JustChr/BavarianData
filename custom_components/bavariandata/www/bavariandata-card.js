@@ -246,7 +246,7 @@ const CHARGING_STOPPED_STATES = new Set([
  * draws, falling back to English and then to each string's key.             *
  * ------------------------------------------------------------------------- */
 // The languages that have a strings file, regional deltas included.
-const STRING_LANGUAGES = ["en", "en-GB", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv"];
+const STRING_LANGUAGES = ["en", "en-GB", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv", "hu"];
 // translations-import-start (tests/card_source.py swaps this block for every table)
 const TRANSLATIONS = {};
 const _stringLoads = {};

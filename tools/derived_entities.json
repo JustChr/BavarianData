@@ -27,7 +27,8 @@
       "pl": "Stan naładowania (prognoza integracji)",
       "pt": "Estado de carga (previsto pela integração)",
       "cs": "Stav nabití (predikce integrace)",
-      "sv": "Laddningsnivå (förutsagd av integrationen)"
+      "sv": "Laddningsnivå (förutsagd av integrationen)",
+      "hu": "Töltöttség (az integráció becslése)"
     },
     "soc_rate": {
       "en": "Predicted charge speed",
@@ -39,7 +40,8 @@
       "pl": "Prognozowana prędkość ładowania",
       "pt": "Velocidade de carregamento prevista",
       "cs": "Predikovaná rychlost nabíjení",
-      "sv": "Förutsagd laddhastighet"
+      "sv": "Förutsagd laddhastighet",
+      "hu": "Becsült töltési sebesség"
     },
     "charge_eta": {
       "en": "Predicted time to charge target",
@@ -51,7 +53,8 @@
       "pl": "Prognozowany czas do docelowego naładowania",
       "pt": "Tempo previsto até ao objetivo de carga",
       "cs": "Predikovaný čas do cíle nabití",
-      "sv": "Förutsagd tid till laddmål"
+      "sv": "Förutsagd tid till laddmål",
+      "hu": "Becsült idő a töltési célig"
     },
     "charged_energy_total": {
       "en": "Charged Energy (Total)",
@@ -63,7 +66,8 @@
       "pl": "Naładowana energia (łącznie)",
       "pt": "Energia carregada (total)",
       "cs": "Nabitá energie (celkem)",
-      "sv": "Laddad energi (totalt)"
+      "sv": "Laddad energi (totalt)",
+      "hu": "Töltött energia (összesen)"
     },
     "charged_energy_session": {
       "en": "Charged Energy (Session)",
@@ -75,7 +79,8 @@
       "pl": "Naładowana energia (sesja)",
       "pt": "Energia carregada (sessão)",
       "cs": "Nabitá energie (relace)",
-      "sv": "Laddad energi (session)"
+      "sv": "Laddad energi (session)",
+      "hu": "Töltött energia (töltés)"
     },
     "last_message": {
       "en": "Last Message Received",
@@ -87,7 +92,8 @@
       "pl": "Ostatnia odebrana wiadomość",
       "pt": "Última mensagem recebida",
       "cs": "Poslední přijatá zpráva",
-      "sv": "Senast mottagna meddelande"
+      "sv": "Senast mottagna meddelande",
+      "hu": "Utolsó fogadott üzenet"
     },
     "last_telematic_api": {
       "en": "Last Telematics API Call",
@@ -99,7 +105,8 @@
       "pl": "Ostatnie wywołanie API telematyki",
       "pt": "Última chamada à API telemática",
       "cs": "Poslední volání telematického API",
-      "sv": "Senaste anrop till telematik-API"
+      "sv": "Senaste anrop till telematik-API",
+      "hu": "Utolsó Telematics API-hívás"
     },
     "connection_status": {
       "en": "Stream Connection Status",
@@ -111,7 +118,8 @@
       "pl": "Stan połączenia strumienia",
       "pt": "Estado da ligação do stream",
       "cs": "Stav připojení streamu",
-      "sv": "Status för strömanslutning"
+      "sv": "Status för strömanslutning",
+      "hu": "Adatfolyam-kapcsolat állapota"
     },
     "api_quota_remaining": {
       "en": "API Quota Remaining",
@@ -123,7 +131,8 @@
       "pl": "Pozostały limit API",
       "pt": "Quota de API restante",
       "cs": "Zbývající kvóta API",
-      "sv": "Återstående API-kvot"
+      "sv": "Återstående API-kvot",
+      "hu": "Hátralévő API-keret"
     },
     "charging_cost_month": {
       "en": "Charging Cost (This Month)",
@@ -135,7 +144,8 @@
       "pl": "Koszt ładowania (ten miesiąc)",
       "pt": "Custo de carregamento (este mês)",
       "cs": "Náklady na nabíjení (tento měsíc)",
-      "sv": "Laddkostnad (denna månad)"
+      "sv": "Laddkostnad (denna månad)",
+      "hu": "Töltési költség (e hónap)"
     },
     "charging_cost_session": {
       "en": "Charging Cost (Last Session)",
@@ -147,7 +157,8 @@
       "pl": "Koszt ładowania (ostatnia sesja)",
       "pt": "Custo de carregamento (última sessão)",
       "cs": "Náklady na nabíjení (poslední relace)",
-      "sv": "Laddkostnad (senaste session)"
+      "sv": "Laddkostnad (senaste session)",
+      "hu": "Töltési költség (utolsó töltés)"
     },
     "charging_energy_month": {
       "en": "Charging Energy (This Month)",
@@ -159,7 +170,8 @@
       "pl": "Naładowana energia (ten miesiąc)",
       "pt": "Energia carregada (este mês)",
       "cs": "Nabitá energie (tento měsíc)",
-      "sv": "Laddad energi (denna månad)"
+      "sv": "Laddad energi (denna månad)",
+      "hu": "Töltési energia (e hónap)"
     },
     "charging_cost_per_100km": {
       "en": "Charging Cost per 100 km",
@@ -171,7 +183,8 @@
       "pl": "Koszt ładowania na 100 km",
       "pt": "Custo de carregamento por 100 km",
       "cs": "Náklady na nabíjení na 100 km",
-      "sv": "Laddkostnad per 100 km"
+      "sv": "Laddkostnad per 100 km",
+      "hu": "Töltési költség 100 km-re"
     },
     "battery_health": {
       "en": "Battery Health",
@@ -183,7 +196,8 @@
       "pl": "Kondycja akumulatora",
       "pt": "Estado de saúde da bateria",
       "cs": "Stav baterie",
-      "sv": "Batterihälsa"
+      "sv": "Batterihälsa",
+      "hu": "Akkumulátor állapota"
     },
     "driving_distance_month": {
       "en": "Driving Distance (This Month)",
@@ -195,7 +209,8 @@
       "pl": "Przejechany dystans (ten miesiąc)",
       "pt": "Distância percorrida (este mês)",
       "cs": "Ujetá vzdálenost (tento měsíc)",
-      "sv": "Körsträcka (denna månad)"
+      "sv": "Körsträcka (denna månad)",
+      "hu": "Megtett távolság (e hónap)"
     },
     "real_range": {
       "en": "Real Range",
@@ -207,7 +222,8 @@
       "pl": "Rzeczywisty zasięg",
       "pt": "Autonomia real",
       "cs": "Skutečný dojezd",
-      "sv": "Verklig räckvidd"
+      "sv": "Verklig räckvidd",
+      "hu": "Valós hatótáv"
     },
     "tyre_status": {
       "en": "Tire Condition",
@@ -219,7 +235,8 @@
       "pl": "Stan opon",
       "pt": "Estado dos pneus",
       "cs": "Stav pneumatik",
-      "sv": "Däckstatus"
+      "sv": "Däckstatus",
+      "hu": "Gumiabroncsok állapota"
     },
     "tyre_front_left": {
       "en": "Tire Front Left",
@@ -231,7 +248,8 @@
       "pl": "Opona przednia lewa",
       "pt": "Pneu dianteiro esquerdo",
       "cs": "Pneumatika přední levá",
-      "sv": "Däck vänster fram"
+      "sv": "Däck vänster fram",
+      "hu": "Bal első gumiabroncs"
     },
     "tyre_front_right": {
       "en": "Tire Front Right",
@@ -243,7 +261,8 @@
       "pl": "Opona przednia prawa",
       "pt": "Pneu dianteiro direito",
       "cs": "Pneumatika přední pravá",
-      "sv": "Däck höger fram"
+      "sv": "Däck höger fram",
+      "hu": "Jobb első gumiabroncs"
     },
     "tyre_rear_left": {
       "en": "Tire Rear Left",
@@ -255,7 +274,8 @@
       "pl": "Opona tylna lewa",
       "pt": "Pneu traseiro esquerdo",
       "cs": "Pneumatika zadní levá",
-      "sv": "Däck vänster bak"
+      "sv": "Däck vänster bak",
+      "hu": "Bal hátsó gumiabroncs"
     },
     "tyre_rear_right": {
       "en": "Tire Rear Right",
@@ -267,7 +287,8 @@
       "pl": "Opona tylna prawa",
       "pt": "Pneu traseiro direito",
       "cs": "Pneumatika zadní pravá",
-      "sv": "Däck höger bak"
+      "sv": "Däck höger bak",
+      "hu": "Jobb hátsó gumiabroncs"
     },
     "last_vehicle_report": {
       "en": "Last Vehicle Report",
@@ -279,7 +300,8 @@
       "pl": "Ostatni raport pojazdu",
       "pt": "Último relatório do veículo",
       "cs": "Poslední hlášení vozidla",
-      "sv": "Senaste fordonsrapport"
+      "sv": "Senaste fordonsrapport",
+      "hu": "Utolsó járműjelentés"
     },
     "mileage_allowance": {
       "en": "Mileage Allowance Balance",
@@ -291,7 +313,8 @@
       "pl": "Saldo limitu kilometrów",
       "pt": "Saldo da quilometragem permitida",
       "cs": "Zůstatek limitu kilometrů",
-      "sv": "Saldo miltak"
+      "sv": "Saldo miltak",
+      "hu": "Kilométerkeret egyenlege"
     }
   },
   "binary_sensor": {
@@ -305,7 +328,8 @@
       "pl": "Trwa jazda",
       "pt": "Viagem em curso",
       "cs": "Probíhá jízda",
-      "sv": "Resa pågår"
+      "sv": "Resa pågår",
+      "hu": "Úton van"
     },
     "charging_cable": {
       "en": "Charging Cable",
@@ -317,7 +341,8 @@
       "pl": "Kabel ładowania",
       "pt": "Cabo de carregamento",
       "cs": "Nabíjecí kabel",
-      "sv": "Laddkabel"
+      "sv": "Laddkabel",
+      "hu": "Töltőkábel"
     }
   },
   "device_tracker": {
@@ -331,7 +356,8 @@
       "pl": "Lokalizacja",
       "pt": "Localização",
       "cs": "Poloha",
-      "sv": "Plats"
+      "sv": "Plats",
+      "hu": "Helyzet"
     }
   },
   "image": {
@@ -345,7 +371,8 @@
       "pl": "Zdjęcie pojazdu",
       "pt": "Imagem do veículo",
       "cs": "Obrázek vozidla",
-      "sv": "Fordonsbild"
+      "sv": "Fordonsbild",
+      "hu": "Jármű képe"
     }
   },
   "calendar": {
@@ -359,7 +386,8 @@
       "pl": "Kalendarz serwisowy",
       "pt": "Calendário de manutenção",
       "cs": "Servisní kalendář",
-      "sv": "Servicekalender"
+      "sv": "Servicekalender",
+      "hu": "Szervizidőpontok"
     }
   },
   "states": {
@@ -375,7 +403,8 @@
           "pl": "Zielony",
           "pt": "Verde",
           "cs": "Zelená",
-          "sv": "Grön"
+          "sv": "Grön",
+          "hu": "Zöld"
         },
         "yellow": {
           "en": "Yellow",
@@ -387,7 +416,8 @@
           "pl": "Żółty",
           "pt": "Amarelo",
           "cs": "Žlutá",
-          "sv": "Gul"
+          "sv": "Gul",
+          "hu": "Sárga"
         },
         "red": {
           "en": "Red",
@@ -399,7 +429,8 @@
           "pl": "Czerwony",
           "pt": "Vermelho",
           "cs": "Červená",
-          "sv": "Röd"
+          "sv": "Röd",
+          "hu": "Piros"
         },
         "grey": {
           "en": "Gray",
@@ -411,7 +442,8 @@
           "pl": "Szary",
           "pt": "Cinzento",
           "cs": "Šedá",
-          "sv": "Grå"
+          "sv": "Grå",
+          "hu": "Szürke"
         }
       },
       "tyre_front_right": {
@@ -425,7 +457,8 @@
           "pl": "Zielony",
           "pt": "Verde",
           "cs": "Zelená",
-          "sv": "Grön"
+          "sv": "Grön",
+          "hu": "Zöld"
         },
         "yellow": {
           "en": "Yellow",
@@ -437,7 +470,8 @@
           "pl": "Żółty",
           "pt": "Amarelo",
           "cs": "Žlutá",
-          "sv": "Gul"
+          "sv": "Gul",
+          "hu": "Sárga"
         },
         "red": {
           "en": "Red",
@@ -449,7 +483,8 @@
           "pl": "Czerwony",
           "pt": "Vermelho",
           "cs": "Červená",
-          "sv": "Röd"
+          "sv": "Röd",
+          "hu": "Piros"
         },
         "grey": {
           "en": "Gray",
@@ -461,7 +496,8 @@
           "pl": "Szary",
           "pt": "Cinzento",
           "cs": "Šedá",
-          "sv": "Grå"
+          "sv": "Grå",
+          "hu": "Szürke"
         }
       },
       "tyre_rear_left": {
@@ -475,7 +511,8 @@
           "pl": "Zielony",
           "pt": "Verde",
           "cs": "Zelená",
-          "sv": "Grön"
+          "sv": "Grön",
+          "hu": "Zöld"
         },
         "yellow": {
           "en": "Yellow",
@@ -487,7 +524,8 @@
           "pl": "Żółty",
           "pt": "Amarelo",
           "cs": "Žlutá",
-          "sv": "Gul"
+          "sv": "Gul",
+          "hu": "Sárga"
         },
         "red": {
           "en": "Red",
@@ -499,7 +537,8 @@
           "pl": "Czerwony",
           "pt": "Vermelho",
           "cs": "Červená",
-          "sv": "Röd"
+          "sv": "Röd",
+          "hu": "Piros"
         },
         "grey": {
           "en": "Gray",
@@ -511,7 +550,8 @@
           "pl": "Szary",
           "pt": "Cinzento",
           "cs": "Šedá",
-          "sv": "Grå"
+          "sv": "Grå",
+          "hu": "Szürke"
         }
       },
       "tyre_rear_right": {
@@ -525,7 +565,8 @@
           "pl": "Zielony",
           "pt": "Verde",
           "cs": "Zelená",
-          "sv": "Grön"
+          "sv": "Grön",
+          "hu": "Zöld"
         },
         "yellow": {
           "en": "Yellow",
@@ -537,7 +578,8 @@
           "pl": "Żółty",
           "pt": "Amarelo",
           "cs": "Žlutá",
-          "sv": "Gul"
+          "sv": "Gul",
+          "hu": "Sárga"
         },
         "red": {
           "en": "Red",
@@ -549,7 +591,8 @@
           "pl": "Czerwony",
           "pt": "Vermelho",
           "cs": "Červená",
-          "sv": "Röd"
+          "sv": "Röd",
+          "hu": "Piros"
         },
         "grey": {
           "en": "Gray",
@@ -561,7 +604,8 @@
           "pl": "Szary",
           "pt": "Cinzento",
           "cs": "Šedá",
-          "sv": "Grå"
+          "sv": "Grå",
+          "hu": "Szürke"
         }
       },
       "tyre_status": {
@@ -575,7 +619,8 @@
           "pl": "Dobry",
           "pt": "Bom",
           "cs": "Dobrý",
-          "sv": "Bra"
+          "sv": "Bra",
+          "hu": "Jó"
         },
         "data_ok": {
           "en": "Data OK",
@@ -587,7 +632,8 @@
           "pl": "Dane OK",
           "pt": "Dados OK",
           "cs": "Data OK",
-          "sv": "Data OK"
+          "sv": "Data OK",
+          "hu": "Adatok rendben"
         }
       },
       "battery_health": {
@@ -601,7 +647,8 @@
           "pl": "Uczenie (0/10)",
           "pt": "A aprender (0/10)",
           "cs": "Učení (0/10)",
-          "sv": "Lär sig (0/10)"
+          "sv": "Lär sig (0/10)",
+          "hu": "Tanul (0/10)"
         },
         "learning_1": {
           "en": "Learning (1/10)",
@@ -613,7 +660,8 @@
           "pl": "Uczenie (1/10)",
           "pt": "A aprender (1/10)",
           "cs": "Učení (1/10)",
-          "sv": "Lär sig (1/10)"
+          "sv": "Lär sig (1/10)",
+          "hu": "Tanul (1/10)"
         },
         "learning_2": {
           "en": "Learning (2/10)",
@@ -625,7 +673,8 @@
           "pl": "Uczenie (2/10)",
           "pt": "A aprender (2/10)",
           "cs": "Učení (2/10)",
-          "sv": "Lär sig (2/10)"
+          "sv": "Lär sig (2/10)",
+          "hu": "Tanul (2/10)"
         },
         "learning_3": {
           "en": "Learning (3/10)",
@@ -637,7 +686,8 @@
           "pl": "Uczenie (3/10)",
           "pt": "A aprender (3/10)",
           "cs": "Učení (3/10)",
-          "sv": "Lär sig (3/10)"
+          "sv": "Lär sig (3/10)",
+          "hu": "Tanul (3/10)"
         },
         "learning_4": {
           "en": "Learning (4/10)",
@@ -649,7 +699,8 @@
           "pl": "Uczenie (4/10)",
           "pt": "A aprender (4/10)",
           "cs": "Učení (4/10)",
-          "sv": "Lär sig (4/10)"
+          "sv": "Lär sig (4/10)",
+          "hu": "Tanul (4/10)"
         },
         "learning_5": {
           "en": "Learning (5/10)",
@@ -661,7 +712,8 @@
           "pl": "Uczenie (5/10)",
           "pt": "A aprender (5/10)",
           "cs": "Učení (5/10)",
-          "sv": "Lär sig (5/10)"
+          "sv": "Lär sig (5/10)",
+          "hu": "Tanul (5/10)"
         },
         "learning_6": {
           "en": "Learning (6/10)",
@@ -673,7 +725,8 @@
           "pl": "Uczenie (6/10)",
           "pt": "A aprender (6/10)",
           "cs": "Učení (6/10)",
-          "sv": "Lär sig (6/10)"
+          "sv": "Lär sig (6/10)",
+          "hu": "Tanul (6/10)"
         },
         "learning_7": {
           "en": "Learning (7/10)",
@@ -685,7 +738,8 @@
           "pl": "Uczenie (7/10)",
           "pt": "A aprender (7/10)",
           "cs": "Učení (7/10)",
-          "sv": "Lär sig (7/10)"
+          "sv": "Lär sig (7/10)",
+          "hu": "Tanul (7/10)"
         },
         "learning_8": {
           "en": "Learning (8/10)",
@@ -697,7 +751,8 @@
           "pl": "Uczenie (8/10)",
           "pt": "A aprender (8/10)",
           "cs": "Učení (8/10)",
-          "sv": "Lär sig (8/10)"
+          "sv": "Lär sig (8/10)",
+          "hu": "Tanul (8/10)"
         },
         "learning_9": {
           "en": "Learning (9/10)",
@@ -709,7 +764,8 @@
           "pl": "Uczenie (9/10)",
           "pt": "A aprender (9/10)",
           "cs": "Učení (9/10)",
-          "sv": "Lär sig (9/10)"
+          "sv": "Lär sig (9/10)",
+          "hu": "Tanul (9/10)"
         },
         "learning_10": {
           "en": "Learning (10/10)",
@@ -721,7 +777,8 @@
           "pl": "Uczenie (10/10)",
           "pt": "A aprender (10/10)",
           "cs": "Učení (10/10)",
-          "sv": "Lär sig (10/10)"
+          "sv": "Lär sig (10/10)",
+          "hu": "Tanul (10/10)"
         }
       }
     }
