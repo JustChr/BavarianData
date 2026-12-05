@@ -812,3 +812,141 @@ def test_a_charger_inside_a_widened_home_is_not_the_house():
         assert session.location["zone"] == "Supermarket"
         assert session.grid_kwh is None
         assert session.energy_mix is None
+
+
+# --- the meter without the car's power (review G1-G3, 2026-12-05) ------------
+#
+# The meter exists for the cars that stream no charging power (#197's i3s,
+# D#180's MINI), and it was read only inside the power integration. These pin
+# that a run is metered, priced, shared and snapshotted whether or not the car
+# says how fast it charges, and that a run the charge did not survive is not
+# billed for what the wallbox counted while nobody watched.
+
+TARIFF = {"mode": "fixed", "fixed_price": 0.30}
+OTHER = "WBY00000000000B02"
+
+
+def _metered_hour(h: CoordinatorHarness, power: float | None, *, kw: float = 7.0) -> None:
+    """A run from minute 10 to 70: the wallbox counts ``kw`` throughout."""
+
+    h.send(9, target=80, step="target 80")
+    h.meter(10, 1000.0)
+    h.send(10, soc=40, status="CHARGINGACTIVE", **({} if power is None else {"power": power}))
+    for minute in range(11, 70):
+        h.meter(minute, 1000.0 + kw * (minute - 10) / 60)
+    h.send(70, soc=49)
+
+
+@pytest.mark.parametrize("power", [None, 0, 5000, 7000])
+def test_the_meter_bills_the_whole_run_with_or_without_the_car_s_power(power):
+    """G2/G3: a power-less run got no cost or mix; a slow-reading car lost the last step."""
+
+    h = CoordinatorHarness(
+        wallbox_meter=METER,
+        pricing={**TARIFF, "grid_power_entity": "sensor.grid", "pv_power_entity": "sensor.pv"},
+    )
+    try:
+        h.hass.set_state("sensor.grid", 7000, unit_of_measurement="W")
+        h.hass.set_state("sensor.pv", 0, unit_of_measurement="W")
+        _metered_hour(h, power)
+        h.meter(75, 1007.6)  # the last advance, after the car's last power
+        h.send(75, soc=50, status="CHARGINGENDED", **({} if power is None else {"power": 0}))
+
+        (session,) = h.sessions()
+        assert session.grid_kwh == pytest.approx(7.6)
+        assert session.energy_mix["grid"] == pytest.approx(7.6, abs=0.001)
+        assert session.cost["amount"] == pytest.approx(7.6 * 0.30, abs=0.01)
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize("order", ORDERS)
+def test_a_power_less_charge_that_ended_during_a_restart_is_not_resumed(order):
+    """G2: the snapshot never had the meter, so the run's own count read as a resume.
+
+    The resumed run then swallowed the next charge: one record from 08:10 to
+    19:40, and the second charge never opened.
+    """
+
+    h = CoordinatorHarness(wallbox_meter=METER)
+    try:
+        _seed(h)
+        h.send(10, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=38, status="CHARGINGACTIVE")
+        for minute in range(11, 60):
+            h.meter(minute, 1000.0 + 7.4 * (minute - 10) / 60)
+        h.advance_to(60)
+        h.restart(downtime_s=60, order=order)
+        h.advance_to(120)
+        h.send(600, soc=70, status="CHARGINGACTIVE")
+        h.send(700, soc=90, status="CHARGINGENDED")
+
+        today = sorted((s for s in h.sessions() if s.start >= h.at(0)), key=lambda s: s.start)
+        assert [s.start for s in today] == [h.at(10), h.at(600)]
+        # Ends where the meter last counted it (on the 30 s heartbeat), not
+        # where it opened.
+        assert h.at(59) <= today[0].end <= h.at(60)
+        assert today[0].interrupted
+        assert today[1].end == h.at(700)
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize("power", [None, 3000])
+def test_a_power_less_car_shares_the_meter_with_the_other_car(power):
+    """G2: car B charging on the same wallbox went unnoticed without A's power."""
+
+    h = CoordinatorHarness(wallbox_meter=METER)
+
+    def send_other(minute: float, **values) -> None:
+        mine, h.vin = h.vin, OTHER
+        try:
+            h.send(minute, **values)
+        finally:
+            h.vin = mine
+
+    try:
+        send_other(1, capacity=60)
+        h.meter(10, 1000.0)
+        h.send(
+            10,
+            soc=40,
+            status="CHARGINGACTIVE",
+            target=80,
+            **({} if power is None else {"power": power}),
+        )
+        send_other(40, soc=30, status="CHARGINGACTIVE", power=7000, target=80)
+        for minute in range(11, 131):
+            other = 3.0 * (min(max(minute, 40), 70) - 40) / 60
+            h.meter(minute, 1000.0 + 3.0 * (minute - 10) / 60 + other)
+        send_other(71, soc=35, status="CHARGINGENDED", power=0)
+        h.send(130, soc=48, status="CHARGINGENDED", **({} if power is None else {"power": 0}))
+
+        (session,) = h.sessions()
+        assert session.grid_kwh is None  # two cars on one meter can't be told apart
+    finally:
+        h.close()
+
+
+def test_a_stale_charge_closed_at_boot_is_not_billed_for_the_outage():
+    """G1: HA down 30 h, the wallbox counted 40 kWh more (another charge)."""
+
+    h = CoordinatorHarness(wallbox_meter=METER, pricing=TARIFF)
+    try:
+        h.send(5, plug="CONNECTED", target=80)
+        h.meter(10, 1000.0)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        for minute in range(11, 70):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.send(70, soc=49)
+        h.meter(None, 1000.0 + 7.0 * 59 / 60 + 40.0)
+        h.restart(downtime_s=30 * 3600)
+        h.advance_to(h.minute + 20)
+
+        (session,) = h.sessions()
+        assert session.interrupted
+        assert session.grid_kwh == pytest.approx(7.0 * 59 / 60, abs=0.01)
+        assert session.cost["amount"] == pytest.approx(7.0 * 59 / 60 * 0.30, abs=0.01)
+    finally:
+        h.close()

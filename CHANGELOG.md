@@ -33,6 +33,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   years ahead (a car whose clock went wrong) deleted every trip or charge before
   it. The window now counts back from today, and a trip from a car that reports
   only when parked is never dated later than now.
+- **The wallbox meter works for cars that don't report their charging power:**
+  some cars (an i3s, a MINI) say they are charging but never how fast, and the
+  meter only counted while the car reported power. For those cars a charge got
+  no cost and no solar/grid mix; another car charging on the same wallbox
+  wasn't noticed; and after a restart, a charge that had already ended could
+  be taken as still running, so the next charge was never recorded. Cars that
+  do report power lost the meter's last step, about 9 % of the cost.
+- **A charge cut off by a long restart is no longer billed for what came
+  after:** when Home Assistant was down for a long time, a charge that had been
+  running was billed for everything the wallbox counted while it was down,
+  including other charges (7 kWh filed as 46.9 kWh). It now ends where it was
+  last seen charging.
 
 ## [0.9.37-beta.3] - 2026-12-04
 

@@ -100,6 +100,28 @@ class HeldEnergy:
             cost.priced_kwh += priced
             cost.unpriced_kwh += unpriced
 
+    def release_all(self, mix: MixAccumulator | None, cost: CostAccumulator | None) -> None:
+        """Move the whole pool, whatever battery-side energy it holds.
+
+        For a session the wallbox meter bounds, every kilowatt-hour the meter
+        billed is this charge's. Its steps can arrive with nothing integrated
+        beside them -- a car that streams no charging power, or the meter's last
+        advance after the car's last power reading -- and :meth:`release`, which
+        moves a share of the battery side, never moves those.
+        """
+
+        for source, amount in self.mix.totals.items():
+            if mix is not None:
+                mix.totals[source] = mix.totals.get(source, 0.0) + amount
+        self.mix.totals.clear()
+        held = self.cost
+        if cost is not None:
+            cost.amount += held.amount
+            cost.priced_kwh += held.priced_kwh
+            cost.unpriced_kwh += held.unpriced_kwh
+        held.amount = held.priced_kwh = held.unpriced_kwh = 0.0
+        self.battery_kwh = 0.0
+
     def to_dict(self) -> dict[str, Any]:
         """Snapshot for the in-progress-session store, beside the mix and cost."""
 

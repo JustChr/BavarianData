@@ -583,6 +583,16 @@ class SessionBuilder:
         if len(self._curve) > MAX_CURVE_POINTS:
             self._decimate()
 
+    def note_running(self, at: datetime) -> None:
+        """Seen charging at ``at`` without a power reading (the wallbox meter counting).
+
+        Moves only the last time the run was seen; the curve and the peak stay
+        the car's own readings.
+        """
+
+        if self.last_sample_at is None or at > self.last_sample_at:
+            self.last_sample_at = at
+
     def _decimate(self) -> None:
         """Halve the resolution in place once the point budget is exceeded."""
 

@@ -60,7 +60,9 @@ Constants in `car_signals.py`.
 - **Stopped with the cable in** it waits `CHARGE_PLUGGED_HOLD_S` = 300 s for a resume (#180: a MINI paused 2–3 min mid-charge). An unplug closes it at once.
 - **`CHARGINGPAUSED` with the cable in** (waiting for a start time) keeps it open, rechecked every 300 s, up to `CHARGE_PAUSED_HOLD_MAX_S` = 24 h (#369: 18:20 → 01:00).
 - **`CHARGINGENDED`** closes and announces at once.
-- **Across a restart** the open run is snapshotted (at most every 300 s, and on stop). On start it resumes if the car still says charging. Otherwise it waits `RESTORED_SESSION_GRACE_S` = 900 s, or until the meter has moved `METER_MOVED_KWH` = 0.1 kWh past the snapshot, which proves the charge outlived the restart. A restored run is `interrupted`.
+- **Across a restart** the open run is snapshotted (at most every 300 s, and on stop), with the meter where it last stood. On start it resumes if the car still says charging. Otherwise it waits `RESTORED_SESSION_GRACE_S` = 900 s, or until the meter has moved `METER_MOVED_KWH` = 0.1 kWh past the snapshot, which proves the charge outlived the restart. A restored run is `interrupted`.
+  - **A restored run the charge didn't survive** (stale at start, or closed after the grace) ends at the last moment it was seen running: its last power sample, or the meter's last step for a car that streams no power. It takes no final meter read: what the wallbox counted since is not this run's (review G1: a 7 kWh charge was filed as 46.9 kWh after 30 h down). The car's restored "charging" goes with it, so the next `CHARGINGACTIVE` opens a new run.
+- **Every tick of an open run** reads the meter, whether or not the car streams charging power: the step is billed, another car on the meter is noted, AC/DC is read, and the snapshot is kept fresh. The meter exists for the cars without power (#197, D#180), so none of its rules may wait for a power reading (review G2). Not for a restored run the stream hasn't confirmed, whose meter-moved test needs the snapshot's reading untouched.
 - **Caught late** (already charging when first seen) it is `late_start`. Its energy counts as a floor, and it is no sample for battery health.
 
 ## Energy
@@ -71,6 +73,7 @@ Constants in `car_signals.py`.
 - **Grid side** (`grid_kwh`), from the meter (`measured_grid_kwh`):
   - Both readings must exist and the delta must be positive. A zero delta is "the meter didn't see this charge", never a 0 kWh charge.
   - The delta must fall within 0.9× − 1.5 kWh and 1.8× the battery-side figure, unless the run is `late_start` or `interrupted`, whose battery figure is only a floor.
+  - **Mix and cost** are billed step by step from the meter. Where the meter bounds the run, the close moves *everything* still held into the record, including steps with no battery-side energy beside them (the meter's last advance after the car's last power reading, or every step of a car without power). Before review G3 those were dropped: no cost at all for a power-less car, ~9 % short for others.
 - **Charging losses** (`charging_loss_percent`) gross battery-side up to grid-side when there is no meter.
 
 ## Location
