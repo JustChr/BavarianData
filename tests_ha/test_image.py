@@ -7,7 +7,9 @@ served to the card through a view behind HA's login.
 
 from __future__ import annotations
 
+import asyncio
 import base64
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -151,10 +153,67 @@ async def test_no_picture_when_bmw_does_not_answer(
     await _set_up(hass, entry)
     entity_id = await _car(hass, entry)
 
-    # The background fetch failed; showing the picture asks once more, and fails again.
-    status, _ = await _picture(hass_client, entity_id)
-    assert status == 500
+    # The background fetch failed. Showing the picture (the card, the map's
+    # marker) doesn't ask BMW again: each ask is a quota slot (E1).
+    for _ in range(3):
+        status, _ = await _picture(hass_client, entity_id)
+        assert status == 500
+    assert no_bmw["rest_bytes"].await_count == 1
+
+
+async def test_a_car_without_a_picture_is_asked_again_after_six_hours(
+    hass: HomeAssistant, no_bmw, hass_client
+) -> None:
+    entry = _entry()
+    await _set_up(hass, entry)
+    entity_id = await _car(hass, entry)
+    assert no_bmw["rest_bytes"].await_count == 1
+    failed = hass.data[DOMAIN][image._FAILED_KEY]
+
+    # (The clock is moved by hand: freezing it breaks aiohttp's access log.)
+    failed[VIN] = dt_util.utcnow() - timedelta(hours=5, minutes=59)
+    await _picture(hass_client, entity_id)
+    assert no_bmw["rest_bytes"].await_count == 1
+
+    failed[VIN] = dt_util.utcnow() - timedelta(hours=6, minutes=1)
+    _official(no_bmw)
+    status, body = await _picture(hass_client, entity_id)
+    assert (status, body) == (200, PNG)
     assert no_bmw["rest_bytes"].await_count == 2
+
+
+async def test_views_at_the_same_time_share_one_request(hass: HomeAssistant) -> None:
+    release = asyncio.Event()
+
+    async def slow(*_args):
+        await release.wait()
+        return PNG, "image/png"
+
+    runtime = SimpleNamespace(rest=SimpleNamespace(call=AsyncMock(side_effect=slow)))
+    entry = _entry()
+    views = [
+        asyncio.ensure_future(image._async_fetch_once(hass, entry, runtime, VIN)) for _ in range(4)
+    ]
+    await asyncio.sleep(0)
+    release.set()
+    assert [result[0] for result in await asyncio.gather(*views)] == [PNG] * 4
+    assert runtime.rest.call.await_count == 1
+
+
+async def test_the_service_asks_bmw_even_after_a_failure(hass: HomeAssistant) -> None:
+    runtime = SimpleNamespace(
+        rest=SimpleNamespace(
+            call=AsyncMock(side_effect=[CardataApiError("none", status=404), (PNG, "image/png")])
+        )
+    )
+    entry = _entry()
+
+    assert await image._async_fetch_once(hass, entry, runtime, VIN) is None
+    assert await image._async_fetch_once(hass, entry, runtime, VIN) is None
+    assert runtime.rest.call.await_count == 1
+    # Asked for by name: it goes to BMW, and its picture ends the wait.
+    assert await image.async_refresh_vehicle_image(hass, entry, runtime, VIN, strict=True)
+    assert VIN not in hass.data[DOMAIN][image._FAILED_KEY]
 
 
 @pytest.mark.parametrize(
