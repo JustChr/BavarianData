@@ -110,6 +110,9 @@ async def async_get_config_entry_diagnostics(
                 "name": coordinator.names.get(vin),
                 "descriptor_count": len(coordinator.data.get(vin, {})),
                 "arrivals_total": sum(counts.values()),
+                "rest_arrivals_total": sum(
+                    coordinator.rest_descriptor_counts.get(vin, {}).values()
+                ),
                 "last_message_at": _iso(coordinator.last_message_by_vin.get(vin)),
                 "coverage": None
                 if report is None

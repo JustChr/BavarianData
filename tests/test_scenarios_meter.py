@@ -183,6 +183,24 @@ def test_a_real_reading_restarts_the_count_from_the_meter(h):
     assert h.estimate() == pytest.approx(55 + 2.0 * PER_KWH, abs=0.01)
 
 
+def test_a_late_reading_does_not_take_back_what_the_meter_counted(h):
+    """Review G6: a reading taken an hour ago, arriving now, rewound the estimate.
+
+    Anchored on it, the estimate fell back by everything the meter had counted
+    since it was taken: nine points on the probe.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    for minute in range(11, 131):
+        h.meter(minute, 1000.0 + 7.4 * (minute - 10) / 60)
+    h.advance_to(130)
+    before = h.estimate()
+
+    h.send(130, stamped=70, soc=45, step="a reading from minute 70")
+
+    assert h.estimate() >= before
+
+
 def test_a_meter_reset_is_a_new_baseline_not_a_negative_charge(h):
     _charge(h)
     h.meter(70, 1007.4)

@@ -694,6 +694,24 @@ class VehicleCharging:
             # left restored and the grace timer keeps the deadline.
             return
         if was_charging == now_charging:
+            session = self._host._peek(vin).session
+            if (
+                not now_charging
+                and str(status).strip().upper() == CHARGE_FINISHED_STATUS
+                and session.close_timer is not None
+                and session.builder is not None
+            ):
+                # Finished, in the car's own word, after a pause or a NOCHARGING
+                # that left the close pending (G5): nothing more to wait for.
+                # Closed now, at the moment it stopped, as the car says it ended.
+                stopped = session.stopped
+                self._cancel_charge_close_timer(vin)
+                self._host._car(vin).session.stopped = (
+                    stopped[0] if stopped is not None else datetime.now(UTC),
+                    status,
+                )
+                self._finalize_charge_close(vin)
+                return
             if (
                 not now_charging
                 and str(status).strip().upper() in CHARGE_TERMINAL_STATUSES

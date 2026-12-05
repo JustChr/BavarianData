@@ -242,8 +242,11 @@ class CardataCoordinator:
     # tell a healthy car from a silent one when several are configured).
     last_message_by_vin: dict[str, datetime] = field(default_factory=dict, init=False)
     # Per-VIN, per-descriptor arrival tally for the diagnostics download. Live
-    # counters only -- restored state doesn't count as an arrival.
+    # counters only -- restored state doesn't count as an arrival. The stream's
+    # alone: REST's answers are tallied apart (C2), or a stream that never
+    # delivered looked busy in the very file meant to show it.
     descriptor_counts: dict[str, dict[str, int]] = field(default_factory=dict, init=False)
+    rest_descriptor_counts: dict[str, dict[str, int]] = field(default_factory=dict, init=False)
     # Per-VIN reporting traits (``car_profile.py``) for the diagnostics
     # download; live counters too.
     car_profiles: dict[str, CarProfile] = field(default_factory=dict, init=False)
@@ -639,16 +642,20 @@ class CardataCoordinator:
         async_dispatcher_send(self.hass, self.signal_diagnostics)
 
     def _open_batch(self, vin: str, payload: dict[str, Any], data: dict[str, Any]) -> _Batch:
-        self.last_message_at = datetime.now(UTC)
-        self.last_message_by_vin[vin] = self.last_message_at
+        # REST callers tag their batches; the stream sends no ``source``.
+        source = REST if payload.get("source") == REST else STREAM
+        if source == STREAM:
+            # A message from the stream: what "no data" and the stream's last
+            # message mean. The daily REST answer kept a stream that never
+            # delivered anything looking alive, and its repair never came (C2).
+            self.last_message_at = datetime.now(UTC)
+            self.last_message_by_vin[vin] = self.last_message_at
 
         if debug_enabled():
             _LOGGER.debug("Processing message for VIN %s: %s", vin, list(data.keys()))
 
         tracking = self._car(vin).charge.tracker()
         now = datetime.now(UTC)
-        # REST callers tag their batches; the stream sends no ``source``.
-        source = REST if payload.get("source") == REST else STREAM
         profile = self.car_profiles.get(vin)
         if profile is None:
             profile = self.car_profiles[vin] = CarProfile(now)
@@ -722,7 +729,8 @@ class CardataCoordinator:
         )
         vehicle_state[descriptor] = DescriptorState(value=value, unit=unit, timestamp=timestamp)
         batch.seen.append(descriptor)
-        vin_counts = self.descriptor_counts.setdefault(vin, {})
+        tally = self.descriptor_counts if batch.source == STREAM else self.rest_descriptor_counts
+        vin_counts = tally.setdefault(vin, {})
         vin_counts[descriptor] = vin_counts.get(descriptor, 0) + 1
         if descriptor == "vehicle.vehicleIdentification.basicVehicleData" and isinstance(
             value, dict
@@ -1448,10 +1456,12 @@ class CardataCoordinator:
         """
 
         counts = self.descriptor_counts.get(vin, {})
+        rest = self.rest_descriptor_counts.get(vin, {})
         rows = [
             {
                 "descriptor": descriptor,
                 "arrivals": counts.get(descriptor, 0),
+                "rest_arrivals": rest.get(descriptor, 0),
                 "last_timestamp": state.timestamp,
                 "unit": state.unit,
             }

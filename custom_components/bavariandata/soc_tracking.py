@@ -158,6 +158,12 @@ class SocTracking:
             # A restored estimate was extrapolated *from* this reading and is
             # newer; letting the reading win would throw that progress away.
             return
+        if self.meter_model is not None and self.meter_at is not None and ts < self.meter_at:
+            # Taken before what the meter has already counted, and only now
+            # arrived (a late batch, a REST catch-up): anchored on it, the
+            # estimate fell back by everything the meter counted since -- nine
+            # points on the probe (G6). The meter's figure is the newer one.
+            return
         self.estimated_percent = percent
         self.last_estimate_time = ts
         # The estimate starts again from a measurement; the meter's next reading
