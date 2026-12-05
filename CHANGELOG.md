@@ -20,6 +20,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   again, and every ask counted against the 50 requests a day. Now it asks once,
   and again after six hours at the earliest; several views at the same time
   share one request. *Fetch vehicle image* still asks BMW straight away.
+- **A restart no longer undoes what the car just reported:** when Home
+  Assistant starts, BMW's first message can arrive before the entities have put
+  back what they showed before the restart. Those older values used to win:
+  a charge that began while Home Assistant was down could read as "not
+  charging" again, stop counting energy, and announce its start a second time;
+  the battery level and mileage could step back for a while. What the car
+  reports after the restart now stands.
 
 ## [0.9.37-beta.3] - 2026-12-04
 

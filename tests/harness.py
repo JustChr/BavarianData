@@ -523,6 +523,7 @@ class CoordinatorHarness:
         *,
         downtime_s: float = 60,
         order: str = "descriptors-first",
+        live: dict[str, Any] | None = None,
     ) -> None:
         """Stop and start Home Assistant the way it really happens.
 
@@ -533,6 +534,10 @@ class CoordinatorHarness:
         entity restore is mirrored from ``sensor.py``: a string enum comes back
         as its lowercase slug, which is how the 0.9.12 bug got in, and the
         entities restore in no fixed order, hence ``order``.
+
+        ``live`` is a batch the stream delivers before the entities restore:
+        ``__init__.py`` connects the stream before it sets up the platforms,
+        and BMW hands back its last values on connect.
         """
 
         old = self.coordinator
@@ -564,6 +569,8 @@ class CoordinatorHarness:
         self.coordinator = self._boot(
             remember_locations=old.history is not None and old.history.remember_locations
         )
+        if live:
+            self.send(step="live, before the entities restore", **live)
 
         def restore_descriptors() -> None:
             for vin, states in restored_descriptors.items():

@@ -1563,6 +1563,13 @@ class CardataCoordinator:
         unit: str | None,
         timestamp: str | None,
     ) -> None:
+        stored = self.data.get(vin, {}).get(descriptor)
+        if stored is not None and not stored.restored:
+            # BMW already spoke in this run: the stream connects before the
+            # entities restore, and hands back its last values on connect. An
+            # entity's state from before the restart is older and must not undo
+            # it (a charge started while HA was down read as "not charging").
+            return
         parsed_ts = parse_time(timestamp)
         unit = normalize_unit(unit)
         if is_placeholder(descriptor, value):
