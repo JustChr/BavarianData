@@ -9,11 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37-beta.4] - 2026-12-05
+
 ### Added
 - **Hungarian:** the setup screens, options, services, repair notices, the
   integration's own entities and states, the month report, the service
   calendar and the dashboard card are now in Hungarian. BMW doesn't publish its
   field catalogue in Hungarian, so the names of BMW's own fields stay English.
+  Thanks to @adkulik (#450).
 
 ### Fixed
 - **A charge's record keeps the target it ended at:** when you changed the
