@@ -12,12 +12,15 @@ from __future__ import annotations
 from datetime import timedelta
 from unittest.mock import patch
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    async_fire_time_changed,
+    mock_restore_cache,
+)
 
 from custom_components.bavariandata import device_trigger
 from custom_components.bavariandata.const import DOMAIN, EVENT_SITUATION, EVENT_ZONE_ARRIVED
@@ -80,6 +83,44 @@ async def test_a_streamed_boolean_is_a_binary_sensor_with_its_class(
     await hass.async_block_till_done()
     assert hass.states.get(door.entity_id).state == "on"
     assert hass.states.get(_binary(hass, entry, "trip_in_progress").entity_id) is not None
+
+
+async def test_a_restored_binary_sensor_hands_its_reading_back_to_the_coordinator(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review E5: HA showed the trunk open, Assist said nothing was open.
+
+    The sensors gave their saved state back to the coordinator; the binary
+    sensors kept theirs to themselves. A lock's ``on`` (unlocked) goes back as
+    BMW's ``False``.
+    """
+
+    trunk, lock = "vehicle.body.trunk.isOpen", "vehicle.body.trunk.isLocked"
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    ids = {
+        descriptor: registry.async_get_or_create(
+            "binary_sensor", DOMAIN, f"{VIN}_{descriptor}", config_entry=entry
+        ).entity_id
+        for descriptor in (trunk, lock)
+    }
+    mock_restore_cache(
+        hass,
+        [
+            State(ids[trunk], "on", {"timestamp": STAMP}),
+            State(ids[lock], "on"),  # no saved timestamp: its last change dates it
+        ],
+    )
+
+    await set_up(hass, entry)
+
+    coordinator = entry.runtime_data.coordinator
+    assert coordinator.get_state(VIN, trunk).value is True
+    assert coordinator.get_state(VIN, trunk).timestamp == STAMP
+    assert coordinator.get_state(VIN, lock).value is False
+    assert hass.states.get(ids[trunk]).state == "on"
+    assert hass.states.get(ids[lock]).state == "on"
 
 
 async def test_the_charging_cable_is_a_plug_sensor_off_the_port_status(

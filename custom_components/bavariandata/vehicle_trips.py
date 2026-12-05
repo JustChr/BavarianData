@@ -299,8 +299,29 @@ class VehicleTrips:
             return  # the other half has not been restored yet
         tracker = self._host._car(vin).gps.tracker = GpsTracker()
         tracker.last_lat, tracker.last_lon = latitude, longitude
-        if self._host._car(vin).gps.last_position is None:
-            self._host._car(vin).gps.last_position = (latitude, longitude)
+        gps = self._host._car(vin).gps
+        if gps.last_position is None:
+            gps.last_position = (latitude, longitude)
+        # The fix's own stamp too: the jump gate (#407) judges the first fix
+        # after the restart against it, as it would have live (review T6).
+        if gps.last_fix_ts is None:
+            gps.last_fix_ts = self._gps_fix_timestamp(vin)
+
+    def seed_parked_from_restore(self, vin: str) -> None:
+        """Remember the restored odometer, SoC and tank as the parked car's.
+
+        A standing fix records them live; after a restart a car that streams in
+        snapshots sends nothing until it is already driving, and its first
+        snapshot is the moving car's (issue #183). Without this, the first drive
+        after any restart starts from there and loses its first kilometres
+        (review T2). A trip already open keeps its own start.
+        """
+
+        if self._host._peek(vin).trip.builder is not None:
+            return
+        trip = self._host._car(vin).trip
+        trip.parked_reading = (self._host.odometer_km(vin), self._host._current_soc(vin))
+        trip.parked_fuel = self._fuel_now(vin)
 
     def _gps_fix_ready(self, vin: str, now: datetime, parts: set[str]) -> bool:
         """True when a complete lat+lon fix is ready to process.
@@ -1374,17 +1395,26 @@ class VehicleTrips:
 
         The newest stored trip, marked by the stop flush, ended no more than
         :data:`RESUME_AFTER_RESTART_S` ago -- and the driver did not get in
-        again since (a door close marks a fresh start).
+        again since (a door close marks a fresh start). A fix since the restart
+        that showed the car standing ends it too once the close debounce has
+        passed: a running Home Assistant would have closed the trip then, so
+        the drive starting now is a new one (review T1).
         """
 
+        car = self._host._peek(vin)
         history = self._host.history
-        if history is None or self._host._peek(vin).trip.pending_start is not None:
+        if history is None or car.trip.pending_start is not None:
             return None
         newest = next(iter(history.trips(vin, limit=1)), None)
         if newest is None or not newest.cut_by_restart or newest.end is None:
             return None
         gap_s = (now - newest.end).total_seconds()
-        return newest if 0 <= gap_s <= RESUME_AFTER_RESTART_S else None
+        if not 0 <= gap_s <= RESUME_AFTER_RESTART_S:
+            return None
+        stopped = car.trip.last_stop_evidence
+        if stopped is not None and stopped > newest.end and gap_s >= TRIP_CLOSE_DEBOUNCE_S:
+            return None
+        return newest
 
     def _resume_trip(self, vin: str, trip: Trip) -> None:
         """Carry on the drive ``trip`` holds, as it was when the restart cut it.

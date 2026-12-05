@@ -40,8 +40,23 @@ class CardataBinarySensor(CardataEntity, BinarySensorEntity):
         await super().async_added_to_hass()
         if getattr(self, "_attr_is_on", None) is None:
             last_state = await self.async_get_last_state()
-            if last_state and last_state.state not in ("unknown", "unavailable"):
+            reading = (
+                binary_sensor_plan.restored_reading(last_state.state, self._invert)
+                if last_state
+                else None
+            )
+            if last_state and reading is not None:
                 self._attr_is_on = last_state.state.lower() == "on"
+                # Hand it back to the coordinator, as the sensors do, so what
+                # reads it there agrees with what Home Assistant shows (E5).
+                # A live reading already in wins over it (``restored``).
+                self._coordinator.restore_descriptor_state(
+                    self.vin,
+                    self.descriptor,
+                    reading,
+                    None,
+                    last_state.attributes.get("timestamp") or last_state.last_changed.isoformat(),
+                )
         self.async_on_remove(
             self._coordinator.router.subscribe(self.vin, (self.descriptor,), self._handle_update)
         )

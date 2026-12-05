@@ -62,6 +62,21 @@ def device_class(descriptor: str) -> tuple[str | None, bool]:
     return None, False
 
 
+def restored_reading(state: str, invert: bool) -> bool | None:
+    """The car's own boolean behind a binary sensor's saved state.
+
+    What the entity hands back to the coordinator on a restart, so the
+    coordinator's readers (Assist, the situations) agree with what Home
+    Assistant shows (review E5). A lock's ``on`` is BMW's ``False``; nothing
+    known is ``None``.
+    """
+
+    if state in ("unknown", "unavailable"):
+        return None
+    on = state.lower() == "on"
+    return (not on) if invert else on
+
+
 def trip_attributes(progress: Mapping[str, Any] | None) -> dict[str, Any]:
     """The drive so far, as the trip-in-progress sensor's attributes.
 

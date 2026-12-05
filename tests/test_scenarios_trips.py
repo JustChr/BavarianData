@@ -277,6 +277,31 @@ def test_a_drive_long_after_the_restart_is_a_trip_of_its_own(h):
     assert len(h.trips()) == 2
 
 
+def test_an_arrival_just_before_the_restart_is_not_glued_to_the_next_errand(h):
+    """Arrived a minute before the restart, seen standing after it, then off home.
+
+    The stop flush marked the drive as cut, since no fix had shown the car
+    standing yet. The standing fixes after the restart say it had arrived: a
+    running Home Assistant would have closed the trip one close debounce after
+    the last movement, so the errand back is a trip of its own (review T1).
+    """
+
+    here = _drive(h, 5, 5)  # the last moving fix at minute 15: just arrived
+    h.advance_to(16)
+    h.restart(downtime_s=60)
+    m = h.minute
+    h.fix(m + 1, *here)  # standing where it arrived
+    h.fix(m + 3, *here)
+    back = _drive(h, m + 4, 5, origin=here, step=-STEP)
+    h.fix(h.minute + 2, *back)  # standing at home
+    h.advance_to(h.minute + 30)
+
+    first, second = sorted(h.trips(), key=lambda t: t.start)
+    assert first.end_place["label"] != "Home"
+    assert second.start >= h.at(m + 3)
+    assert second.end_place["label"] == "Home"
+
+
 def test_a_fresh_install_pairs_its_gps_halves_correctly():
     """Found by this harness: without a restored position, pairing drifted.
 
@@ -377,6 +402,30 @@ def test_a_snapshot_car_counts_its_drive_from_where_it_was_parked(h):
         _snapshot(h, 2 + i * 3, here, odometer=100 + i * 3, soc=70 - i)
     _snapshot(h, 20, here, odometer=115, soc=65)  # parked
     h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert trip.distance_km == 15
+    assert trip.soc_start == 70
+
+
+def test_a_snapshot_car_counts_its_first_drive_after_a_restart_from_where_it_parked(h):
+    """The same drive, with Home Assistant restarted while the car stood.
+
+    No standing fix comes after the restart -- the car sleeps -- so the parked
+    readings are the restored ones. Without them the drive counted from the
+    first snapshot, three kilometres on (review T2).
+    """
+
+    _snapshot(h, 1, HOME, odometer=100, soc=70)  # parked at Home
+    h.restart(downtime_s=60)
+    m = h.minute
+    h.send(m + 1, door=False)  # the driver got in
+    here = HOME
+    for i in range(1, 6):
+        here = (HOME[0] + i * 0.02, HOME[1])
+        _snapshot(h, m + 2 + i * 3, here, odometer=100 + i * 3, soc=70 - i)
+    _snapshot(h, m + 20, here, odometer=115, soc=65)  # parked
+    h.advance_to(m + 40)
 
     (trip,) = h.trips()
     assert trip.distance_km == 15
@@ -758,6 +807,26 @@ def test_one_wild_fix_without_an_odometer_is_no_trip(h):
     h.fix(12, *HOME)
     h.fix(14, *HOME)
     h.advance_to(40)
+
+    assert h.trips() == []
+
+
+def test_one_wild_fix_right_after_a_restart_is_no_trip(h):
+    """The #407 gate needs the previous fix's stamp, which a restart lost.
+
+    The restored position came back without its time, so the first fix after
+    a restart had nothing to be judged against and was believed (review T6).
+    """
+
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)  # parked
+    h.restart(downtime_s=60)
+    m = h.minute
+    h.fix(m + 1, *ARNHEM_LIKE)  # the wild fix, first after the restart
+    h.fix(m + 1 + 20 / 60, *HOME)  # and back where it stood
+    h.fix(m + 3, *HOME)
+    h.fix(m + 5, *HOME)
+    h.advance_to(m + 40)
 
     assert h.trips() == []
 
