@@ -87,6 +87,13 @@ def _mile_key(key: str) -> tuple[str, float | None]:
 
     if "per_100km" in key:
         return key.replace("per_100km", "per_100mi"), KM_PER_MILE
+    if key.endswith("per_km"):
+        # A lease's price and refund per km: money per distance grows too (S2).
+        return key.removesuffix("per_km") + "per_mi", KM_PER_MILE
+    if key == "consumption":
+        # A trip's kWh/100 km (``summary.best_trip``), unnamed: beside a
+        # ``distance_mi`` it would read as per 100 miles (S2).
+        return "kwh_per_100mi", KM_PER_MILE
     parts = key.split("_")
     if "km" not in parts:
         return key, None
@@ -106,8 +113,12 @@ def in_unit(value: Any, unit: str) -> Any:
         converted: dict[str, Any] = {}
         for key, item in value.items():
             new_key, factor = _mile_key(str(key))
-            if factor is not None and isinstance(item, (int, float)) and not isinstance(item, bool):
-                item = round(item * factor, 1)
+            numeric = isinstance(item, (int, float)) and not isinstance(item, bool)
+            if factor is not None and numeric:
+                # Cents per mile are lost at one decimal (0.05 €/km read 0.0).
+                item = round(item * factor, 3 if new_key.endswith("per_mi") else 1)
+            elif key == "consumption":
+                new_key = key  # the efficiency's, a dict of its own named figures
             converted[new_key] = in_unit(item, unit)
         return converted
     if isinstance(value, list):

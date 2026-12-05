@@ -93,11 +93,39 @@ def test_a_long_drive_is_no_spike() -> None:
     assert log == _days(20000, 21500)
 
 
-def test_a_wrong_first_reading_is_not_judged() -> None:
-    # Nothing to measure it from: which of the two is wrong can't be told.
+def test_a_wrong_first_reading_is_not_judged_on_one_reading() -> None:
+    # Nothing to measure it from: from one reading, which of the two is wrong
+    # can't be told. It is only kept aside.
     log = _days(32190)
-    assert not odometer.note_reading(log, DAY, 20000)
-    assert log == _days(32190)
+    odometer.note_reading(log, DAY, 20000)
+    assert odometer.readings(log) == odometer.readings(_days(32190))
+
+
+def test_a_wrong_first_reading_gives_way_once_the_next_day_follows_on() -> None:
+    """Review H2: a spike as the log's first reading held every true one out.
+
+    As the vehicle report's candidate rule: the first low reading is kept
+    aside, and a later day's that follows on from it, while the spike is out
+    of reach of both, replaces the spike.
+    """
+
+    log = _days(32190)
+    odometer.note_reading(log, DAY, 20000)
+    assert odometer.note_reading(log, DAY + timedelta(days=1), 20040)
+    assert log == {DAY.isoformat(): 20000.0, (DAY + timedelta(days=1)).isoformat(): 20040.0}
+    assert odometer.note_reading(log, DAY + timedelta(days=2), 20090)
+
+
+def test_a_stale_value_twice_cannot_replace_a_true_log() -> None:
+    # Within reach of the log, or not climbing: never the candidate rule.
+    log = _days(20000, 20050)
+    odometer.note_reading(log, DAY, 19990)
+    odometer.note_reading(log, DAY + timedelta(days=1), 19995)
+    assert odometer.readings(log) == odometer.readings(_days(20000, 20050))
+    far = _days(32190)
+    odometer.note_reading(far, DAY, 20000)
+    odometer.note_reading(far, DAY + timedelta(days=1), 20000)
+    assert odometer.readings(far) == odometer.readings(_days(32190))
 
 
 def test_a_true_reading_below_a_spike_that_is_itself_too_far_is_ignored() -> None:

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from datetime import datetime
 from html import escape
 from typing import Any
@@ -658,12 +659,25 @@ def _classification(trip: Trip, strings: dict[str, str]) -> str:
     return strings.get(trip.classification or "", strings["unclassified"])
 
 
+# What a spreadsheet reads as the start of a formula (H5): a place name or a
+# zone is someone's text, and the file is opened in Excel. A number written as
+# text ("-3,5") is left alone.
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+_NUMBER = re.compile(r"[-+]?\d+(?:[.,]\d+)*(?:[eE][-+]?\d+)?")
+
+
+def _cell(value: Any) -> Any:
+    if isinstance(value, str) and value.startswith(_FORMULA_START) and not _NUMBER.fullmatch(value):
+        return "'" + value
+    return value
+
+
 def _write(rows: Iterable[Iterable[Any]]) -> str:
     buffer = io.StringIO()
     # Excel treats a bare "\n" CSV as a single line on some Windows builds.
     writer = csv.writer(buffer, lineterminator="\r\n")
     for row in rows:
-        writer.writerow(list(row))
+        writer.writerow([_cell(value) for value in row])
     return BOM + buffer.getvalue()
 
 

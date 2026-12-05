@@ -944,7 +944,9 @@ class BavarianDataCard extends CardParts {
         this._pick(entities, { prefer: ["charging.status", "charging status", "hvstatus", "charging"], avoid: ["port", "cable", "history"] }),
       target:
         cfg.target_soc ||
-        this._pick(entities, { deviceClass: "battery", unit: "%", prefer: ["target"] }),
+        // Not by the battery class: a target is a setting, not a level, and
+        // has none. The same three "%"-and-"target" fields are the candidates.
+        this._pick(entities, { unit: "%", prefer: ["target"] }),
       timeToFull:
         cfg.time_to_full ||
         // The integration's own figure while it has one: at home it follows

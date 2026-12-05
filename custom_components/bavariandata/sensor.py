@@ -731,7 +731,15 @@ class CardataChargingSummarySensor(CardataEntity, SensorEntity):
         self.schedule_update_ha_state()
 
 
-class CardataChargingCostMonthSensor(CardataChargingSummarySensor):
+class _MonthTotal:
+    """``last_reset`` for a ``TOTAL`` that starts again each month (E2)."""
+
+    @property
+    def last_reset(self) -> datetime | None:
+        return sensor_values.month_start(dt_util.now())
+
+
+class CardataChargingCostMonthSensor(_MonthTotal, CardataChargingSummarySensor):
     """What charging has cost so far this calendar month."""
 
     _attr_device_class = SensorDeviceClass.MONETARY
@@ -778,6 +786,10 @@ class CardataChargingCostSessionSensor(CardataEntity, SensorEntity):
         return sensor_values.session_cost(self._latest)
 
     @property
+    def last_reset(self) -> datetime | None:
+        return sensor_values.session_reset(self._latest)
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         attrs = dict(super().extra_state_attributes)
         attrs.update(sensor_values.session_cost_attributes(self._latest))
@@ -798,7 +810,7 @@ class CardataChargingCostSessionSensor(CardataEntity, SensorEntity):
             self.schedule_update_ha_state()
 
 
-class CardataChargingEnergyMonthSensor(CardataChargingSummarySensor):
+class CardataChargingEnergyMonthSensor(_MonthTotal, CardataChargingSummarySensor):
     """Energy delivered to the battery this calendar month."""
 
     _attr_device_class = SensorDeviceClass.ENERGY
@@ -1038,7 +1050,7 @@ class CardataRealRangeSensor(CardataEntity, SensorEntity):
         self.schedule_update_ha_state()
 
 
-class CardataDrivingDistanceMonthSensor(CardataEntity, SensorEntity):
+class CardataDrivingDistanceMonthSensor(_MonthTotal, CardataEntity, SensorEntity):
     """How far the car has been driven this calendar month, from trip records.
 
     The single "how much am I driving" figure; the per-class split rides as

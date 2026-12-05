@@ -152,6 +152,21 @@ def test_a_lease_that_has_not_started_or_has_ended():
     assert status["status"] == "ended" and status["days_left"] == 0
 
 
+def test_an_ended_lease_stops_counting_at_its_end():
+    """Review H3: the car drove on, and the lease went on counting it.
+
+    A year later it said +14,000 km "over" a lease that had already ended.
+    """
+
+    ended = {**LEASE, "mileage_start": "2023-01-01", "mileage_end": "2026-01-01"}
+    log = _steady(date(2023, 1, 1), TODAY, 30.0)  # driving on after the end
+    status = mileage.mileage_report(log, TODAY, ended)["allowance"]
+
+    days = (date(2026, 1, 1) - date(2023, 1, 1)).days
+    assert status["used_km"] == round(30.0 * days)
+    assert status["projected_km"] == status["used_km"]
+
+
 def test_a_yearly_limit_renews_and_reads_the_anniversary_from_the_log():
     yearly = {
         "mileage_kind": "yearly",

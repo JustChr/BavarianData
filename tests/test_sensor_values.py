@@ -357,3 +357,17 @@ def test_the_outside_temperature_rides_only_once_there_is_one() -> None:
         "outside_temp_c": 5.1,
         "outside_temp_date": "2026-11-09",
     }
+
+
+def test_a_month_total_resets_on_the_first_at_local_midnight() -> None:
+    """Review E2: TOTAL without last_reset made the 1st a negative month."""
+
+    from datetime import datetime, timedelta, timezone  # noqa: PLC0415
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    vienna = timezone(timedelta(hours=1))
+    now = datetime(2026, 12, 5, 17, 42, 9, 123, tzinfo=vienna)
+    assert values.month_start(now) == datetime(2026, 12, 1, tzinfo=vienna)
+    start = datetime(2026, 12, 4, 16, 43, tzinfo=UTC)
+    assert values.session_reset(SimpleNamespace(start=start)) == start
+    assert values.session_reset(None) is None

@@ -574,6 +574,20 @@ class CardataCoordinator:
         """
 
         parsed = parse_tyre_diagnosis(payload)
+        previous = self.tyre_diagnosis.get(vin) or {}
+        if (
+            parsed["errors"]
+            and not parsed["wheels"]
+            and not parsed["aggregated_status"]
+            and (previous.get("wheels") or previous.get("aggregated_status"))
+        ):
+            # BMW could not answer this time (H4): the last good diagnosis
+            # stays, stored and dated as it was, with the errors beside it --
+            # not the wheels emptied and the sensors gone unknown for a day.
+            parsed = {**previous, "errors": parsed["errors"]}
+            self.tyre_diagnosis[vin] = parsed
+            async_dispatcher_send(self.hass, self.signal_tyre, vin)
+            return parsed
         if self.tyre_store is not None:
             # Persist before dispatching, so ``fetched_at`` is already on the
             # document the woken entities read.
