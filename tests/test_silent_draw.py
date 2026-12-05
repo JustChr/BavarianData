@@ -69,6 +69,19 @@ def test_a_meter_that_resets_is_measured_from_its_new_count():
     assert run is not None and run.kwh == 0.5
 
 
+def test_a_meter_that_dips_and_comes_back_opens_nothing():
+    """Review G4: #197's go-e read 15611.155 once between two 15625.4s.
+
+    Measured from the dip, the climb back was a 14.3 kWh run (4.29 EUR). A dip is
+    held until the next reading says what it was, as a run's own meter is.
+    """
+
+    draw = SilentDraw()
+    readings = (0, 15625.427), (0.5, 15625.427), (1, 15611.155), (1.5, 15625.461), (2, 15625.461)
+    assert _feed(draw, *readings) == []
+    assert draw.stop() is None
+
+
 def test_an_unreadable_meter_changes_nothing():
     draw = SilentDraw()
     _feed(draw, (0, 100.0), (1, None), (2, 100.4))

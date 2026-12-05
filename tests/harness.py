@@ -524,6 +524,7 @@ class CoordinatorHarness:
         downtime_s: float = 60,
         order: str = "descriptors-first",
         live: dict[str, Any] | None = None,
+        meter_after: float | None = None,
     ) -> None:
         """Stop and start Home Assistant the way it really happens.
 
@@ -537,7 +538,9 @@ class CoordinatorHarness:
 
         ``live`` is a batch the stream delivers before the entities restore:
         ``__init__.py`` connects the stream before it sets up the platforms,
-        and BMW hands back its last values on connect.
+        and BMW hands back its last values on connect. ``meter_after`` is where
+        the wallbox meter stands when Home Assistant comes back: what it counted
+        while nothing watched (set after the stop's flush, which reads it).
         """
 
         old = self.coordinator
@@ -565,6 +568,9 @@ class CoordinatorHarness:
         for timer in self.hass.timers:
             timer.cancelled = True
         self.clock.advance(downtime_s)
+        if meter_after is not None:
+            assert self.wallbox_meter is not None, "no wallbox meter bound"
+            self.hass.set_state(self.wallbox_meter, meter_after, unit_of_measurement="kWh")
         self._last_tick = self.clock.now
         self.coordinator = self._boot(
             remember_locations=old.history is not None and old.history.remember_locations

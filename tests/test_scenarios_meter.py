@@ -940,13 +940,77 @@ def test_a_stale_charge_closed_at_boot_is_not_billed_for_the_outage():
         for minute in range(11, 70):
             h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
         h.send(70, soc=49)
-        h.meter(None, 1000.0 + 7.0 * 59 / 60 + 40.0)
-        h.restart(downtime_s=30 * 3600)
+        h.restart(downtime_s=30 * 3600, meter_after=1000.0 + 7.0 * 59 / 60 + 40.0)
         h.advance_to(h.minute + 20)
 
         (session,) = h.sessions()
         assert session.interrupted
         assert session.grid_kwh == pytest.approx(7.0 * 59 / 60, abs=0.01)
         assert session.cost["amount"] == pytest.approx(7.0 * 59 / 60 * 0.30, abs=0.01)
+    finally:
+        h.close()
+
+
+def test_what_the_meter_counted_across_a_restart_is_not_priced_at_the_new_tariff():
+    """G7: the restored cursor billed the whole gap at the price after the restart.
+
+    7 kWh at 0.10 before, the wallbox counts 7 kWh more while HA is down, and
+    the price is 0.50 when it comes back: the gap was billed 3.50. Nobody knows
+    what it cost, so it is counted unpriced, and the cost says it is partial.
+    """
+
+    h = CoordinatorHarness(
+        wallbox_meter=METER, pricing={"mode": "entity", "price_entity": "sensor.price"}
+    )
+    try:
+        h.hass.set_state("sensor.price", 0.10)
+        h.send(9, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        for minute in range(11, 61):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.advance_to(60)
+        h.restart(downtime_s=3600, meter_after=1000.0 + 7.0 * 110 / 60)
+        h.hass.set_state("sensor.price", 0.50)
+        h.send(121, soc=55, status="CHARGINGACTIVE", power=7000, step="still charging")
+        h.send(122, soc=55, status="CHARGINGENDED", power=0)
+
+        (session,) = h.sessions()
+        assert session.grid_kwh == pytest.approx(7.0 * 110 / 60, abs=0.01)
+        assert session.cost["partial"] is True
+        assert session.cost["unpriced_kwh"] == pytest.approx(7.0, abs=0.01)
+        # 5.83 kWh at 0.10, plus the first tick after the restart, billed from
+        # the car's power while the meter's new baseline is set (4.13 before).
+        assert session.cost["amount"] == pytest.approx(7.0 * 50 / 60 * 0.10, abs=0.05)
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize("order", ORDERS)
+def test_a_charge_that_stopped_as_ha_stopped_ends_where_it_was_last_seen(order):
+    """The meter's step past the last tick, and the restored power, are no resume.
+
+    The wallbox reports once a minute; its last step landed after the last tick
+    and before the stop. Not read at the stop, it read as the meter running on
+    after the restart, and the run was resumed and never closed. Nor may the
+    restored power reading be integrated while the stream is silent: it moved
+    the run's end into the grace.
+    """
+
+    h = CoordinatorHarness(wallbox_meter=METER)
+    try:
+        h.send(9, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        for minute in range(11, 61):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.advance_to(60)
+        h.restart(downtime_s=60, order=order)
+        h.advance_to(100)
+
+        (session,) = h.sessions()
+        assert session.interrupted
+        assert session.end <= h.at(60)
+        assert session.grid_kwh == pytest.approx(7.0 * 50 / 60, abs=0.01)
     finally:
         h.close()
