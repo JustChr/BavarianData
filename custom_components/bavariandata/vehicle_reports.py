@@ -340,9 +340,12 @@ class VehicleReports:
         starts = record.get("starts")
         parked = {key: record.get(key) for key in ("soc_parked", "soc_parked_at")}
         start: datetime | None = None
+        # The car's odometer stamp, never later than now: a car clock gone
+        # wrong would otherwise file the trip years ahead.
+        now = datetime.now(UTC)
         end_at = parse_time(timestamp)
-        if end_at is None:
-            end_at = datetime.now(UTC)
+        if end_at is None or end_at > now:
+            end_at = now
         if self._host.report_trips(vin):
             start, starts = take_start_mark(
                 starts, previous_at=report_time(baseline), end_at=end_at

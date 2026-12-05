@@ -26,7 +26,9 @@ from custom_components.bavariandata.history.trips import Trip
 
 from .conftest import VIN
 
-START = datetime(2026, 10, 20, 10, 0, tzinfo=UTC)
+# A month back, on the hour: inside the history's retention window, which
+# counts back from today (a fixed date would be pruned once it ages out).
+START = datetime.now(UTC).replace(minute=0, second=0, microsecond=0) - timedelta(days=30)
 ENERGY = statistic_id(VIN, "charging_energy")
 HOME = statistic_id(VIN, "charging_energy_home")
 COST = statistic_id(VIN, "charging_cost")

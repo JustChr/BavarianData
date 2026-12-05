@@ -423,6 +423,37 @@ def test_reports_on_an_account_without_history_record_nothing() -> None:
         harness.close()
 
 
+def test_a_report_stamped_in_the_future_keeps_the_history(h) -> None:
+    """Review H1: the trip ends at the car's odometer stamp, which nothing checked.
+
+    The store dropped what lay beyond the retention window counted back from
+    the new trip's end, so one stamp years ahead (a car clock gone wrong)
+    deleted every trip before it.
+    """
+
+    _burst(h, 0, 50_000, HOME, 50)
+    _burst(h, 120, 50_012, WORK, 49)
+    _burst(h, 600, 50_024, HOME, 48)
+    _settle(h)
+    assert len(h.trips()) == 2
+
+    three_years = 3 * 365 * 24 * 60
+    h.send(
+        h.minute + 60,
+        stamped=h.minute + 60 + three_years,
+        odometer=50_036,
+        lat=WORK[0],
+        lon=WORK[1],
+        extra={FUEL: 47},
+    )
+    _settle(h)
+
+    trips = h.trips()
+    assert len(trips) == 3
+    # Filed no later than now, not years ahead.
+    assert trips[-1].end <= h.clock.now
+
+
 def test_a_report_without_bmw_s_timestamp_ends_when_it_settles(h) -> None:
     """No car clock to go by: the trip ends when the report's quiet window closes."""
 
