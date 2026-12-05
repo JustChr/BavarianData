@@ -44,3 +44,19 @@ def test_the_older_spelling_of_paint_and_options_reaches_the_attributes() -> Non
 
     assert metadata["extra_attributes"]["color"] == "A90"
     assert metadata["extra_attributes"]["special_equipment_codes"] == "01VE,02PA"
+
+
+def test_a_car_without_a_model_is_never_named_by_its_vin() -> None:
+    """Review C5: the VIN as the car's name reached diagnostics and repair texts.
+
+    The device itself still needs a name and gets the VIN; the name readers
+    and the model attribute get nothing, and use their own fallbacks.
+    """
+
+    with CoordinatorHarness() as h:
+        metadata = h.coordinator.apply_basic_data(VIN, {"brand": "BMW", "puStep": "0723"})
+        names = dict(h.coordinator.names)
+
+    assert metadata["name"] == VIN
+    assert VIN not in names
+    assert metadata["extra_attributes"]["model_name"] is None

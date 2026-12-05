@@ -49,6 +49,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 - **ABRP: a refused token is no longer sent every 30 seconds:** after ABRP
   refuses a car's token, that car is tried again once an hour, or at once
   when you change its ABRP settings.
+- **Privacy: *Leave out the position* now also holds back where the last trip
+  ended:** the shared stream on your MQTT broker still published that position.
+  If you share the stream with the position left out, switch *Leave out the
+  position* off and on once to remove the trip-end topics already on your
+  broker.
+- **Privacy: the connection status sensor no longer shows your account's IDs:**
+  the BMW account ID (GCID), the client ID and the stream topic were attributes
+  anyone with access to Home Assistant could read, and the recorder kept them.
+  Diagnostics already hid them.
+- **Privacy: a car BMW sends no model for is no longer named by its VIN** in
+  diagnostics, repair notices and service messages.
+- **Privacy: BMW's answers to the *Fetch* services are logged only with
+  debug logging on**, and without the full VIN.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).

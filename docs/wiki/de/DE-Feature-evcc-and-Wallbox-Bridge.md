@@ -279,8 +279,8 @@ Ein Auto teilt nur, was seine **Datenauswahl** im BMW-Portal streamt; siehe
 [Daten auswählen](DE-Getting-Started-4-Choose-Data).
 
 **Die Position bleibt zu Hause.** **Position weglassen** (standardmäßig an, bei
-mehreren Autos unter *Alle Fahrzeuge*) hält Standort und Navigationsziel des Autos
-aus beiden Formen heraus. Schalte es nur aus, wenn eine App sie braucht; wieder
+mehreren Autos unter *Alle Fahrzeuge*) hält Standort, das Ende der letzten Fahrt
+und das Navigationsziel des Autos aus beiden Formen heraus. Schalte es nur aus, wenn eine App sie braucht; wieder
 einschalten entfernt die Positions-Topics vom Broker.
 
 **Teilen ausschalten entfernt, was veröffentlicht wurde.** BavarianData fragt den

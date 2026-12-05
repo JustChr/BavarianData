@@ -27,18 +27,12 @@ from dataclasses import dataclass, field
 from typing import Any
 from collections.abc import Iterable, Mapping
 
+from .car_signals import POSITION_PREFIXES
 from .evcc import BridgeConfig, normalize_prefix
 
 # The topic level under ``<prefix>/<vin>/``. Stable: other apps quote it.
 STREAM = "stream"
 
-# Fields that say where the car is or is going. Prefixes rather than a list, so
-# a field BMW adds under either (it has added ``fixStatus`` before) is kept out
-# too instead of slipping through.
-POSITION_PREFIXES = (
-    "vehicle.cabin.infotainment.navigation.currentLocation.",
-    "vehicle.cabin.infotainment.navigation.destinationSet.",
-)
 
 # A field name that would not make a usable topic level: the wildcards are
 # refused by the broker, and a slash would nest the field under another.

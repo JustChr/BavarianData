@@ -118,6 +118,10 @@ def quota_attributes(quota: Any, prefix: str = "api_quota_") -> dict[str, Any]:
     return attrs
 
 
+# The stream parameters that name the account (see ``connection_attributes``).
+_ACCOUNT_IDENTITY = frozenset({"client_id", "gcid", "topic"})
+
+
 def connection_attributes(
     debug_info: Mapping[str, Any],
     last_disconnect_reason: str | None,
@@ -126,9 +130,15 @@ def connection_attributes(
     login_refused: bool = False,
     home_zone: str | None = None,
 ) -> dict[str, Any]:
-    """The connection-status sensor's attributes."""
+    """The connection-status sensor's attributes.
 
-    attrs = dict(debug_info)
+    Not the account's identity: the GCID, the client ID and the topic (which
+    is the GCID) are kept out (C3). An entity's attributes reach anyone who can
+    read the state machine, the recorder and every history graph; diagnostics,
+    which shows the same parameters, redacts them.
+    """
+
+    attrs = {key: value for key, value in debug_info.items() if key not in _ACCOUNT_IDENTITY}
     if last_disconnect_reason:
         attrs["last_disconnect_reason"] = last_disconnect_reason
     attrs.update(quota_attributes(quota))

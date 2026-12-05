@@ -20,6 +20,15 @@ DESC_IGNITION = "vehicle.drivetrain.engine.isIgnitionOn"
 # fix is read back from stored state rather than assumed present in one batch.
 DESC_GPS_LAT = "vehicle.cabin.infotainment.navigation.currentLocation.latitude"
 DESC_GPS_LON = "vehicle.cabin.infotainment.navigation.currentLocation.longitude"
+# Every field that says where the car is, was or is going. Prefixes rather
+# than a list, so a field BMW adds under one (it has added ``fixStatus``
+# before) is covered too. The end of a trip segment is where the car parked:
+# a position like the live one (C4).
+POSITION_PREFIXES = (
+    "vehicle.cabin.infotainment.navigation.currentLocation.",
+    "vehicle.cabin.infotainment.navigation.destinationSet.",
+    "vehicle.trip.segment.end.vehicleLocation.",
+)
 # The cumulative odometer descriptor differs by model: most cars stream
 # ``vehicle.vehicle.mileage``; the i5 streams ``vehicle.vehicle.travelledDistance``
 # instead (same thing -- a lifetime total in km). Trying both in order means trip

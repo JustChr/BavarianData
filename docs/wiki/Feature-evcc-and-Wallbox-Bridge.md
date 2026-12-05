@@ -264,8 +264,8 @@ A car shares only what its **Data Selection** in the BMW portal streams; see
 [Choose your data](Getting-Started-4-Choose-Data).
 
 **The position stays home.** **Leave out the position** (on by default, under
-*All vehicles* with several cars) keeps the car's location and its navigation
-destination out of both shapes. Turn it off only if an app needs them; turning
+*All vehicles* with several cars) keeps the car's location, where its last trip
+ended and its navigation destination out of both shapes. Turn it off only if an app needs them; turning
 it back on removes the position topics from the broker.
 
 **Switching sharing off removes what it published.** BavarianData asks the
