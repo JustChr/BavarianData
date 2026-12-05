@@ -60,6 +60,23 @@ def test_in_unit_renames_and_converts_distance_fields_only():
     assert assist.in_unit(value, "km") is value
 
 
+def test_in_unit_turns_money_per_km_into_money_per_mile():
+    """Review S2: divided instead of multiplied, and rounded to one decimal.
+
+    0.10 €/km read 0.1 €/mi and 0.05 read 0.0; a trip's bare ``consumption``
+    sat per 100 km beside a ``distance_mi``.
+    """
+
+    lease = {"lease_cost": {"price_per_km": 0.10, "refund_per_km": 0.05}}
+    assert assist.in_unit(lease, "mi") == {
+        "lease_cost": {"price_per_mi": 0.161, "refund_per_mi": 0.08}
+    }
+    best = {"best_trip": {"distance_km": 16.09344, "consumption": 10.0}}
+    assert assist.in_unit(best, "mi") == {"best_trip": {"distance_mi": 10.0, "kwh_per_100mi": 16.1}}
+    profile = {"consumption": {"kwh_per_100km": 10.0}}
+    assert assist.in_unit(profile, "mi") == {"consumption": {"kwh_per_100mi": 16.1}}
+
+
 def test_open_items_names_what_is_open_in_plain_words():
     readings = {
         "vehicle.cabin.door.status": "SELECTIVE-LOCKED",

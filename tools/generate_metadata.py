@@ -156,7 +156,11 @@ def device_and_state_class(
     descriptor: str, unit: str | None, data_type: str
 ) -> tuple[str | None, str | None]:
     d = descriptor.lower()
-    lifetime = "overlifetime" in d or "consumption" in d
+    # A lifetime counter says so. "consumption" alone also matched a trip's
+    # energy (``trip.segment.accumulated...energyConsumptionComfort``), which
+    # falls back with every trip and made Home Assistant log a reset each
+    # time (E3).
+    lifetime = "overlifetime" in d
 
     if unit == "°C":
         return "temperature", "measurement"
@@ -193,6 +197,9 @@ def device_and_state_class(
     if unit in ("min", "s", "h") and not _CLOCK_SUFFIX.search(descriptor):
         return "duration", None
     if unit == "%":
+        # A charge target or limit is a setting, not the battery's level (E3).
+        if "target" in d:
+            return None, "measurement"
         if "stateofcharge" in d or "soc" in d or ".level" in d:
             return "battery", "measurement"
         return None, "measurement"

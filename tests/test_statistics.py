@@ -217,6 +217,20 @@ def test_trips_csv_exports_places_not_coordinates():
     assert not {"lat", "lon", "latitude", "longitude"} & set(header)
 
 
+def test_a_place_name_is_never_read_as_a_formula():
+    """Review H5: a zone or address is someone's text, opened in Excel."""
+
+    trip = _trip(
+        start_place=place(zone='=HYPERLINK("http://x")'),
+        end_place=place(address="@SUM(A1)"),
+    )
+    header, row = _rows(export.trips_csv([trip]))
+    assert row[header.index("from")] == '\'=HYPERLINK("http://x")'
+    assert row[header.index("to")] == "'@SUM(A1)"
+    assert export._cell("-3,5") == "-3,5", "a number written as text stays one"
+    assert export._cell(-3.5) == -3.5
+
+
 def test_trips_csv_ends_with_the_weather_along_the_route():
     trip = _trip()
     trip.weather = {"source": "route", "temp_c": 3.44, "temp_min_c": -1.0, "temp_max_c": 6.0}

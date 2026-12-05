@@ -155,6 +155,24 @@ def connection_attributes(
     return attrs
 
 
+def month_start(now: datetime) -> datetime:
+    """When a "this month" total began: the 1st at midnight, in ``now``'s zone.
+
+    The month sensors are ``TOTAL``; without a ``last_reset`` Home Assistant
+    reads the fall to zero on the 1st as a negative month in the Energy
+    dashboard and the statistics (E2).
+    """
+
+    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def session_reset(session: Any) -> datetime | None:
+    """When the last session's cost began: the session's start (E2)."""
+
+    start = getattr(session, "start", None)
+    return start if isinstance(start, datetime) else None
+
+
 def cost_month_attributes(summary: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "sessions": summary.get("sessions", 0),

@@ -333,7 +333,12 @@ def allowance_status(
     total_days = (end - begin).days
     on_day = min(today, end)
     elapsed = max(1, (on_day - begin).days)
-    used = max(0.0, pairs[-1][1] - start_km)
+    now_km = pairs[-1][1]
+    if today >= end:
+        # The figures are the lease's final ones: what was driven by the end
+        # of its last day, not what the car went on to drive after it (H3).
+        now_km = odometer_at(log, end + timedelta(days=1)) or now_km
+    used = max(0.0, now_km - start_km)
     plan = total * min(1.0, elapsed / total_days)
     pace = km_per_day(log, today)
     if pace is None:

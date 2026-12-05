@@ -74,6 +74,34 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   next one:** after BMW refused the code for one Client ID, signing in with
   another could merge the new account into the first one's entry. Every
   sign-in now also refuses a Client ID of another BMW account.
+- **No more negative months in the statistics:** the monthly charging energy,
+  charging cost and distance sensors, and the last charge's cost, now tell
+  Home Assistant when they start again (on the 1st, or with each charge).
+  Before, the fall back to zero could show up as a negative value in the
+  Energy dashboard and long-term statistics.
+- **A trip's comfort energy is no longer a lifetime counter:** BMW's
+  per-trip energy for heating and cooling was set up as an ever-growing total,
+  so every new trip looked like a meter reset. Home Assistant may offer to
+  fix its old statistics once.
+- **Charge targets are no longer shown as battery levels:** the charge target
+  and its limits lost the battery device class, so they no longer show a
+  battery icon or appear where a charge level is asked for.
+- **An ended lease stops counting:** after a lease's end date the mileage
+  figures kept adding what the car drove afterwards, so a year later it
+  showed thousands of km "over" a lease that had already ended.
+- **One wrong first odometer reading no longer blocks the mileage log:** a
+  reading far too high (one taken in the wrong unit) as the very first one
+  held every true reading out. Once the next day's reading follows on from
+  the one before, the wrong one is dropped.
+- **A failed tire diagnosis keeps the last good one:** when BMW answered with
+  an error instead of the diagnosis, the tire sensors went unknown until the
+  next day.
+- **Assist: lease prices per mile are right:** the price and refund per
+  kilometer were divided instead of multiplied when converted to miles, and
+  rounded away. A trip's consumption beside a distance in miles is now named
+  per 100 miles.
+- **Trip and charge exports can't carry spreadsheet formulas:** a place name
+  starting with `=`, `+`, `-` or `@` is written so Excel shows it as text.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).

@@ -75,6 +75,67 @@ def _spike_days(log: Mapping[str, float], day: date, km: float) -> list[str]:
     return [stamp.isoformat() for stamp, _value in after]
 
 
+# A reading below everything in the log, kept aside under a key no day has
+# (``readings`` skips it): the second half of the rule for a spike that was the
+# log's very first reading (:func:`_first_was_a_spike`).
+CANDIDATE = "candidate:"
+
+
+def _beyond_reach(stamp: date, value: float, day: date, km: float) -> bool:
+    """Whether ``value`` on ``stamp`` is further above ``km`` than any car drives."""
+
+    days = abs((day - stamp).days) + 1
+    return value - km > SLACK_KM + MAX_KM_PER_DAY * days
+
+
+def _first_was_a_spike(log: OdometerLog, day: date, km: float) -> bool:
+    """Weigh a reading below every day in the log; ``True`` when the log changed.
+
+    With nothing at or below it there is nothing to measure a spike from
+    (:func:`_spike_days`), so a spike that was the log's first reading held
+    every true one out for good (H2). As the vehicle report does with its
+    candidate: the first such reading is kept aside, and when a later day's
+    follows on from it -- higher, within a day's driving -- while every day in
+    the log is beyond any car's reach from both, those days were the spike. A
+    stale replay never gets there: it is within reach of the true log, and it
+    does not climb.
+    """
+
+    real = readings(log)
+    if not real or any(value <= km for _stamp, value in real):
+        return False
+    if not all(_beyond_reach(stamp, value, day, km) for stamp, value in real):
+        return False
+    held = [
+        (key, value)
+        for key, value in log.items()
+        if isinstance(key, str) and key.startswith(CANDIDATE)
+    ]
+    for key, _value in held:
+        del log[key]
+    if held:
+        try:
+            held_day = date.fromisoformat(held[-1][0].removeprefix(CANDIDATE))
+        except ValueError:
+            held_day = None
+        held_km = held[-1][1]
+        if (
+            held_day is not None
+            and held_day < day
+            and held_km < km
+            and _drivable(held_day, held_km, day, km)
+            and all(_beyond_reach(stamp, value, held_day, held_km) for stamp, value in real)
+        ):
+            log.clear()
+            log[held_day.isoformat()] = round(float(held_km), 1)
+            log[day.isoformat()] = round(float(km), 1)
+            return True
+        if held_day == day and held_km >= km:
+            km = held_km  # the day's highest stays the one kept aside
+    log[f"{CANDIDATE}{day.isoformat()}"] = round(float(km), 1)
+    return True
+
+
 def note_reading(log: OdometerLog, day: date, km: float) -> bool:
     """Record ``km`` as ``day``'s reading; ``True`` when the log changed.
 
@@ -93,7 +154,7 @@ def note_reading(log: OdometerLog, day: date, km: float) -> bool:
             del log[stamp]
     earlier = [value for stamp, value in log.items() if stamp < key]
     if earlier and km < max(earlier):
-        return False
+        return _first_was_a_spike(log, day, km)
     if key in log and km <= log[key]:
         return False
     log[key] = round(float(km), 1)
