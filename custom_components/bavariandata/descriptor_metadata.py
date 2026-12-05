@@ -2489,7 +2489,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
     'vehicle.powertrain.electric.battery.stateOfCharge.target': {
         "section": 'electric',
         "category": 'Battery EV',
-        "device_class": 'battery',
+        "device_class": None,
         "state_class": 'measurement',
         "unit": '%',
         "options": [],
@@ -2500,7 +2500,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
     'vehicle.powertrain.electric.battery.stateOfCharge.targetMin': {
         "section": 'electric',
         "category": 'Battery EV',
-        "device_class": 'battery',
+        "device_class": None,
         "state_class": 'measurement',
         "unit": '%',
         "options": [],
@@ -2511,7 +2511,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
     'vehicle.powertrain.electric.battery.stateOfCharge.targetSoCForProfessionalMode': {
         "section": 'electric',
         "category": 'Battery EV',
-        "device_class": 'battery',
+        "device_class": None,
         "state_class": 'measurement',
         "unit": '%',
         "options": [],
@@ -2974,7 +2974,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
         "section": 'electric',
         "category": 'Trip',
         "device_class": 'energy',
-        "state_class": 'total_increasing',
+        "state_class": None,
         "unit": 'kWh',
         "options": [],
         "entity_category": None,
