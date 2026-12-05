@@ -80,7 +80,8 @@ inherit them. See [multiple cars](Feature-Multiple-Cars-and-Accounts).
 ### Nothing arrives in ABRP
 
 - The log says *ABRP refused the car token or the API key*: copy the token
-  again from the app, as in step 1.
+  again from the app, as in step 1. Until then that car is tried only once an
+  hour; saving its ABRP settings tries again at once.
 - The car has never reported a charge level since Home Assistant started: then
   there is nothing to send yet. The next reading starts it.
 - Releases carry BavarianData's own ABRP API key. If ABRP ever stops accepting

@@ -86,7 +86,9 @@ hinzugefügtes Auto übernimmt sie nicht. Siehe
 ### In ABRP kommt nichts an
 
 - Das Protokoll meldet *ABRP refused the car token or the API key*: Kopiere den
-  Token erneut aus der App, wie in Schritt 1.
+  Token erneut aus der App, wie in Schritt 1. Bis dahin wird dieses Auto nur
+  einmal pro Stunde versucht; Speichern seiner ABRP-Einstellungen versucht es
+  sofort erneut.
 - Das Auto hat seit dem Start von Home Assistant noch keinen Ladestand gemeldet:
   Dann gibt es noch nichts zu senden. Die nächste Meldung startet es.
 - Releases bringen BavarianDatas eigenen ABRP-API-Schlüssel mit. Falls ABRP ihn

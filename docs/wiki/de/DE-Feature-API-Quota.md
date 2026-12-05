@@ -40,6 +40,11 @@ pro Auto**: 2 pro Tag bei einem Auto, 4 bei zweien, 6 bei dreien — von 50.
 Täglich ist Absicht:
 Diese Werte ändern sich über Tage, nicht über Minuten.
 
+Die Aktualisierung läuft 24 Stunden nach der letzten. Ein Abruf von Hand mit
+einem `fetch_*`-Dienst verschiebt sie nicht. War BMW gar nicht erreichbar (etwa
+ohne Netz), versucht sie es eine Stunde später erneut, höchstens zweimal, und
+wartet dann auf den nächsten Tag.
+
 ## Was kein Kontingent verbraucht
 
 - Der **MQTT-Stream** — der Hauptweg der Daten. Alle gestreamten Sensoren, der

@@ -35,6 +35,11 @@ Both endpoints are per vehicle, so the refresh costs **2 requests per car**: 2 a
 day for one car, 4 for two, 6 for three — out of 50. Daily is deliberate: these
 values move on the scale of days, not minutes.
 
+The refresh runs 24 hours after the last one. Fetching by hand with a `fetch_*`
+service doesn't move it. If BMW couldn't be reached at all (no network, say),
+the refresh is tried again an hour later, twice at most, and then waits for the
+next day.
+
 ## What does not
 
 - The **MQTT stream** — the primary data path. All the streamed sensors, the
