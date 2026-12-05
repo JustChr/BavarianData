@@ -105,6 +105,16 @@ def _state_time(state: DescriptorState | None) -> datetime | None:
 # status is how a restart picks a charge back up.
 _REPLAYED = frozenset(container_descriptors(HV_BATTERY_DESCRIPTORS))
 
+# What a trip starts from: restored, they are the parked car's readings.
+_PARKED_READINGS = frozenset(
+    (
+        *DESC_ODOMETER,
+        DESC_FUEL_L,
+        DESC_FUEL_LEVEL,
+        "vehicle.drivetrain.batteryManagement.header",
+    )
+)
+
 
 def _rest_behind(
     stored: DescriptorState | None, value: Any, at: datetime | None, *, replay: bool
@@ -1682,6 +1692,8 @@ class CardataCoordinator:
             self.charging.set_ac_phase(vin, value, parsed_ts)
             updated = True
 
+        if descriptor in _PARKED_READINGS:
+            self.trips.seed_parked_from_restore(vin)
         if not updated:
             return
         if tracking.estimated_percent is not None:

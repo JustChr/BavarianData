@@ -10,6 +10,24 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **A restart just after you arrived no longer joins your next drive onto
+  the last one:** when Home Assistant restarted within a few minutes of an
+  arrival, the next errand (there and back home) was stored as one trip with
+  the drive before it. Once the car is seen parked after the restart, the next
+  drive is a trip of its own.
+- **The first drive after a restart counts from where the car was parked:**
+  on cars that send their data in bursts while driving (such as the i4), that
+  drive started counting at the first burst and lost its first few kilometres
+  and its starting charge.
+- **A wild position right after a restart is no longer a trip:** the check
+  that throws out impossible GPS jumps (0.9.35) now also covers the first
+  position after a restart.
+- **The charging cost per 100 km sensor comes back after a restart:** it was
+  left behind in the entity registry, without a value.
+- **Doors, windows, trunk and locks agree after a restart:** the assistant
+  tools and the device triggers read their state from before the restart, as
+  the entities in Home Assistant already did. Before, the assistant could say
+  nothing was open while Home Assistant showed the trunk open.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).

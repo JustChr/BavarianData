@@ -35,6 +35,21 @@ def test_device_class_and_polarity(descriptor: str, expected) -> None:
     assert plan_module.device_class(descriptor) == expected
 
 
+@pytest.mark.parametrize(
+    ("state", "invert", "expected"),
+    [
+        ("on", False, True),  # the trunk is open
+        ("off", False, False),
+        ("on", True, False),  # a lock shown unlocked: BMW's isLocked is False
+        ("off", True, True),
+        ("unknown", False, None),
+        ("unavailable", True, None),
+    ],
+)
+def test_a_saved_state_goes_back_as_the_cars_own_boolean(state, invert, expected) -> None:
+    assert plan_module.restored_reading(state, invert) is expected
+
+
 def test_every_device_class_is_one_home_assistant_knows() -> None:
     # BinarySensorDeviceClass values; the platform builds the enum from them.
     known = {"lock", "plug", "moving", "running", "connectivity", "window", "opening"}

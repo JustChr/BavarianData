@@ -266,6 +266,33 @@ def test_each_derived_sensor_is_restored_as_itself() -> None:
         assert kind in kinds
 
 
+def test_the_distance_cost_comes_back_after_a_restart() -> None:
+    """Review E4: at setup nothing has streamed, so no odometer was known.
+
+    The summary's first restore marked the car done without the per-100 km
+    sensor, and its own restore came too late: an orphaned registry entry.
+    """
+
+    plan, coordinator, added = make()
+    coordinator.pricing.enabled = True
+    for suffix in (
+        plan_module.CHARGING_ENERGY_MONTH,
+        *plan_module.CHARGING_COST,
+        plan_module.CHARGING_COST_PER_DISTANCE,
+    ):
+        assert plan.restore(f"{EV}_{suffix}")
+    assert plan.has(Want(plan_module.CHARGING_COST_PER_DISTANCE, EV))
+    assert added.kinds().count(plan_module.CHARGING_COST_PER_DISTANCE) == 1
+
+
+def test_a_plug_in_hybrids_old_distance_cost_is_not_brought_back() -> None:
+    plan, coordinator, _ = make()
+    coordinator.hybrids.add(EV)
+    coordinator.pricing.enabled = True
+    plan.restore(f"{EV}_{plan_module.CHARGING_COST_PER_DISTANCE}")
+    assert not plan.has(Want(plan_module.CHARGING_COST_PER_DISTANCE, EV))
+
+
 def test_a_restored_descriptor_comes_back_before_it_streams() -> None:
     plan, _, added = make()
     assert plan.restore(f"{EV}_{SPEED}")

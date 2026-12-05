@@ -204,7 +204,9 @@ class SensorPlan:
         if force or (self._has_odometer(vin) and self._has_battery(vin)):
             self._make([Want(REAL_RANGE, vin)], True)
 
-    def charging_summary(self, vin: str, *, force: bool = False) -> None:
+    def charging_summary(
+        self, vin: str, *, force: bool = False, per_distance: bool = False
+    ) -> None:
         """The ledger sensors, but only once they can say something true.
 
         The energy total works for any car that charges -- so not for a petrol
@@ -212,9 +214,17 @@ class SensorPlan:
         configured tariff, so until one exists they are not created at all
         rather than sitting at "unknown" and inviting the question of what's
         broken.
+
+        ``per_distance`` is the registry's word that the car reports an
+        odometer: at setup nothing has streamed yet, so a restored per-100 km
+        cost sensor is re-made on it rather than dropped for good (review E4).
         """
 
-        if vin in self._charging or self._host.history is None:
+        if self._host.history is None:
+            return
+        if per_distance and self._host.pricing.enabled and not self._host.is_plug_in_hybrid(vin):
+            self._make([Want(CHARGING_COST_PER_DISTANCE, vin)], True)
+        if vin in self._charging:
             return
         if not (force or self._has_battery(vin)):
             return
@@ -380,7 +390,9 @@ class SensorPlan:
             else:
                 self.tyres(vin, positions={descriptor[len("tyre_") :]})
         elif descriptor in CHARGING_SUMMARY:
-            self.charging_summary(vin, force=True)
+            self.charging_summary(
+                vin, force=True, per_distance=descriptor == CHARGING_COST_PER_DISTANCE
+            )
         else:
             self.descriptor(vin, descriptor, assume_sensor=True)
         return True
