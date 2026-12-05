@@ -27,6 +27,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   charging" again, stop counting energy, and announce its start a second time;
   the battery level and mileage could step back for a while. What the car
   reports after the restart now stands.
+- **A wrong date from the car can no longer delete your history:** the history
+  drops trips and charges older than its retention window, but it counted that
+  window back from the newest record instead of from today. One record dated
+  years ahead (a car whose clock went wrong) deleted every trip or charge before
+  it. The window now counts back from today, and a trip from a car that reports
+  only when parked is never dated later than now.
 
 ## [0.9.37-beta.3] - 2026-12-04
 

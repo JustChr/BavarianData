@@ -111,20 +111,23 @@ async def test_a_month_of_bare_dates_holds_its_last_evening(hass: HomeAssistant,
     day of the user's calendar, not its midnight and not a UTC day."""
 
     _entry, runtime, _trip = await _account(hass)
-    evening = datetime(2020, 10, 31, 22, 30, tzinfo=dt_util.get_default_time_zone())
+    # Last year's October: inside the history's retention window, which counts
+    # back from today (a fixed old year would be pruned on the way in).
+    year = dt_util.now().year - 1
+    evening = datetime(year, 10, 31, 22, 30, tzinfo=dt_util.get_default_time_zone())
     late = Trip(vin=VIN, start=evening, end=evening + timedelta(minutes=20))
     late.distance_km = 12.0
     runtime.history.add_trip(late)
     runtime.history.add_session(
         ChargingSession(vin=VIN, start=evening, end=evening + timedelta(hours=1), energy_kwh=7.0)
     )
-    month = {"from": "2020-10-01", "to": "2020-10-31"}
+    month = {"from": f"{year}-10-01", "to": f"{year}-10-31"}
 
     trips = await _ask(hass, "get_trips", month)
     assert [t["start"] for t in trips["trips"]] == [late.to_dict()["start"]]
     sessions = await _ask(hass, "get_charging_sessions", month)
     assert [s["energy_kwh"] for s in sessions["sessions"]] == [7.0]
-    november = await _ask(hass, "get_trips", {"from": "2020-11-01", "to": "2020-11-30"})
+    november = await _ask(hass, "get_trips", {"from": f"{year}-11-01", "to": f"{year}-11-30"})
     assert late.to_dict()["start"] not in [t["start"] for t in november["trips"]]
 
 

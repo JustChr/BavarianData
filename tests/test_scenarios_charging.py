@@ -13,6 +13,8 @@ Times are minutes after 08:00 UTC. The car is a 75 kWh pack charging at
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from .conftest import load_module
@@ -1734,3 +1736,20 @@ def test_an_unreadable_feed_in_price_leaves_the_solar_part_unpriced():
         (session,) = h.sessions()
         assert session.cost["amount"] == pytest.approx(session.energy_mix["grid"] * 0.30, abs=0.01)
         assert session.cost["partial"] is True
+
+
+def test_a_session_stamped_in_the_future_keeps_the_history(h):
+    """Review H1, the sessions' side: the store's window counts back from now."""
+
+    models = load_module("history.models")
+    _start_charge(h)
+    h.send(60, status="NOCHARGING", power=0, step="unplugged")
+    h.advance_to(65)
+    assert len(h.sessions()) == 1
+
+    ahead = h.at(3 * 365 * 24 * 60)
+    h.coordinator.history.add_session(
+        models.ChargingSession(vin=h.vin, start=ahead, end=ahead + timedelta(hours=1))
+    )
+
+    assert len(h.sessions()) == 2

@@ -387,9 +387,11 @@ class HistoryStore:
 
         existing = self._sessions.get(session.vin, [])
         merged = merge_session(existing, session)
+        # The window counts back from now, never from the record: one stamped
+        # in the future (a car clock gone wrong) would drop everything before it.
         self._sessions[session.vin] = prune_sessions(
             merged,
-            now=session.end or session.start,
+            now=datetime.now(UTC),
             retain_months=self.retain_months,
             max_entries=self.max_sessions,
         )
@@ -651,9 +653,10 @@ class HistoryStore:
 
         existing = self._trips.get(trip.vin, [])
         merged = merge_trip(existing, trip)
+        # Counted back from now, as for sessions (add_session).
         self._trips[trip.vin] = prune_trips(
             merged,
-            now=trip.end or trip.start,
+            now=datetime.now(UTC),
             retain_months=self.retain_months,
             max_entries=self.max_trips,
         )
