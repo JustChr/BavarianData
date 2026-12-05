@@ -20,10 +20,12 @@ stays cached as the fallback.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import logging
 import re
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 from collections.abc import Mapping
@@ -65,6 +67,12 @@ _STORE_KEY = f"{DOMAIN}_vehicle_images"
 # Where the shared image cache / store live on hass.data[DOMAIN].
 _CACHE_KEY = "_vehicle_image_cache"
 _STORE_HANDLE_KEY = "_vehicle_image_store"
+# The automatic fetches: one at a time per car, and after BMW sent none, not
+# again for a while. Every view of a car without a picture (the card, the map's
+# marker) would otherwise spend a quota slot.
+_INFLIGHT_KEY = "_vehicle_image_inflight"
+_FAILED_KEY = "_vehicle_image_failed"
+_RETRY_AFTER = timedelta(hours=6)
 
 # The configurator renders: metadata in a Store, the images as files next to it
 # (a sprite is ~0.5-1 MB, too big to keep base64 in a JSON store).
@@ -405,6 +413,7 @@ async def async_refresh_vehicle_image(
             raise _failed("bmw_error", error=err) from err
         return None
 
+    _domain_data(hass).get(_FAILED_KEY, {}).pop(vin, None)
     cache = await _async_load_cache(hass)
     cache[vin] = {
         "data": data,
@@ -422,6 +431,39 @@ async def async_refresh_vehicle_image(
     return data, content_type
 
 
+async def _async_fetch_once(
+    hass: HomeAssistant, entry: ConfigEntry, runtime: Any, vin: str
+) -> tuple[bytes, str | None] | None:
+    """Fetch the picture unasked: share a fetch already running, skip a recent failure.
+
+    Only ``fetch_vehicle_image`` asks BMW regardless; its picture ends the wait.
+    """
+
+    domain_data = _domain_data(hass)
+    inflight: dict[str, asyncio.Task[Any]] = domain_data.setdefault(_INFLIGHT_KEY, {})
+    failed: dict[str, datetime] = domain_data.setdefault(_FAILED_KEY, {})
+    running = inflight.get(vin)
+    if running is None:
+        failed_at = failed.get(vin)
+        if failed_at is not None and dt_util.utcnow() - failed_at < _RETRY_AFTER:
+            return None
+
+        async def attempt() -> tuple[bytes, str | None] | None:
+            try:
+                result = await async_refresh_vehicle_image(hass, entry, runtime, vin)
+            finally:
+                inflight.pop(vin, None)
+            if result is None:
+                failed[vin] = dt_util.utcnow()
+            return result
+
+        running = hass.async_create_task(attempt(), f"{DOMAIN} vehicle image")
+        if not running.done():
+            inflight[vin] = running
+    # A view that goes away (a closed browser tab) leaves the fetch running.
+    return cast(tuple[bytes, str | None] | None, await asyncio.shield(running))
+
+
 async def async_official_fallback(
     hass: HomeAssistant, entry: ConfigEntry, runtime: Any, vin: str
 ) -> None:
@@ -432,7 +474,7 @@ async def async_official_fallback(
     """
 
     if vin not in await _async_load_cache(hass):
-        await async_refresh_vehicle_image(hass, entry, runtime, vin)
+        await _async_fetch_once(hass, entry, runtime, vin)
 
 
 async def async_setup_entry(
@@ -562,7 +604,7 @@ class CardataVehicleImage(CardataEntity, ImageEntity):
             self.hass.async_create_task(self._async_initial_fetch())
 
     async def _async_initial_fetch(self) -> None:
-        await async_refresh_vehicle_image(self.hass, self._entry, self._runtime, self._vin)
+        await _async_fetch_once(self.hass, self._entry, self._runtime, self._vin)
 
     async def _async_initial_render(self) -> None:
         reason = await async_refresh_configurator_render(self.hass, self._runtime, self._vin)
@@ -599,7 +641,7 @@ class CardataVehicleImage(CardataEntity, ImageEntity):
         record = self._cache.get(self._vin)
         if record:
             return record.get("data")
-        result = await async_refresh_vehicle_image(self.hass, self._entry, self._runtime, self._vin)
+        result = await _async_fetch_once(self.hass, self._entry, self._runtime, self._vin)
         if result:
             return result[0]
         return None

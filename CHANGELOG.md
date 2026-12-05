@@ -15,6 +15,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   from when it started (for example 100 % after you lowered it to 80 %), while
   the notifications already said 80 %. The record now keeps the last target the
   car sent. A plug-in with several charging runs keeps its last run's target.
+- **A car BMW has no picture for no longer uses up requests:** each time the
+  card or the map showed such a car, the integration asked BMW for the picture
+  again, and every ask counted against the 50 requests a day. Now it asks once,
+  and again after six hours at the earliest; several views at the same time
+  share one request. *Fetch vehicle image* still asks BMW straight away.
 
 ## [0.9.37-beta.3] - 2026-12-04
 
