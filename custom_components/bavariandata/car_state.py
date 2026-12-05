@@ -166,6 +166,11 @@ class SessionState(_ReadOnlyWhenEmpty):
     # A reading below that cursor not yet known to be a glitch or a reset
     # (``history.meter_reading``): billed as nothing until the next one decides.
     grid_meter_dip: float | None = None
+    # Where the meter stood at the snapshot of a run restored after a restart.
+    # What it counted from there to the first reading after the restart came
+    # while nobody watched: no price is known for it, so it is counted
+    # unpriced, and the cursor starts again from that reading (review G7).
+    grid_meter_gap_from: float | None = None
     # The close debounce: a pending timer means charging just stopped and we
     # wait to see whether it resumes (a flap) before committing the close.
     close_timer: Cancel | None = None

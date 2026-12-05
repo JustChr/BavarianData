@@ -61,7 +61,7 @@ from .event_payloads import ChargingEndEvent, ChargingEvent, ChargingInterrupted
 from .history.energy_mix import SOURCE_PV, MixAccumulator, supply_shares
 from .history.held_energy import HeldEnergy
 from .history.meter_rate import MeterRate
-from .history.meter_reading import HOLD, RESET, judge
+from .history.meter_reading import ADVANCE, HOLD, RESET, judge
 from .history.models import ChargingSession
 from .vehicle_triggers import PRECONDITIONING_DESCRIPTOR, preconditioning_active
 from .history.pricing import (
@@ -248,6 +248,13 @@ class VehicleCharging:
         tracking = charge.tracking
         power_w = charge.charging_power_w
         if last is None or tracking is None or not tracking.charging_active:
+            return False
+        if self._host._peek(vin).session.restored_at is not None:
+            # A run restored after a restart and not yet confirmed: its power
+            # is the entity's restored reading, not the car's. Integrated, it
+            # moved the run's last sample (a run then closed as over ended in
+            # the grace) and its meter reading (erasing the evidence that
+            # decides a resume). A resumed run is credited the gap from its SoC.
             return False
         # A session resumed across a restart is owed whatever the pack gained
         # while we were away; it can only be measured once a SoC reading from
@@ -615,6 +622,11 @@ class VehicleCharging:
         previous, dip = session.grid_meter_billed, session.grid_meter_dip
         if previous is None:
             self._host._car(vin).session.grid_meter_billed = meter_now
+            gap_from = session.grid_meter_gap_from
+            if gap_from is not None:
+                self._host._car(vin).session.grid_meter_gap_from = None
+                if judge(gap_from, None, meter_now) == ADVANCE:
+                    self._count_unpriced_gap(vin, meter_now - gap_from)
             return None
         verdict = judge(previous, dip, meter_now)
         if verdict == HOLD:
@@ -625,6 +637,19 @@ class VehicleCharging:
         self._host._car(vin).session.grid_meter_billed = meter_now
         self._host._car(vin).session.grid_meter_dip = None
         return meter_now - previous
+
+    def _count_unpriced_gap(self, vin: str, kwh: float) -> None:
+        """What the meter counted across a restart: this run's, at no known price."""
+
+        session = self._host._peek(vin).session
+        builder = session.builder
+        if (
+            kwh > 0
+            and session.cost is not None
+            and builder is not None
+            and house_supplies_this_session(builder.location, self._host.places.home_zone_name())
+        ):
+            session.cost.add(kwh, None)
 
     def fire_charging_event(
         self,
@@ -1239,6 +1264,7 @@ class VehicleCharging:
         self._host._car(vin).session.gap_credit_soc = None
         self._host._car(vin).session.grid_meter_billed = None
         self._host._car(vin).session.grid_meter_dip = None
+        self._host._car(vin).session.grid_meter_gap_from = None
         self._cancel_restored_open_timer(vin)
         if self._host.history is None:
             return
@@ -1280,14 +1306,16 @@ class VehicleCharging:
             charge.energy_session_soc_since = None
             charge.energy_session_soc = _snapshot_float(snapshot.get("soc_baseline"))
             charge.energy_session_soc_at = None
-            # Resume the billing cursor where the snapshot left it, so the
-            # kilowatt-hours the wallbox counted while we were away are not
-            # billed at whatever the tariff happens to be now. They still reach
-            # the record's ``grid_kwh`` -- the meter's own span covers the gap --
-            # which is the same division of labour the battery-side gap credit
-            # already makes: honest total, no invented price.
-            self._host._car(vin).session.grid_meter_billed = builder.grid_meter_last
+            # The billing cursor starts again at the first reading after the
+            # restart, so the kilowatt-hours the wallbox counted while we were
+            # away are not billed at whatever the tariff happens to be now: they
+            # are counted unpriced (``grid_meter_gap_from``), and the cost says it
+            # is partial. They still reach the record's ``grid_kwh`` -- the
+            # meter's own span covers the gap -- the same division of labour the
+            # battery-side gap credit makes: honest total, no invented price.
+            self._host._car(vin).session.grid_meter_billed = None
             self._host._car(vin).session.grid_meter_dip = None
+            self._host._car(vin).session.grid_meter_gap_from = builder.grid_meter_last
             saved_at = _snapshot_time(snapshot.get("saved_at")) or builder.last_sample_at
             self._host._car(vin).session.saved_at = saved_at or now
 
@@ -1663,6 +1691,10 @@ class VehicleCharging:
                 with suppress(Exception):
                     self._finalize_charge_close(vin, "unload")
         for vin in self._host._vins_where(lambda car: car.session.builder is not None):
+            # One last look at the meter first: a wallbox that reports once a
+            # minute can step past the last tick, and after the restart that
+            # step would read as the charge running on.
+            self._meter_tick(vin)
             self._snapshot_open_session(vin, force=True)
         # Nothing is waiting on these any more, and a timer left armed across a
         # reload would fire against the outgoing coordinator.

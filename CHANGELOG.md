@@ -45,6 +45,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   running was billed for everything the wallbox counted while it was down,
   including other charges (7 kWh filed as 46.9 kWh). It now ends where it was
   last seen charging.
+- **Energy counted while Home Assistant was down isn't priced at the wrong
+  tariff:** when a charge carried on through a restart, what the wallbox
+  counted in the meantime was billed at the price that applied after the
+  restart. Nobody knows what it cost, so it now counts as unpriced, and the
+  charge's cost is marked partial. A charge that stopped just as Home Assistant
+  stopped is no longer taken as still running after the restart.
+- **A wallbox meter that misreads once no longer creates a phantom charge:**
+  one low reading followed by the right one again (some go-e chargers do this)
+  was recorded as a charge without the car's word, for the whole difference
+  (14 kWh in one case). A dip now waits for the next reading, as it already did
+  during a charge.
 
 ## [0.9.37-beta.3] - 2026-12-04
 

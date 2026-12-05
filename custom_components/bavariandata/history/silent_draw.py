@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from .energy_mix import MixAccumulator
+from .meter_reading import HOLD, RESET, judge
 from .pricing import CostAccumulator
 
 # A step the meter must make before it counts: above a meter's rounding, so a
@@ -70,6 +71,9 @@ class SilentDraw:
     currency: str = "EUR"
     # The reading the next step is measured from; ``None`` until the first.
     cursor_kwh: float | None = None
+    # A reading below the cursor, held until the next one says whether it was
+    # a glitch or a reset (``meter_reading``), as a run's own meter is.
+    dip_kwh: float | None = None
     # When the meter last read the cursor without having moved: a run that
     # starts climbing began after this.
     still_at: datetime | None = None
@@ -94,11 +98,22 @@ class SilentDraw:
 
         if meter_kwh is None:
             return None
-        if self.cursor_kwh is None or meter_kwh < self.cursor_kwh:
-            # The first reading, or a meter that reset: measure from here.
+        if self.cursor_kwh is None:
+            # The first reading: measure from here.
             self.cursor_kwh = meter_kwh
             self.still_at = at
             return None
+        verdict = judge(self.cursor_kwh, self.dip_kwh, meter_kwh)
+        if verdict == HOLD:
+            # Measured from a one-reading dip, the climb back was a run of its
+            # own (review G4: #197's go-e, 14.3 kWh that never happened).
+            self.dip_kwh = meter_kwh
+            return None
+        if verdict == RESET:
+            # It counts on from the dip: a reset, measured from its new count.
+            self.cursor_kwh = self.dip_kwh
+        self.dip_kwh = None
+        assert self.cursor_kwh is not None
         step = meter_kwh - self.cursor_kwh
         if step >= SILENT_STEP_KWH:
             if self.start is None:
@@ -125,6 +140,7 @@ class SilentDraw:
 
         run = self._close() if self.start is not None else None
         self.cursor_kwh = None
+        self.dip_kwh = None
         self.still_at = None
         return run
 
