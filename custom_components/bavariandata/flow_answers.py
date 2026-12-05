@@ -151,6 +151,23 @@ def car_labels(named: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
     return sorted(labelled, key=lambda item: item[1].casefold())
 
 
+def merge_form(
+    options: Mapping[str, Any], submitted: Mapping[str, Any], clearable: Iterable[str]
+) -> dict[str, Any]:
+    """``options`` with a submitted form's values, a cleared field as ``None``.
+
+    Home Assistant leaves a cleared optional field out of what it submits, so
+    merging alone kept the old value: a cleared price refilled the form and
+    refused every later save, and a removed meter went on being read (F2, F3).
+    ``clearable`` names the form's optional fields.
+    """
+
+    merged = {**options, **submitted}
+    for key in clearable:
+        merged[key] = submitted.get(key)
+    return merged
+
+
 def split_shared(
     submitted: Mapping[str, Any], car_keys: tuple[str, ...]
 ) -> tuple[dict[str, Any], dict[str, Any]]:

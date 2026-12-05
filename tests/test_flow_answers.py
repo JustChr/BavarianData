@@ -366,3 +366,22 @@ def test_the_value_of_own_solar_needs_its_source(values, expected) -> None:
     """D#400."""
 
     assert answers.solar_price_error(values) == expected
+
+
+def test_a_cleared_field_is_stored_as_none_not_left_as_it_was() -> None:
+    """Review F2/F3: HA leaves a cleared optional field out of the form.
+
+    Merged alone, the old price stayed, refilled the form and refused every
+    later save; a removed meter went on being read.
+    """
+
+    options = {"price_mode": "fixed", "price_fixed": 0.30, "pv_power_entity": "sensor.pv"}
+    submitted = {"price_mode": "none"}
+
+    merged = answers.merge_form(options, submitted, ("price_fixed", "pv_power_entity"))
+
+    assert merged == {"price_mode": "none", "price_fixed": None, "pv_power_entity": None}
+    assert answers.price_error(merged) is None
+    kept = answers.merge_form(options, {"price_fixed": 0.25}, ("price_fixed",))
+    assert kept["price_fixed"] == 0.25
+    assert kept["pv_power_entity"] == "sensor.pv", "a field not on the form stays"

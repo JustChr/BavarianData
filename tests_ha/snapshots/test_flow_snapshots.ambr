@@ -1187,6 +1187,7 @@
         'grid_energy_entity': None,
         'history_retain_months': 24.0,
         'price_currency': 'EUR',
+        'price_entity': None,
         'price_fixed': 0.32,
         'price_mode': 'fixed',
         'statistics_import': False,
@@ -1823,6 +1824,7 @@
     }),
     dict({
       'data': dict({
+        'battery_power_entity': None,
         'battery_power_invert': True,
         'grid_power_entity': 'sensor.grid',
         'price_solar': 0.08,
@@ -1966,6 +1968,7 @@
     }),
     dict({
       'data': dict({
+        'battery_power_entity': None,
         'battery_power_invert': True,
         'grid_power_entity': 'sensor.grid',
         'price_solar': None,
@@ -5061,6 +5064,8 @@
         'history_retain_months': 0.0,
         'home_zone': 'zone.home',
         'price_currency': 'EUR',
+        'price_entity': None,
+        'price_fixed': None,
         'price_mode': 'none',
         'statistics_import': False,
         'trip_debug': False,

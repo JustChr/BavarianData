@@ -473,3 +473,76 @@ async def test_the_home_zone_is_set_on_trips_and_applies_at_once(
     coordinator = entry.runtime_data.coordinator
     assert coordinator.home_zone_name() == "Cottage"
     assert coordinator.places.zone_name(52.37, 4.89) == "Cottage"
+
+
+async def test_the_bridge_is_saved_before_its_evcc_snippet_is_shown(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review F1: closing the snippet with X left the bridge unsaved.
+
+    It was already publishing, and the next restart switched it off again.
+    """
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: PLC0415
+
+    entry = await _account(hass, VIN)
+    MockConfigEntry(domain="mqtt").add_to_hass(hass)
+    with patch(f"{PACKAGE}.bridge.VehicleBridge.async_publish_all", new_callable=AsyncMock):
+        result = await _open(hass, entry, "share_live_data", "action_evcc_bridge")
+        result = await _send(hass, result, {"bridge_enabled": True, "bridge_retain": False})
+
+    assert result["step_id"] == "evcc_snippet"
+    # The dialog is left open here, as a user closing it with X leaves it.
+    from custom_components.bavariandata.evcc import BridgeConfig  # noqa: PLC0415
+
+    assert BridgeConfig.from_options(entry.options).any_enabled
+
+
+_COSTS = {
+    "price_currency": "EUR",
+    "charging_loss_percent": 0,
+    "history_retain_months": 24,
+    "statistics_import": False,
+    "charge_locations": False,
+}
+
+
+async def test_a_cleared_price_does_not_block_the_next_save(hass: HomeAssistant, no_bmw) -> None:
+    """Review F2: the cleared price stayed, refilled the form, and refused it."""
+
+    entry = await _account(hass, VIN)
+    result = await _open(hass, entry, "action_charging_costs")
+    await _send(hass, result, {**_COSTS, "price_mode": "fixed", "price_fixed": 0.30})
+
+    # The price cleared and the source set to None: HA submits no price at all.
+    result = await _open(hass, entry, "action_charging_costs")
+    await _send(hass, result, {**_COSTS, "price_mode": "none"})
+    assert entry.options.get("price_fixed") is None
+
+    # The next visit's form has no price to refill, so a change elsewhere saves.
+    result = await _open(hass, entry, "action_charging_costs")
+    result = await _send(hass, result, {**_COSTS, "price_mode": "none", "charging_loss_percent": 5})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_a_removed_power_meter_is_no_longer_read(hass: HomeAssistant, no_bmw) -> None:
+    """Review F3: PV, grid and battery meters could not be removed."""
+
+    entry = await _account(hass, VIN)
+    result = await _open(hass, entry, "action_energy_sources")
+    await _send(
+        hass,
+        result,
+        {
+            "pv_power_entity": "sensor.pv",
+            "grid_power_entity": "sensor.grid",
+            "battery_power_entity": "sensor.battery",
+            "battery_power_invert": False,
+        },
+    )
+    result = await _open(hass, entry, "action_energy_sources")
+    await _send(hass, result, {"battery_power_invert": False})
+
+    for key in ("pv_power_entity", "grid_power_entity", "battery_power_entity"):
+        assert entry.options.get(key) is None, key
+    assert entry.runtime_data.coordinator.pricing.pv_power_entity is None

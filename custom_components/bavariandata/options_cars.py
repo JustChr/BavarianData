@@ -87,6 +87,7 @@ from .flow_answers import (
     car_labels,
     evcc_vehicles,
     mileage_prefill,
+    merge_form,
     mileage_to_store,
     mileage_typed,
     phone_route_follows,
@@ -466,7 +467,7 @@ class PerCarScreens(_FlowBase):
         if error := price_error(shared):
             return _form({"base": error})
 
-        options.update(shared)
+        options = merge_form(options, shared, (OPTION_PRICE_FIXED, OPTION_PRICE_ENTITY))
         options = store_values(
             options, submitted, CHARGING_OPTIONS, vin=vin, per_vehicle=screen.per_vehicle
         )
@@ -612,6 +613,10 @@ class PerCarScreens(_FlowBase):
             # The evcc configuration is for a car published for evcc; someone
             # who only shares the stream has nothing to paste.
             return self.async_create_entry(title="", data=options)
+        # Saved now, not when the snippet screen is submitted: the bridge is
+        # already publishing, and a dialog closed with X there left it on until
+        # the next restart switched it off again (F1).
+        self.hass.config_entries.async_update_entry(self._config_entry, options=options)
         self._bridge_options = options
         return await self.async_step_evcc_snippet()
 

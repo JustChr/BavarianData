@@ -252,8 +252,13 @@ class CardataConfigFlow(StreamActivatorFlow, config_entries.ConfigFlow, domain=D
         adding the same account again -- typically to pick up a second car --
         wiped every stored trip and charge. The existing entry is instead
         re-authorized in place at the token step, keeping its id and its store.
+
+        Decided afresh for every client id typed: one an earlier, failed
+        attempt matched must not stay picked, or the next client's account
+        would be merged into it (F4).
         """
 
+        self._reauth_entry = None
         for entry in list(self._async_current_entries()):
             existing_client_id = entry.data.get("client_id") if hasattr(entry, "data") else None
             if entry.unique_id == client_id or existing_client_id == client_id:
@@ -389,9 +394,10 @@ class CardataConfigFlow(StreamActivatorFlow, config_entries.ConfigFlow, domain=D
 
         if self._reauth_entry:
             known_gcid = self._reauth_entry.data.get("gcid")
-            if self._reconfiguring and known_gcid and entry_data.get("gcid") != known_gcid:
+            if known_gcid and entry_data.get("gcid") != known_gcid:
                 # The entry is the account: its cars, history and settings.
-                # A client of another account would graft them onto it.
+                # A client of another account would graft them onto it -- on
+                # Reconfigure, reauth and a re-add alike (F4).
                 return self.async_abort(reason="wrong_account")
             merged = dict(self._reauth_entry.data)
             merged.update(entry_data)
