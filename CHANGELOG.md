@@ -9,6 +9,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Hungarian setup wording:** the setup screens now ask you to *subscribe*
+  your CarData client to both services ("iratkozzon fel"), not to pay for them.
+  Thanks to @adkulik (#451).
+
 ## [0.9.37-beta.4] - 2026-12-05
 
 ### Added
