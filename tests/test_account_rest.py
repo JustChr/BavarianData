@@ -12,6 +12,7 @@ import asyncio
 import logging
 import time
 
+import aiohttp
 import pytest
 
 from .conftest import load_module
@@ -263,3 +264,57 @@ def test_the_daily_refresh_is_due_a_day_after_the_last() -> None:
     assert account_rest.seconds_until_poll(100.0, 100.0) == day
     assert account_rest.seconds_until_poll(100.0, 100.0 + day) == 0
     assert account_rest.seconds_until_poll(None, 10.0**9) < 0, "never polled: due now"
+
+
+def test_a_token_lost_to_the_network_does_not_stop_the_other_cars() -> None:
+    """Review R3: the raw network error ended the round for every car."""
+
+    async def renew() -> None:
+        raise aiohttp.ClientConnectionError("token endpoint unreachable")
+
+    stale = {"access_token": "old", "received_at": 0, "expires_in": 3600}
+    tokens = rest.TokenKeeper(renew, lambda: stale)
+    host = FakeHost(FakeBmw(), vins=(CAR_A, CAR_B), data=stored_containers())
+    host.rest = rest.RestGateway(None, tokens, None)
+
+    with pytest.raises(account_rest.FetchFailed) as raised:
+        asyncio.run(_account(host).fetch_telematics([CAR_A, CAR_B], strict=True))
+    assert raised.value.key == "fetch_incomplete"
+
+
+def test_a_start_right_after_a_manual_fetch_asks_nothing() -> None:
+    host = _catch_up(data={const.LAST_MANUAL_FETCH: time.time() - 60})
+
+    assert not host.rest.sent and not host.writes
+
+
+def test_a_manual_fetch_does_not_postpone_the_daily_refresh() -> None:
+    """Review R1: a daily automation calling the service meant no refresh ever."""
+
+    host = FakeHost(FakeBmw(), data={account_rest.LAST_TELEMATIC_POLL: 1000.0})
+    _account(host).update_last_manual_fetch(5000.0)
+
+    assert host.data[account_rest.LAST_TELEMATIC_POLL] == 1000.0
+    assert host.data[const.LAST_MANUAL_FETCH] == 5000.0
+
+
+def test_a_daily_refresh_that_reached_nobody_is_not_stamped_done() -> None:
+    """Review R5: a day the network was down was stamped as refreshed."""
+
+    lost = api.CardataApiError("Timed out")  # no status: BMW never reached
+    bmw = FakeBmw({api.async_get_telematic_data: lost, api.async_get_tyre_diagnosis: lost})
+    host = FakeHost(bmw, vins=(CAR_A, CAR_B), data=stored_containers())
+
+    assert asyncio.run(_account(host).daily_refresh()) is False
+    assert account_rest.LAST_TELEMATIC_POLL not in host.data
+
+
+def test_a_daily_refresh_bmw_refused_still_counts_as_done() -> None:
+    """A refusal is an answer: asking again within the hour changes nothing."""
+
+    refused = api.CardataApiError("Forbidden", status=403)
+    bmw = FakeBmw({api.async_get_telematic_data: refused, api.async_get_tyre_diagnosis: refused})
+    host = FakeHost(bmw, vins=(CAR_A, CAR_B), data=stored_containers())
+
+    assert asyncio.run(_account(host).daily_refresh()) is True
+    assert host.data[account_rest.LAST_TELEMATIC_POLL] > 0

@@ -28,6 +28,7 @@ from .api import (
 from .const import (
     BOOTSTRAP_COMPLETE,
     DEFAULT_REFRESH_ON_START,
+    LAST_MANUAL_FETCH,
     LAST_STARTUP_REFRESH,
     OPTION_REFRESH_ON_START,
     TELEMATIC_POLL_INTERVAL,
@@ -121,6 +122,16 @@ class AccountRest:
         if existing and abs(existing - timestamp) < 1:
             return
         self._host.update_data(**{LAST_TELEMATIC_POLL: timestamp})
+
+    def update_last_manual_fetch(self, timestamp: float) -> None:
+        """A user's fetch asked BMW: the catch-up counts it, the daily refresh not.
+
+        Stamping it as the daily refresh moved that one a day on with every
+        manual fetch, so a daily automation calling the service meant the
+        refresh, and with it the tyres and every other car, never ran (R1).
+        """
+
+        self._host.update_data(**{LAST_MANUAL_FETCH: timestamp})
 
     def store_vehicle_metadata(self, vin: str, payload: dict[str, Any]) -> None:
         """Keep a car's basic data on the entry, so a restart needs no request."""
@@ -265,7 +276,11 @@ class AccountRest:
             return container_ids[kind.key]
 
         async def fetch(vin: str) -> bool:
-            """One car; whether BMW was asked."""
+            """One car; whether BMW answered (a refusal is an answer too).
+
+            A request lost to the network reached nobody, and a fetch of
+            nothing else is not one that ran (R5).
+            """
 
             asked = False
             for kind in KINDS:
@@ -276,14 +291,15 @@ class AccountRest:
                     )
                     failures.append(f"no {kind.key} REST container")
                     continue
-                asked = True
                 try:
                     payload = await host.rest.call(async_get_telematic_data, vin, found)
                 except CardataApiError as err:
                     # Neither another container nor another car pays for it.
                     _LOGGER.error("%s: request failed for %s: %s", label, mask_vin(vin), err)
                     failures.append(f"{mask_vin(vin)}: {err}")
+                    asked = asked or err.status is not None
                     continue
+                asked = True
                 _LOGGER.info("Fetched telematic data (%s) for %s", kind.key, mask_vin(vin))
                 if debug_enabled():
                     _LOGGER.debug("Cardata telematic data for %s: %s", mask_vin(vin), payload)
@@ -414,12 +430,19 @@ class AccountRest:
             return False
         return await self.fetch_telematics(vins, strict=strict)
 
-    async def daily_refresh(self) -> None:
-        """Everything BMW cannot stream: the containers, then the tyre diagnosis."""
+    async def daily_refresh(self) -> bool:
+        """Everything BMW cannot stream: the containers, then the tyre diagnosis.
 
-        await self.refresh()
-        await self.fetch_tyres()
-        self.update_last_telematic_poll(time.time())
+        Stamped done only when BMW answered something: a day the network was
+        down is not a day refreshed, and the loop tries again (R5). Returns
+        whether it was.
+        """
+
+        reached = await self.refresh()
+        reached = await self.fetch_tyres() or reached
+        if reached:
+            self.update_last_telematic_poll(time.time())
+        return reached
 
     # -- a new car, and catching up ------------------------------------------
 
@@ -466,7 +489,9 @@ class AccountRest:
             vins=host.account_vins(),
             unconfirmed=host.coordinator.unconfirmed_restored_charges(),
             last_fetch_at=last_fetch_at(
-                host.data.get(LAST_STARTUP_REFRESH), host.data.get(LAST_TELEMATIC_POLL)
+                host.data.get(LAST_STARTUP_REFRESH),
+                host.data.get(LAST_TELEMATIC_POLL),
+                host.data.get(LAST_MANUAL_FETCH),
             ),
             now=now,
             remaining=host.quota_remaining,

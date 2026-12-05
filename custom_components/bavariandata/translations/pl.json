@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "Nie można odczytać {key} jako daty lub daty i godziny: {value}"
     },
+    "date_order": {
+      "message": "Początek ({start}) jest późniejszy niż koniec ({end})"
+    },
     "no_attributes": {
       "message": "Nie ma czego aktywować; podaj 'attributes' lub 'sections' albo wybierz grupy danych strumienia w opcjach."
     },

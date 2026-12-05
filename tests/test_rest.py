@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 
+import aiohttp
 import pytest
 
 from .conftest import FakeResponse, FakeSession, load_module
@@ -288,3 +289,21 @@ def test_a_container_refusal_is_named_by_method_not_path():
     failure = gw.outcomes.as_dict()["last_failure"]
     assert failure["error_id"] == "CU-403"
     assert failure["request"].endswith(" containers")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [aiohttp.ClientConnectionError("unreachable"), TimeoutError(), ValueError("not JSON")],
+)
+def test_a_renewal_lost_to_the_network_is_a_request_that_could_not_be_sent(error):
+    """Review R3: the raw error escaped every per-car loop and every service.
+
+    As any other unsent request: a ``CardataApiError`` without a status, which
+    each caller already takes in its stride (and the services translate).
+    """
+
+    account = _Account(fail=error)
+    account.now = 2 * HOUR
+    with pytest.raises(rest.CardataApiError) as raised:
+        asyncio.run(account.keeper().access_token())
+    assert raised.value.status is None

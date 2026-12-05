@@ -496,6 +496,48 @@ async def test_a_fetch_without_a_token_asks_for_reauthorization(
         await _call(hass, "fetch_tyre_diagnosis")
 
 
+@pytest.mark.parametrize(
+    ("window", "key"),
+    [
+        ({"from": "last tuesday"}, "bad_date"),
+        ({"from": "2026-10-10", "to": "2026-10-01"}, "date_order"),
+    ],
+)
+async def test_a_charging_history_window_bmw_cannot_read_spends_nothing(
+    hass: HomeAssistant, no_bmw, window, key
+) -> None:
+    """Review S1: the quota was claimed first, and BMW's 400 spent the slot."""
+
+    _entry, runtime, _trip = await _account(hass)
+    with (
+        patch.object(runtime.rest, "claim", AsyncMock()) as claim,
+        pytest.raises(ServiceValidationError) as err,
+    ):
+        await _call(hass, "fetch_charging_history", window)
+    assert (err.value.translation_domain, err.value.translation_key) == (DOMAIN, key)
+    claim.assert_not_called()
+
+
+async def test_a_token_renewal_lost_to_the_network_is_a_translated_refusal(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review R3: the raw network error reached the user untranslated."""
+
+    from custom_components.bavariandata.api import CardataApiError  # noqa: PLC0415
+
+    _entry, runtime, _trip = await _account(hass)
+    with (
+        patch.object(
+            runtime.tokens, "access_token", AsyncMock(side_effect=CardataApiError("timeout"))
+        ),
+        patch.object(runtime.rest, "claim", AsyncMock()) as claim,
+        pytest.raises(HomeAssistantError) as err,
+    ):
+        await _call(hass, "fetch_tyre_diagnosis")
+    assert (err.value.translation_domain, err.value.translation_key) == (DOMAIN, "bmw_error")
+    claim.assert_not_called()
+
+
 async def test_failed_mappings_and_a_good_telematic_fetch(hass: HomeAssistant, no_bmw) -> None:
     entry, _runtime, _trip = await _account(hass)
     with pytest.raises(HomeAssistantError, match="fetch_vehicle_mappings"):
@@ -507,7 +549,7 @@ async def test_failed_mappings_and_a_good_telematic_fetch(hass: HomeAssistant, n
             AsyncMock(return_value=True),
         ),
         patch(
-            "custom_components.bavariandata.service_fetch.async_update_last_telematic_poll"
+            "custom_components.bavariandata.service_fetch.async_update_last_manual_fetch"
         ) as noted,
     ):
         await _call(hass, "fetch_telematic_data")

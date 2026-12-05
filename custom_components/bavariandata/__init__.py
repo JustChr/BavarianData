@@ -59,6 +59,7 @@ from .const import (
     DEFAULT_STREAM_PORT,
     DOMAIN,
     HV_BATTERY_DESCRIPTORS,
+    LAST_MANUAL_FETCH,
     LAST_STARTUP_REFRESH,
     MQTT_KEEPALIVE,
     OPTION_CHARGE_LOCATIONS,
@@ -242,7 +243,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
     _async_wire_router(hass, entry, coordinator)
     statistics = _async_wire_statistics(hass, entry, coordinator, history_store, options)
     _async_wire_coverage(hass, entry)
-    last_fetch_ts = last_fetch_at(data.get(LAST_TELEMATIC_POLL), data.get(LAST_STARTUP_REFRESH))
+    last_fetch_ts = last_fetch_at(
+        data.get(LAST_TELEMATIC_POLL),
+        data.get(LAST_STARTUP_REFRESH),
+        data.get(LAST_MANUAL_FETCH),
+    )
     if last_fetch_ts is not None:
         coordinator.last_telematic_api_at = datetime.fromtimestamp(last_fetch_ts, UTC)
     _async_restore_devices(hass, entry, coordinator)

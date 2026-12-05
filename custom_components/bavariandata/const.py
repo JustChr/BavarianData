@@ -167,6 +167,9 @@ OPTION_REFRESH_ON_START = "refresh_on_start"
 DEFAULT_REFRESH_ON_START = True
 # entry.data: epoch seconds of the last such request, to space out restart loops.
 LAST_STARTUP_REFRESH = "last_startup_refresh"
+# When a user's "fetch now" last asked BMW: counts as asking it for the
+# catch-up, never as the daily refresh it would otherwise postpone (R1).
+LAST_MANUAL_FETCH = "last_manual_fetch"
 
 # Where the car's picture comes from (Configure -> Vehicle image). "official" is
 # CarData's single side view (one request). "configurator" is BMW's online

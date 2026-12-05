@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "Impossible de lire {key} comme date ou date/heure : {value}"
     },
+    "date_order": {
+      "message": "Le début ({start}) est postérieur à la fin ({end})"
+    },
     "no_attributes": {
       "message": "Rien à activer ; indiquez 'attributes' ou 'sections', ou choisissez les groupes de données du flux dans les options."
     },

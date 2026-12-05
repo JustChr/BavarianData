@@ -231,29 +231,36 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             return self._show_confirm(step_id="action_reset_container")
 
         entry = self._config_entry
-        updated = dict(entry.data)
+        # Only the container keys, merged into the entry as it is at each
+        # write: a copy taken before the requests would put back the tokens
+        # a renewal replaced meanwhile (R2).
+        changes: dict[str, Any] = {}
+
+        def save() -> None:
+            self.hass.config_entries.async_update_entry(entry, data={**entry.data, **changes})
+
         try:
             async with runtime.container_lock:
                 for kind in KINDS:
                     manager = runtime.containers[kind.key]
                     new_id = await manager.async_reset_hv_container()
-                    updated[kind.id_key] = new_id
-                    updated[kind.signature_key] = manager.descriptor_signature
+                    changes[kind.id_key] = new_id
+                    changes[kind.signature_key] = manager.descriptor_signature
         except CardataAuthError as err:
-            self.hass.config_entries.async_update_entry(entry, data=updated)
+            save()
             return self._show_confirm(
                 step_id="action_reset_container",
                 errors={"base": "refresh_failed"},
                 placeholders={"error": str(err)},
             )
         except CardataContainerError as err:
-            self.hass.config_entries.async_update_entry(entry, data=updated)
+            save()
             return self._show_confirm(
                 step_id="action_reset_container",
                 errors={"base": "reset_failed"},
                 placeholders={"error": str(err)},
             )
-        self.hass.config_entries.async_update_entry(entry, data=updated)
+        save()
 
         return self._finish()
 

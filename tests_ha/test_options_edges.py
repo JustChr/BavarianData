@@ -307,6 +307,28 @@ async def test_a_refused_container_reset_keeps_the_old_container(
     assert entry.data[full.id_key] == "old"
 
 
+async def test_a_container_reset_keeps_tokens_renewed_while_it_ran(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review R2: the reset wrote back a copy of the entry from before it began."""
+
+    entry = await _account(hass, VIN)
+    (full,) = KINDS
+    result = await _open(hass, entry, "connection", "action_reset_container")
+
+    async def reset(_manager) -> str:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, "access_token": "renewed-meanwhile"}
+        )
+        return "new-container"
+
+    with patch.object(CardataContainerManager, "async_reset_hv_container", reset):
+        await _send(hass, result, {})
+
+    assert entry.data[full.id_key] == "new-container"
+    assert entry.data["access_token"] == "renewed-meanwhile"
+
+
 async def test_fetches_need_a_car(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass)
     for path in (("fetch_now", "action_fetch_basic"), ("fetch_now", "action_fetch_tyre")):

@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "A(z) {key} nem olvasható dátumként vagy dátum/időként: {value}"
     },
+    "date_order": {
+      "message": "A kezdet ({start}) későbbi, mint a vég ({end})"
+    },
     "no_attributes": {
       "message": "Nincs aktiválandó attribútum; adja meg az 'attributes' vagy a 'sections' értéket, vagy válasszon adatcsoportokat a beállításokban."
     },

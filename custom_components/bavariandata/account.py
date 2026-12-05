@@ -194,7 +194,10 @@ async def async_renew_tokens(
         scope=data.get("scope") or DEFAULT_SCOPE,
     )
     try:
-        data = renewed_entry_data(data, token_data, time.time())
+        # Onto the entry as it is now, not the copy from before the request:
+        # what was written meanwhile (a new container id, the bootstrap mark)
+        # would be undone, and the container made again (R2).
+        data = renewed_entry_data(dict(entry.data), token_data, time.time())
     except KeyError as err:
         raise CardataAuthError("Token refresh response did not include id_token") from err
     hass.config_entries.async_update_entry(entry, data=data)
@@ -344,10 +347,10 @@ async def async_perform_telematic_fetch(
         raise as_ha_error(err, HomeAssistantError, DOMAIN) from err
 
 
-def async_update_last_telematic_poll(
+def async_update_last_manual_fetch(
     hass: HomeAssistant, entry: CardataConfigEntry, timestamp: float
 ) -> None:
-    _account(hass, entry).update_last_telematic_poll(timestamp)
+    _account(hass, entry).update_last_manual_fetch(timestamp)
 
 
 async def async_startup_refresh(hass: HomeAssistant, entry_id: str) -> None:
@@ -375,6 +378,12 @@ async def _async_catch_up(hass: HomeAssistant, entry_id: str, occasion: str) -> 
         await _account(hass, entry).catch_up(occasion)
 
 
+# A daily refresh that reached nobody is tried again this often, this many
+# times, before the next one waits its whole day.
+DAILY_REFRESH_RETRY_S = 3600
+DAILY_REFRESH_RETRIES = 2
+
+
 async def telematic_poll_loop(hass: HomeAssistant, entry_id: str) -> None:
     """Daily REST refresh of everything BMW cannot stream.
 
@@ -384,6 +393,7 @@ async def telematic_poll_loop(hass: HomeAssistant, entry_id: str) -> None:
     they stay on the setup path and the manual services.
     """
 
+    retries = 0
     try:
         while True:
             entry = _loaded(hass, entry_id)
@@ -394,13 +404,21 @@ async def telematic_poll_loop(hass: HomeAssistant, entry_id: str) -> None:
                 await asyncio.sleep(wait)
                 continue
             try:
-                await _account(hass, entry).daily_refresh()
+                reached = await _account(hass, entry).daily_refresh()
             except Exception:  # noqa: BLE001 - the loop must outlive one bad day
                 # Ending here would leave the account without its daily refresh
                 # until a restart. The next try waits the whole interval, so a
                 # fault that keeps recurring still costs one request a day.
                 _LOGGER.exception("Daily refresh for entry %s failed", entry_id)
-            await asyncio.sleep(TELEMATIC_POLL_INTERVAL)
+                reached = True
+            if reached or retries >= DAILY_REFRESH_RETRIES:
+                retries = 0
+                await asyncio.sleep(TELEMATIC_POLL_INTERVAL)
+            else:
+                # BMW was never reached (R5). A few tries an hour apart, not
+                # one every hour: each claims a slot of the local quota.
+                retries += 1
+                await asyncio.sleep(DAILY_REFRESH_RETRY_S)
     except asyncio.CancelledError:
         return
 

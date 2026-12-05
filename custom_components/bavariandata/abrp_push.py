@@ -13,6 +13,7 @@ stops: ABRP holds nothing of ours that would need deleting.
 from __future__ import annotations
 
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -32,6 +33,9 @@ SEND_DEBOUNCE_S = 2
 # over 30 s; a few small HTTPS requests a minute per car.
 HEARTBEAT_S = 30
 HEARTBEAT = timedelta(seconds=HEARTBEAT_S)
+# A car whose token ABRP refused is asked again this often, not every
+# heartbeat: every send goes out on the project's one shared key (S3).
+REFUSED_RETRY_S = 3600
 
 
 class AbrpPush:
@@ -42,9 +46,11 @@ class AbrpPush:
         self._coordinator = coordinator
         self._config = config
         self._timers: dict[str, Any] = {}
-        # Cars whose token ABRP refused, so the log says so once, not twice a
-        # minute. Cleared when the settings change.
-        self._refused: set[str] = set()
+        # Cars whose token ABRP refused, and when: they are left alone until
+        # REFUSED_RETRY_S has passed, and the log says so once. Cleared when
+        # the settings change.
+        self._refused: dict[str, float] = {}
+        self._clock = time.monotonic
         self._closed = False
 
     @property
@@ -100,6 +106,9 @@ class AbrpPush:
 
         if not self.enabled or not self._config.sends(vin):
             return
+        refused_at = self._refused.get(vin)
+        if refused_at is not None and self._clock() - refused_at < REFUSED_RETRY_S:
+            return
         car = self._config.car(vin)
         point = telemetry(
             abrp_snapshot(self._coordinator, vin), now=dt_util.utcnow(), position=car.position
@@ -113,14 +122,14 @@ class AbrpPush:
             point=point,
         )
         if result is SendResult.REJECTED:
-            if vin not in self._refused:
-                self._refused.add(vin)
+            if self._refused.get(vin) is None:
                 _LOGGER.warning(
                     "ABRP refused the car token or the API key, so nothing reaches "
                     "ABRP. Check the token in Configure > Share live data > ABRP."
                 )
+            self._refused[vin] = self._clock()
             return
         if result is SendResult.OK:
-            self._refused.discard(vin)
+            self._refused.pop(vin, None)
         if debug_enabled():
             _LOGGER.debug("[abrp] %s sent %s: %s", vin, sorted(point), result.value)
