@@ -297,6 +297,48 @@ async def test_bmw_answers_land_in_the_stores(hass: HomeAssistant, no_bmw) -> No
     await _call(hass, "fetch_location_charging_settings")
 
 
+async def test_bmws_answers_reach_the_debug_log_only_when_asked_and_without_the_vin(
+    hass: HomeAssistant, no_bmw, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The register's privacy aside: the payloads were logged with the full VIN.
+
+    Even with debug logging off in the integration, at HA's debug level.
+    """
+
+    import logging  # noqa: PLC0415
+
+    from custom_components.bavariandata.debug import set_debug_enabled  # noqa: PLC0415
+
+    await _account(hass)
+    no_bmw["rest_json"].side_effect = lambda *_a, **_k: {"data": []}
+    services = (
+        "fetch_basic_data",
+        "fetch_charging_history",
+        "fetch_tyre_diagnosis",
+        "fetch_location_charging_settings",
+    )
+    with caplog.at_level(logging.DEBUG, logger="custom_components.bavariandata"):
+        for service in services:
+            await _call(hass, service)
+        assert "Cardata basic data for" not in caplog.text
+        set_debug_enabled(True, entry_id="privacy")
+        try:
+            for service in services:
+                await _call(hass, service)
+            await hass.services.async_call(DOMAIN, "fetch_vehicle_mappings", {}, blocking=True)
+        finally:
+            set_debug_enabled(False, entry_id="privacy")
+    for logged in (
+        "basic data",
+        "charging history",
+        "tyre diagnosis",
+        "location-based charging settings",
+    ):
+        assert f"Cardata {logged}" in caplog.text
+    assert "Cardata vehicle mappings" in caplog.text
+    assert VIN not in caplog.text
+
+
 async def test_mappings_adopt_a_new_car_and_flag_one_that_left(hass: HomeAssistant, no_bmw) -> None:
     entry, _runtime, _trip = await _account(hass)
     newcomer = "WBANEWCAR00000001"

@@ -114,6 +114,15 @@ def test_connection_attributes_carry_the_stream_quota_and_units() -> None:
     assert values.connection_attributes({}, None, None, {}, True)["login_refused"] is True
 
 
+def test_connection_attributes_never_name_the_account() -> None:
+    """Review C3: the GCID, client ID and topic were readable by any HA user."""
+
+    stream = {"client_id": "c-1", "gcid": "g-1", "topic": "g-1/+", "host": "broker", "port": 9000}
+    attrs = values.connection_attributes(stream, None, None, {})
+    assert not {"client_id", "gcid", "topic"} & attrs.keys()
+    assert (attrs["host"], attrs["port"]) == ("broker", 9000)
+
+
 # -- charging -----------------------------------------------------------------
 
 

@@ -82,6 +82,19 @@ def test_a_new_position_field_is_kept_out_too() -> None:
     assert not SHARE.is_position(SOC)
 
 
+def test_where_a_trip_ended_is_a_position_too() -> None:
+    """Review C4: "hide position" still shared where the car parked."""
+
+    end = "vehicle.trip.segment.end.vehicleLocation.gpsPosition.latitude"
+    shared = SHARE.shared_message(
+        "bavariandata", _payload(**{end: {"value": 48.1}, SOC: {"value": 80}}), hide_position=True
+    )
+
+    assert SHARE.is_position(end)
+    assert not any(end in topic for topic in shared.fields)
+    assert shared.message is not None and end not in shared.message[1]
+
+
 def test_malformed_messages_publish_nothing() -> None:
     for payload in ({}, {"vin": A}, {"vin": A, "data": []}, {"vin": "", "data": {SOC: {}}}):
         assert SHARE.shared_message("p", payload, hide_position=True).message is None

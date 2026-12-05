@@ -35,9 +35,7 @@ from .stream_activation import (
     StreamActivationError,
 )
 from .vehicles import known_vins, left_account_issue_id, left_account_vins, primary_vins
-from .debug import (
-    mask_vin,
-)
+from .debug import debug_enabled, mask_vin
 from .account import (
     async_on_new_vehicle,
     async_perform_telematic_fetch,
@@ -79,7 +77,8 @@ async def async_handle_fetch_mappings(ctx: ServiceContext, call: ServiceCall) ->
         raise failed("bmw_error", service="fetch_vehicle_mappings", error=err) from err
     count = len(payload) if isinstance(payload, (list, dict)) else 0
     _LOGGER.info("Fetched %s vehicle mapping(s)", count)
-    _LOGGER.debug("Cardata vehicle mappings: %s", payload)
+    if debug_enabled():
+        _LOGGER.debug("Cardata vehicle mappings: %s", payload)
     # Discovery, not just a log line: a car the account lists but this
     # entry has never seen becomes a device. The adopt path spends one
     # request per new car, once; an explicit call retries a car whose
@@ -140,7 +139,8 @@ async def async_handle_fetch_basic_data(ctx: ServiceContext, call: ServiceCall) 
         _LOGGER.error("Cardata fetch_basic_data failed for %s: %s", mask_vin(vin), err)
         raise failed("bmw_error", service="fetch_basic_data", error=err) from err
     _LOGGER.info("Fetched basic vehicle data for %s", mask_vin(vin))
-    _LOGGER.debug("Cardata basic data for %s: %s", vin, payload)
+    if debug_enabled():
+        _LOGGER.debug("Cardata basic data for %s: %s", mask_vin(vin), payload)
     if isinstance(payload, dict):
         metadata = runtime.coordinator.apply_basic_data(vin, payload)
         if metadata:
@@ -210,7 +210,8 @@ async def async_handle_fetch_charging_history(ctx: ServiceContext, call: Service
         imported,
         updated,
     )
-    _LOGGER.debug("Cardata charging history for %s: %s", vin, payload)
+    if debug_enabled():
+        _LOGGER.debug("Cardata charging history for %s: %s", mask_vin(vin), payload)
 
 
 async def async_handle_fetch_tyre_diagnosis(ctx: ServiceContext, call: ServiceCall) -> None:
@@ -227,7 +228,8 @@ async def async_handle_fetch_tyre_diagnosis(ctx: ServiceContext, call: ServiceCa
         mask_vin(vin),
         len(parsed.get("wheels") or {}),
     )
-    _LOGGER.debug("Cardata tyre diagnosis for %s: %s", vin, payload)
+    if debug_enabled():
+        _LOGGER.debug("Cardata tyre diagnosis for %s: %s", mask_vin(vin), payload)
 
 
 async def async_handle_fetch_location_charging(ctx: ServiceContext, call: ServiceCall) -> None:
@@ -250,7 +252,8 @@ async def async_handle_fetch_location_charging(ctx: ServiceContext, call: Servic
         mask_vin(vin),
         len(settings) if isinstance(settings, list) else 0,
     )
-    _LOGGER.debug("Cardata location-based charging settings for %s: %s", vin, payload)
+    if debug_enabled():
+        _LOGGER.debug("Cardata location-based charging settings for %s: %s", mask_vin(vin), payload)
 
 
 async def async_handle_fetch_vehicle_image(ctx: ServiceContext, call: ServiceCall) -> None:

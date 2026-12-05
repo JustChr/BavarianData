@@ -1748,8 +1748,10 @@ class CardataCoordinator:
     def _build_device_metadata(vin: str, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             return {}
+        # No model at all: the device still needs a name and gets the VIN, but
+        # the model attribute stays empty -- diagnostics carry it unredacted (C5).
         model_name = (
-            payload.get("modelName") or payload.get("modelRange") or payload.get("series") or vin
+            payload.get("modelName") or payload.get("modelRange") or payload.get("series") or None
         )
         brand = payload.get("brand") or "BMW"
         raw_payload = dict(payload)
@@ -1781,7 +1783,7 @@ class CardataCoordinator:
             "special_equipment_codes": raw_payload.get("fullSAList") or raw_payload.get("saList"),
         }
         metadata: dict[str, Any] = {
-            "name": str(model_name),
+            "name": str(model_name or vin),
             "manufacturer": str(brand),
             "serial_number": str(raw_payload.get("vin") or vin),
             "extra_attributes": display_attrs,
@@ -1826,7 +1828,14 @@ class CardataCoordinator:
                     f"{WIKI_TROUBLESHOOTING}#does-bavariandata-work-with-a-bmw-motorcycle"
                 ),
             )
-        new_name = metadata.get("name", vin)
+        new_name = metadata.get("name")
+        if not new_name or new_name == vin:
+            # Never the VIN as the car's name (C5): the readers of ``names``
+            # take it for a name, and put it in diagnostics, a repair's text
+            # and a service's refusal, where a VIN must not go. Each has its
+            # own fallback for a car without one.
+            self.names.pop(vin, None)
+            return metadata
         name_changed = self.names.get(vin) != new_name
         self.names[vin] = new_name
         if name_changed:
