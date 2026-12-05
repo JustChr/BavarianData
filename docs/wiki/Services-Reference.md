@@ -323,6 +323,7 @@ session (this is why it's a one-shot manual tool, not something to loop). See
 alternative.
 
 ### `fetch_charging_history`
-`vin`, `from` (defaults to 30 days ago), `to` (defaults to now). Imports BMW's
+`vin`, `from` (defaults to 30 days before `to`), `to` (defaults to now). Imports BMW's
 sessions into local history; overlapping live-recorded sessions are enriched in
-place with BMW's measured grid energy.
+place with BMW's measured grid energy. A date it can't read, or a `from` after
+`to`, is refused before BMW is asked, so it spends no request.
