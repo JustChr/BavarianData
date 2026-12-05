@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The iX3 (G08) charge target no longer jumps to 100 %:** that car streams
+  its real target together with its charging data on events, and a 100 every
+  few minutes without it. Once the real value has come back after a 100 twice,
+  the integration ignores the 100; other cars are not affected. Thanks to
+  @harty911 for the analysis and the captures
+  ([#431](https://github.com/JustChr/BavarianData/discussions/431)).
+
 ## [0.9.37-beta.5] - 2026-12-05
 
 ### Fixed

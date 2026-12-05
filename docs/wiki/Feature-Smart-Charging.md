@@ -23,10 +23,14 @@ charges whenever the wallbox gives it power.
 | Car connected | **Charging Port plug state** (`connected` / `disconnected`), or **Charging Cable** (`on` / `off`) where the planner wants a binary sensor | Streamed as the cable goes in or out, no polling. Both follow the same reading. |
 | Battery size (kWh), if asked | **Range EV Battery energy max**, or the usable capacity from your car's data sheet | Only needed to turn percentages into kWh. |
 
-On an iX3 (G08) the target briefly jumps to 100 % next to the real value
-([#52](https://github.com/JustChr/BavarianData/issues/52)). If your planner
-then charges to full, give it a fixed target instead: most planners have their
-own target setting, or point it at an `input_number`.
+An iX3 (G08) streams a repeating 100 % target next to the real value
+([#52](https://github.com/JustChr/BavarianData/issues/52)). The real one comes
+with the car's charging data, the 100 without it, so once the integration has
+seen the real value come back after a 100 twice, it ignores the 100. Until
+then, after each Home Assistant restart, the 100 can still show for a while.
+If your planner charges to full in that window, give it a fixed target
+instead: most planners have their own target setting, or point it at an
+`input_number`.
 
 With more than one car, every car has its own set of these entities; set up
 one planner per car where the planner supports it.

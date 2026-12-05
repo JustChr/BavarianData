@@ -23,10 +23,14 @@ lädt, sobald die Wallbox Strom gibt.
 | Auto angesteckt | **Status der Ladesteckverbindung** (`connected` / `disconnected`), oder **Ladekabel** (`on` / `off`), wenn der Planer einen Binärsensor will | Kommt mit dem Stream, sobald das Kabel ein- oder ausgesteckt wird, ohne Abfragen. Beide folgen demselben Wert. |
 | Akkugröße (kWh), falls gefragt | **Maximaler Energieinhalt der Hochvoltbatterie** oder die nutzbare Kapazität aus dem Datenblatt | Nur nötig, um Prozent in kWh umzurechnen. |
 
-Bei einem iX3 (G08) springt das Ladeziel kurz auf 100 %, neben dem echten Wert
-([#52](https://github.com/JustChr/BavarianData/issues/52)). Lädt dein Planer
-dann voll, gib ihm ein festes Ziel: Die meisten Planer haben eine eigene
-Zieleinstellung, oder du nimmst ein `input_number`.
+Ein iX3 (G08) streamt neben dem echten Ladeziel immer wieder 100 %
+([#52](https://github.com/JustChr/BavarianData/issues/52)). Das echte kommt
+zusammen mit den Ladedaten des Autos, die 100 ohne sie. Hat die Integration
+zweimal gesehen, dass nach einer 100 wieder der echte Wert kommt, ignoriert sie
+die 100. Bis dahin, nach jedem Neustart von Home Assistant, kann die 100 noch
+eine Weile zu sehen sein. Lädt dein Planer in dieser Zeit voll, gib ihm ein
+festes Ziel: Die meisten Planer haben eine eigene Zieleinstellung, oder du
+nimmst ein `input_number`.
 
 Bei mehreren Autos hat jedes Auto seine eigenen Entitäten; richte, wo der
 Planer das kann, einen Planer pro Auto ein.

@@ -41,6 +41,7 @@ from .history.trip_builder import GpsTracker, TripBuilder
 from .phone_route import PhoneRoute
 from .route_weather import WaypointSampler
 from .soc_tracking import SocTracking
+from .target_split import TargetSplit
 
 Cancel = Callable[[], None]
 
@@ -88,6 +89,8 @@ class ChargeState(_ReadOnlyWhenEmpty):
     """The battery and what flows into it, whether or not history is on."""
 
     tracking: SocTracking | None = None
+    # Which charge-target readings to believe (D#431: the iX3 G08 streams two).
+    target_split: TargetSplit | None = None
     soc_rate: float | None = None
     soc_estimate: float | None = None
     # What drives the estimate right now, "meter" or "stream" -- kept so a
@@ -129,6 +132,13 @@ class ChargeState(_ReadOnlyWhenEmpty):
         if self.tracking is None:
             self.tracking = SocTracking()
         return self.tracking
+
+    def target_filter(self) -> TargetSplit:
+        """The charge-target filter, made on first use."""
+
+        if self.target_split is None:
+            self.target_split = TargetSplit()
+        return self.target_split
 
 
 @dataclass
