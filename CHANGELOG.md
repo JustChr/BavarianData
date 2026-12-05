@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37-beta.5] - 2026-12-05
+
 ### Fixed
 - **A restart just after you arrived no longer joins your next drive onto
   the last one:** when Home Assistant restarted within a few minutes of an
