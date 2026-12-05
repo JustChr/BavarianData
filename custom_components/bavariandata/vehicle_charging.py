@@ -254,6 +254,7 @@ class VehicleCharging:
         # this session lands, so it is attempted here rather than at the resume.
         self._apply_gap_credit(vin)
         if not power_w or power_w <= 0:
+            self._meter_tick(vin)
             return False
         delta_seconds = (now - last).total_seconds()
         if delta_seconds <= 0:
@@ -285,6 +286,33 @@ class VehicleCharging:
         self._release_held_energy(vin, gained / 1000.0)
         return True
 
+    def _meter_tick(self, vin: str) -> None:
+        """What a sample does for an open run, on a tick with no power to integrate.
+
+        The wallbox meter exists for the cars that stream no charging power
+        (#197's i3s, D#180's MINI), so its rules can't wait for a power reading:
+        each tick bills its step, notes another car on the meter, reads AC or
+        DC, and keeps the snapshot fresh, so a restart compares the meter with
+        where it really stood. Not for a restored run the stream hasn't
+        confirmed: whether the meter moved past its snapshot is the evidence
+        that decides it, and noting the meter here would erase it.
+        """
+
+        session = self._host._peek(vin).session
+        builder = session.builder
+        if builder is None or session.restored_at is not None:
+            return
+        counted = builder.grid_meter_last
+        self._book_increment(vin, 0.0)
+        if builder.grid_meter_last is not None and (
+            counted is None or builder.grid_meter_last > counted
+        ):
+            # The meter counting is the run seen running, as a power sample
+            # is: a run the restart cuts ends here, not where it opened.
+            builder.note_running(datetime.now(UTC))
+        self._note_charge_method(vin, builder)
+        self._snapshot_open_session(vin)
+
     def _settle_session_energy(self, vin: str) -> None:
         """Release what the session's latest SoC makes room for, one last time.
 
@@ -310,13 +338,14 @@ class VehicleCharging:
         gained = after - before
         if self._session_meter_bound_kwh(vin) is not None:
             # Held to the meter, what is still held is the car's power reading
-            # above the wallbox's (the i5's runs ~4 % high) or power held across
-            # a gap the meter billed as nothing. Its mix and cost were billed
-            # from the meter, so all of it is this charge's.
+            # above the wallbox's (the i5's runs ~4 % high), power held across
+            # a gap the meter billed as nothing, or meter steps with no power
+            # beside them (the last advance; a car that streams no power). Its
+            # mix and cost were billed from the meter, so all of it is this
+            # charge's.
             held = self._host._peek(vin).session.held
             if held is not None:
-                held.release(
-                    held.battery_kwh,
+                held.release_all(
                     self._host._peek(vin).session.mix,
                     self._host._peek(vin).session.cost,
                 )
@@ -1273,7 +1302,10 @@ class VehicleCharging:
                         else builder.last_sample_at.isoformat(),
                     )
                 self._close_session_record(
-                    vin, "restart", at=builder.last_sample_at or builder.start
+                    vin,
+                    "restart",
+                    at=builder.last_sample_at or builder.start,
+                    final_meter_read=False,
                 )
                 continue
 
@@ -1314,6 +1346,11 @@ class VehicleCharging:
                 self._hold_restored_pause(vin)
                 return
             self._close_restored_session(vin, "restart")
+            # The charge is over, whatever the restored status said: the next
+            # CHARGINGACTIVE is a new charge, not more of a running one.
+            tracking = self._host._peek(vin).charge.tracking
+            if tracking is not None:
+                tracking.charging_active = False
 
         self._host._car(vin).session.restored_timer = async_call_later(
             self._host.hass, RESTORED_SESSION_GRACE_S, _fire
@@ -1438,7 +1475,7 @@ class VehicleCharging:
 
         builder = self._host._peek(vin).session.builder
         end_at = None if builder is None else (builder.last_sample_at or builder.start)
-        session = self._close_session_record(vin, status, at=end_at)
+        session = self._close_session_record(vin, status, at=end_at, final_meter_read=False)
         if session is None:
             return
         payload = ChargingEndEvent(
@@ -1493,14 +1530,24 @@ class VehicleCharging:
             )
 
     def _close_session_record(
-        self, vin: str, status: str | None, *, at: datetime | None = None
+        self,
+        vin: str,
+        status: str | None,
+        *,
+        at: datetime | None = None,
+        final_meter_read: bool = True,
     ) -> ChargingSession | None:
         # One last look at the wallbox meter, billed and noted before the settle it
         # may bound. The final energy deltas and the close can be minutes apart on
         # a charge that tapers, and those are kilowatt-hours the meter did count.
+        # Not for a restored run the charge did not survive: it ends at the last
+        # sample we watched, and what the wallbox counted since -- hours, maybe
+        # another car's charge -- is not this run's (review G1: a 7 kWh charge
+        # filed as 46.9 after 30 h down).
         open_builder = self._host._peek(vin).session.builder
         if open_builder is not None:
-            self._book_increment(vin, 0.0)
+            if final_meter_read:
+                self._book_increment(vin, 0.0)
             self._note_charge_method(vin, open_builder)
         self._settle_session_energy(vin)
         builder: SessionBuilder | None = self._host._peek(vin).session.take("builder")
