@@ -272,6 +272,28 @@ def test_ended_short_of_the_target_is_said_at_once_too(h):
     ]
 
 
+@pytest.mark.parametrize("before", ["CHARGINGPAUSED", "NOCHARGING"])
+def test_ended_after_a_pause_closes_at_once_as_finished(h, before):
+    """Review G5: CHARGINGENDED behind a pause or NOCHARGING was ignored.
+
+    The close waited out its timer, filed the pause's word as the reason and
+    announced a pause that was the end.
+    """
+
+    h.send(5, plug="CONNECTED", target=80, step="plugged in")
+    h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+    h.send(60, soc=50)
+    h.send(61, status=before, power=0, step="stops")
+    h.send(62, status="CHARGINGENDED", step="ended")
+
+    assert not h.has_open_session()
+    (session,) = h.sessions()
+    assert session.end_reason == "CHARGINGENDED"
+    assert session.end <= h.at(61.1)
+    h.advance_to(80)
+    assert "bavariandata_charging_paused" not in [name for name, _ in h.events()]
+
+
 def test_a_pause_is_said_after_the_flap_debounce_and_its_resume_too(h):
     h.send(10, plug="CONNECTED", step="plugged in")
     _start_charge(h)

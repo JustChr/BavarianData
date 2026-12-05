@@ -134,3 +134,32 @@ def test_a_door_rest_cannot_read_is_no_reading(h):
     h.send(60, stamped=50, rest=True, extra={DOOR: "INVALID"}, step="REST: door INVALID")
 
     assert h.coordinator.get_state(h.vin, DOOR).value is False
+
+
+@pytest.mark.solo
+@pytest.mark.parametrize("rest_daily", [False, True])
+def test_a_stream_that_never_delivers_is_said_even_with_the_daily_rest_answer(rest_daily):
+    """Review C2: REST answers counted as stream messages.
+
+    A never-activated stream (the commonest onboarding failure) looked alive
+    as long as the daily refresh ran, so its "no data" repair never came, and
+    the diagnostics counted REST's answers as stream arrivals.
+    """
+
+    h = CoordinatorHarness(capacity_kwh=None)
+    try:
+        h.coordinator.stream_started_at = h.at(0)
+        h.connection("connected")
+        day = 24 * 60
+        for d in range(1, 6):
+            if rest_daily:
+                h.send(d * day, stamped=0, rest=True, soc=60)
+            h.advance_to(d * day + 60)
+
+        assert any(key.startswith("stream_no_data") for key in h.hass.issues)
+        assert h.coordinator.last_message_at is None
+        assert not h.coordinator.descriptor_counts.get(h.vin)
+        if rest_daily:
+            assert sum(h.coordinator.rest_descriptor_counts[h.vin].values()) == 5
+    finally:
+        h.close()

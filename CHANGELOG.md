@@ -102,6 +102,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   per 100 miles.
 - **Trip and charge exports can't carry spreadsheet formulas:** a place name
   starting with `=`, `+`, `-` or `@` is written so Excel shows it as text.
+- **A charge that ends after a pause is closed at once:** when BMW said
+  *charging ended* after a pause or *not charging*, the charge waited out its
+  timer, was filed with the pause as its reason and announced a pause that was
+  the end.
+- **A late charge reading no longer takes the estimate back:** with the
+  wallbox meter driving the charge estimate, a reading taken an hour earlier
+  that arrived late pulled the estimate back by everything the meter had
+  counted since.
+- **A stream that never delivers is now reported even with the daily refresh
+  running:** BMW's daily REST answer counted as a stream message, so the
+  *no data* repair never came for a stream that was never switched on in the
+  portal. Diagnostics now count REST answers apart from the stream's.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).
