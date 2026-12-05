@@ -16,7 +16,7 @@ from __future__ import annotations
 import pytest
 
 from .conftest import load_module
-from .harness import CoordinatorHarness, store_mod
+from .harness import DESCRIPTORS, CoordinatorHarness, store_mod
 
 RATE = 3.48 / 75 * 100  # %/h
 ORDERS = ["descriptors-first", "derived-first"]
@@ -515,6 +515,35 @@ def test_a_repeated_stop_after_a_restart_does_not_put_off_the_close(h):
     h.advance_to(42.1)
 
     assert len(h.sessions()) == 1
+
+
+@pytest.mark.parametrize("order", ORDERS)
+def test_what_the_stream_says_before_the_entities_restore_stands(order, snapshot):
+    """Review C1: the stream connects before the platforms set up.
+
+    The car was parked when Home Assistant stopped and was plugged in while it
+    was down. On connect BMW sends the charge in progress; the status, power
+    and SoC entities then hand back what they showed before the restart. That
+    old "not charging" used to win: the charge stopped counting energy, and the
+    next CHARGINGACTIVE fired ``charging_started`` a second time.
+    """
+
+    with CoordinatorHarness() as h:
+        h.send(10, target=100, soc=38, status="NOCHARGING", power=0, step="parked")
+        h.restart(
+            downtime_s=600,
+            order=order,
+            live={"soc": 40, "status": "CHARGINGACTIVE", "power": 3480},
+        )
+
+        assert h.coordinator.charging_active(h.vin)
+        assert h.coordinator.get_state(h.vin, DESCRIPTORS["soc"][0]).value == 40
+        h.send(30, soc=41, status="CHARGINGACTIVE", power=3480)
+        h.advance_to(40)
+
+        started = [name for name, _ in h.events() if name.endswith("_started")]
+        assert started == ["bavariandata_charging_started"]
+        assert h.render() == snapshot
 
 
 def test_a_charge_that_ended_during_the_restart_is_filed_where_it_was_last_seen(h, snapshot):

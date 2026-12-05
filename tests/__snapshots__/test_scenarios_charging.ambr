@@ -352,6 +352,30 @@
     800.0  unplugged, drives off    est= 80.00 rate=    - charging=off open=n sessions=1
   '''
 # ---
+# name: test_what_the_stream_says_before_the_entities_restore_stands[derived-first]
+  '''
+      0.0  capacity                 est=     - rate=    - charging=off open=n sessions=0
+     10.0  wait 10                  est=     - rate=    - charging=off open=n sessions=0
+     10.0  parked                   est= 38.00 rate=    - charging=off open=n sessions=0
+     20.0  live, before the entities restore est= 40.00 rate=    - charging=on  open=y sessions=0 charging_started
+     20.0  restart (derived-first)  est= 40.00 rate= 4.64 charging=on  open=y sessions=0
+     30.0  wait 30                  est= 40.77 rate= 4.64 charging=on  open=y sessions=0
+     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.00 rate= 4.64 charging=on  open=y sessions=0
+     40.0  advance 40               est= 41.77 rate= 4.64 charging=on  open=y sessions=0
+  '''
+# ---
+# name: test_what_the_stream_says_before_the_entities_restore_stands[descriptors-first]
+  '''
+      0.0  capacity                 est=     - rate=    - charging=off open=n sessions=0
+     10.0  wait 10                  est=     - rate=    - charging=off open=n sessions=0
+     10.0  parked                   est= 38.00 rate=    - charging=off open=n sessions=0
+     20.0  live, before the entities restore est= 40.00 rate=    - charging=on  open=y sessions=0 charging_started
+     20.0  restart (descriptors-first) est= 40.00 rate= 4.64 charging=on  open=y sessions=0
+     30.0  wait 30                  est= 40.77 rate= 4.64 charging=on  open=y sessions=0
+     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.00 rate= 4.64 charging=on  open=y sessions=0
+     40.0  advance 40               est= 41.77 rate= 4.64 charging=on  open=y sessions=0
+  '''
+# ---
 # name: test_without_a_capacity_there_is_no_rate_to_extrapolate
   '''
      10.0  wait 10                  est=     - rate=    - charging=?   open=n sessions=0
