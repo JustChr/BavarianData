@@ -18,7 +18,12 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.bavariandata.abrp import AbrpConfig, SendResult
-from custom_components.bavariandata.abrp_push import HEARTBEAT_S, SEND_DEBOUNCE_S, AbrpPush
+from custom_components.bavariandata.abrp_push import (
+    HEARTBEAT_S,
+    REFUSED_RETRY_S,
+    SEND_DEBOUNCE_S,
+    AbrpPush,
+)
 from custom_components.bavariandata.debug import set_debug_enabled
 
 from .conftest import PACKAGE, VIN
@@ -93,15 +98,43 @@ async def test_no_charge_level_sends_nothing(hass: HomeAssistant, no_bmw) -> Non
 async def test_a_refused_token_is_logged_once(hass: HomeAssistant, no_bmw, caplog) -> None:
     with patch(KEY, "project-key"):
         push = await _push(hass)
+    now = [1000.0]
+    push._clock = lambda: now[0]
     with patch(SEND, new_callable=AsyncMock, return_value=SendResult.REJECTED):
         await push.async_send(VIN)
+        now[0] += REFUSED_RETRY_S
         await push.async_send(VIN)
     assert caplog.text.count("ABRP refused") == 1
+    now[0] += REFUSED_RETRY_S
     with patch(SEND, new_callable=AsyncMock, return_value=SendResult.OK):
         await push.async_send(VIN)
     with patch(SEND, new_callable=AsyncMock, return_value=SendResult.REJECTED):
         await push.async_send(VIN)
     assert caplog.text.count("ABRP refused") == 2, "said again once it had worked in between"
+
+
+async def test_a_refused_car_is_left_alone_until_the_retry(hass: HomeAssistant, no_bmw) -> None:
+    """Review S3: a refused token was posted every 30 s, on the shared key."""
+
+    with patch(KEY, "project-key"):
+        push = await _push(hass)
+    now = [1000.0]
+    push._clock = lambda: now[0]
+    with patch(SEND, new_callable=AsyncMock, return_value=SendResult.REJECTED) as send:
+        await push.async_send(VIN)
+        for _ in range(10):  # five minutes of heartbeats
+            now[0] += HEARTBEAT_S
+            await push.async_send_all()
+        assert send.await_count == 1
+        now[0] = 1000.0 + REFUSED_RETRY_S
+        await push.async_send(VIN)
+        assert send.await_count == 2
+    # New settings (a corrected token) are tried at once.
+    with patch(KEY, "project-key"):
+        push.apply_config(AbrpConfig.from_options(_options(dict(ON, abrp_token="new"))))
+    with patch(SEND, new_callable=AsyncMock, return_value=SendResult.OK) as send:
+        await push.async_send(VIN)
+    send.assert_awaited_once()
 
 
 async def test_a_burst_becomes_one_send(hass: HomeAssistant, no_bmw) -> None:

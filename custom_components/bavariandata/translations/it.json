@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "Impossibile leggere {key} come data o data/ora: {value}"
     },
+    "date_order": {
+      "message": "L'inizio ({start}) è successivo alla fine ({end})"
+    },
     "no_attributes": {
       "message": "Niente da attivare; indica 'attributes' o 'sections', oppure scegli i gruppi di dati dello stream nelle opzioni."
     },

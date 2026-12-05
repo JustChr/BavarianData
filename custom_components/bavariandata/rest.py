@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import asyncio
 import time
+
+import aiohttp
 from datetime import datetime, UTC
 from typing import Any, TypeVar
 from collections.abc import Awaitable, Callable, Mapping
@@ -82,7 +84,16 @@ class TokenKeeper:
             token = self._usable()
             if token is not None:
                 return token
-            await self._renew()
+            try:
+                await self._renew()
+            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+                # BMW's token endpoint never answered (or not in JSON): a
+                # request that cannot be sent, like any other network failure,
+                # so every caller's per-car loop takes it in its stride instead
+                # of the raw error ending the loop for the other cars (R3).
+                raise CardataApiError(
+                    f"Token renewal failed: {type(err).__name__}", status=None
+                ) from err
             token = self._stored().get("access_token")
         if not isinstance(token, str) or not token:
             raise CardataAuthError("No access token after renewing the tokens")

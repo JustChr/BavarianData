@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "Could not read {key} as a date or date/time: {value}"
     },
+    "date_order": {
+      "message": "The start ({start}) is after the end ({end})"
+    },
     "no_attributes": {
       "message": "No attributes to activate; pass 'attributes' or 'sections', or choose streamed-data clusters in the options."
     },

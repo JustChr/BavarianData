@@ -393,6 +393,31 @@ async def test_a_token_refresh_stores_the_tokens_and_hands_the_stream_its_new_on
         await _REFRESH_TOKENS(entry, None, stream)
 
 
+async def test_a_token_refresh_keeps_what_was_written_while_it_waited(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review R2: the copy from before the request was written back whole.
+
+    A container id stored while the token request was out was undone, and the
+    container made again (three or more requests).
+    """
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    stream = SimpleNamespace(hass=hass, async_update_credentials=AsyncMock())
+
+    async def slow_answer(*_args, **_kwargs):
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, "hv_container_id": "made-meanwhile"}
+        )
+        return {"access_token": "a2", "id_token": "i2", "expires_in": 3600}
+
+    with patch(f"{PACKAGE}.account.refresh_tokens", slow_answer):
+        await _REFRESH_TOKENS(entry, None, stream)
+    assert entry.data["hv_container_id"] == "made-meanwhile"
+    assert entry.data["id_token"] == "i2"
+
+
 async def test_a_token_refresh_without_credentials_is_refused(hass: HomeAssistant) -> None:
     entry = _entry(refresh_token=None)
     entry.add_to_hass(hass)
@@ -422,8 +447,9 @@ async def test_the_account_host_answers_from_the_loaded_entry(hass: HomeAssistan
     assert host.options == {"debug_log": False}
     assert host.quota_remaining == entry.runtime_data.quota_manager.remaining
     host.diagnostics_changed()
-    account.async_update_last_telematic_poll(hass, entry, 1_700_000_000.0)
-    assert entry.data[LAST_TELEMATIC_POLL] == 1_700_000_000.0
+    account.async_update_last_manual_fetch(hass, entry, 1_700_000_000.0)
+    assert entry.data["last_manual_fetch"] == 1_700_000_000.0
+    assert LAST_TELEMATIC_POLL not in entry.data, "a manual fetch is not the daily refresh (R1)"
     assert account._loaded(hass, "no-such-entry") is None
 
 
@@ -511,9 +537,45 @@ async def test_a_failed_daily_refresh_does_not_end_the_loop(
         patch(f"{PACKAGE}.account.TELEMATIC_POLL_INTERVAL", 0.001),
         patch(
             f"{PACKAGE}.account.AccountRest.daily_refresh",
-            AsyncMock(side_effect=[RuntimeError("boom"), None]),
+            AsyncMock(side_effect=[RuntimeError("boom"), True]),
         ) as daily,
     ):
         await _POLL_LOOP(hass, entry.entry_id)
     assert daily.await_count == 2
     assert "Daily refresh for entry" in caplog.text
+
+
+async def test_a_daily_refresh_that_reached_nobody_is_tried_again_soon(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review R5: a day the network was down was stamped as refreshed.
+
+    Two retries an hour apart, then the daily rhythm: each try claims slots of
+    the local quota, so an outage must not spend the day on them.
+    """
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    sleeps: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        if len(sleeps) == 4:
+            raise asyncio.CancelledError
+
+    class _Asyncio:
+        """The account module's asyncio, with its sleeps recorded, not slept."""
+
+        def __getattr__(self, name: str):
+            return sleep if name == "sleep" else getattr(asyncio, name)
+
+    with (
+        patch(f"{PACKAGE}.account.seconds_until_poll", return_value=0),
+        patch(f"{PACKAGE}.account.asyncio", _Asyncio()),
+        patch(
+            f"{PACKAGE}.account.AccountRest.daily_refresh", AsyncMock(return_value=False)
+        ) as daily,
+    ):
+        await _POLL_LOOP(hass, entry.entry_id)
+    assert daily.await_count == 4
+    assert sleeps == [3600, 3600, account.TELEMATIC_POLL_INTERVAL, 3600]

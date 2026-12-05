@@ -34,6 +34,7 @@ MESSAGES: dict[str, str] = {
     "month_format": "'month' must be 'YYYY-MM', got {value}",
     "month_number": "'month' has no month {month}: {value}",
     "bad_date": "Could not read {key} as a date or date/time: {value}",
+    "date_order": "The start ({start}) is after the end ({end})",
     "no_attributes": (
         "No attributes to activate; pass 'attributes' or 'sections', "
         "or choose streamed-data clusters in the options."

@@ -42,13 +42,13 @@ from .account import (
     async_on_new_vehicle,
     async_perform_telematic_fetch,
     async_store_vehicle_metadata,
-    async_update_last_telematic_poll,
+    async_update_last_manual_fetch,
 )
 from .service_context import (
     ServiceContext,
-    as_cardata_timestamp,
     failed,
     invalid,
+    service_bound,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,7 +65,7 @@ async def async_handle_fetch(ctx: ServiceContext, call: ServiceCall) -> None:
         strict=True,
     )
     if success:
-        async_update_last_telematic_poll(hass, target_entry, time.time())
+        async_update_last_manual_fetch(hass, target_entry, time.time())
 
 
 async def async_handle_fetch_mappings(ctx: ServiceContext, call: ServiceCall) -> None:
@@ -165,17 +165,19 @@ async def async_handle_fetch_basic_data(ctx: ServiceContext, call: ServiceCall) 
 
 async def async_handle_fetch_charging_history(ctx: ServiceContext, call: ServiceCall) -> None:
     hass = ctx.hass
+    # Read before the quota is claimed: a date BMW cannot read, or a window
+    # that ends before it starts, is answered with HTTP 400 and the request
+    # spent (S1). BMW requires both ends; a bare call from the UI gets the last
+    # 30 days instead of that 400.
+    now = dt_util.utcnow()
+    end = service_bound(call, "to", end_of_day=True) or now
+    start = service_bound(call, "from") or end - timedelta(days=30)
+    if start > end:
+        raise invalid(Refusal("date_order", start=start.isoformat(), end=end.isoformat()))
+    to_date = service_answers.cardata_timestamp(end)
+    from_date = service_answers.cardata_timestamp(start)
     prepared = await ctx.prepare_api_call(call, "fetch_charging_history", require_vin=True)
     _entry, runtime, vin, access_token = prepared
-    # BMW requires both from/to; default to the last 30 days so a bare
-    # call from the UI succeeds instead of returning HTTP 400.
-    now = dt_util.utcnow()
-    to_date = as_cardata_timestamp(
-        call.data.get("to"), end_of_day=True
-    ) or service_answers.cardata_timestamp(now)
-    from_date = as_cardata_timestamp(call.data.get("from")) or service_answers.cardata_timestamp(
-        now - timedelta(days=30)
-    )
     try:
         payload = await runtime.rest.send(
             async_get_charging_history,

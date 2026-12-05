@@ -28,6 +28,27 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   tools and the device triggers read their state from before the restart, as
   the entities in Home Assistant already did. Before, the assistant could say
   nothing was open while Home Assistant showed the trunk open.
+- **Fetching by hand no longer postpones the daily refresh:** each
+  *Fetch telematic data* call (by hand or from an automation) moved the
+  daily refresh a day on, so an automation calling it every day meant the
+  tire diagnosis, and every car the call didn't name, were never refreshed.
+- **A daily refresh that never reached BMW is tried again:** with the network
+  down it was still counted as done for the day. It now tries again after an
+  hour, twice at most.
+- **A lost network while renewing the BMW token no longer stops the other
+  cars:** the error ended the refresh for every car after the first, and a
+  service call showed it untranslated.
+- **Charging history: a date it can't read no longer spends a request:**
+  *Fetch charging history* now refuses a date it can't read, or a start after
+  the end, before it asks BMW. Before, BMW refused the request and it still
+  counted against the 50 a day.
+- **A renewed BMW token no longer undoes what was saved meanwhile:** a new data
+  container stored while the token was being renewed was forgotten and made
+  again, costing more requests. *Reset data container* had the same flaw with
+  the tokens.
+- **ABRP: a refused token is no longer sent every 30 seconds:** after ABRP
+  refuses a car's token, that car is tried again once an hour, or at once
+  when you change its ABRP settings.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).

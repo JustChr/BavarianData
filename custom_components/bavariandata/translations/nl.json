@@ -3896,6 +3896,9 @@
     "bad_date": {
       "message": "Kan {key} niet lezen als datum of datum/tijd: {value}"
     },
+    "date_order": {
+      "message": "Het begin ({start}) ligt na het einde ({end})"
+    },
     "no_attributes": {
       "message": "Niets te activeren; geef 'attributes' of 'sections' op, of kies gegevensgroepen voor de stream in de opties."
     },

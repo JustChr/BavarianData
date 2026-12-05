@@ -31,12 +31,6 @@ def test_bmw_timestamps_are_utc_with_a_z() -> None:
     assert answers.cardata_timestamp(datetime(2026, 10, 24, 10, 0, tzinfo=BERLIN)) == (
         "2026-10-24T08:00:00Z"
     )
-    naive = datetime(2026, 10, 24, 10, 0)
-    assert answers.as_cardata_timestamp(naive, naive, BERLIN) == "2026-10-24T08:00:00Z"
-    assert answers.as_cardata_timestamp(None, None, BERLIN) is None
-    assert answers.as_cardata_timestamp("", None, BERLIN) is None
-    # Not a date we can read: BMW gets it as typed, and says what's wrong.
-    assert answers.as_cardata_timestamp("yesterday", None, BERLIN) == "yesterday"
 
 
 def test_a_bare_date_bound_covers_the_whole_local_day() -> None:

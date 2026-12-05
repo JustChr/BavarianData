@@ -49,8 +49,8 @@ def _unique(values: Iterable[str]) -> list[str]:
 def last_fetch_at(*stamps: object) -> float | None:
     """When BMW was last asked, from every stamp a fetch path leaves behind.
 
-    The daily refresh and the services stamp ``last_telematic_poll``; a
-    catch-up stamps ``last_startup_refresh``. Reading only one of them put the
+    The daily refresh stamps ``last_telematic_poll``, a user's fetch
+    ``last_manual_fetch`` and a catch-up ``last_startup_refresh``. Reading only one of them put the
     "last Telematic API call" sensor back to the daily refresh on every
     restart, hiding the catch-ups in between.
     """

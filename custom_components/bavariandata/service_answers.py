@@ -13,7 +13,7 @@ a translated ``ServiceValidationError``.
 from __future__ import annotations
 
 from datetime import date, datetime, time as dt_time, tzinfo, UTC
-from typing import Any, cast
+from typing import Any
 from collections.abc import Callable, Iterable, Mapping
 
 from .descriptors import descriptors_for_sections
@@ -40,25 +40,6 @@ def cardata_timestamp(value: datetime) -> str:
     """An aware datetime as the ISO 8601 UTC string BMW's REST API expects."""
 
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def as_cardata_timestamp(value: Any, parsed: datetime | None, local_tz: Any) -> str | None:
-    """Normalise a service-call date/time into BMW's ISO 8601 UTC format.
-
-    ``parsed`` is ``value`` read as a datetime (``None`` if it is not one).
-    The datetime selector delivers a naive local ``datetime`` (or its string
-    form); a hand-typed value may already be a full ISO 8601 string. Empty means
-    "not supplied" so the caller can fall back to a default window, and a value
-    that is not a datetime passes through unchanged.
-    """
-
-    if value in (None, ""):
-        return None
-    if parsed is None:
-        return cast(str, value)
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=local_tz)
-    return cardata_timestamp(parsed)
 
 
 def day_bound(parsed: datetime | date, *, end_of_day: bool, local_tz: tzinfo) -> datetime:

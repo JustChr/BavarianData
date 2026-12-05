@@ -14,6 +14,7 @@ from . import service_answers
 from .const import (
     DOMAIN,
 )
+from .api import CardataApiError
 from .device_flow import CardataAuthError
 from .refusal import Refusal, as_ha_error
 from .rest import CardataQuotaError
@@ -29,22 +30,6 @@ from .account import (
 from .runtime import CardataRuntimeData
 
 _LOGGER = logging.getLogger(__name__)
-
-
-def as_cardata_timestamp(value: Any, *, end_of_day: bool = False) -> str | None:
-    """A service-call date/time in BMW's format (``service_answers``)."""
-
-    parsed = value if isinstance(value, datetime) else None
-    if parsed is None and isinstance(value, str) and value:
-        day = service_answers.bare_date(value)
-        parsed = (
-            service_answers.day_bound(
-                day, end_of_day=end_of_day, local_tz=dt_util.DEFAULT_TIME_ZONE
-            )
-            if day
-            else dt_util.parse_datetime(value)
-        )
-    return service_answers.as_cardata_timestamp(value, parsed, dt_util.DEFAULT_TIME_ZONE)
 
 
 def failed(key: str, **placeholders: Any) -> HomeAssistantError:
@@ -258,6 +243,11 @@ class ServiceContext:
                 err,
             )
             raise failed("no_token", service=label) from err
+        except CardataApiError as err:
+            # The renewal never reached BMW (R3): a translated refusal, not the
+            # raw network error.
+            _LOGGER.warning("Cardata %s: token renewal failed: %s", label, err)
+            raise failed("bmw_error", service=label, error=err) from err
         try:
             await runtime.rest.claim()
         except CardataQuotaError as err:
