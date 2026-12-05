@@ -37,7 +37,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 _INTEGRATION = _ROOT / "custom_components" / "bavariandata"
 _CARS = sorted((_ROOT / "tests" / "cars").glob("*.json"))
-_LANGUAGES = ("en", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv")
+_LANGUAGES = ("en", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv", "hu")
 
 # Names chosen to contain the card's avoid-list words ("port", "trip", "stream",
 # "lock", "cable", "history", "target", "testing") and its keywords.

@@ -1,0 +1,3963 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BMW CarData csatlakoztatása",
+        "description": "Ez a BMW vagy Mini járműve adatait továbbítja a Home Assistantba.\n\n**Először a BMW portálon — mindkét úthoz szükséges:** hozzon létre egy **CarData Client**-et, és fizessen elő vele **mindkét** szolgáltatásra: **CarData API** és **CarData Streaming**. A Data Selection alatt még ne jelöljön be semmit.\n\nEzután válassza ki, hogyan fejezi be itt:\n\n- **Irányított (ajánlott)** — egyetlen kódrészletet futtat a BMW portálon; ez megkeresi a Client ID-t, ellenőrzi a járművét, és bekapcsolja Önnek az adatfolyamot. Nem kell kézzel azonosítókat másolni.\n- **Kézi** — a hagyományos út, ha inkább saját maga másolja át a Client ID-t.",
+        "menu_options": {
+          "guided": "Irányított beállítás (ajánlott)",
+          "manual": "A Client ID-t magam illesztem be"
+        }
+      },
+      "manual": {
+        "title": "BMW CarData csatlakoztatása",
+        "description": "Ez a BMW vagy Mini járműve adatait továbbítja a Home Assistantba.\n\n**Először állítsa be a CarData-t a BMW portálon** (hagyja ki, ha már van Client ID-ja):\n\n1. Nyissa meg a [BMW CarData portált]({portal_url}), és jelentkezzen be. Ha a CarData az Ön országában nem érhető el, jelentkezzen be az [egyesült királyságbeli]({portal_uk}) vagy a [német]({portal_de}) portálon — a Client ID mindenhol működik.\n2. Hozzon létre egy **CarData Client**-et, és másolja ki a megjelenő **Client ID**-t.\n3. Fizessen elő a klienssel **mindkét** szolgáltatásra: **CarData API** és **CarData Streaming**.\n\nA **Data Selection** alatt még ne jelöljön be semmit — az engedélyezés után a következő képernyőkön kiválaszthatja, milyen adatok érkezzenek, és egy egykattintásos könyvjelzővel bekapcsolhatja őket.\n\nEzután illessze be lent a **Client ID**-t.",
+        "data": {
+          "client_id": "Client ID"
+        },
+        "data_description": {
+          "client_id": "A BMW portálon kapott CarData Client ID — egy hosszú, UUID-szerű karaktersor."
+        }
+      },
+      "guided_paste": {
+        "title": "Aktiválja az adatait, majd illessze be az eredményt",
+        "description": "Először győződjön meg róla, hogy létrehozott egy **CarData Client**-et a BMW portálon, amely **a CarData API-ra és a CarData Streamingre is** elő van fizetve — az aktiváló ezt a klienst keresi meg, nem hoz létre újat.\n\n1. Nyissa meg a **{link_open}BavarianData beállítási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre. Ha végzett, nyomja meg a megjelenő mezőben a **Copy** gombot.\n5. Illessze be lent az eredményt, és nyomja meg a **Mehet** gombot.\n\nMinden a saját böngészőjében fut — semmilyen jelszó vagy munkamenet nem hagyja el.\n\n{error}",
+        "data": {
+          "result": "Beállítás eredménye"
+        },
+        "data_description": {
+          "result": "A BAVARIANDATA… kezdetű szöveg, amelyet a Copy gomb a vágólapra tett."
+        }
+      },
+      "guided_done": {
+        "title": "Adatfolyam aktiválva",
+        "description": "Kész — **{field_count}** mező érkezik most a(z) **{vehicle}** járműtől, és a Client ID be van állítva. Nyomja meg a **Mehet** gombot a befejezéshez, majd zárja be vagy nyissa ki az autót a MyBMW appban az első frissítéshez."
+      },
+      "authorize_failed": {
+        "title": "Az engedélyezés nem fejeződött be",
+        "description": "Nem sikerült befejezni az eszköz engedélyezését.\n\n**Részletek**\n```\n{error}\n```\n\n**Mit érdemes ellenőrizni**\n- **declined / access_denied (403):** a BMW szervere gyakran elutasítást jelez akkor is, ha Ön jóváhagyta — ez ismert BMW-oldali hiba. Próbálja újra egy **privát/inkognitó ablakban**: nyissa meg saját maga a BMW CarData portált (ne olyan linket kövessen, amelynek címében már benne van a kód), jelentkezzen be, válassza az *Authenticate device* lehetőséget, és **gépelje be kézzel a kódot**. Győződjön meg arról is, hogy a Client ID az engedélyezés előtt **a CarData API-ra és a CarData Streamingre is** elő van fizetve, és hogy Ön a jármű **elsődleges** felhasználója.\n- **expired / timeout:** a kódot nem hagyták jóvá időben.\n\nNyomja meg a **Mehet** gombot egy új kódért, és próbálja újra. Ha továbbra sem sikerül, törölje a CarData klienst a BMW portálon, hozzon létre egy újat, és engedélyezzen újra az új Client ID-val — vagy írjon a BMW ügyfélszolgálatának (bmwcardata-b2c-support@bmwgroup.com), megadva a fenti **BMW reference** értéket.\n\nA teljes leírás a BavarianData kézikönyvében található: *Troubleshooting & FAQ → \"Authorization didn't finish\"*."
+      },
+      "select_clusters": {
+        "title": "Továbbított adatok kiválasztása",
+        "description": "A kapcsolat létrejött. Most válassza ki, a járműadatok mely csoportjai érkezzenek. A BMW-nek nincs API-ja ennek beállítására — ez a portál böngészős munkamenete mögött van —, ezért a következő képernyő ugyanazt az egykattintásos **Activate BMW data** könyvjelzőt adja, amelyet az irányított beállítás is használ. Ezt a portál stream-setup oldalán futtatja, és pontosan ezeket a csoportokat kapcsolja be. A diagnosztikai/műszaki mezők alapértelmezetten rejtve maradnak, miután megérkeznek az adatok.\n\nEzt később bármikor módosíthatja: Konfigurálás → Továbbított adatok kiválasztása.",
+        "data": {
+          "sections": "Adatcsoportok"
+        },
+        "data_description": {
+          "sections": "Hagyja az alapértelmezést az ajánlott készlethez, vagy szűkítse csak az Önt érdeklő adatokra (pl. csak Elektromos jármű és Jármű állapota)."
+        }
+      },
+      "activate_stream_paste": {
+        "title": "Aktiválja az adatait, majd illessze be az eredményt",
+        "description": "1. Nyissa meg a **{link_open}BavarianData aktiválási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre. Ha végzett, nyomja meg a megjelenő mezőben a **Copy** gombot.\n5. Illessze be lent az eredményt, és nyomja meg a **Mehet** gombot.\n\nMinden a saját böngészőjében fut — semmilyen jelszó vagy munkamenet nem hagyja el. Ezeket a mezőket már saját maga bejelölte a portálon? Hagyja üresen a mezőt, és nyomja meg a **Mehet** gombot a befejezéshez.\n\n{error}",
+        "data": {
+          "result": "Aktiválás eredménye"
+        },
+        "data_description": {
+          "result": "A BAVARIANDATA… kezdetű szöveg, amelyet a Copy gomb a vágólapra tett. Hagyja üresen, ha aktiválás nélkül fejezi be."
+        }
+      },
+      "activate_stream_done": {
+        "title": "Adatfolyam aktiválva",
+        "description": "Kész — az aktiváló **{added_count}** új mezőt kapcsolt be; **{field_count}** mező érkezik most ettől a járműtől.{error}\n\nNyomja meg a **Mehet** gombot a beállítás befejezéséhez, majd zárja be vagy nyissa ki az autót a MyBMW appban az első frissítéshez."
+      },
+      "reconfigure": {
+        "title": "Client ID módosítása",
+        "description": "Ugyanannak a BMW-fióknak egy másik CarData Client-jét használja. Ezután bejelentkezik a BMW-be; az autói, azok előzményei és a beállításai megmaradnak.",
+        "data": {
+          "client_id": "Client ID"
+        },
+        "data_description": {
+          "client_id": "Egy, a BMW portálon lévő CarData Client azonosítója, amely elő van fizetve a CarData API-ra és a CarData Streamingre."
+        }
+      }
+    },
+    "progress": {
+      "wait_for_activation": "**Aktiválja az adatait a böngészőben**\n\nGyőződjön meg róla, hogy már létrehozott egy **CarData Client**-et a BMW portálon, amely **a CarData API-ra és a CarData Streamingre is** elő van fizetve — az aktiváló ezt a klienst keresi meg, nem hoz létre újat.\n\n1. Nyissa meg a **{link_open}BavarianData beállítási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre.\n\nEz megkeresi a Client ID-t, ellenőrzi a járművét, és bekapcsolja az adatfolyamot — mindezt a saját böngészőjében. Ez az ablak automatikusan továbblép, amint az visszajelez. Ha a portálon megjelenő mezőben inkább egy **Copy** gomb látható, másolja ki az eredményt, és illessze be a beállítási oldalon.",
+      "wait_for_authorization": "**Hagyja jóvá a Home Assistantot a BMW/MINI bejelentkezési oldalán**\n\n1. Nyissa meg az **[engedélyezési oldalt]({verification_url})**, és jelentkezzen be BMW/MINI fiókjával.\n2. Amikor kéri, írja be ezt a kódot: **{user_code}**\n3. Erősítse meg az eszközt.\n\n**A kódot kézzel írja be** — ne olyan linket használjon, amelynek címében már benne van a kód, és ügyeljen arra, hogy ne legyen előre kitöltve régi kód. A BMW szervere az előre kitöltött kódoknál gyakran tévesen *elutasítást* rögzít. Ha mégsem sikerül, próbálja újra egy privát/inkognitó ablakban.\n\nHagyja nyitva ezt az ablakot — a jóváhagyás pillanatában automatikusan továbblép. Itt nem kell semmire kattintania.",
+      "wait_for_stream_activation": "**Aktiválja a kiválasztott adatokat a böngészőben**\n\n1. Nyissa meg a **{link_open}BavarianData aktiválási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre.\n\nEz bekapcsolja a kiválasztott csoportok mezőit — mindezt a saját böngészőjében. Ez az ablak automatikusan továbblép, amint az visszajelez. Ha a portálon megjelenő mezőben inkább egy **Copy** gomb látható, másolja ki az eredményt, és illessze be az aktiválási oldalon."
+    },
+    "error": {
+      "device_code_failed": "A BMW elutasította az eszközengedélyezési kérést ({error}). Ellenőrizze, hogy a Client ID helyes, és mindkét CarData szolgáltatásra elő van fizetve, majd próbálja újra.",
+      "invalid_result": "Ezt az eredményt nem sikerült beolvasni. Futtassa az Activate BMW data könyvjelzőt a BMW portál oldalán, és pontosan azt illessze be, amit a vágólapra másolt.",
+      "no_client_id": "A fiókjában nem található API-kliens. Hozzon létre egy CarData Client-et a BMW portálon, majd futtassa újra az Activate BMW data könyvjelzőt.",
+      "invalid_client_id": "Adja meg a BMW CarData Client ID-t."
+    },
+    "abort": {
+      "account_already_configured": "Ez a BMW-fiók már be van állítva a Home Assistantban. Egy bejegyzés lefedi az egész fiókot, a rajta lévő összes autóval együtt — ha ugyanahhoz a fiókhoz egy második Client ID-t adna hozzá, az mindkettő adatfolyamát tönkretenné, mert a BMW fiókonként csak egy kapcsolatot enged. Használja a meglévő bejegyzést, vagy előbb távolítsa el.",
+      "reauth_successful": "Az újraengedélyezés sikerült — a BMW CarData ismét csatlakozik.",
+      "reauth_device_code_failed": "A BMW elutasította az eszközengedélyezési kérést ({error}). Módosítsa a Client ID-t az integráció Újrakonfigurálás menüpontjával, vagy távolítsa el és adja hozzá újra az integrációt.",
+      "reauth_missing_client_id": "Ehhez az integrációs bejegyzéshez hiányzik a Client ID. Távolítsa el és adja hozzá újra az integrációt az újbóli engedélyezéshez.",
+      "reauth_failed": "Az újraengedélyezést nem sikerült elindítani. Próbálja újra az integráció beállításaiból.",
+      "reconfigure_successful": "A Client ID módosult: a BMW CarData az új klienssel csatlakozik.",
+      "wrong_account": "Ez a Client ID egy másik BMW-fiókhoz tartozik, ezért semmi sem változott. A Client ID módosítása megtartja ezt a fiókot az autóival és előzményeivel együtt; másik fiók hozzáadásához adja hozzá újra az integrációt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BavarianData beállításai",
+        "description": "Válassza ki a módosítandó beállítást. Az egyszeri eszközök a **Lekérés a BMW-től most** és a **Kapcsolat** alatt találhatók.",
+        "menu_options": {
+          "action_select_clusters": "Továbbított adatok kiválasztása",
+          "action_fetch_image": "Az autója",
+          "action_charging_costs": "Töltési költségek és napló",
+          "action_energy_sources": "Napelem és energiaforrások",
+          "share_live_data": "Élő adatok megosztása",
+          "action_trips": "Utak",
+          "action_mileage": "Kilométerkeret",
+          "action_units": "Mértékegységek",
+          "action_data_refresh": "Automatikus adatfrissítés",
+          "fetch_now": "Lekérés a BMW-től most",
+          "connection": "Kapcsolat"
+        }
+      },
+      "fetch_now": {
+        "title": "Lekérés a BMW-től most",
+        "description": "Adatok lekérése a BMW-től most, a napi frissítés megvárása helyett. Minden bejegyzés felhasznál egyet a BMW autónkénti napi 50 kéréséből.",
+        "menu_options": {
+          "action_fetch_mappings": "Járművek felderítése",
+          "action_fetch_telematic": "Telematikai adatok lekérése",
+          "action_fetch_basic": "Jármű alapadatainak lekérése",
+          "action_fetch_charging_history": "Töltési előzmények lekérése",
+          "action_fetch_tyre": "Gumiabroncs-diagnózis lekérése",
+          "action_fetch_location_charging": "Töltési beállítások lekérése"
+        }
+      },
+      "connection": {
+        "title": "Kapcsolat",
+        "description": "A BMW-kapcsolat működésben tartása, vagy részletes naplózás bekapcsolása hibajelentéshez.",
+        "menu_options": {
+          "action_reauth": "Újraengedélyezés a BMW-nél",
+          "action_refresh_tokens": "Tokenek frissítése most",
+          "action_reset_container": "Telemetriakonténer visszaállítása",
+          "action_debug_logging": "Hibakeresési naplózás"
+        }
+      },
+      "action_select_clusters": {
+        "title": "Továbbított adatok kiválasztása",
+        "description": "Válassza ki, a járműadatok mely csoportjai érkezzenek. A BMW-nek nincs API-ja ennek beállítására — ez a portál böngészős munkamenete mögött van —, ezért a következő képernyő egy egykattintásos **Activate BMW data** könyvjelzőt ad, amelyet a portál stream-setup oldalán futtat, és a Home Assistant automatikusan továbblép.\n\nEz **hozzáadja** a kiválasztott csoportokat az élő adatfolyamhoz; a már továbbított mezőket sosem távolítja el. Egy mező továbbításának leállításához vegye ki a jelölését a portál Data Selection részében. A diagnosztikai/műszaki mezők alapértelmezetten rejtve maradnak, miután megérkeznek az adatok.",
+        "data": {
+          "sections": "Adatcsoportok"
+        },
+        "data_description": {
+          "sections": "Hagyja az alapértelmezést az ajánlott készlethez, vagy szűkítse csak az Önt érdeklő adatokra (pl. csak Elektromos jármű és Jármű állapota)."
+        }
+      },
+      "activate_stream_paste": {
+        "title": "Aktiválja az adatait, majd illessze be az eredményt",
+        "description": "1. Nyissa meg a **{link_open}BavarianData aktiválási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre. Ha végzett, nyomja meg a megjelenő mezőben a **Copy** gombot.\n5. Illessze be lent az eredményt, és nyomja meg a **Mehet** gombot.\n\nMinden a saját böngészőjében fut — semmilyen jelszó vagy munkamenet nem hagyja el.\n\n{error}",
+        "data": {
+          "result": "Aktiválás eredménye"
+        },
+        "data_description": {
+          "result": "A BAVARIANDATA… kezdetű szöveg, amelyet a Copy gomb a vágólapra tett."
+        }
+      },
+      "activate_stream_done": {
+        "title": "Adatfolyam-mezők aktiválva",
+        "description": "Kész — az aktiváló **{added_count}** új mezőt kapcsolt be; **{field_count}** mező érkezik most ettől a járműtől.{error}\n\nNyomja meg a **Mehet** gombot a kiválasztás mentéséhez. Zárja be vagy nyissa ki az autót a MyBMW appban a következő frissítéshez."
+      },
+      "action_refresh_tokens": {
+        "title": "Tokenek frissítése most",
+        "description": "A tárolt hozzáférési és ID-tokenek megújítása a BMW-bejelentkezés megismétlése nélkül. Akkor használja, ha az adatok nem frissülnek. Ha a probléma továbbra is fennáll, utána indítsa újra a Home Assistantot.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_reauth": {
+        "title": "Újraengedélyezés a BMW-nél",
+        "description": "Jelentkezzen be újra a BMW-be, például ha a Home Assistant kéri, vagy ha lejárt a frissítési token (kéthetente). Ezután a BMW weboldalán hagyja jóvá a Home Assistantot. Másik Client ID használatához válassza az integráció Újrakonfigurálás menüpontját."
+      },
+      "action_reset_container": {
+        "title": "Telemetriakonténer visszaállítása",
+        "description": "Törli az integráció által létrehozott CarData telemetriakonténereket, és létrehoz egy újat. Akkor használja, ha a továbbított adatkészlet hibásnak tűnik, vagy ha módosította a Data Selection beállítást a BMW portálon.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_mappings": {
+        "title": "Járművek felderítése",
+        "description": "Lekérdezi a BMW-től, mely járművek (VIN-ek) tartoznak a fiókjához, és létrehozza az eszközeiket. A beállítás után futtassa egyszer, ha az autói még nem jelentek meg.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_basic": {
+        "title": "Jármű alapadatainak lekérése",
+        "description": "Lekéri az állandó adatokat (modell, szín, opciók) minden ismert járműhöz.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_telematic": {
+        "title": "Telematikai adatok lekérése",
+        "description": "Lekéri most a legfrissebb telematikai pillanatképet a BMW REST API-jából, a következő ütemezett lekérdezés megvárása helyett.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_charging_history": {
+        "title": "Töltési előzmények lekérése",
+        "description": "Lekéri a járművei legutóbbi töltéseit.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_tyre": {
+        "title": "Gumiabroncs-diagnózis lekérése",
+        "description": "Lekéri a járművei legfrissebb guminyomás-diagnózisát.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_location_charging": {
+        "title": "Töltési beállítások lekérése",
+        "description": "Lekéri a járművei helyalapú töltési beállításait.\n\nA folytatáshoz nyomja meg a Mehet gombot."
+      },
+      "action_fetch_image": {
+        "title": "Kép forrása",
+        "description": "Válassza ki, honnan származzon az autója képe. A Mehet most lekéri, és újraindítások után is megtartja. A konfigurátor esetén a Mehet az autó opcióinak képeit is lekéri a kártya Felszereltség nézetéhez; mást semmi sem frissíti őket.",
+        "data": {
+          "image_source": "Kép forrása"
+        },
+        "data_description": {
+          "image_source": "Hivatalos: egy oldalnézet, autónként a napi 50 BMW-kérésből 1. Konfigurátor: pontosan az Ön autója 360°-ban, valódi fényezéssel, kérések nélkül, de ez egy nem hivatalos BMW-szolgáltatás, amely leállhat."
+        }
+      },
+      "vehicle_image": {
+        "title": "Az autója",
+        "description": "Az autója képe, és amit a BMW nem küld róla.",
+        "menu_options": {
+          "image_source": "Kép forrása",
+          "action_car_details": "Autó adatai",
+          "action_upholstery": "Kárpit"
+        }
+      },
+      "upholstery_vehicle": {
+        "title": "Kárpit",
+        "description": "Minden járműnek saját kárpitja van. Válassza ki, melyiket módosítja.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek a kárpitját mutatja."
+        }
+      },
+      "car_details_vehicle": {
+        "title": "Autó adatai",
+        "description": "Minden járműnek saját adatai vannak. Válassza ki, melyiket módosítja.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek az adatait mutatja."
+        }
+      },
+      "action_car_details": {
+        "title": "Autó adatai",
+        "description": "Amit a BMW nem küld a(z) **{vehicle}** járműről. Hagyja üresen azt a mezőt, amelyet nem ismer.",
+        "data": {
+          "battery_nominal_kwh": "Akkumulátor mérete újonnan",
+          "fuel_tank_l": "Tank mérete"
+        },
+        "data_description": {
+          "battery_nominal_kwh": "Az autója nem küldi. Az akkumulátor állapota ehhez viszonyít. Ha az autó elkezdi küldeni a sajátját, azt használja.",
+          "fuel_tank_l": "Literre váltja az üzemanyagszintet, amíg a BMW saját literadata elavult, így a tankolások és a fogyasztás továbbra is látszanak."
+        }
+      },
+      "action_upholstery": {
+        "title": "Kárpit",
+        "description": "A BMW nem küldi a(z) {vehicle} kárpitját, ezért a konfigurátor a BMW alapértelmezését rajzolja. Válassza ki a sajátját, hogy a kártya 360°-os utasterében lássa. A Mehet újrarajzolja az autó képét.",
+        "data": {
+          "configurator_upholstery": "Kárpit"
+        },
+        "data_description": {
+          "configurator_upholstery": "Az Ön modelljének kárpitja a BMW konfigurátorában, annak a piacnak a nyelvén, ahol az autót értékesítették."
+        }
+      },
+      "charging_vehicle": {
+        "title": "Töltési költségek és napló",
+        "description": "Minden járműnek saját falitöltő-mérője és töltési vesztesége van; az ár mindegyikre vonatkozik. Válassza ki a módosítandó járművet.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek a saját beállításaival kezdődik."
+        }
+      },
+      "action_charging_costs": {
+        "title": "Töltési költségek és napló",
+        "description": "A(z) **{vehicle}** töltését pénzre váltja. Amíg nincs ár forrása megadva, nem jönnek létre költség-entitások: a rossz ár rosszabb, mint a semmilyen.",
+        "data": {
+          "price_mode": "Ár forrása",
+          "price_fixed": "Fix ár kWh-nként",
+          "price_entity": "Ár entitás",
+          "price_currency": "Pénznem",
+          "grid_energy_entity": "Falitöltő energiaszenzora",
+          "charging_loss_percent": "Töltési veszteség (%)",
+          "history_retain_months": "Előzmények megőrzése (hónap)",
+          "statistics_import": "Közzététel a hosszú távú statisztikákban",
+          "charge_locations": "Töltési helyek megjegyzése"
+        },
+        "data_description": {
+          "price_mode": "A Nincs költség nélkül rögzíti a töltéseket. A Fix ár minden kWh-t egy díjjal számol; az Ár entitás élő tarifát követ (Tibber, Nordpool, …), amíg az autó tölt.",
+          "price_fixed": "Csak akkor használt, ha az ár forrása 'Fix ár'.",
+          "price_entity": "Csak akkor használt, ha az ár forrása 'Ár entitás'. Az állapotának kWh-nkénti árnak kell lennie.",
+          "price_currency": "A költségszenzorokon megjelenő ISO-kód, pl. EUR, GBP, CHF, HUF.",
+          "grid_energy_entity": "Nem kötelező. A falitöltő élettartam alatti összes energiája, egy csak növekvő érték. Csak az Otthon zónában történt töltéseknél olvassa. A mért érték jobb az akkumulátor oldali becslésnél, és az otthoni töltöttségbecslést is pontosítja.",
+          "charging_loss_percent": "Nem kötelező. Az energiát az akkumulátornál mérik, valamivel kevesebbet, mint amit a hálózat leadott; ez felszorozza. Hagyja 0-n, ha van falitöltő-mérője.",
+          "history_retain_months": "0 esetén mindent megőriz. Az ennél régebbi töltések törlődnek.",
+          "statistics_import": "Az energiát, a költséget és a távolságot statisztikákba tükrözi, amelyeket hozzáadhat az Energia irányítópulthoz. Helyben marad; kikapcsolva újra törlődnek.",
+          "charge_locations": "Nem kötelező. Elmenti, hol történt az egyes töltés, így a kártya térképen mutathatja a töltési helyeit. Koordinátákat ír a lemezre; kikapcsolva törlődnek. A következő töltéstől."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Minden jármű",
+            "description": "Ezek a beállítások a fiók összes járművére vonatkoznak.",
+            "data": {
+              "price_mode": "Ár forrása",
+              "price_fixed": "Fix ár kWh-nként",
+              "price_entity": "Ár entitás",
+              "price_currency": "Pénznem",
+              "history_retain_months": "Előzmények megőrzése (hónap)",
+              "statistics_import": "Közzététel a hosszú távú statisztikákban",
+              "charge_locations": "Töltési helyek megjegyzése"
+            },
+            "data_description": {
+              "price_mode": "A Nincs költség nélkül rögzíti a töltéseket. A Fix ár minden kWh-t egy díjjal számol; az Ár entitás élő tarifát követ (Tibber, Nordpool, …), amíg az autó tölt.",
+              "price_fixed": "Csak akkor használt, ha az ár forrása 'Fix ár'.",
+              "price_entity": "Csak akkor használt, ha az ár forrása 'Ár entitás'. Az állapotának kWh-nkénti árnak kell lennie.",
+              "price_currency": "A költségszenzorokon megjelenő ISO-kód, pl. EUR, GBP, CHF, HUF.",
+              "history_retain_months": "0 esetén mindent megőriz. Az ennél régebbi töltések törlődnek.",
+              "statistics_import": "Az energiát, a költséget és a távolságot statisztikákba tükrözi, amelyeket hozzáadhat az Energia irányítópulthoz. Helyben marad; kikapcsolva újra törlődnek.",
+              "charge_locations": "Nem kötelező. Elmenti, hol történt az egyes töltés, így a kártya térképen mutathatja a töltési helyeit. Koordinátákat ír a lemezre; kikapcsolva törlődnek. A következő töltéstől."
+            }
+          }
+        }
+      },
+      "action_energy_sources": {
+        "title": "Napelem és energiaforrások",
+        "description": "Rögzíti, honnan származott az egyes töltések energiája: a tetőről, a házi akkumulátorból vagy a hálózatból. A **Napelem teljesítménye** és a **Hálózati teljesítmény** is szükséges. A töltés közben mintavételezi őket, és az autó ugyanazt az összetételt kapja, mint a ház többi része abban a pillanatban.",
+        "data": {
+          "pv_power_entity": "Napelem teljesítménye",
+          "grid_power_entity": "Hálózati teljesítmény (+ vételezés / − betáplálás)",
+          "battery_power_entity": "Házi akkumulátor teljesítménye (nem kötelező)",
+          "battery_power_invert": "Az akkumulátorszenzorom töltéskor pozitív",
+          "price_solar_mode": "A saját napenergia értéke",
+          "price_solar": "Fix érték kWh-nként",
+          "price_solar_entity": "Betáplálási ár entitás"
+        },
+        "data_description": {
+          "pv_power_entity": "Az inverter(ek) teljes termelése. A kW-os szenzorokat átváltja; a mértékegység nélkülit wattként olvassa.",
+          "grid_power_entity": "Előjeles teljesítmény a mérőnél: pozitív, amíg a hálózatból vételez, negatív, amíg betáplál.",
+          "battery_power_entity": "Hagyja üresen, ha nincs otthoni tárolója. Kisütéskor pozitív értéket vár. Az energiáját mindig a vételezési áron számolja: az integráció nem tudja, hogy a tető vagy egy olcsó hálózati óra töltötte-e fel.",
+          "battery_power_invert": "Sok integráció töltéskor pozitívnak adja meg az akkumulátor teljesítményét. Magából az értékből ez nem derül ki, ezért adja meg, melyik az Öné.",
+          "price_solar_mode": "Mennyit ér egy kWh a saját tetejéről, általában a betáplálási tarifa. A Vételezési ár a napenergiát hálózati energiaként számolja.",
+          "price_solar": "Csak a 'Fix érték' esetén használt.",
+          "price_solar_entity": "Csak az 'Ár entitás' esetén használt: dinamikus betáplálási ár, amelyet töltés közben olvas. Az állapotának kWh-nkénti árnak kell lennie."
+        }
+      },
+      "bridge_vehicle": {
+        "title": "MQTT-híd (evcc és más)",
+        "description": "Minden jármű külön tehető közzé. Válassza ki a módosítandó járművet.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek a saját beállításaival kezdődik."
+        }
+      },
+      "action_evcc_bridge": {
+        "title": "MQTT-híd (evcc és más)",
+        "description": "Közvetlenül a BMW adatfolyamából közzéteszi a(z) **{vehicle}** járművet az MQTT-brókerén, API-költség nélkül: az evcc-hez és hasonló töltésvezérlőkhöz, és ha a teljes adatfolyamot megosztja, bármely más apphoz. A Home Assistant MQTT-integrációja szükséges hozzá. Ha valamit kikapcsol, az általa közzétett adatok törlődnek.",
+        "data": {
+          "bridge_enabled": "Ennek az autónak a közzététele az evcc számára",
+          "bridge_stream_enabled": "Az autó teljes adatfolyamának megosztása",
+          "bridge_stream_hide_position": "Pozíció kihagyása",
+          "bridge_topic_prefix": "Témaelőtag",
+          "bridge_retain": "Közzététel megőrzéssel (retained)"
+        },
+        "data_description": {
+          "bridge_enabled": "Alapértelmezetten ki: a VIN-t és az autó állapotát egy olyan brókerre teszi, amelyet mások is olvashatnak.",
+          "bridge_stream_enabled": "Alapértelmezetten ki: minden érték, amelyet a BMW továbbít, a `PREFIX/VIN/stream` témán, azoknak az appoknak, amelyeknek egyébként saját adatfolyam kellene (a BMW fiókonként egyet enged).",
+          "bridge_stream_hide_position": "Kihagyja a megosztott adatfolyamból az autó helyzetét és a navigációs célt. Csak akkor kapcsolja ki, ha egy appnak szüksége van rájuk.",
+          "bridge_topic_prefix": "A témák `PREFIX/VIN/soc`, `PREFIX/VIN/stream` stb. lesznek. Hagyja bavariandata értéken, hacsak nem ütközik valamivel.",
+          "bridge_retain": "Hagyja bekapcsolva: az evcc és az irányítópultok az indulásuk pillanatában megkapják a legfrissebb értéket. Csak akkor kapcsolja ki, ha a brókere elutasítja a megőrzött üzeneteket."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Minden jármű",
+            "description": "Ezek a beállítások a fiók összes járművére vonatkoznak.",
+            "data": {
+              "bridge_stream_hide_position": "Pozíció kihagyása",
+              "bridge_topic_prefix": "Témaelőtag",
+              "bridge_retain": "Közzététel megőrzéssel (retained)"
+            },
+            "data_description": {
+              "bridge_stream_hide_position": "Kihagyja a megosztott adatfolyamból az autó helyzetét és a navigációs célt. Csak akkor kapcsolja ki, ha egy appnak szüksége van rájuk.",
+              "bridge_topic_prefix": "A témák `PREFIX/VIN/soc`, `PREFIX/VIN/stream` stb. lesznek. Hagyja bavariandata értéken, hacsak nem ütközik valamivel.",
+              "bridge_retain": "Hagyja bekapcsolva: az evcc és az irányítópultok az indulásuk pillanatában megkapják a legfrissebb értéket. Csak akkor kapcsolja ki, ha a brókere elutasítja a megőrzött üzeneteket."
+            }
+          }
+        }
+      },
+      "evcc_snippet": {
+        "title": "evcc-konfiguráció",
+        "description": "Adja hozzá ezt az `evcc.yaml` fájlhoz egy `vehicles:` kulcs alá (vonja össze a már meglévő járművekkel — a kulcs csak egyszer szerepelhet):\n\n```\n{snippet}\n```\n\nAz evcc-nek ismernie kell a brókerét is, a saját `mqtt:` szakaszában — ugyanazt, amelyet a Home Assistant használ. Ezután rendelje hozzá a járművet egy töltőponthoz, és indítsa újra az evcc-t.\n\nCsak azok a mezők szerepelnek, amelyeket ez az autó ténylegesen jelent: egy olyan témára irányított plugin, amelyre sosem érkezik üzenet, minden ciklusban olvasási hibát naplóz az evcc-ben. Szándékosan nincs `timeout` beállítva — az értékek rendszeresen újra közzétételre kerülnek, így egy parkoló autónak érvényes töltöttsége marad, ahelyett hogy üres lenne.\n\nEzt bármikor újra lekérheti a **Get evcc configuration** művelettel."
+      },
+      "share_live_data": {
+        "title": "Élő adatok megosztása",
+        "description": "Az autó élő állapotának küldése más appoknak, közvetlenül a BMW adatfolyamából, API-költség nélkül.",
+        "menu_options": {
+          "action_evcc_bridge": "MQTT-híd (evcc és más)",
+          "action_abrp": "ABRP (A Better Routeplanner)"
+        }
+      },
+      "abrp_vehicle": {
+        "title": "ABRP (A Better Routeplanner)",
+        "description": "Minden jármű a saját ABRP-tokenjével kerül elküldésre. Válassza ki a módosítandó járművet.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek az ABRP-beállításait mutatja."
+        }
+      },
+      "action_abrp": {
+        "title": "ABRP (A Better Routeplanner)",
+        "description": "Elküldi a(z) **{vehicle}** töltöttségét, töltését és hatótávját az ABRP-nek, ahogy beérkeznek, így az útvonaltervek a valós akkumulátorállapotból indulnak. Ingyenes, és nem használ a BMW napi kéréseiből.",
+        "data": {
+          "abrp_enabled": "Küldés az ABRP-nek",
+          "abrp_token": "Autó tokenje",
+          "abrp_position": "Pozíció küldése",
+          "abrp_api_key": "Saját API-kulcs (nem kötelező)"
+        },
+        "data_description": {
+          "abrp_enabled": "Alapértelmezetten ki. Az autónak mentve kell lennie az ABRP appban.",
+          "abrp_token": "Az ABRP appból: az autó élő adatai, Custom connection, Copy token.",
+          "abrp_position": "Alapértelmezetten ki: enélkül az ABRP nem tudja, hol van az autó.",
+          "abrp_api_key": "Csak ha a beépített leáll: hozzon létre egyet az ABRP-fiókjában, a telemetry API keys alatt."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Minden jármű",
+            "description": "Ezek a beállítások a fiók összes járművére vonatkoznak.",
+            "data": {
+              "abrp_api_key": "Saját API-kulcs (nem kötelező)"
+            },
+            "data_description": {
+              "abrp_api_key": "Csak ha a beépített leáll: hozzon létre egyet az ABRP-fiókjában, a telemetry API keys alatt."
+            }
+          }
+        }
+      },
+      "trips_vehicle": {
+        "title": "Utak (útnapló)",
+        "description": "Minden járműnek saját útbeállításai vannak. Válassza ki, melyiket módosítja.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek a saját beállításaival kezdődik."
+        }
+      },
+      "action_trips": {
+        "title": "Utak (útnapló)",
+        "description": "A(z) **{vehicle}** beállításai. Az utak az adatfolyamból állnak össze, API-költség nélkül. A módosítások a következő úttól érvényesek, és a kártyán bármely utat kijavíthatja.",
+        "data": {
+          "home_zone": "Otthon zóna",
+          "trip_work_zone": "Munkahely zóna",
+          "trip_default_class": "Alapértelmezett típus",
+          "trip_commute_gap": "Ingázási megálló tűrése",
+          "trip_geocode": "Címek feloldása",
+          "trip_weather": "Időjárás az útvonal mentén",
+          "trip_detection": "Útfelismerés",
+          "trip_track": "Útvonal rögzítése",
+          "trip_debug": "Útrögzítési diagnosztika"
+        },
+        "data_description": {
+          "home_zone": "Otthon minden autónak: ingázás, az autó helyzete és az otthoni töltés. Módosítsa, ha a Home Assistant máshol fut. A következő úttól és töltéstől.",
+          "trip_work_zone": "Nem kötelező. Az e zóna és az otthon közötti út ingázásnak minősül.",
+          "trip_default_class": "Ennek számít minden olyan út, amely nem otthon ↔ munkahely ingázás. Csak kiindulópont — a kártyán végzett javítás mindig elsőbbséget élvez, és a javítást soha nem írja felül.",
+          "trip_commute_gap": "Mennyi ideig állhat az autó két út között ahhoz, hogy mindkettő egy ingázásnak számítson — például a munkába menet útba eső bolt. 0 esetén kikapcsolva. Az öt percnél rövidebb megállások eleve nem bontják meg az utat.",
+          "trip_geocode": "Nem kötelező. A zónán kívüli végpontokat elküldi az OpenStreetMapnek; csak a kapott cím tárolódik, a koordináták soha.",
+          "trip_weather": "Nem kötelező. Minden út után elküldi az útvonalát (kb. 1 km pontossággal) az Open-Meteónak, és tárolja a mentén mért hőmérsékletet, esőt és szelet, a koordinátákat soha. A tárolt utakat is kitölti. Naponta egyszer a parkoló autó helyén lévő hőmérsékletet is lekéri.",
+          "trip_detection": "Az Élő az autó helyzetét követi vezetés közben. Az Út végi jelentések jelentésenként egy utat épít, azoknál az autóknál, amelyek vezetés közben semmit sem küldenek; ekkor az élő felismerés ki van kapcsolva.",
+          "trip_track": "Nem kötelező. Tárolja minden út GPS-nyomvonalát, így egy térkép kirajzolhatja és visszajátszhatja az útvonalat. Nyers koordinátákat ment a lemezre, a pontos indulási és érkezési helyét is.",
+          "trip_debug": "Csak hibaelhárításhoz. Naplóz minden GPS-pozíciót, időzítőt és üzenetet, és a bavariandata_trip_capture.ndjson fájlt írja a konfigurációs mappájába. GPS-t és VIN-t tartalmaz: egyetlen tesztútra kapcsolja be."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Minden jármű",
+            "description": "Ezek a beállítások a fiók összes járművére vonatkoznak.",
+            "data": {
+              "home_zone": "Otthon zóna",
+              "trip_geocode": "Címek feloldása",
+              "trip_weather": "Időjárás az útvonal mentén",
+              "trip_debug": "Útrögzítési diagnosztika"
+            },
+            "data_description": {
+              "home_zone": "Otthon minden autónak: ingázás, az autó helyzete és az otthoni töltés. Módosítsa, ha a Home Assistant máshol fut. A következő úttól és töltéstől.",
+              "trip_geocode": "Nem kötelező. A zónán kívüli végpontokat elküldi az OpenStreetMapnek; csak a kapott cím tárolódik, a koordináták soha.",
+              "trip_weather": "Nem kötelező. Minden út után elküldi az útvonalát (kb. 1 km pontossággal) az Open-Meteónak, és tárolja a mentén mért hőmérsékletet, esőt és szelet, a koordinátákat soha. A tárolt utakat is kitölti. Naponta egyszer a parkoló autó helyén lévő hőmérsékletet is lekéri.",
+              "trip_debug": "Csak hibaelhárításhoz. Naplóz minden GPS-pozíciót, időzítőt és üzenetet, és a bavariandata_trip_capture.ndjson fájlt írja a konfigurációs mappájába. GPS-t és VIN-t tartalmaz: egyetlen tesztútra kapcsolja be."
+            }
+          }
+        }
+      },
+      "trips_phone": {
+        "title": "Útvonal telefonról",
+        "description": "A(z) **{vehicle}** csak parkoláskor jelent, ezért az útvonala egy útitársként vele utazó telefonról is származhat, a Home Assistant app helyadatai alapján. A távolság, az időtartam és a töltöttség továbbra is az autóból jön. A következő úttól érvényes.",
+        "data": {
+          "trip_phone_tracker": "Telefon",
+          "trip_phone_in_car": "A telefon az autóban van",
+          "trip_phone_tracker_2": "Második telefon",
+          "trip_phone_in_car_2": "A második telefon az autóban van"
+        },
+        "data_description": {
+          "trip_phone_tracker": "Nem kötelező. A pozíciói rajzolják ki az út útvonalát; csak akkor marad meg, ha a telefon ott köt ki, ahol az autó parkolt. Hagyja üresen az egyenes vonalhoz.",
+          "trip_phone_in_car": "Nem kötelező. Be van kapcsolva, amíg a telefon az autóhoz csatlakozik (CarPlay, Android Auto, Bluetooth). Bekapcsolásakor út indul; enélkül az úthoz a Út kezdetének jelölése szükséges.",
+          "trip_phone_tracker_2": "Nem kötelező. Egy második vezetőnek. Ha mindkét telefon utazott, az első telefon rajzolja az útvonalat; ez csak akkor, ha az első nem volt az autóban.",
+          "trip_phone_in_car_2": "Nem kötelező. Be van kapcsolva, amíg a második telefon az autóhoz csatlakozik."
+        }
+      },
+      "action_data_refresh": {
+        "title": "Automatikus adatfrissítés",
+        "description": "Az élő adatfolyam csak azt hozza, ami akkor változik, amikor a Home Assistant figyel. Amit az autó akkor jelentett, amikor a Home Assistant nem futott, vagy megszakadt a kapcsolat a BMW-vel (egy véget ért töltés, az ajtók bezárása, egy út), azt az újracsatlakozáskor nem játssza le újra.\n\nHa ez be van kapcsolva, az integráció autónként egyszer lekérdezi a BMW-től a jelenlegi állapotot két perccel a Home Assistant indulása után, és akkor is, ha a kapcsolat legalább öt perces kiesés után helyreáll. A BMW az egyes autók által utoljára küldött értékeket adja vissza, így felzárkózik anélkül, hogy felébresztené az autót. Autónként a napi 50 kérésből egyet használ. Kimarad, ha az elmúlt órában már volt kérés a BMW felé, kivéve ha az újraindításkor töltés zajlott, és mindig meghagy 10 kérést a saját szolgáltatáshívásainak.",
+        "data": {
+          "refresh_on_start": "Felzárkózás újraindítás vagy kiesés után"
+        },
+        "data_description": {
+          "refresh_on_start": "Azonnal érvénybe lép."
+        }
+      },
+      "action_units": {
+        "title": "Mértékegységek",
+        "description": "Hogyan mutatja az értékeket az irányítópult-kártya, a beállítások, a szervizidőpontok, a havi jelentés és az Assist. Az itt kiválasztott mértékegység az autó Home Assistant-szenzoraira is vonatkozik. A rögzített értékek sosem változnak, így a váltás biztonságos az előzményeire nézve.\n\nJelenleg:\n{now}",
+        "data": {
+          "unit_distance": "Távolság",
+          "unit_fuel": "Üzemanyag",
+          "unit_temperature": "Hőmérséklet",
+          "unit_pressure": "Guminyomás"
+        },
+        "data_description": {
+          "unit_distance": "A fogyasztás és a sebesség ezt követi. Az Automatikus a kilométeróra-szenzor mértékegységét használja, utána az autó saját beállítását, végül a Home Assistant mértékegységrendszerét.",
+          "unit_fuel": "Tank, tankolások és üzemanyag-fogyasztás. Az Automatikus a távolságot követi: mpg (UK) mérföldes autónál, US gallon az amerikai rendszerben, egyébként liter.",
+          "unit_temperature": "Az Automatikus a Home Assistantra bízza.",
+          "unit_pressure": "Az Automatikus a Home Assistantra bízza."
+        }
+      },
+      "action_debug_logging": {
+        "title": "Hibakeresési naplózás",
+        "description": "Részletes naplózás bekapcsolása ennél az integrációnál (MQTT-kapcsolat, feliratkozott témák és minden beérkező üzenet). Ez külön van a Home Assistant általános hibakeresési kapcsolójától — a részletes sorok megjelenéséhez a naplószintnek és ennek a kapcsolónak is bekapcsolva kell lennie. Bőbeszédű, és járműadatokat, például GPS-koordinátákat is tartalmazhat, ezért normál használatnál hagyja kikapcsolva. A módosítás azonnal érvényes. Több beállított BMW-fiók esetén a naplószint közös: a részletes naplózás bekapcsolva marad, amíg bármely fióknál be van kapcsolva ez a kapcsoló.",
+        "data": {
+          "debug_log": "Hibakeresési naplózás bekapcsolása"
+        },
+        "data_description": {
+          "debug_log": "Újraindítások után is bekapcsolva marad, amíg itt ki nem kapcsolja."
+        }
+      },
+      "mileage_vehicle": {
+        "title": "Kilométerkeret",
+        "description": "Minden járműnek saját kerete van. Válassza ki, melyiket módosítja.",
+        "data": {
+          "vehicle": "Jármű"
+        },
+        "data_description": {
+          "vehicle": "A következő képernyő ennek a járműnek a keretét mutatja."
+        }
+      },
+      "action_mileage": {
+        "title": "Kilométerkeret",
+        "description": "A(z) **{vehicle}** összevetése egy lízingből vagy a biztosításából eredő kilométerkorláttal. A kártya Futásteljesítmény nézete keret nélkül is mutatja, mennyit vezet.",
+        "data": {
+          "mileage_kind": "Keret"
+        },
+        "data_description": {
+          "mileage_kind": "A lízing egy adott napon jár le. Az éves keret minden évben ugyanazon a napon újul meg."
+        }
+      },
+      "mileage_lease": {
+        "title": "Lízing vagy finanszírozás",
+        "description": "A(z) **{vehicle}** szerződésének adatai. Azonnal érvényesek a kártyán és a keret szenzorán.",
+        "data": {
+          "mileage_start": "Kezdő dátum",
+          "mileage_end": "Záró dátum",
+          "mileage_allowance_km": "Éves keret",
+          "mileage_start_km": "Kilométeróra-állás a kezdetkor"
+        },
+        "data_description": {
+          "mileage_start": "Az a nap, amikor megkapta az autót.",
+          "mileage_end": "Az a nap, amikor visszaadja.",
+          "mileage_allowance_km": "A szerződéséből. Az összesen ennek és a szerződés hosszának a szorzata.",
+          "mileage_start_km": "Az átadás-átvételi papírokból. A mai állással töltődik ki, ha még nincs mentve: javítsa ki, ha a szerződés korábban kezdődött."
+        },
+        "sections": {
+          "lease_costs": {
+            "name": "Többlet- és fel nem használt távolság",
+            "data": {
+              "mileage_extra_price": "Többlettávolság ára",
+              "mileage_unused_refund": "Visszatérítés a fel nem használt távolságért",
+              "mileage_tolerance_km": "Tűrés"
+            },
+            "data_description": {
+              "mileage_extra_price": "Amennyit a szerződés km-enként vagy mérföldenként felszámol a keret felett, centben (illetve a pénznem váltópénzében). Ha több tételt sorol fel, például karbantartást, adja meg az összegüket. Hagyja üresen, ha nem számol fel semmit.",
+              "mileage_unused_refund": "Amennyit km-enként vagy mérföldenként visszakap a keret alatt, centben (illetve a pénznem váltópénzében). Ha több tételt sorol fel, adja meg az összegüket. Hagyja üresen, ha nincs visszatérítés.",
+              "mileage_tolerance_km": "Mennyi többlet vagy elmaradás nem kerül semmibe, ahogy sok szerződés megengedi. Hagyja üresen, ha az Önéé nem tartalmaz ilyet."
+            }
+          }
+        }
+      },
+      "mileage_yearly": {
+        "title": "Éves keret",
+        "description": "Egy évente megújuló keret a(z) **{vehicle}** számára, például a biztosítás éves kilométerkorlátja. Azonnal érvényes a kártyán és a keret szenzorán.",
+        "data": {
+          "mileage_start": "Az év kezdete",
+          "mileage_allowance_km": "Éves keret",
+          "mileage_start_km": "Kilométeróra-állás azon a napon"
+        },
+        "data_description": {
+          "mileage_start": "A biztosítási év első napja. A keret minden évben ezen a napon újul meg.",
+          "mileage_allowance_km": "Az a távolság, amelyet a biztosítása évente megenged.",
+          "mileage_start_km": "Az év legutóbbi kezdetén. A mai állással töltődik ki, ha még nincs mentve; a későbbi éveket az autó saját adataiból olvassa."
+        }
+      }
+    },
+    "progress": {
+      "wait_for_stream_activation": "**Aktiválja a kiválasztott adatokat a böngészőben**\n\n1. Nyissa meg a **{link_open}BavarianData aktiválási oldalt{link_close}**.\n2. Húzza az **Activate BMW data** gombot a könyvjelzősávra, a régebbit lecserélve (minden beállítás új gombot készít).\n3. Nyissa meg a **BMW vagy MINI portált**, jelentkezzen be, és lépjen egy jármű **stream setup** oldalára.\n4. Kattintson az **Activate BMW data** könyvjelzőre.\n\nEz bekapcsolja a kiválasztott csoportok mezőit — mindezt a saját böngészőjében. Ez az ablak automatikusan továbblép, amint az visszajelez. Ha a portálon megjelenő mezőben inkább egy **Copy** gomb látható, másolja ki az eredményt, és illessze be az aktiválási oldalon."
+    },
+    "error": {
+      "mix_needs_both": "Az energia forrás szerinti felosztásához napelem-teljesítmény és hálózati teljesítmény szenzor is szükséges. Csak az egyikkel a felosztásnak feltételeznie kellene a másikat.",
+      "refresh_failed": "A tokenfrissítés sikertelen: {error}",
+      "reset_failed": "A telemetriakonténer visszaállítása sikertelen: {error}",
+      "runtime_missing": "Az integráció még nem kész. Próbálja újra, ha a beállítás befejeződött.",
+      "no_vins": "Még nincs ismert jármű. Futtassa előbb a „Járművek felderítése” műveletet, vagy várja meg, amíg az adatfolyam jelent egyet.",
+      "invalid_int": "Adjon meg egy pozitív egész számot.",
+      "invalid_result": "Ezt az eredményt nem sikerült beolvasni. Futtassa az Activate BMW data könyvjelzőt a BMW portál stream-setup oldalán, és pontosan azt illessze be, amit a vágólapra másolt.",
+      "price_required": "Adjon meg egy fix kWh-nkénti árat, vagy válasszon másik ár forrást.",
+      "price_entity_required": "Válassza ki azt az entitást, amely a kWh-nkénti árát jelenti, vagy válasszon másik ár forrást.",
+      "price_source_none": "Megadott egy árat, de az ár forrása Nincs, így a töltések nem kapnak költséget. Állítsa be ennek megfelelően az ár forrását, vagy törölje az árat.",
+      "solar_source_import": "Meg van adva egy érték, de a Vételezési ár figyelmen kívül hagyja. Törölje, vagy válassza azt a forrást, amelyhez tartozik.",
+      "solar_fixed_required": "Adjon meg egy fix kWh-nkénti értéket, vagy válasszon másik forrást.",
+      "solar_entity_required": "Válassza ki azt az entitást, amely a kWh-nkénti betáplálási árát jelenti, vagy válasszon másik forrást.",
+      "mqtt_missing": "A híd a Home Assistant MQTT-integrációján keresztül tesz közzé, és Önnél ez nincs beállítva. Adja hozzá a Beállítások → Eszközök és szolgáltatások alatt (általában a Mosquitto broker kiegészítő a megszokott választás), majd térjen vissza.",
+      "phone_required": "Válassza ki a telefont is: ez a szenzor csak azt mondja meg, mikor van a telefon az autóban.",
+      "configurator_unsupported": "A BMW konfigurátora nem rajzolja meg a(z) {vehicle} járművet: csak BMW és MINI autókat ismer. Tartsa meg a hivatalos képet.",
+      "configurator_no_data": "A(z) {vehicle} alapadatai még nem érkeztek meg. Futtassa előbb a „Jármű alapadatainak lekérése” műveletet, majd próbálja újra.",
+      "configurator_unavailable": "A BMW konfigurátora nem válaszolt, vagy megváltozott. Próbálja újra később, vagy tartsa meg a hivatalos képet.",
+      "configurator_no_render": "A BMW konfigurátorában nincs kép a(z) {vehicle} járműről. Tartsa meg a hivatalos képet.",
+      "mileage_end_before_start": "A záró dátumnak a kezdő dátum után kell lennie.",
+      "fetch_failed": "A lekérés nem sikerült: {error}",
+      "abrp_token_missing": "Illessze be az autó tokenjét az ABRP appból, vagy kapcsolja ki a küldést.",
+      "abrp_token_rejected": "Az ABRP elutasította ezt a tokent. Másolja ki újra az ABRP appból (az autó élő adatai, Custom connection).",
+      "abrp_key_missing": "Ebben a példányban nincs beépített ABRP-kulcs. Adja meg a saját API-kulcsát az ABRP-fiókjából.",
+      "abrp_unreachable": "Az ABRP nem érhető el. Ellenőrizze az internetkapcsolatot, és próbálja újra."
+    },
+    "abort": {
+      "reauth_started": "Az engedélyezés újraindult. Fejezze be az új bejelentkezést az imént megjelent értesítésből.",
+      "reauth_device_code_failed": "A BMW elutasította az eszközengedélyezési kérést ({error}). Ellenőrizze a Client ID-t, és próbálja újra.",
+      "reauth_missing_client_id": "Ehhez az integrációs bejegyzéshez hiányzik a Client ID. Távolítsa el és adja hozzá újra az integrációt az újbóli engedélyezéshez.",
+      "reauth_failed": "Az újraengedélyezést nem sikerült elindítani. Próbálja újra az integráció beállításaiból.",
+      "configurator_partial": "Mentve. A BMW konfigurátora megrajzolja a többi autóját, de ezeket nem: {vehicles}. Ezek megtartják a hivatalos képet, amely autónként a napi 50 BMW-kérésből 1-be kerül, ha még nincs képük. Az ok a naplóban olvasható.",
+      "upholstery_none": "A BMW konfigurátora nem sorol fel kárpitot a(z) {vehicle} számára, vagy nem válaszolt. Próbálja újra később.",
+      "configurator_saved": "Mentve. A BMW konfigurátora most rajzolja az autóit. Hogy az ülései valóságosan jelenjenek meg, nyissa meg újra Az autója menüt, és válassza a Kárpit pontot.",
+      "runtime_missing": "Az integráció még nem kész. Próbálja újra, ha a beállítás befejeződött.",
+      "no_vins": "Még nincs ismert jármű. Futtassa előbb a „Járművek felderítése” műveletet, vagy várja meg, amíg az adatfolyam jelent egyet.",
+      "car_details_none": "A(z) {vehicle} mindent elküld, amit ez a képernyő kérdezne, így nincs mit beállítani."
+    }
+  },
+  "selector": {
+    "price_mode": {
+      "options": {
+        "none": "Nincs",
+        "fixed": "Fix ár",
+        "entity": "Price entity"
+      }
+    },
+    "price_solar_mode": {
+      "options": {
+        "import": "Vételezési ár",
+        "fixed": "Fix érték",
+        "entity": "Price entity"
+      }
+    },
+    "trip_default_class": {
+      "options": {
+        "private": "Magán",
+        "business": "Üzleti",
+        "unclassified": "Besorolás nélkül"
+      }
+    },
+    "trip_detection": {
+      "options": {
+        "live": "Élő (az autó vezetés közben küld)",
+        "reports": "Út végi jelentések (az autó parkoláskor jelent)"
+      }
+    },
+    "image_source": {
+      "options": {
+        "official": "BMW CarData (hivatalos)",
+        "configurator": "BMW konfigurátor (360°, nem hivatalos)"
+      }
+    },
+    "upholstery": {
+      "options": {
+        "default": "BMW alapértelmezés"
+      }
+    },
+    "mileage_kind": {
+      "options": {
+        "none": "Nincs",
+        "lease": "Lízing vagy finanszírozás",
+        "yearly": "Éves keret (pl. biztosítás)"
+      }
+    },
+    "unit_distance": {
+      "options": {
+        "auto": "Automatikus",
+        "km": "Kilométer",
+        "mi": "Mérföld"
+      }
+    },
+    "unit_fuel": {
+      "options": {
+        "auto": "Automatikus",
+        "l": "Liter, l/100 km",
+        "l_mpg_uk": "Liter, mpg (UK)",
+        "gal_us": "US gallon, mpg (US)"
+      }
+    },
+    "unit_temperature": {
+      "options": {
+        "auto": "Automatikus",
+        "c": "°C",
+        "f": "°F"
+      }
+    },
+    "unit_pressure": {
+      "options": {
+        "auto": "Automatikus",
+        "bar": "bar",
+        "kpa": "kPa",
+        "psi": "psi"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "zone_arrived": "Zónába érkezett",
+      "zone_left": "Elhagyott egy zónát",
+      "trip_ended": "Út véget ért (bárhol)",
+      "parked_unlocked": "Leparkolva és nyitva hagyva",
+      "parked_window_open": "Leparkolva nyitott ablakkal",
+      "plugged_not_charging": "Csatlakoztatva, de nem tölt",
+      "charging_started": "Töltés elindult",
+      "charging_complete": "Töltés befejeződött (cél elérve)",
+      "charging_interrupted": "Töltés a cél előtt leállt, a kábel még csatlakoztatva",
+      "charging_paused": "Töltés szünetel, a kábel még csatlakoztatva",
+      "charging_resumed": "Töltés folytatódott",
+      "preconditioning_started": "Előkondicionálás elindult",
+      "preconditioning_finished": "Előkondicionálás befejeződött",
+      "alarm": "Megszólalt a riasztó",
+      "check_control": "Új Check Control-üzenet"
+    },
+    "extra_fields": {
+      "zone": "Zóna (üres: bármely zóna)",
+      "for": "Legalább ennyi ideig"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "vehicle_body_chargingport_combinedstatus": {
+        "name": "Charging Port connection state",
+        "state": {
+          "disconnected": "Leválasztva",
+          "connected": "Csatlakoztatva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_chargingport_dcstatus": {
+        "name": "Charging Port plug (DC) state",
+        "state": {
+          "disconnected": "Leválasztva",
+          "connected": "Csatlakoztatva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_chargingport_ishospitalityactive": {
+        "name": "Charging Port plug post-charge lock state",
+        "state": {
+          "hospitality_inactive": "Kényelmi funkció inaktív",
+          "hospitality_active": "Kényelmi funkció aktív",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_chargingport_isosessionid": {
+        "name": "Charging Port session ID"
+      },
+      "vehicle_body_chargingport_lockedstatus": {
+        "name": "Charging Port plug lock state",
+        "state": {
+          "charging_cable_not_locked": "Töltőkábel nincs reteszelve",
+          "charging_cable_locked": "Töltőkábel reteszelve",
+          "charging_cable_locking_error_detected": "Kábelreteszelési hiba",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_body_chargingport_plugeventid": {
+        "name": "Charging Port plug event ID"
+      },
+      "vehicle_body_chargingport_status": {
+        "name": "Charging Port plug state",
+        "state": {
+          "connected": "Csatlakoztatva",
+          "disconnected": "Leválasztva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_chargingport_statuscleartext": {
+        "name": "Charging Port state text",
+        "state": {
+          "disconnected": "Leválasztva",
+          "connected": "Csatlakoztatva"
+        }
+      },
+      "vehicle_body_flap_islocked": {
+        "name": "Charging Port flap lock",
+        "state": {
+          "flap_unlocked": "Fedél kioldva",
+          "flap_locked": "Fedél reteszelve",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_flap_ispermanentlyunlocked": {
+        "name": "Charging Port flap permanent lock state",
+        "state": {
+          "no_action": "Nincs művelet",
+          "flap_unlocked": "Fedél kioldva",
+          "flap_locked": "Fedél reteszelve",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_hood_isopen": {
+        "name": "Hood state",
+        "state": {
+          "closed": "Zárva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_lights_isrunningon": {
+        "name": "Vehicle Lights state"
+      },
+      "vehicle_body_trunk_door_isopen": {
+        "name": "Tailgate door state"
+      },
+      "vehicle_body_trunk_islocked": {
+        "name": "Tailgate lock"
+      },
+      "vehicle_body_trunk_isopen": {
+        "name": "Tailgate state",
+        "state": {
+          "closed": "Zárva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_body_trunk_left_door_isopen": {
+        "name": "Tailgate door state (left)"
+      },
+      "vehicle_body_trunk_lower_door_isopen": {
+        "name": "Tailgate door state (lower)"
+      },
+      "vehicle_body_trunk_right_door_isopen": {
+        "name": "Tailgate door state (right)"
+      },
+      "vehicle_body_trunk_upper_door_isopen": {
+        "name": "Tailgate door state (upper)"
+      },
+      "vehicle_body_trunk_window_isopen": {
+        "name": "Tailgate rear window state",
+        "state": {
+          "closed": "Zárva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_action": {
+        "name": "Climate Timer Next-Only state",
+        "state": {
+          "activate": "Bekapcsolás",
+          "deactivate": "Kikapcsolás",
+          "no_action": "Nincs művelet"
+        }
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_hour": {
+        "name": "Climate Timer Next-Only (hour)"
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_minute": {
+        "name": "Climate Timer Next-Only (minute)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_action": {
+        "name": "Climate Timer Weekly 1 state",
+        "state": {
+          "activate": "Bekapcsolás",
+          "deactivate": "Kikapcsolás",
+          "no_action": "Nincs művelet"
+        }
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_hour": {
+        "name": "Climate Timer Weekly 1 (hour)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_minute": {
+        "name": "Climate Timer Weekly 1 (minute)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_action": {
+        "name": "Climate Timer Weekly 2 state",
+        "state": {
+          "activate": "Bekapcsolás",
+          "deactivate": "Kikapcsolás",
+          "no_action": "Nincs művelet"
+        }
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_hour": {
+        "name": "Climate Timer Weekly 2 (hour)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_minute": {
+        "name": "Climate Timer Weekly 2 (minute)"
+      },
+      "vehicle_cabin_convertible_roofretractablestatus": {
+        "name": "Convertible roof retractable state"
+      },
+      "vehicle_cabin_convertible_roofstatus": {
+        "name": "Convertible roof overall state",
+        "state": {
+          "closedsecured": "Zárva és biztosítva",
+          "opensecured": "Nyitva és biztosítva"
+        }
+      },
+      "vehicle_cabin_door_lock_status": {
+        "name": "Doors lock",
+        "state": {
+          "secured": "Biztosítva",
+          "unlocked": "Kioldva",
+          "selective-locked": "Részben bezárva",
+          "locked": "Bezárva",
+          "invalid": "Érvénytelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_door_row1_driver_isopen": {
+        "name": "Door state (front driver)",
+        "state": {
+          "open": "Nyitva",
+          "closed": "Zárva",
+          "invalid": "Érvénytelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_door_row1_driver_position": {
+        "name": "Door position (front driver)"
+      },
+      "vehicle_cabin_door_row1_passenger_isopen": {
+        "name": "Door state (front passenger)",
+        "state": {
+          "open": "Nyitva",
+          "closed": "Zárva",
+          "invalid": "Érvénytelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_door_row1_passenger_position": {
+        "name": "Door position (front passenger)"
+      },
+      "vehicle_cabin_door_row2_driver_isopen": {
+        "name": "Door state (rear driver)",
+        "state": {
+          "open": "Nyitva",
+          "closed": "Zárva",
+          "invalid": "Érvénytelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_door_row2_driver_position": {
+        "name": "Door position (rear driver)"
+      },
+      "vehicle_cabin_door_row2_passenger_isopen": {
+        "name": "Door state (rear passenger)",
+        "state": {
+          "open": "Nyitva",
+          "closed": "Zárva",
+          "invalid": "Érvénytelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_door_row2_passenger_position": {
+        "name": "Door position (rear passenger)"
+      },
+      "vehicle_cabin_door_status": {
+        "name": "Doors overall state",
+        "state": {
+          "secured": "Biztosítva",
+          "locked": "Bezárva",
+          "selectivelocked": "Részben bezárva",
+          "unlocked": "Kioldva",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (front driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (front driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (front passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (front passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (rear driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (rear driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (rear passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (rear passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (third row driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (third row driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (third row passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (third row passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_steeringwheel_heating": {
+        "name": "Preconditioning Default Steering wheel heating",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_targettemperature": {
+        "name": "Preconditioning Default Target temperature"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (front driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (front driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (front passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (front passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (rear driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (rear driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (rear passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (rear passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (third row driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (third row driver)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (third row passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (third row passenger)",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_steeringwheel_heating": {
+        "name": "Preconditioning Direct Steering wheel heating",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "automatic": "Automatikus",
+          "no_change": "Nincs változás"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_targettemperature": {
+        "name": "Preconditioning Direct Target temperature"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_isremoteenginestartdisclaimer": {
+        "name": "Preconditioning Remote engine start disclaimer"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_comfortstate": {
+        "name": "Preconditioning  comfort state",
+        "state": {
+          "not_active": "Nem aktív",
+          "comfort_heating": "Kényelmi fűtés",
+          "comfort_cooling": "Kényelmi hűtés",
+          "comfort_ventilation": "Kényelmi szellőztetés",
+          "defrost": "Jégmentesítés",
+          "comfort_undefined": "Nincs megadva"
+        }
+      },
+      "vehicle_cabin_hvac_preconditioning_status_isexteriormirrorheatingactive": {
+        "name": "Preconditioning  exterior mirror heating active"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_progress": {
+        "name": "Preconditioning  progress"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_reardefrostactive": {
+        "name": "Preconditioning  rear defrost active"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_remainingrunningtime": {
+        "name": "Preconditioning  remaining running time"
+      },
+      "vehicle_cabin_hvac_statusairpurification": {
+        "name": "Purification Air purification state",
+        "state": {
+          "unfiltered": "Szűretlen",
+          "purifying_ongoing": "Tisztítás folyamatban",
+          "purified": "Tisztítva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_infotainment_displayunit_distance": {
+        "name": "Vehicle Info Display unit (distance)",
+        "state": {
+          "km": "Kilométer",
+          "miles": "Mérföld"
+        }
+      },
+      "vehicle_cabin_infotainment_hmi_distanceunit": {
+        "name": "Vehicle Info Distance unit",
+        "state": {
+          "miles": "Mérföld",
+          "kilometers": "Kilométer"
+        }
+      },
+      "vehicle_cabin_infotainment_ismobilephoneconnected": {
+        "name": "Vehicle Info Mobile phone connection state"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_altitude": {
+        "name": "GPS altitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_fixstatus": {
+        "name": "GPS navigation fix state",
+        "state": {
+          "no_fix": "Nincs GPS-vétel",
+          "gps_fix_2d": "GPS-pozíció 2D",
+          "gps_fix_3d": "GPS-pozíció 3D"
+        }
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_heading": {
+        "name": "GPS heading"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_latitude": {
+        "name": "GPS latitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_longitude": {
+        "name": "GPS longitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_numberofsatellites": {
+        "name": "GPS satellite count"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_arrivaltime": {
+        "name": "GPS arrival time"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_distance": {
+        "name": "GPS distance to destination"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_latitude": {
+        "name": "GPS destination latitude"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_longitude": {
+        "name": "GPS destination longitude"
+      },
+      "vehicle_cabin_infotainment_navigation_pointsofinterests_available": {
+        "name": "GPS available poi spaces"
+      },
+      "vehicle_cabin_infotainment_navigation_pointsofinterests_max": {
+        "name": "GPS max poi spaces"
+      },
+      "vehicle_cabin_infotainment_navigation_remainingrange": {
+        "name": "GPS remaining range"
+      },
+      "vehicle_cabin_seat_row1_driverside_cooling": {
+        "name": "Seat Cooling (front driver)"
+      },
+      "vehicle_cabin_seat_row1_driverside_heating": {
+        "name": "Seat Heating (front driver)"
+      },
+      "vehicle_cabin_seat_row1_passengerside_cooling": {
+        "name": "Seat Cooling (front passenger)"
+      },
+      "vehicle_cabin_seat_row1_passengerside_heating": {
+        "name": "Seat Heating (front passenger)"
+      },
+      "vehicle_cabin_seat_row2_driverside_cooling": {
+        "name": "Seat Cooling (rear driver)"
+      },
+      "vehicle_cabin_seat_row2_driverside_heating": {
+        "name": "Seat Heating (rear driver)"
+      },
+      "vehicle_cabin_seat_row2_passengerside_cooling": {
+        "name": "Seat Cooling (rear passenger)"
+      },
+      "vehicle_cabin_seat_row2_passengerside_heating": {
+        "name": "Seat Heating (rear passenger)"
+      },
+      "vehicle_cabin_seat_row3_driverside_cooling": {
+        "name": "Seat Cooling (third row driver)"
+      },
+      "vehicle_cabin_seat_row3_driverside_heating": {
+        "name": "Seat Heating (third row driver)"
+      },
+      "vehicle_cabin_seat_row3_passengerside_cooling": {
+        "name": "Seat Cooling (third row passenger)"
+      },
+      "vehicle_cabin_seat_row3_passengerside_heating": {
+        "name": "Seat Heating (third row passenger)"
+      },
+      "vehicle_cabin_steeringwheel_heating": {
+        "name": "Steering Wheel heating"
+      },
+      "vehicle_cabin_sunroof_overallstatus": {
+        "name": "Sunroof overall state",
+        "state": {
+          "invalid": "Érvénytelen",
+          "open": "Nyitva",
+          "open_tilt": "Bukóállásban",
+          "intermediate_tilt": "Részben bukóállásban",
+          "closed": "Zárva"
+        }
+      },
+      "vehicle_cabin_sunroof_relativeposition": {
+        "name": "Sunroof relative position"
+      },
+      "vehicle_cabin_sunroof_shade_position": {
+        "name": "Sunroof Sunshade position"
+      },
+      "vehicle_cabin_sunroof_status": {
+        "name": "Sunroof state",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_sunroof_tiltstatus": {
+        "name": "Sunroof tilt state",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_window_row1_driver_status": {
+        "name": "Window state (front driver)",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_window_row1_passenger_status": {
+        "name": "Window state (front passenger)",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_window_row2_driver_status": {
+        "name": "Window state (rear driver)",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_cabin_window_row2_passenger_status": {
+        "name": "Window state (rear passenger)",
+        "state": {
+          "closed": "Zárva",
+          "intermediate": "Részben nyitva",
+          "open": "Nyitva",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_channel_ista_obfcm_lasttransmissionstatus": {
+        "name": "Vehicle Info OBFCM last transfer state",
+        "state": {
+          "ok": "OK",
+          "ecu_communication_error": "Vezérlőegység kommunikációs hibája",
+          "vehicle_manipulation_detected": "Illetéktelen beavatkozás a járművön",
+          "manufacturer_excluded": "A gyártó kizárta"
+        }
+      },
+      "vehicle_channel_ngtp_timevehicle": {
+        "name": "Vehicle Info Time in vehicle"
+      },
+      "vehicle_channel_teleservice_lastautomaticservicecalltime": {
+        "name": "Teleservice Automatic service call time"
+      },
+      "vehicle_channel_teleservice_lastbreakdowncalltime": {
+        "name": "Teleservice Breakdown call time"
+      },
+      "vehicle_channel_teleservice_lastmanualcalltime": {
+        "name": "Teleservice Manual service call time"
+      },
+      "vehicle_channel_teleservice_lastteleservicereporttime": {
+        "name": "Teleservice report time"
+      },
+      "vehicle_channel_teleservice_status": {
+        "name": "Teleservice availability state",
+        "state": {
+          "pending": "Függőben",
+          "idle": "Kész",
+          "successful": "Sikeres",
+          "error": "Hiba"
+        }
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_pressure": {
+        "name": "Tire pressure (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_pressuretarget": {
+        "name": "Tire pressure target (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_temperature": {
+        "name": "Tire temperature (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_pressure": {
+        "name": "Tire pressure (front right)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_pressuretarget": {
+        "name": "Tire pressure target (front right)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_temperature": {
+        "name": "Tire temperature (front right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_pressure": {
+        "name": "Tire pressure (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_pressuretarget": {
+        "name": "Tire pressure target (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_temperature": {
+        "name": "Tire temperature (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_pressure": {
+        "name": "Tire pressure (rear right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_pressuretarget": {
+        "name": "Tire pressure target (rear right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_temperature": {
+        "name": "Tire temperature (rear right)"
+      },
+      "vehicle_chassis_axle_wheel_tire_diagnosis": {
+        "name": "Tire diagnostics"
+      },
+      "vehicle_drivetrain_avgelectricrangeconsumption": {
+        "name": "Range EV Average electric consumption"
+      },
+      "vehicle_drivetrain_batterymanagement_batterysizemax": {
+        "name": "Battery HV Max size"
+      },
+      "vehicle_drivetrain_batterymanagement_header": {
+        "name": "Battery HV State Of Charge"
+      },
+      "vehicle_drivetrain_batterymanagement_maxenergy": {
+        "name": "Battery HV Energy content"
+      },
+      "vehicle_drivetrain_electricengine_charging_acampere": {
+        "name": "Charging EV AC charging current"
+      },
+      "vehicle_drivetrain_electricengine_charging_acrestriction_factor": {
+        "name": "Charging EV AC restriction factor",
+        "state": {
+          "maxcharging": "Maximális töltőáram",
+          "reducedcharging": "Csökkentett töltőáram",
+          "mincharging": "Minimális töltőáram"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_acrestriction_ischosen": {
+        "name": "Charging EV AC restriction selection",
+        "state": {
+          "notchosen": "Nincs kiválasztva",
+          "chosen": "Kiválasztva",
+          "reducedcharging": "Csökkentett töltőáram",
+          "mincharging": "Minimális töltőáram",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_acvoltage": {
+        "name": "Charging EV AC charging voltage"
+      },
+      "vehicle_drivetrain_electricengine_charging_authentication_status": {
+        "name": "Charging EV Authentication state",
+        "state": {
+          "authorization_successful": "Sikeres hitelesítés",
+          "transport_layer_error": "Szállítási réteg hibája",
+          "high_level_communication_error": "Kommunikációs hiba (magas szintű)",
+          "contract_service_not_supported_error": "A szerződéses szolgáltatás nem támogatott",
+          "authorization_error": "Hitelesítési hiba",
+          "authorization_timeout": "A hitelesítés időtúllépése",
+          "nvm_read_certificate_error": "Hiba a tanúsítvány olvasásakor",
+          "certificate_update_error": "Hiba a tanúsítvány frissítésekor",
+          "xml_security_error": "XML-biztonsági hiba"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_chargingmode": {
+        "name": "Charging EV Charging mode",
+        "state": {
+          "normal_prognose_based": "Normál (előrejelzés alapján)",
+          "step_based": "Lépcsőzetes",
+          "plc_mode": "PLC mód"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_connectiontype": {
+        "name": "Charging EV Charging connection type",
+        "state": {
+          "conductive": "Vezetékes",
+          "inductive": "Induktív",
+          "signal_invalid": "Érvénytelen jel"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_connectorstatus": {
+        "name": "Charging EV Connector state",
+        "state": {
+          "connected": "Csatlakoztatva",
+          "disconnected": "Leválasztva",
+          "error": "Hiba"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineoff_gridenergy": {
+        "name": "Charging EV Energy supplied (engine off)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineoff_referencedistance": {
+        "name": "Charging EV Reference distance (engine off)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineon_gridenergy": {
+        "name": "Charging EV Energy supplied (engine on)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineon_referencedistance": {
+        "name": "Charging EV Reference distance (engine on)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_overall_gridenergy": {
+        "name": "Charging EV Energy supplied total"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_overall_referencedistance": {
+        "name": "Charging EV Reference distance total"
+      },
+      "vehicle_drivetrain_electricengine_charging_hvstatus": {
+        "name": "Charging EV HV system state",
+        "state": {
+          "invalid": "Érvénytelen",
+          "charging": "Tölt",
+          "error": "Hiba",
+          "not_charging": "Nem tölt",
+          "waiting_for_charging": "Töltésre vár",
+          "finished_fully_charged": "Befejezve, teljesen feltöltve",
+          "finished_not_full": "Befejezve, nincs tele"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_hvpmfinishreason": {
+        "name": "Charging EV Charging end reason",
+        "state": {
+          "unknown": "Ismeretlen",
+          "charging_goal_reached": "Töltési cél elérve",
+          "end_requested_by_driver": "A vezető befejezte",
+          "connector_removed": "Csatlakozó kihúzva",
+          "powergrid_failed": "Áramhálózati hiba",
+          "hv_system_failure": "Nagyfeszültségű rendszer hibája",
+          "charging_station_failure": "Töltőállomás hibája",
+          "parking_lock_failed": "Parkolózár hibája",
+          "no_parking_lock": "Nincs parkolózár",
+          "signal_invalid": "Érvénytelen jel",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_isimmediatechargingsystemreason": {
+        "name": "Charging EV Immediate charging reason"
+      },
+      "vehicle_drivetrain_electricengine_charging_issingleimmediatecharging": {
+        "name": "Charging EV Instant charging state",
+        "state": {
+          "direct_chg_once_not_active": "Egyszeri azonnali töltés inaktív",
+          "direct_chg_once_active": "Egyszeri azonnali töltés aktív",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_lastchargingreason": {
+        "name": "Charging EV Last charging reason",
+        "state": {
+          "charging_goal_reached": "Töltési cél elérve",
+          "end_requested_by_driver": "A vezető befejezte",
+          "connector_removed": "Csatlakozó kihúzva",
+          "powergrid_failed": "Áramhálózati hiba",
+          "hv_system_failure": "Nagyfeszültségű rendszer hibája",
+          "charging_station_failure": "Töltőállomás hibája",
+          "parking_lock_failed": "Parkolózár hibája",
+          "no_parking_lock": "Nincs parkolózár",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_lastchargingresult": {
+        "name": "Charging EV Last charging result",
+        "state": {
+          "success": "Sikeres",
+          "failed": "Sikertelen",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_level": {
+        "name": "Charging EV Predicted State Of Charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_method": {
+        "name": "Charging EV Charging method",
+        "state": {
+          "ac_type1plug": "AC Type 1 csatlakozó",
+          "ac_type2plug": "AC Type 2 csatlakozó",
+          "nocharging": "Nem tölt"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_modedeviation": {
+        "name": "Charging EV Charging mode deviation",
+        "state": {
+          "no_deviation": "Nincs eltérés",
+          "dc_dynamic_malibu": "DC dinamikus (Malibu)",
+          "dc_dynamic_min_soe_protection": "DC dinamikus (minimális töltöttség védelme)",
+          "immediate_charging_not_supported_by_evse": "A töltőállomás nem támogatja az azonnali töltést",
+          "immediate_charging_wake_up_limit_reached": "Azonnali töltés: ébresztési korlát elérve",
+          "immediate_charging": "Azonnali töltés",
+          "charging_timeslot": "Töltési időablak",
+          "charging_in_timeslot": "Töltés az időablakban",
+          "smart_charging": "Okostöltés",
+          "dc_dynamic": "DC dinamikus",
+          "bidirectional_charging": "Kétirányú töltés",
+          "no_action": "Nincs művelet",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_phasenumber": {
+        "name": "Charging EV Charging phases",
+        "state": {
+          "no_charging": "Nem tölt",
+          "1-phases": "1 fázis",
+          "2-phases": "2 fázis",
+          "3-phases": "3 fázis",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_climatizationactive": {
+        "name": "Charging EV Climatization active"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_isrcpconfigcomplete": {
+        "name": "Charging EV RCP config complete"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_mode": {
+        "name": "Charging EV Charging profile",
+        "state": {
+          "immediate_charging": "Azonnali töltés",
+          "delayed_charging": "Késleltetett töltés"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_preference": {
+        "name": "Charging EV Charging preference",
+        "state": {
+          "charging_window": "Töltési időablak",
+          "smart_charging": "Okostöltés",
+          "no_preselection": "Nincs előválasztás"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_settings_bidirectionalcharging_departuretimerelevant": {
+        "name": "Charging EV Departure time relevant"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_settings_bidirectionalcharging_dischargeallowed": {
+        "name": "Charging EV Discharge allowed"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_timertype": {
+        "name": "Charging EV Timer type"
+      },
+      "vehicle_drivetrain_electricengine_charging_reasonchargingend": {
+        "name": "Charging EV Charging end cause",
+        "state": {
+          "no_charging_end_since_ipf_wakeup": "Ébresztés óta nem ért véget töltés",
+          "customer_interaction_hmi_unplug_cable_once": "Vezető: kábel egyszeri kioldása (autó)",
+          "customer_interaction_hmi_charging_target_reached": "Vezető: töltési cél elérve (autó)",
+          "customer_interaction_app_unplug_cable_once": "Vezető: kábel egyszeri kioldása (app)",
+          "customer_interaction_app_charging_target_reached": "Vezető: töltési cél elérve (app)",
+          "customer_interaction_charging_stop_via_charging_stop_button_socket": "Vezető: leállítógomb a töltőaljzatnál",
+          "customer_interaction_ac_charging_stop_via_key": "Vezető: AC-töltés leállítva a kulccsal",
+          "customer_interaction_ac_charging_stop_wallbox": "Vezető: AC-töltés leállítva a falitöltőn",
+          "customer_interaction_ac_charging_stop_latch": "Vezető: AC-töltés leállítva a reteszeléssel",
+          "hv_battery_fully_charged": "Nagyfeszültségű akkumulátor teljesen feltöltve",
+          "infrastructure_physical_limits_reached_target_soe_not_reachable": "Töltőállomás: korlát elérve, a cél nem érhető el",
+          "infrastructure_dc_ccs_evse_shutdown": "Töltőállomás: DC CCS lekapcsolt",
+          "infrastructure_dc_gbt_cst_message": "Töltőállomás: DC GB/T leállási üzenet",
+          "infrastructure_dc_ccs_static_pilot": "Töltőállomás: DC CCS statikus pilotjel",
+          "infrastructure_dc_ccs_communication_error_failed_response_code": "Töltőállomás: DC CCS kommunikációs hiba (válaszkód)",
+          "infrastructure_dc_ccs_communication_error": "Töltőállomás: DC CCS kommunikációs hiba",
+          "infrastructure_no_energy_transfer": "Töltőállomás: nincs energiaátvitel",
+          "infrastructure_dc_ccs_precharge_error": "Töltőállomás: DC CCS előtöltési hiba",
+          "infrastructure_dc_ccs_evse_malfunction_emergency_shutdown": "Töltőállomás: DC CCS hiba, vészleállítás",
+          "infrastructure_station_not_compatible": "A töltőállomás nem kompatibilis",
+          "infrastructure_charge_readiness_timeout": "Töltőállomás: töltési készenlét időtúllépése",
+          "infrastructure_ac_maximum_grid_error_reached": "Töltőállomás: elérte a maximális AC hálózati hibaszámot",
+          "infrastructure_dc_gbt_isolation_error_detected": "Töltőállomás: DC GB/T szigetelési hiba",
+          "infrastructure_authentification_error": "Töltőállomás: hitelesítési hiba",
+          "vehicle_hv_battery_error": "Jármű: nagyfeszültségű akkumulátor hibája",
+          "vehicle_hv_battery_communication_error": "Jármű: nagyfeszültségű akkumulátor kommunikációs hibája",
+          "vehicle_dcdc_error": "Jármű: DC/DC átalakító hibája",
+          "vehicle_plc_bootup_error": "Jármű: PLC indítási hiba",
+          "vehicle_hv_battery_maximal_current_overshoot": "Jármű: nagyfeszültségű akkumulátor maximális árama túllépve",
+          "vehicle_isolation_error": "Jármű: szigetelési hiba",
+          "vehicle_maximum_temperature_charging_socket_overshoot": "Jármű: töltőaljzat túlmelegedett",
+          "vehicle_lt3_overshoot": "Jármű: LT3 határérték túllépve",
+          "vehicle_fusi_cable_lock_error": "Jármű: kábelreteszelési hiba (biztonsági)",
+          "vehicle_plc_communication_not_possible": "Jármű: PLC-kommunikáció nem lehetséges",
+          "flexcharger_grid_error": "Flexibilis töltő: hálózati hiba",
+          "flexcharger_grid_temperature_error": "Flexibilis töltő: hálózati hőmérsékleti hiba",
+          "flexcharger_evse_temperature_error": "Flexibilis töltő: hőmérsékleti hiba",
+          "flexcharger_evse_internal_error": "Flexibilis töltő: belső hiba",
+          "flexcharger_ac_dc_fault_current": "Flexibilis töltő: AC/DC hibaáram",
+          "flexcharger_incorrect_reaction_time_pwm": "Flexibilis töltő: hibás PWM-reakcióidő",
+          "flexcharger_charging_current_too_high": "Flexibilis töltő: túl nagy töltőáram",
+          "flexcharger_pe_fault": "Flexibilis töltő: védőföldelési hiba",
+          "infrastructure_inefficient_charging_low_power": "Töltőállomás: nem hatékony töltés, túl kis teljesítmény",
+          "vehicle_cable_locking_error": "Jármű: kábelreteszelési hiba",
+          "vehicle_configuration_error_400v_800v": "Jármű: 400 V / 800 V konfigurációs hiba",
+          "infrastructure_no_ac_voltage": "Töltőállomás: nincs AC-feszültség",
+          "plug_and_charge_tls_error": "Plug & Charge: TLS-hiba",
+          "plug_and_charge_contract_error": "Plug & Charge: szerződési hiba",
+          "smart_charging_tariff_selection_invalid": "Okostöltés: érvénytelen tarifaválasztás",
+          "smart_charging_charging_profile_invalid": "Okostöltés: érvénytelen töltési profil",
+          "customer_interaction_ac_charging_stop_via_app": "Vezető: AC-töltés leállítva az appban",
+          "charging_paused": "Töltés szüneteltetve",
+          "discharge_not_possible_voltage_too_high": "Kisütés nem lehetséges: túl magas feszültség",
+          "discharge_not_possible_soe_too_low": "Kisütés nem lehetséges: túl alacsony töltöttség",
+          "discharge_not_possible_internal_error": "Kisütés nem lehetséges: belső hiba",
+          "discharge_not_possible_incompatible_adapter": "Kisütés nem lehetséges: nem kompatibilis adapter",
+          "discharge_not_possible_incompatible_consumer": "Kisütés nem lehetséges: nem kompatibilis fogyasztó"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_routeoptimizedchargingstatus": {
+        "name": "Charging EV Route optimized charging state",
+        "state": {
+          "route_optimized_charging_in_progress": "Útvonal-optimalizált töltés folyamatban",
+          "route_optimized_soc_target_reached": "Útvonal-optimalizált töltési cél elérve"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_smeenergydeltafullycharged": {
+        "name": "Charging EV Energy to full charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_status": {
+        "name": "Charging EV Charging state",
+        "state": {
+          "nocharging": "Nem tölt",
+          "initialization": "Inicializálás",
+          "chargingactive": "Tölt",
+          "chargingpaused": "Töltés szüneteltetve",
+          "chargingended": "Töltés befejezve",
+          "chargingerror": "Töltési hiba",
+          "charginginterrupted": "Töltés megszakadt",
+          "chargingdisrupted": "Töltés zavart"
+        }
+      },
+      "vehicle_drivetrain_electricengine_charging_timeremaining": {
+        "name": "Charging EV Remaining time estimate"
+      },
+      "vehicle_drivetrain_electricengine_charging_timetofullycharged": {
+        "name": "Charging EV Time to full charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_windowselection": {
+        "name": "Charging EV Window selection",
+        "state": {
+          "chosen": "Kiválasztva",
+          "notchosen": "Nincs kiválasztva"
+        }
+      },
+      "vehicle_drivetrain_electricengine_hvsmaxenergyabsolute": {
+        "name": "Range EV Battery energy max"
+      },
+      "vehicle_drivetrain_electricengine_kombiremainingelectricrange": {
+        "name": "Range EV Remaining range"
+      },
+      "vehicle_drivetrain_electricengine_remainingelectricrange": {
+        "name": "Range EV Estimate during charging"
+      },
+      "vehicle_drivetrain_engine_isactive": {
+        "name": "Vehicle ignition state"
+      },
+      "vehicle_drivetrain_engine_isignitionon": {
+        "name": "Vehicle engine state"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_fuel": {
+        "name": "OBFCM PHEV Fuel consumption (engine off)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_referencedistanceengineoff": {
+        "name": "OBFCM PHEV Reference distance (engine off)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_referencedistanceengineon": {
+        "name": "OBFCM PHEV Reference distance (engine on)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargeincreasing_fuel": {
+        "name": "OBFCM PHEV Fuel consumption (charging mode)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargeincreasing_referencedistance": {
+        "name": "OBFCM Reference distance (charging mode)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_overall_fuel": {
+        "name": "OBFCM Fuel consumption total"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_overall_referencedistance": {
+        "name": "OBFCM Reference distance total"
+      },
+      "vehicle_drivetrain_fuelsystem_level": {
+        "name": "Range Tank level (%)"
+      },
+      "vehicle_drivetrain_fuelsystem_remainingfuel": {
+        "name": "Range Tank level"
+      },
+      "vehicle_drivetrain_internalcombustionengine_engine_ect": {
+        "name": "Vehicle Coolant temperature"
+      },
+      "vehicle_drivetrain_lastremainingrange": {
+        "name": "Range Total range (last sent)"
+      },
+      "vehicle_drivetrain_totalremainingrange": {
+        "name": "Range Estimate during charging"
+      },
+      "vehicle_electricalsystem_battery_servicedemand_recharge": {
+        "name": "Battery recharge required"
+      },
+      "vehicle_electricalsystem_battery_servicedemand_replace": {
+        "name": "Battery health state"
+      },
+      "vehicle_electricalsystem_battery_stateofcharge": {
+        "name": "Battery charge level (12V)"
+      },
+      "vehicle_electricalsystem_battery_stateofchargeplausibility": {
+        "name": "Battery charge level plausibility (12V)"
+      },
+      "vehicle_electricalsystem_battery_voltage": {
+        "name": "Battery voltage (12V)"
+      },
+      "vehicle_electricalsystem_battery48v_stateofhealth_displayed": {
+        "name": "Battery health state (48V)"
+      },
+      "vehicle_electroniccontrolunit_diagnostictroublecodes_raw": {
+        "name": "Vehicle Info Fault memory"
+      },
+      "vehicle_extras_optionalequipment_code": {
+        "name": "Vehicle Info Optional equipment list"
+      },
+      "vehicle_ismoving": {
+        "name": "Vehicle Motion state"
+      },
+      "vehicle_learningnavigation": {
+        "name": "GPS Learning navigation data"
+      },
+      "vehicle_look_image": {
+        "name": "Vehicle Info Image"
+      },
+      "vehicle_powertrain_electric_battery_bidirectionalcharging_availability": {
+        "name": "Battery EV Bidirectional charging capability",
+        "state": {
+          "available": "Elérhető",
+          "not_available": "Nem elérhető",
+          "disabled_malibu": "Letiltva (Malibu)",
+          "disabled_hvs": "Letiltva (nagyfeszültségű akkumulátor)",
+          "bpt_and_imo_disabled": "Visszatáplálás és indításgátló letiltva",
+          "bpt_only_for_emergency_power_supply": "Visszatáplálás csak vészáramellátáshoz",
+          "disabled_imo_possible": "Letiltva, indításgátló lehetséges",
+          "disabled_long_term": "Tartósan letiltva"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_isactive": {
+        "name": "Battery EV Charging limit state",
+        "state": {
+          "ac_limit_inactive": "AC-korlát inaktív",
+          "ac_limit_active": "AC-korlát aktív",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_max": {
+        "name": "Battery EV Maximum charging current"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_min": {
+        "name": "Battery EV Minimum charging current"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_selected": {
+        "name": "Battery EV Charging current limit"
+      },
+      "vehicle_powertrain_electric_battery_charging_acousticlimit": {
+        "name": "Battery EV Acoustic charging limit",
+        "state": {
+          "no_action": "Nincs művelet",
+          "automatic": "Automatikus",
+          "unlimited": "Korlátlan",
+          "limited": "Korlátozott"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_authenticationstatus": {
+        "name": "Battery EV Charging authentication state",
+        "state": {
+          "not_started": "Nem indult el",
+          "started_eim": "Elindult (EIM)",
+          "started_pnc": "Elindult (Plug & Charge)",
+          "started_plc_eim": "Elindult (PLC EIM)",
+          "done_eim": "Befejezve (EIM)",
+          "done_plc_eim": "Befejezve (PLC EIM)",
+          "done_pnc": "Befejezve (Plug & Charge)",
+          "failed_plc_eim": "Sikertelen (PLC EIM)",
+          "failed_pnc": "Sikertelen (Plug & Charge)",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_isactive": {
+        "name": "Battery EV Battery care mode active"
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_ispreservingchargingmode": {
+        "name": "Battery EV Battery care charge mode"
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_isreducedtargetsoe": {
+        "name": "Battery EV Reduced target state of energy"
+      },
+      "vehicle_powertrain_electric_battery_charging_cablecheckvoltage": {
+        "name": "Battery EV Cable check voltage"
+      },
+      "vehicle_powertrain_electric_battery_charging_dcchargingmodeactive": {
+        "name": "Battery EV DC charging mode",
+        "state": {
+          "efficient": "Hatékony",
+          "standard": "Normál",
+          "performance": "Teljesítmény"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_history_sessionslist": {
+        "name": "Battery EV Charging history"
+      },
+      "vehicle_powertrain_electric_battery_charging_power": {
+        "name": "Battery EV Charging power"
+      },
+      "vehicle_powertrain_electric_battery_charging_preferencesmartcharging": {
+        "name": "Battery EV Smart charging option",
+        "state": {
+          "price_optimized": "Ároptimalizált",
+          "renewable_energey": "Megújuló energia",
+          "co2_optimized": "CO₂-optimalizált",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_charging_settingslist": {
+        "name": "Battery EV Location-based charging settings"
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_automaticmode_statusfeedback": {
+        "name": "Battery EV Automatic preconditioning state",
+        "state": {
+          "off": "Ki",
+          "on": "Be",
+          "temp_off": "Átmenetileg ki",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_manualmode_statusfeedback": {
+        "name": "Battery EV Manual preconditioning state",
+        "state": {
+          "off": "Ki",
+          "on_charge": "Töltés közben",
+          "on_drive": "Vezetés közben",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_state": {
+        "name": "Battery EV Preconditioning state",
+        "state": {
+          "off": "Ki",
+          "on_legacy": "Be (régebbi módszer)",
+          "manual_on_charge": "Kézi, töltés közben",
+          "automatic_on": "Automatikusan be",
+          "remote_on_charge": "Távindítás töltés közben",
+          "remote_on_drive": "Távindítás az útra",
+          "remote_off": "Távvezérlés ki",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_displayed": {
+        "name": "Battery EV Displayed state of charge"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_target": {
+        "name": "Battery EV Target state of charge"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_targetmin": {
+        "name": "Battery EV Target state of charge (min)"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_targetsocforprofessionalmode": {
+        "name": "Battery EV Target state of charge (professional mode)"
+      },
+      "vehicle_powertrain_electric_battery_stateofhealth_displayed": {
+        "name": "Battery EV Battery health state (SOCE)"
+      },
+      "vehicle_powertrain_electric_chargingduration_displaycontrol": {
+        "name": "Charging EV Charging time display",
+        "state": {
+          "no_display_time_for_charging": "Ne mutasson töltési időt",
+          "display_charging_duration": "Töltés időtartamának megjelenítése",
+          "no_display_charging_duration": "Ne mutassa a töltés időtartamát",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_powertrain_electric_departuretime_displaycontrol": {
+        "name": "Charging EV Departure time display",
+        "state": {
+          "dont_display": "Ne jelenjen meg",
+          "display_departure_time": "Indulási idő megjelenítése",
+          "display_departure_time_with_v2xsoe": "Indulási idő megjelenítése V2X-töltöttséggel",
+          "no_display_departure_time": "Ne mutassa az indulási időt",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "vehicle_powertrain_electric_range_displaycontrol": {
+        "name": "Range EV Display control"
+      },
+      "vehicle_powertrain_electric_range_target": {
+        "name": "Range EV Remaining (set target based)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_flap_isopen": {
+        "name": "Charging Port flap state (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_isplugged": {
+        "name": "Charging Port plugged (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_flap_isopen": {
+        "name": "Charging Port flap state (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_isplugged": {
+        "name": "Charging Port plugged (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_flap_isopen": {
+        "name": "Charging Port flap state (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_isplugged": {
+        "name": "Charging Port plugged (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_flap_isopen": {
+        "name": "Charging Port flap state (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_isplugged": {
+        "name": "Charging Port plugged (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_flap_isopen": {
+        "name": "Charging Port flap state (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_isplugged": {
+        "name": "Charging Port plugged (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_flap_isopen": {
+        "name": "Charging Port flap state (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_isplugged": {
+        "name": "Charging Port plugged (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_flap_isopen": {
+        "name": "Charging Port flap state (rear right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_isplugged": {
+        "name": "Charging Port plugged (rear right)"
+      },
+      "vehicle_privacysettings_datacollection_regulations_obfcm": {
+        "name": "Legal OBFCM data transfer consent"
+      },
+      "vehicle_servicedemand_defect_id": {
+        "name": "Service Live diagnostics"
+      },
+      "vehicle_sevice_preferredsevicepartner": {
+        "name": "Service Preferred service partner"
+      },
+      "vehicle_sim_status": {
+        "name": "Vehicle Info SIM activation state"
+      },
+      "vehicle_status_checkcontrolmessages": {
+        "name": "Service Check control messages"
+      },
+      "vehicle_status_conditionbasedservices": {
+        "name": "Service Condition based services"
+      },
+      "vehicle_status_conditionbasedservicesaveragedistanceperday": {
+        "name": "Service CBS average distance per day"
+      },
+      "vehicle_status_conditionbasedservicescount": {
+        "name": "Service CBS report count"
+      },
+      "vehicle_status_servicedistance_next": {
+        "name": "Service Distance to next service"
+      },
+      "vehicle_status_servicedistance_yellow": {
+        "name": "Service Next service distance threshold"
+      },
+      "vehicle_status_servicetime_huandauserviceyellow": {
+        "name": "Service Inspection time threshold"
+      },
+      "vehicle_status_servicetime_inspectiondatelegal": {
+        "name": "Service Next inspection date"
+      },
+      "vehicle_status_servicetime_yellow": {
+        "name": "Service Next service time threshold"
+      },
+      "vehicle_trip_segment_accumulated_acceleration_starsaverage": {
+        "name": "Trip Driving style acceleration"
+      },
+      "vehicle_trip_segment_accumulated_chassis_brake_starsaverage": {
+        "name": "Trip Driving style anticipation"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_electricengine_energyconsumptioncomfort": {
+        "name": "Trip Energy consumption (comfort mode)"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_electricengine_recuperationtotal": {
+        "name": "Energy recuperated during the last drive"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveecopro": {
+        "name": "Trip ECO Pro mode share"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveecoproplus": {
+        "name": "Trip ECO Pro Plus share"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveelectric": {
+        "name": "Trip Electric share"
+      },
+      "vehicle_trip_segment_end_drivetrain_batterymanagement_hvsoc": {
+        "name": "Trip Battery charge level at end of trip"
+      },
+      "vehicle_trip_segment_end_time": {
+        "name": "Trip Last trip time"
+      },
+      "vehicle_trip_segment_end_travelleddistance": {
+        "name": "Trip Mileage after last drive"
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_activationtime": {
+        "name": "Alarm activation time"
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_armstatus": {
+        "name": "Alarm arming state",
+        "state": {
+          "unarmed": "Élesítés nélkül",
+          "doorsonly": "Csak ajtók",
+          "doorstiltcabin": "Ajtók, dőlés és utastér"
+        }
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_ison": {
+        "name": "Alarm active"
+      },
+      "vehicle_vehicle_averageweeklydistancelongterm": {
+        "name": "Trip Average distance per week (long-term)"
+      },
+      "vehicle_vehicle_averageweeklydistanceshortterm": {
+        "name": "Trip Average distance per week"
+      },
+      "vehicle_vehicle_avgauxpower": {
+        "name": "Vehicle Auxiliary power"
+      },
+      "vehicle_vehicle_avgspeed": {
+        "name": "Speed average"
+      },
+      "vehicle_vehicle_deepsleepmodeactive": {
+        "name": "Vehicle deep sleep mode"
+      },
+      "vehicle_vehicle_preconditioning_activity": {
+        "name": "Preconditioning state",
+        "state": {
+          "standby": "Készenlét",
+          "heating": "Fűtés",
+          "cooling": "Hűtés",
+          "ventilation": "Szellőztetés",
+          "inactive": "Inaktív"
+        }
+      },
+      "vehicle_vehicle_preconditioning_error": {
+        "name": "Preconditioning error reason",
+        "state": {
+          "lowfuel": "Alacsony üzemanyagszint",
+          "lowbattery": "Alacsony akkumulátorszint",
+          "quotaexceeded": "Keret túllépve",
+          "heaterfailure": "Fűtés hibája",
+          "componentfailure": "Alkatrészhiba",
+          "openorunlocked": "Nyitva vagy kioldva",
+          "ok": "OK",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_vehicle_preconditioning_isremoteenginerunning": {
+        "name": "Preconditioning engine used"
+      },
+      "vehicle_vehicle_preconditioning_isremoteenginestartallowed": {
+        "name": "Preconditioning engine use allowed"
+      },
+      "vehicle_vehicle_preconditioning_remainingtime": {
+        "name": "Preconditioning remaining  time"
+      },
+      "vehicle_vehicle_speedrange_lowerbound": {
+        "name": "Speed lower range"
+      },
+      "vehicle_vehicle_speedrange_upperbound": {
+        "name": "Speed upper range"
+      },
+      "vehicle_vehicle_timesetting": {
+        "name": "Vehicle Info Time zone setting",
+        "state": {
+          "wintertime": "Téli idő",
+          "summertime": "Nyári idő",
+          "utc": "UTC",
+          "manual": "Kézi",
+          "invalid": "Érvénytelen"
+        }
+      },
+      "vehicle_vehicle_travelleddistance": {
+        "name": "Vehicle mileage"
+      },
+      "vehicle_vehicleidentification_basicvehicledata": {
+        "name": "Vehicle Info Basic vehicle data"
+      },
+      "vehicle_vehicleidentification_connecteddrivecontractlist": {
+        "name": "Legal Connected drive contracts"
+      },
+      "soc_estimate": {
+        "name": "Töltöttség (az integráció becslése)"
+      },
+      "soc_rate": {
+        "name": "Becsült töltési sebesség"
+      },
+      "charge_eta": {
+        "name": "Becsült idő a töltési célig"
+      },
+      "charged_energy_total": {
+        "name": "Töltött energia (összesen)"
+      },
+      "charged_energy_session": {
+        "name": "Töltött energia (töltés)"
+      },
+      "last_message": {
+        "name": "Utolsó fogadott üzenet"
+      },
+      "last_telematic_api": {
+        "name": "Utolsó Telematics API-hívás"
+      },
+      "connection_status": {
+        "name": "Adatfolyam-kapcsolat állapota"
+      },
+      "api_quota_remaining": {
+        "name": "Hátralévő API-keret"
+      },
+      "charging_cost_month": {
+        "name": "Töltési költség (e hónap)"
+      },
+      "charging_cost_session": {
+        "name": "Töltési költség (utolsó töltés)"
+      },
+      "charging_energy_month": {
+        "name": "Töltési energia (e hónap)"
+      },
+      "charging_cost_per_100km": {
+        "name": "Töltési költség 100 km-re"
+      },
+      "battery_health": {
+        "name": "Akkumulátor állapota",
+        "state": {
+          "learning_0": "Tanul (0/10)",
+          "learning_1": "Tanul (1/10)",
+          "learning_2": "Tanul (2/10)",
+          "learning_3": "Tanul (3/10)",
+          "learning_4": "Tanul (4/10)",
+          "learning_5": "Tanul (5/10)",
+          "learning_6": "Tanul (6/10)",
+          "learning_7": "Tanul (7/10)",
+          "learning_8": "Tanul (8/10)",
+          "learning_9": "Tanul (9/10)",
+          "learning_10": "Tanul (10/10)"
+        }
+      },
+      "driving_distance_month": {
+        "name": "Megtett távolság (e hónap)"
+      },
+      "real_range": {
+        "name": "Valós hatótáv"
+      },
+      "tyre_status": {
+        "name": "Gumiabroncsok állapota",
+        "state": {
+          "good": "Jó",
+          "data_ok": "Adatok rendben"
+        }
+      },
+      "tyre_front_left": {
+        "name": "Bal első gumiabroncs",
+        "state": {
+          "green": "Zöld",
+          "yellow": "Sárga",
+          "red": "Piros",
+          "grey": "Szürke"
+        }
+      },
+      "tyre_front_right": {
+        "name": "Jobb első gumiabroncs",
+        "state": {
+          "green": "Zöld",
+          "yellow": "Sárga",
+          "red": "Piros",
+          "grey": "Szürke"
+        }
+      },
+      "tyre_rear_left": {
+        "name": "Bal hátsó gumiabroncs",
+        "state": {
+          "green": "Zöld",
+          "yellow": "Sárga",
+          "red": "Piros",
+          "grey": "Szürke"
+        }
+      },
+      "tyre_rear_right": {
+        "name": "Jobb hátsó gumiabroncs",
+        "state": {
+          "green": "Zöld",
+          "yellow": "Sárga",
+          "red": "Piros",
+          "grey": "Szürke"
+        }
+      },
+      "last_vehicle_report": {
+        "name": "Utolsó járműjelentés"
+      },
+      "mileage_allowance": {
+        "name": "Kilométerkeret egyenlege"
+      }
+    },
+    "binary_sensor": {
+      "vehicle_body_chargingport_combinedstatus": {
+        "name": "Charging Port connection state"
+      },
+      "vehicle_body_chargingport_dcstatus": {
+        "name": "Charging Port plug (DC) state"
+      },
+      "vehicle_body_chargingport_ishospitalityactive": {
+        "name": "Charging Port plug post-charge lock state"
+      },
+      "vehicle_body_chargingport_isosessionid": {
+        "name": "Charging Port session ID"
+      },
+      "vehicle_body_chargingport_lockedstatus": {
+        "name": "Charging Port plug lock state"
+      },
+      "vehicle_body_chargingport_plugeventid": {
+        "name": "Charging Port plug event ID"
+      },
+      "vehicle_body_chargingport_status": {
+        "name": "Charging Port plug state"
+      },
+      "vehicle_body_chargingport_statuscleartext": {
+        "name": "Charging Port state text"
+      },
+      "vehicle_body_flap_islocked": {
+        "name": "Charging Port flap lock"
+      },
+      "vehicle_body_flap_ispermanentlyunlocked": {
+        "name": "Charging Port flap permanent lock state"
+      },
+      "vehicle_body_hood_isopen": {
+        "name": "Hood state"
+      },
+      "vehicle_body_lights_isrunningon": {
+        "name": "Vehicle Lights state"
+      },
+      "vehicle_body_trunk_door_isopen": {
+        "name": "Tailgate door state"
+      },
+      "vehicle_body_trunk_islocked": {
+        "name": "Tailgate lock"
+      },
+      "vehicle_body_trunk_isopen": {
+        "name": "Tailgate state"
+      },
+      "vehicle_body_trunk_left_door_isopen": {
+        "name": "Tailgate door state (left)"
+      },
+      "vehicle_body_trunk_lower_door_isopen": {
+        "name": "Tailgate door state (lower)"
+      },
+      "vehicle_body_trunk_right_door_isopen": {
+        "name": "Tailgate door state (right)"
+      },
+      "vehicle_body_trunk_upper_door_isopen": {
+        "name": "Tailgate door state (upper)"
+      },
+      "vehicle_body_trunk_window_isopen": {
+        "name": "Tailgate rear window state"
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_action": {
+        "name": "Climate Timer Next-Only state"
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_hour": {
+        "name": "Climate Timer Next-Only (hour)"
+      },
+      "vehicle_cabin_climate_timers_overwritetimer_minute": {
+        "name": "Climate Timer Next-Only (minute)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_action": {
+        "name": "Climate Timer Weekly 1 state"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_hour": {
+        "name": "Climate Timer Weekly 1 (hour)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer1_minute": {
+        "name": "Climate Timer Weekly 1 (minute)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_action": {
+        "name": "Climate Timer Weekly 2 state"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_hour": {
+        "name": "Climate Timer Weekly 2 (hour)"
+      },
+      "vehicle_cabin_climate_timers_weekdaystimer2_minute": {
+        "name": "Climate Timer Weekly 2 (minute)"
+      },
+      "vehicle_cabin_convertible_roofretractablestatus": {
+        "name": "Convertible roof retractable state"
+      },
+      "vehicle_cabin_convertible_roofstatus": {
+        "name": "Convertible roof overall state"
+      },
+      "vehicle_cabin_door_lock_status": {
+        "name": "Doors lock"
+      },
+      "vehicle_cabin_door_row1_driver_isopen": {
+        "name": "Door state (front driver)"
+      },
+      "vehicle_cabin_door_row1_driver_position": {
+        "name": "Door position (front driver)"
+      },
+      "vehicle_cabin_door_row1_passenger_isopen": {
+        "name": "Door state (front passenger)"
+      },
+      "vehicle_cabin_door_row1_passenger_position": {
+        "name": "Door position (front passenger)"
+      },
+      "vehicle_cabin_door_row2_driver_isopen": {
+        "name": "Door state (rear driver)"
+      },
+      "vehicle_cabin_door_row2_driver_position": {
+        "name": "Door position (rear driver)"
+      },
+      "vehicle_cabin_door_row2_passenger_isopen": {
+        "name": "Door state (rear passenger)"
+      },
+      "vehicle_cabin_door_row2_passenger_position": {
+        "name": "Door position (rear passenger)"
+      },
+      "vehicle_cabin_door_status": {
+        "name": "Doors overall state"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (front driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (front driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (front passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row1_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (front passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (rear driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (rear driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (rear passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row2_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (rear passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_driverside_cooling": {
+        "name": "Preconditioning Default Seat cooling (third row driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_driverside_heating": {
+        "name": "Preconditioning Default Seat heating (third row driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_passengerside_cooling": {
+        "name": "Preconditioning Default Seat cooling (third row passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_seat_row3_passengerside_heating": {
+        "name": "Preconditioning Default Seat heating (third row passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_steeringwheel_heating": {
+        "name": "Preconditioning Default Steering wheel heating"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_defaultsettings_targettemperature": {
+        "name": "Preconditioning Default Target temperature"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (front driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (front driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (front passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row1_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (front passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (rear driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (rear driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (rear passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row2_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (rear passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_driverside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (third row driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_driverside_heating": {
+        "name": "Preconditioning Direct Seat heating (third row driver)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_passengerside_cooling": {
+        "name": "Preconditioning Direct Seat cooling (third row passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_seat_row3_passengerside_heating": {
+        "name": "Preconditioning Direct Seat heating (third row passenger)"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_steeringwheel_heating": {
+        "name": "Preconditioning Direct Steering wheel heating"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_directstartsettings_targettemperature": {
+        "name": "Preconditioning Direct Target temperature"
+      },
+      "vehicle_cabin_hvac_preconditioning_configuration_isremoteenginestartdisclaimer": {
+        "name": "Preconditioning Remote engine start disclaimer"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_comfortstate": {
+        "name": "Preconditioning  comfort state"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_isexteriormirrorheatingactive": {
+        "name": "Preconditioning  exterior mirror heating active"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_progress": {
+        "name": "Preconditioning  progress"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_reardefrostactive": {
+        "name": "Preconditioning  rear defrost active"
+      },
+      "vehicle_cabin_hvac_preconditioning_status_remainingrunningtime": {
+        "name": "Preconditioning  remaining running time"
+      },
+      "vehicle_cabin_hvac_statusairpurification": {
+        "name": "Purification Air purification state"
+      },
+      "vehicle_cabin_infotainment_displayunit_distance": {
+        "name": "Vehicle Info Display unit (distance)"
+      },
+      "vehicle_cabin_infotainment_hmi_distanceunit": {
+        "name": "Vehicle Info Distance unit"
+      },
+      "vehicle_cabin_infotainment_ismobilephoneconnected": {
+        "name": "Vehicle Info Mobile phone connection state"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_altitude": {
+        "name": "GPS altitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_fixstatus": {
+        "name": "GPS navigation fix state"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_heading": {
+        "name": "GPS heading"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_latitude": {
+        "name": "GPS latitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_longitude": {
+        "name": "GPS longitude"
+      },
+      "vehicle_cabin_infotainment_navigation_currentlocation_numberofsatellites": {
+        "name": "GPS satellite count"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_arrivaltime": {
+        "name": "GPS arrival time"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_distance": {
+        "name": "GPS distance to destination"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_latitude": {
+        "name": "GPS destination latitude"
+      },
+      "vehicle_cabin_infotainment_navigation_destinationset_longitude": {
+        "name": "GPS destination longitude"
+      },
+      "vehicle_cabin_infotainment_navigation_pointsofinterests_available": {
+        "name": "GPS available poi spaces"
+      },
+      "vehicle_cabin_infotainment_navigation_pointsofinterests_max": {
+        "name": "GPS max poi spaces"
+      },
+      "vehicle_cabin_infotainment_navigation_remainingrange": {
+        "name": "GPS remaining range"
+      },
+      "vehicle_cabin_seat_row1_driverside_cooling": {
+        "name": "Seat Cooling (front driver)"
+      },
+      "vehicle_cabin_seat_row1_driverside_heating": {
+        "name": "Seat Heating (front driver)"
+      },
+      "vehicle_cabin_seat_row1_passengerside_cooling": {
+        "name": "Seat Cooling (front passenger)"
+      },
+      "vehicle_cabin_seat_row1_passengerside_heating": {
+        "name": "Seat Heating (front passenger)"
+      },
+      "vehicle_cabin_seat_row2_driverside_cooling": {
+        "name": "Seat Cooling (rear driver)"
+      },
+      "vehicle_cabin_seat_row2_driverside_heating": {
+        "name": "Seat Heating (rear driver)"
+      },
+      "vehicle_cabin_seat_row2_passengerside_cooling": {
+        "name": "Seat Cooling (rear passenger)"
+      },
+      "vehicle_cabin_seat_row2_passengerside_heating": {
+        "name": "Seat Heating (rear passenger)"
+      },
+      "vehicle_cabin_seat_row3_driverside_cooling": {
+        "name": "Seat Cooling (third row driver)"
+      },
+      "vehicle_cabin_seat_row3_driverside_heating": {
+        "name": "Seat Heating (third row driver)"
+      },
+      "vehicle_cabin_seat_row3_passengerside_cooling": {
+        "name": "Seat Cooling (third row passenger)"
+      },
+      "vehicle_cabin_seat_row3_passengerside_heating": {
+        "name": "Seat Heating (third row passenger)"
+      },
+      "vehicle_cabin_steeringwheel_heating": {
+        "name": "Steering Wheel heating"
+      },
+      "vehicle_cabin_sunroof_overallstatus": {
+        "name": "Sunroof overall state"
+      },
+      "vehicle_cabin_sunroof_relativeposition": {
+        "name": "Sunroof relative position"
+      },
+      "vehicle_cabin_sunroof_shade_position": {
+        "name": "Sunroof Sunshade position"
+      },
+      "vehicle_cabin_sunroof_status": {
+        "name": "Sunroof state"
+      },
+      "vehicle_cabin_sunroof_tiltstatus": {
+        "name": "Sunroof tilt state"
+      },
+      "vehicle_cabin_window_row1_driver_status": {
+        "name": "Window state (front driver)"
+      },
+      "vehicle_cabin_window_row1_passenger_status": {
+        "name": "Window state (front passenger)"
+      },
+      "vehicle_cabin_window_row2_driver_status": {
+        "name": "Window state (rear driver)"
+      },
+      "vehicle_cabin_window_row2_passenger_status": {
+        "name": "Window state (rear passenger)"
+      },
+      "vehicle_channel_ista_obfcm_lasttransmissionstatus": {
+        "name": "Vehicle Info OBFCM last transfer state"
+      },
+      "vehicle_channel_ngtp_timevehicle": {
+        "name": "Vehicle Info Time in vehicle"
+      },
+      "vehicle_channel_teleservice_lastautomaticservicecalltime": {
+        "name": "Teleservice Automatic service call time"
+      },
+      "vehicle_channel_teleservice_lastbreakdowncalltime": {
+        "name": "Teleservice Breakdown call time"
+      },
+      "vehicle_channel_teleservice_lastmanualcalltime": {
+        "name": "Teleservice Manual service call time"
+      },
+      "vehicle_channel_teleservice_lastteleservicereporttime": {
+        "name": "Teleservice report time"
+      },
+      "vehicle_channel_teleservice_status": {
+        "name": "Teleservice availability state"
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_pressure": {
+        "name": "Tire pressure (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_pressuretarget": {
+        "name": "Tire pressure target (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_left_tire_temperature": {
+        "name": "Tire temperature (front left)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_pressure": {
+        "name": "Tire pressure (front right)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_pressuretarget": {
+        "name": "Tire pressure target (front right)"
+      },
+      "vehicle_chassis_axle_row1_wheel_right_tire_temperature": {
+        "name": "Tire temperature (front right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_pressure": {
+        "name": "Tire pressure (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_pressuretarget": {
+        "name": "Tire pressure target (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_left_tire_temperature": {
+        "name": "Tire temperature (rear left)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_pressure": {
+        "name": "Tire pressure (rear right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_pressuretarget": {
+        "name": "Tire pressure target (rear right)"
+      },
+      "vehicle_chassis_axle_row2_wheel_right_tire_temperature": {
+        "name": "Tire temperature (rear right)"
+      },
+      "vehicle_chassis_axle_wheel_tire_diagnosis": {
+        "name": "Tire diagnostics"
+      },
+      "vehicle_drivetrain_avgelectricrangeconsumption": {
+        "name": "Range EV Average electric consumption"
+      },
+      "vehicle_drivetrain_batterymanagement_batterysizemax": {
+        "name": "Battery HV Max size"
+      },
+      "vehicle_drivetrain_batterymanagement_header": {
+        "name": "Battery HV State Of Charge"
+      },
+      "vehicle_drivetrain_batterymanagement_maxenergy": {
+        "name": "Battery HV Energy content"
+      },
+      "vehicle_drivetrain_electricengine_charging_acampere": {
+        "name": "Charging EV AC charging current"
+      },
+      "vehicle_drivetrain_electricengine_charging_acrestriction_factor": {
+        "name": "Charging EV AC restriction factor"
+      },
+      "vehicle_drivetrain_electricengine_charging_acrestriction_ischosen": {
+        "name": "Charging EV AC restriction selection"
+      },
+      "vehicle_drivetrain_electricengine_charging_acvoltage": {
+        "name": "Charging EV AC charging voltage"
+      },
+      "vehicle_drivetrain_electricengine_charging_authentication_status": {
+        "name": "Charging EV Authentication state"
+      },
+      "vehicle_drivetrain_electricengine_charging_chargingmode": {
+        "name": "Charging EV Charging mode"
+      },
+      "vehicle_drivetrain_electricengine_charging_connectiontype": {
+        "name": "Charging EV Charging connection type"
+      },
+      "vehicle_drivetrain_electricengine_charging_connectorstatus": {
+        "name": "Charging EV Connector state"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineoff_gridenergy": {
+        "name": "Charging EV Energy supplied (engine off)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineoff_referencedistance": {
+        "name": "Charging EV Reference distance (engine off)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineon_gridenergy": {
+        "name": "Charging EV Energy supplied (engine on)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_engineon_referencedistance": {
+        "name": "Charging EV Reference distance (engine on)"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_overall_gridenergy": {
+        "name": "Charging EV Energy supplied total"
+      },
+      "vehicle_drivetrain_electricengine_charging_consumptionoverlifetime_overall_referencedistance": {
+        "name": "Charging EV Reference distance total"
+      },
+      "vehicle_drivetrain_electricengine_charging_hvstatus": {
+        "name": "Charging EV HV system state"
+      },
+      "vehicle_drivetrain_electricengine_charging_hvpmfinishreason": {
+        "name": "Charging EV Charging end reason"
+      },
+      "vehicle_drivetrain_electricengine_charging_isimmediatechargingsystemreason": {
+        "name": "Charging EV Immediate charging reason"
+      },
+      "vehicle_drivetrain_electricengine_charging_issingleimmediatecharging": {
+        "name": "Charging EV Instant charging state"
+      },
+      "vehicle_drivetrain_electricengine_charging_lastchargingreason": {
+        "name": "Charging EV Last charging reason"
+      },
+      "vehicle_drivetrain_electricengine_charging_lastchargingresult": {
+        "name": "Charging EV Last charging result"
+      },
+      "vehicle_drivetrain_electricengine_charging_level": {
+        "name": "Charging EV Predicted State Of Charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_method": {
+        "name": "Charging EV Charging method"
+      },
+      "vehicle_drivetrain_electricengine_charging_modedeviation": {
+        "name": "Charging EV Charging mode deviation"
+      },
+      "vehicle_drivetrain_electricengine_charging_phasenumber": {
+        "name": "Charging EV Charging phases"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_climatizationactive": {
+        "name": "Charging EV Climatization active"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_isrcpconfigcomplete": {
+        "name": "Charging EV RCP config complete"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_mode": {
+        "name": "Charging EV Charging profile"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_preference": {
+        "name": "Charging EV Charging preference"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_settings_bidirectionalcharging_departuretimerelevant": {
+        "name": "Charging EV Departure time relevant"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_settings_bidirectionalcharging_dischargeallowed": {
+        "name": "Charging EV Discharge allowed"
+      },
+      "vehicle_drivetrain_electricengine_charging_profile_timertype": {
+        "name": "Charging EV Timer type"
+      },
+      "vehicle_drivetrain_electricengine_charging_reasonchargingend": {
+        "name": "Charging EV Charging end cause"
+      },
+      "vehicle_drivetrain_electricengine_charging_routeoptimizedchargingstatus": {
+        "name": "Charging EV Route optimized charging state"
+      },
+      "vehicle_drivetrain_electricengine_charging_smeenergydeltafullycharged": {
+        "name": "Charging EV Energy to full charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_status": {
+        "name": "Charging EV Charging state"
+      },
+      "vehicle_drivetrain_electricengine_charging_timeremaining": {
+        "name": "Charging EV Remaining time estimate"
+      },
+      "vehicle_drivetrain_electricengine_charging_timetofullycharged": {
+        "name": "Charging EV Time to full charge"
+      },
+      "vehicle_drivetrain_electricengine_charging_windowselection": {
+        "name": "Charging EV Window selection"
+      },
+      "vehicle_drivetrain_electricengine_hvsmaxenergyabsolute": {
+        "name": "Range EV Battery energy max"
+      },
+      "vehicle_drivetrain_electricengine_kombiremainingelectricrange": {
+        "name": "Range EV Remaining range"
+      },
+      "vehicle_drivetrain_electricengine_remainingelectricrange": {
+        "name": "Range EV Estimate during charging"
+      },
+      "vehicle_drivetrain_engine_isactive": {
+        "name": "Vehicle ignition state"
+      },
+      "vehicle_drivetrain_engine_isignitionon": {
+        "name": "Vehicle engine state"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_fuel": {
+        "name": "OBFCM PHEV Fuel consumption (engine off)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_referencedistanceengineoff": {
+        "name": "OBFCM PHEV Reference distance (engine off)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargedepleting_referencedistanceengineon": {
+        "name": "OBFCM PHEV Reference distance (engine on)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargeincreasing_fuel": {
+        "name": "OBFCM PHEV Fuel consumption (charging mode)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_inchargeincreasing_referencedistance": {
+        "name": "OBFCM Reference distance (charging mode)"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_overall_fuel": {
+        "name": "OBFCM Fuel consumption total"
+      },
+      "vehicle_drivetrain_fuelsystem_consumptionoverlifetime_overall_referencedistance": {
+        "name": "OBFCM Reference distance total"
+      },
+      "vehicle_drivetrain_fuelsystem_level": {
+        "name": "Range Tank level (%)"
+      },
+      "vehicle_drivetrain_fuelsystem_remainingfuel": {
+        "name": "Range Tank level"
+      },
+      "vehicle_drivetrain_internalcombustionengine_engine_ect": {
+        "name": "Vehicle Coolant temperature"
+      },
+      "vehicle_drivetrain_lastremainingrange": {
+        "name": "Range Total range (last sent)"
+      },
+      "vehicle_drivetrain_totalremainingrange": {
+        "name": "Range Estimate during charging"
+      },
+      "vehicle_electricalsystem_battery_servicedemand_recharge": {
+        "name": "Battery recharge required"
+      },
+      "vehicle_electricalsystem_battery_servicedemand_replace": {
+        "name": "Battery health state"
+      },
+      "vehicle_electricalsystem_battery_stateofcharge": {
+        "name": "Battery charge level (12V)"
+      },
+      "vehicle_electricalsystem_battery_stateofchargeplausibility": {
+        "name": "Battery charge level plausibility (12V)"
+      },
+      "vehicle_electricalsystem_battery_voltage": {
+        "name": "Battery voltage (12V)"
+      },
+      "vehicle_electricalsystem_battery48v_stateofhealth_displayed": {
+        "name": "Battery health state (48V)"
+      },
+      "vehicle_electroniccontrolunit_diagnostictroublecodes_raw": {
+        "name": "Vehicle Info Fault memory"
+      },
+      "vehicle_extras_optionalequipment_code": {
+        "name": "Vehicle Info Optional equipment list"
+      },
+      "vehicle_ismoving": {
+        "name": "Vehicle Motion state"
+      },
+      "vehicle_learningnavigation": {
+        "name": "GPS Learning navigation data"
+      },
+      "vehicle_look_image": {
+        "name": "Vehicle Info Image"
+      },
+      "vehicle_powertrain_electric_battery_bidirectionalcharging_availability": {
+        "name": "Battery EV Bidirectional charging capability"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_isactive": {
+        "name": "Battery EV Charging limit state"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_max": {
+        "name": "Battery EV Maximum charging current"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_min": {
+        "name": "Battery EV Minimum charging current"
+      },
+      "vehicle_powertrain_electric_battery_charging_aclimit_selected": {
+        "name": "Battery EV Charging current limit"
+      },
+      "vehicle_powertrain_electric_battery_charging_acousticlimit": {
+        "name": "Battery EV Acoustic charging limit"
+      },
+      "vehicle_powertrain_electric_battery_charging_authenticationstatus": {
+        "name": "Battery EV Charging authentication state"
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_isactive": {
+        "name": "Battery EV Battery care mode active"
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_ispreservingchargingmode": {
+        "name": "Battery EV Battery care charge mode"
+      },
+      "vehicle_powertrain_electric_battery_charging_batterycarepersisted_isreducedtargetsoe": {
+        "name": "Battery EV Reduced target state of energy"
+      },
+      "vehicle_powertrain_electric_battery_charging_cablecheckvoltage": {
+        "name": "Battery EV Cable check voltage"
+      },
+      "vehicle_powertrain_electric_battery_charging_dcchargingmodeactive": {
+        "name": "Battery EV DC charging mode"
+      },
+      "vehicle_powertrain_electric_battery_charging_history_sessionslist": {
+        "name": "Battery EV Charging history"
+      },
+      "vehicle_powertrain_electric_battery_charging_power": {
+        "name": "Battery EV Charging power"
+      },
+      "vehicle_powertrain_electric_battery_charging_preferencesmartcharging": {
+        "name": "Battery EV Smart charging option"
+      },
+      "vehicle_powertrain_electric_battery_charging_settingslist": {
+        "name": "Battery EV Location-based charging settings"
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_automaticmode_statusfeedback": {
+        "name": "Battery EV Automatic preconditioning state"
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_manualmode_statusfeedback": {
+        "name": "Battery EV Manual preconditioning state"
+      },
+      "vehicle_powertrain_electric_battery_preconditioning_state": {
+        "name": "Battery EV Preconditioning state"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_displayed": {
+        "name": "Battery EV Displayed state of charge"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_target": {
+        "name": "Battery EV Target state of charge"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_targetmin": {
+        "name": "Battery EV Target state of charge (min)"
+      },
+      "vehicle_powertrain_electric_battery_stateofcharge_targetsocforprofessionalmode": {
+        "name": "Battery EV Target state of charge (professional mode)"
+      },
+      "vehicle_powertrain_electric_battery_stateofhealth_displayed": {
+        "name": "Battery EV Battery health state (SOCE)"
+      },
+      "vehicle_powertrain_electric_chargingduration_displaycontrol": {
+        "name": "Charging EV Charging time display"
+      },
+      "vehicle_powertrain_electric_departuretime_displaycontrol": {
+        "name": "Charging EV Departure time display"
+      },
+      "vehicle_powertrain_electric_range_displaycontrol": {
+        "name": "Range EV Display control"
+      },
+      "vehicle_powertrain_electric_range_target": {
+        "name": "Range EV Remaining (set target based)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_flap_isopen": {
+        "name": "Charging Port flap state (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_anyposition_isplugged": {
+        "name": "Charging Port plugged (any position)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_flap_isopen": {
+        "name": "Charging Port flap state (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontleft_isplugged": {
+        "name": "Charging Port plugged (front left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_flap_isopen": {
+        "name": "Charging Port flap state (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontmiddle_isplugged": {
+        "name": "Charging Port plugged (front middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_flap_isopen": {
+        "name": "Charging Port flap state (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_frontright_isplugged": {
+        "name": "Charging Port plugged (front right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_flap_isopen": {
+        "name": "Charging Port flap state (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearleft_isplugged": {
+        "name": "Charging Port plugged (rear left)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_flap_isopen": {
+        "name": "Charging Port flap state (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearmiddle_isplugged": {
+        "name": "Charging Port plugged (rear middle)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_flap_isautomaticopenandcloseactive": {
+        "name": "Charging Port flap automatic open/close (rear right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_flap_isopen": {
+        "name": "Charging Port flap state (rear right)"
+      },
+      "vehicle_powertrain_tractionbattery_charging_port_rearright_isplugged": {
+        "name": "Charging Port plugged (rear right)"
+      },
+      "vehicle_privacysettings_datacollection_regulations_obfcm": {
+        "name": "Legal OBFCM data transfer consent"
+      },
+      "vehicle_servicedemand_defect_id": {
+        "name": "Service Live diagnostics"
+      },
+      "vehicle_sevice_preferredsevicepartner": {
+        "name": "Service Preferred service partner"
+      },
+      "vehicle_sim_status": {
+        "name": "Vehicle Info SIM activation state"
+      },
+      "vehicle_status_checkcontrolmessages": {
+        "name": "Service Check control messages"
+      },
+      "vehicle_status_conditionbasedservices": {
+        "name": "Service Condition based services"
+      },
+      "vehicle_status_conditionbasedservicesaveragedistanceperday": {
+        "name": "Service CBS average distance per day"
+      },
+      "vehicle_status_conditionbasedservicescount": {
+        "name": "Service CBS report count"
+      },
+      "vehicle_status_servicedistance_next": {
+        "name": "Service Distance to next service"
+      },
+      "vehicle_status_servicedistance_yellow": {
+        "name": "Service Next service distance threshold"
+      },
+      "vehicle_status_servicetime_huandauserviceyellow": {
+        "name": "Service Inspection time threshold"
+      },
+      "vehicle_status_servicetime_inspectiondatelegal": {
+        "name": "Service Next inspection date"
+      },
+      "vehicle_status_servicetime_yellow": {
+        "name": "Service Next service time threshold"
+      },
+      "vehicle_trip_segment_accumulated_acceleration_starsaverage": {
+        "name": "Trip Driving style acceleration"
+      },
+      "vehicle_trip_segment_accumulated_chassis_brake_starsaverage": {
+        "name": "Trip Driving style anticipation"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_electricengine_energyconsumptioncomfort": {
+        "name": "Trip Energy consumption (comfort mode)"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_electricengine_recuperationtotal": {
+        "name": "Energy recuperated during the last drive"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveecopro": {
+        "name": "Trip ECO Pro mode share"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveecoproplus": {
+        "name": "Trip ECO Pro Plus share"
+      },
+      "vehicle_trip_segment_accumulated_drivetrain_transmission_setting_fractiondriveelectric": {
+        "name": "Trip Electric share"
+      },
+      "vehicle_trip_segment_end_drivetrain_batterymanagement_hvsoc": {
+        "name": "Trip Battery charge level at end of trip"
+      },
+      "vehicle_trip_segment_end_time": {
+        "name": "Trip Last trip time"
+      },
+      "vehicle_trip_segment_end_travelleddistance": {
+        "name": "Trip Mileage after last drive"
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_activationtime": {
+        "name": "Alarm activation time"
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_armstatus": {
+        "name": "Alarm arming state"
+      },
+      "vehicle_vehicle_antitheftalarmsystem_alarm_ison": {
+        "name": "Alarm active"
+      },
+      "vehicle_vehicle_averageweeklydistancelongterm": {
+        "name": "Trip Average distance per week (long-term)"
+      },
+      "vehicle_vehicle_averageweeklydistanceshortterm": {
+        "name": "Trip Average distance per week"
+      },
+      "vehicle_vehicle_avgauxpower": {
+        "name": "Vehicle Auxiliary power"
+      },
+      "vehicle_vehicle_avgspeed": {
+        "name": "Speed average"
+      },
+      "vehicle_vehicle_deepsleepmodeactive": {
+        "name": "Vehicle deep sleep mode"
+      },
+      "vehicle_vehicle_preconditioning_activity": {
+        "name": "Preconditioning state"
+      },
+      "vehicle_vehicle_preconditioning_error": {
+        "name": "Preconditioning error reason"
+      },
+      "vehicle_vehicle_preconditioning_isremoteenginerunning": {
+        "name": "Preconditioning engine used"
+      },
+      "vehicle_vehicle_preconditioning_isremoteenginestartallowed": {
+        "name": "Preconditioning engine use allowed"
+      },
+      "vehicle_vehicle_preconditioning_remainingtime": {
+        "name": "Preconditioning remaining  time"
+      },
+      "vehicle_vehicle_speedrange_lowerbound": {
+        "name": "Speed lower range"
+      },
+      "vehicle_vehicle_speedrange_upperbound": {
+        "name": "Speed upper range"
+      },
+      "vehicle_vehicle_timesetting": {
+        "name": "Vehicle Info Time zone setting"
+      },
+      "vehicle_vehicle_travelleddistance": {
+        "name": "Vehicle mileage"
+      },
+      "vehicle_vehicleidentification_basicvehicledata": {
+        "name": "Vehicle Info Basic vehicle data"
+      },
+      "vehicle_vehicleidentification_connecteddrivecontractlist": {
+        "name": "Legal Connected drive contracts"
+      },
+      "trip_in_progress": {
+        "name": "Úton van"
+      },
+      "charging_cable": {
+        "name": "Töltőkábel"
+      }
+    },
+    "device_tracker": {
+      "car": {
+        "name": "Helyzet"
+      }
+    },
+    "image": {
+      "vehicle_image": {
+        "name": "Jármű képe"
+      }
+    },
+    "calendar": {
+      "service": {
+        "name": "Szervizidőpontok"
+      }
+    }
+  },
+  "issues": {
+    "api_quota_exhausted": {
+      "title": "A BMW CarData API-kerete elfogyott ({account})",
+      "description": "Elérte a BMW CarData REST napi {limit} kérésből álló korlátját, ezért a lekérésre érkező adatok (alapadatok, töltési előzmények, gumiabroncs-diagnózis, jármű képe) most nem frissíthetők. Az adatfolyam továbbra is érkezik. A keret {next_reset} időpontban szabadul fel újra."
+    },
+    "motorcycle_unsupported": {
+      "title": "A BMW motorkerékpárok nem tudják továbbítani az adataikat",
+      "description": "A(z) {vehicle} egy BMW Motorrad. A BMW CarData felsorolja a fiókhoz tartozó motorkerékpárokat, de a BMW semmilyen adatot nem továbbít róluk, így a BavarianData-nak nincs mit mutatnia, és az entitásai üresek maradnak. Ez a BMW oldali korlát, nem beállítási hiba. Eltávolíthatja ennek a járműnek az integrációs bejegyzését, vagy figyelmen kívül hagyhatja ezt az értesítést, ha a fiókban autó is van."
+    },
+    "stream_coverage_gaps": {
+      "title": "Egy kiválasztott adatcsoportból még soha nem érkezett adat",
+      "description": "A(z) {vehicle} esetén {days} nap alatt semmi sem érkezett innen: {clusters} ({count} leíró, pl. {descriptors}). Ha egy adatcsoport teljesen néma marad, az általában azt jelenti, hogy nincs bejelölve és mentve a BMW portál Data Selection részében, vagy az autója nem állít elő ilyen adatot. Aktiválja újra a Konfigurálás → Továbbított adatok kiválasztása alatt, vagy vegye ki a csoport kijelölését. Ha egy csoport csak a mezői egy részét szállítja, az normális, és sosem okoz ilyen értesítést. A teljes listáért futtassa a get_coverage_report szolgáltatást."
+    },
+    "stream_no_data": {
+      "title": "Nem érkezett BMW CarData adatfolyam-adat ({account})",
+      "description": "Több mint {hours} órája nem érkezett továbbított járműadat. Lehet, hogy leállt az adatfolyam, vagy az adatok eleve nem lettek kiválasztva. Ellenőrizze, hogy a Data Selection mentve van-e a BMW portálon (a beállítás 4. lépése), zárja be vagy nyissa ki az autót a MyBMW appban egy frissítéshez, és győződjön meg róla, hogy nincs más CarData kliens csatlakoztatva — a BMW fiókonként csak egy adatfolyamot enged. A hiányzó leírók megtekintéséhez futtassa a get_coverage_report szolgáltatást."
+    },
+    "stream_unauthorized": {
+      "title": "A BMW CarData adatfolyam nincs engedélyezve ({account})",
+      "description": "A BMW több mint {minutes} perce jogosulatlanként elutasítja az adatfolyam-kapcsolatot (MQTT rc=5), és ez magától nem javult meg. Ez általában azt jelenti, hogy a tokeneket meg kell újítani, vagy egy másik CarData kliens tartja a fiókonként egyetlen adatfolyamot. Próbálja meg a Konfigurálás → Tokenek frissítése most lehetőséget, majd ha továbbra sem működik, az Újraengedélyezés a BMW-nél pontot, és bontsa a kapcsolatot minden más CarData klienssel."
+    },
+    "stream_held_elsewhere": {
+      "title": "Egy másik program tartja a BMW-adatfolyamot ({account})",
+      "description": "A BMW több mint {minutes} perce elutasítja az adatfolyam-kapcsolatot, pedig a bejelentkezés működik: egy frissen megújított tokent is elutasított. A BMW fiókonként egy adatfolyamot enged, és azt az elsőként csatlakozó programnak tartja meg. Valami más tartja, például az evcc saját BMW CarData járműve, egy második CarData integráció, vagy egy ioBroker- vagy openHAB-adapter. Állítsa le annak a programnak a BMW-kapcsolatát, vagy hagyja, hogy a BavarianData tartsa az adatfolyamot, és adja tovább a Konfigurálás → Élő adatok megosztása alatt. A BavarianData néhány percenként újrapróbálkozik, és átveszi az adatfolyamot, amint felszabadul."
+    },
+    "vehicle_left_account": {
+      "title": "A(z) {vehicle} már nincs a BMW-fiókjában",
+      "description": "A BMW CarData már nem sorolja a(z) {vehicle} járművet a(z) {account} autói közé, így nem érkezik róla új adat. Ha eladta vagy lemondott róla, törölje az eszközét a Home Assistantban (Beállítások → Eszközök és szolgáltatások → Eszközök, nyissa meg az autót, Törlés). Ez a töltési és útelőzményeit, a képeit és a statisztikáit is eltávolítja. Ha még az Öné, ellenőrizze a MyBMW appban, hogy Ön-e az elsődleges felhasználója."
+    },
+    "impossible_trips": {
+      "title": "Lehetetlen utak",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Lehetetlen utak",
+            "description": "Ezek az utak nagyobb távolságot fednek le, mint amennyit egy autó a hozzájuk tartozó idő alatt megtehetne, általában azért, mert a BMW egy távoli pozíciót küldött. A bejelölt utak véglegesen törlődnek az útlistából, a statisztikákból és az exportból.",
+            "data": {
+              "remove": "Törlendő utak"
+            },
+            "data_description": {
+              "remove": "Vegye ki egy út jelölését, hogy megtartsa; többé nem kérdez rá."
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "A BavarianData jelenleg nem fut ennél a fióknál. Próbálja újra, ha elindult.",
+          "nothing_left": "Nincs több ellenőrizendő út."
+        }
+      }
+    }
+  },
+  "services": {
+    "fetch_telematic_data": {
+      "name": "Telematikai adatok lekérése",
+      "description": "Telematikai adatok lekérése a fiók minden járművéhez a tárolt konténerrel, és a válasz naplózása. Járművenként egy kérés.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: a lekérdezendő VIN. Hagyja üresen a fiók összes járművének frissítéséhez."
+        }
+      }
+    },
+    "fetch_vehicle_mappings": {
+      "name": "Járműhozzárendelések lekérése",
+      "description": "Hozzárendelési adatok lekérése a beállított fiókhoz, és a válasz naplózása.",
+      "fields": {
+        "device_id": {
+          "name": "Fiók",
+          "description": "A fiók bármely autója vagy a hibakeresési eszköze. Csak több fiók esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        }
+      }
+    },
+    "fetch_basic_data": {
+      "name": "Jármű alapadatainak lekérése",
+      "description": "Állandó járműadatok (modellnév, sorozat stb.) lekérése egy VIN-hez, és a válasz naplózása.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "fetch_charging_history": {
+      "name": "Töltési előzmények lekérése",
+      "description": "Lekéri egy VIN töltési előzményeit (lapozva) a BMW-től, és importálja a helyi előzményekbe, így a korábbi töltések megjelennek a kártyán és a havi összesítőkben. Az átfedő, élőben rögzített töltéseket helyben kiegészíti a BMW által mért hálózati energiával. Egy vagy több API-hívásnak számít a 24 órás 50-es keretből.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "A lekérendő időablak kezdete. Üresen hagyva 30 nappal ezelőtt."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "A lekérendő időablak vége. Üresen hagyva a jelen időpont."
+        }
+      }
+    },
+    "fetch_tyre_diagnosis": {
+      "name": "Smart maintenance gumiabroncs-diagnózis lekérése",
+      "description": "A smart maintenance gumiabroncs-diagnózis lekérése egy VIN-hez, és a válasz naplózása.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "fetch_location_charging_settings": {
+      "name": "Helyalapú töltési beállítások lekérése",
+      "description": "Egy VIN helyalapú töltési beállításainak lekérése (lapozva), és a válasz naplózása.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "fetch_vehicle_image": {
+      "name": "Jármű képének lekérése",
+      "description": "Egy VIN járműképének lekérése, és a méretének/tartalomtípusának naplózása.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "get_charging_sessions": {
+      "name": "Töltések lekérdezése",
+      "description": "Visszaadja a rögzített töltéseket, a legújabbal kezdve. Az integráció saját előzményeiből olvas, így a lekérési műveletekkel ellentétben nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: szűrés VIN szerint. Alapértelmezetten minden ismert jármű."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "Csak az ezen a dátumon/időponton vagy azután indult töltések."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "Csak az ezen a dátumon/időponton vagy azelőtt indult töltések."
+        },
+        "limit": {
+          "name": "Korlát",
+          "description": "A visszaadott töltések legnagyobb száma."
+        }
+      }
+    },
+    "get_charging_places": {
+      "name": "Töltési helyek lekérdezése",
+      "description": "Visszaadja azokat a helyeket, ahol az autó töltött, a leggyakrabban látogatottal kezdve, az egyes helyek átlagos teljesítményével és jellemző megállási idejével. Az integráció saját előzményeiből olvas, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: szűrés VIN szerint. Alapértelmezetten minden ismert jármű."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "Csak az ezen a dátumon/időponton vagy azután indult töltések."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "Csak az ezen a dátumon/időponton vagy azelőtt indult töltések."
+        }
+      }
+    },
+    "get_trips": {
+      "name": "Utak lekérdezése",
+      "description": "Visszaadja a rögzített utakat, a legújabbal kezdve. Az integráció saját előzményeiből olvas, így a töltésekhez hasonlóan nem használ BMW API-keretet. A végpontok helynévként tárolódnak, koordinátaként soha. A még tartó vezetés külön, nyitott útként jelenik meg (nincs vége, és a távolsága ideiglenes), hacsak nem adtak meg from/to időablakot.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: szűrés VIN szerint. Alapértelmezetten minden ismert jármű."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "Csak az ezen a dátumon/időponton vagy azután indult utak."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "Csak az ezen a dátumon/időponton vagy azelőtt indult utak."
+        },
+        "limit": {
+          "name": "Korlát",
+          "description": "A visszaadott utak legnagyobb száma."
+        }
+      }
+    },
+    "get_driving_summary": {
+      "name": "Vezetési összefoglaló lekérdezése",
+      "description": "Visszaadja az utak havi összesítését: távolság, üzleti/magán/ingázás megoszlás, fogyasztás, visszanyerés, vezetési stílus pontszáma, gyakori célok és (tarifával) becsült vezetési költség. A helyi tárolóból olvas, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "month": {
+          "name": "Hónap",
+          "description": "Az összesítendő hónap YYYY-MM formában. Alapértelmezetten az aktuális hónap."
+        }
+      }
+    },
+    "get_mileage_report": {
+      "name": "Futásteljesítmény-jelentés lekérdezése",
+      "description": "Visszaadja, mennyit vezetik az autót (e hónapban, ebben az évben, az elmúlt 12 hónapban, az ütemét), és kilométerkeret esetén azt is, hogyan áll ahhoz képest. A helyi tárolóból olvas, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "get_efficiency": {
+      "name": "Hatékonyság és valós hatótáv lekérdezése",
+      "description": "Visszaadja a mért fogyasztást (kWh/100 km), az ebből adódó valós hatótávot az aktuális töltöttségnél, a hálózat és az akkumulátor közötti töltési veszteséget, valamint a havonkénti hatékonyságot. Minden a töltési naplóból származik, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "get_fuel_history": {
+      "name": "Tankolási előzmények lekérdezése",
+      "description": "Visszaadja egy benzines, dízel vagy konnektoros hibrid autó tankolásait a tankszintből kiolvasva, a köztük mért üzemanyag-fogyasztással, az elmúlt év átlagával és a BMW élettartam-fogyasztási adataival, ha az autó küldi őket. Nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "get_evcc_config": {
+      "name": "evcc-konfiguráció lekérdezése",
+      "description": "Visszaadja ennek az autónak az evcc 'custom' járműkonfigurációját, amely beilleszthető az evcc.yaml fájlba, a híd által közzétett MQTT-témákkal együtt, és hogy közülük melyek élnek jelenleg. Csak a helyi állapotot olvassa, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        }
+      }
+    },
+    "set_trip_class": {
+      "name": "Út besorolásának beállítása",
+      "description": "Felülírja egy út besorolását (business, private vagy commute). Ezzel javíthatja a zónapárok alapján történt automatikus becslést. Csak a helyi tárolóba ír.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "trip_id": {
+          "name": "Út azonosítója",
+          "description": "Az út azonosítója, ahogy az utak lekérdezése művelet visszaadja."
+        },
+        "classification": {
+          "name": "Besorolás",
+          "description": "Ezek egyike: business, private vagy commute."
+        }
+      }
+    },
+    "set_charge_cost": {
+      "name": "Töltési költség beállítása",
+      "description": "Adja meg, mennyibe került egy töltés, például egy nyilvános töltő nyugtáján szereplő végösszeget, a fiók pénznemében. Ez felváltja a BMW vagy a tarifa szerinti értéket, amely megmarad: hagyja el az összeget a visszaállításához. Csak a helyi tárolóba ír.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "session_id": {
+          "name": "Töltés azonosítója",
+          "description": "A töltés azonosítója, ahogy a töltések lekérdezése művelet visszaadja."
+        },
+        "amount": {
+          "name": "Összeg",
+          "description": "Mennyibe került összesen a töltés. Hagyja el, ha egy megadott összeget vissza szeretne vonni."
+        },
+        "fees": {
+          "name": "Ebből díjak",
+          "description": "Az összeg nem energiára eső része, például egy nyilvános töltő idő- vagy parkolási díja. Külön tárolódik, így az export külön mutathatja az energia költségét és a díjakat."
+        }
+      }
+    },
+    "mark_trip_start": {
+      "name": "Út kezdetének jelölése",
+      "description": "Jelzi, hogy most indul egy út, olyan autónál, amely csak parkoláskor jelent: a következő jelentésével lezárt út ekkor kezdődik. Csak akkor használt, ha az Útfelismerés az Út végi jelentések értékre van állítva. Csak a helyi tárolóba ír.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "at": {
+          "name": "Időpont",
+          "description": "Nem kötelező. Mikor indult az út; alapértelmezetten most."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Előzmények exportálása",
+      "description": "Egy hónap rögzített töltéseit és/vagy útjait adja vissza fájlként: CSV-t táblázatkezelőkhöz, vagy önálló HTML-jelentést, amelyet a böngészőből PDF-be nyomtathat. A fájlok tartalma a válaszban érkezik; semmi sem íródik lemezre. A helyi tárolóból olvas, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "month": {
+          "name": "Hónap",
+          "description": "Az exportálandó hónap YYYY-MM formában. Alapértelmezetten az aktuális hónap."
+        },
+        "type": {
+          "name": "Típus",
+          "description": "Mely rekordok kerüljenek bele."
+        },
+        "format": {
+          "name": "Formátum",
+          "description": "A CSV rekordtípusonként egy fájlt ad; a HTML egyetlen nyomtatható havi jelentést."
+        },
+        "language": {
+          "name": "Nyelv",
+          "description": "A jelentés nyelve, kódként, például en, de, fr vagy hu. Alapértelmezetten a Home Assistant saját nyelve. Csak a HTML-jelentésre hat -- a CSV-fejlécek mindig géppel olvasható angol nyelvűek."
+        }
+      }
+    },
+    "get_coverage_report": {
+      "name": "Leírólefedettségi jelentés lekérdezése",
+      "description": "Lefuttatja a leírólefedettségi önellenőrzést: járművenként összeveti, mely leíróknak kellene érkezniük a kiválasztott adatcsoportokból, és melyek érkeztek ténylegesen, és felsorolja a hiányzókat. Választ ad arra, hogy \"bekapcsoltam egy adatcsoportot, de nem jelent meg entitás -- a kiválasztásom, az autóm vagy egy hiba az oka?\". Csak a helyi tárolót és az élő adatfolyamot olvassa, így nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: a jelentés VIN-je. Alapértelmezetten minden ismert jármű."
+        }
+      }
+    },
+    "activate_stream_fields": {
+      "name": "Adatfolyam-mezők aktiválása",
+      "description": "Lecseréli, mely CarData-attribútumokat továbbítja a BMW MQTT-n egy járműhöz, ugyanazt a kérést küldve, amelyet a BMW portál stream-setup oldala küld az adatkiválasztás mentésekor. Az adatfolyam-kiválasztásnak nincs CarData API-ja, ezért ehhez egy rögzített portálos böngésző-munkamenet kell (automatikusan nem frissíthető -- a munkamenet rövid életű). Nem használ BMW API-keretet. Visszaadja a kért/elfogadott attribútumok számát.",
+      "fields": {
+        "device_id": {
+          "name": "Fiók",
+          "description": "A fiók bármely autója vagy a hibakeresési eszköze. Csak több fiók esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "base_url": {
+          "name": "Portál alap-URL",
+          "description": "Az Ön piacának portál-eredete a stream-setup címből (záró perjel nélkül)."
+        },
+        "locale": {
+          "name": "Területi beállítás",
+          "description": "A stream-setup címben szereplő területi útvonalrész (locale)."
+        },
+        "mapped_vehicle_id": {
+          "name": "Hozzárendelt jármű azonosítója",
+          "description": "A portál hozzárendelt járműazonosítója (egy hash, NEM a VIN) a stream-setup címből."
+        },
+        "cookie": {
+          "name": "Cookie-fejléc",
+          "description": "A nyers Cookie-fejléc egy hitelesített portálkérésből (DevTools, Network, a stream-kérés, a Cookie-fejléc értékének másolása). Titkos adat; soha nem naplózódik. Egy idő után lejár -- rögzítse újra, ha a hívás azt jelzi, hogy a munkamenetet elutasították."
+        },
+        "attributes": {
+          "name": "Attribútumok",
+          "description": "A továbbítandó műszaki leírók explicit listája (a teljes kiválasztást lecseréli). Felülírja a szakaszokat. Alapértelmezetten a kiválasztott adatcsoportok, vagy az alapértelmezett csoportkészlet."
+        },
+        "sections": {
+          "name": "Szakaszok",
+          "description": "A továbbítandó adatcsoportok azonosítói (pl. electric, status, tire). Akkor használt, ha az attribútumok hiányoznak."
+        }
+      }
+    },
+    "import_statistics": {
+      "name": "Importálás a hosszú távú statisztikákba",
+      "description": "Újraépíti az integráció hosszú távú statisztikáit a rögzített előzményekből, így a telepítés előtti (vagy a Home Assistant leállása alatti) töltések és vezetések is megjelennek az Energia irányítópulton. A rekordok keletkezésekor ez automatikusan fut; biztonsági mentés visszaállítása után, vagy a sorok számának ellenőrzésére használja. Csak helyi -- nem használ BMW API-keretet.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Nem kötelező: egy autóra szűkítés. Hagyja üresen a fiók összes autójához."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: az újraépítendő VIN. Alapértelmezetten minden ismert jármű."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_a_car": {
+      "message": "A(z) {device} eszköz nem BavarianData-autó"
+    },
+    "vin_device_mismatch": {
+      "message": "A vin ({vin}) és a device_id ({device_vin}) különböző autókat jelöl"
+    },
+    "account_not_loaded": {
+      "message": "Nincs betöltött BavarianData-fiók ezzel az entry_id-val: {entry_id}"
+    },
+    "device_account_not_loaded": {
+      "message": "A kiválasztott eszköz BavarianData-fiókja nincs betöltve"
+    },
+    "vin_not_found": {
+      "message": "Egyik BavarianData-fióknak sincs {vin} VIN-ű autója"
+    },
+    "no_account": {
+      "message": "Nincs betöltött BavarianData-fiók"
+    },
+    "pick_account": {
+      "message": "{count} BavarianData-fiók van beállítva ({accounts}); válasszon autót a device_id-vel, vagy adja meg az entry_id-t"
+    },
+    "vin_not_on_account": {
+      "message": "A(z) {vin} nem ennek a fióknak az autója"
+    },
+    "no_car": {
+      "message": "Ennek a fióknak még nincs autója"
+    },
+    "pick_car": {
+      "message": "Ennek a fióknak {count} autója van ({cars}); válasszon egyet a device_id-vel, vagy adja meg a vin-t"
+    },
+    "month_format": {
+      "message": "A 'month' formátuma 'YYYY-MM' kell legyen, ez érkezett: {value}"
+    },
+    "month_number": {
+      "message": "A 'month' értékben nincs {month}. hónap: {value}"
+    },
+    "bad_date": {
+      "message": "A(z) {key} nem olvasható dátumként vagy dátum/időként: {value}"
+    },
+    "no_attributes": {
+      "message": "Nincs aktiválandó attribútum; adja meg az 'attributes' vagy a 'sections' értéket, vagy válasszon adatcsoportokat a beállításokban."
+    },
+    "no_trip_history": {
+      "message": "Az útelőzmények nem érhetők el"
+    },
+    "trip_not_found": {
+      "message": "Nem található {trip} út ehhez: {vin}"
+    },
+    "no_charging_history": {
+      "message": "A töltési előzmények nem érhetők el"
+    },
+    "charge_not_found": {
+      "message": "Nem található {charge} töltés ehhez: {vin}"
+    },
+    "fees_over_amount": {
+      "message": "A díjak az összeg részei, ezért adja meg az összeget is, legalább a díjakkal egyező értékben"
+    },
+    "trips_not_from_reports": {
+      "message": "A mark_trip_start csak akkor használt, ha az utakat az autó jelentéseiből ismeri fel (Konfigurálás -> Utak -> Útfelismerés)"
+    },
+    "statistics_off": {
+      "message": "A statisztikák importálása ki van kapcsolva ennél a járműnél (Konfigurálás -> Töltési költségek és napló)."
+    },
+    "no_recorder": {
+      "message": "A Home Assistant rögzítője (recorder) nincs beállítva, így nincsenek hosszú távú statisztikák, amelyekbe importálni lehetne."
+    },
+    "no_token": {
+      "message": "{service}: nincs érvényes BMW-token; engedélyezzen újra"
+    },
+    "request_blocked": {
+      "message": "{service}: {error}"
+    },
+    "bmw_error": {
+      "message": "{service}: {error}"
+    },
+    "fetch_incomplete": {
+      "message": "{service}: {error}"
+    },
+    "portal_session_rejected": {
+      "message": "A BMW elutasította a portál-munkamenetet (lejárt vagy érvénytelen). Rögzítsen új munkamenetet a stream-setup oldalról, és próbálja újra."
+    },
+    "portal_not_found": {
+      "message": "A BMW 404-et adott vissza -- ellenőrizze a mapped_vehicle_id és a locale értékét."
+    },
+    "portal_failed": {
+      "message": "{error}"
+    },
+    "missing_credentials": {
+      "message": "Hiányzik a GCID vagy az ID-token"
+    },
+    "token_refresh_failed": {
+      "message": "A kezdeti tokenfrissítés sikertelen: {error}"
+    },
+    "stream_failed": {
+      "message": "Nem sikerült csatlakozni a BMW MQTT-hez: {error}"
+    },
+    "stream_failed_after_refresh": {
+      "message": "Nem sikerült csatlakozni a BMW MQTT-hez a tokenfrissítés után: {error}"
+    },
+    "unknown_car": {
+      "message": "Nincs {car} nevű autó; az autók: {cars}"
+    }
+  }
+}

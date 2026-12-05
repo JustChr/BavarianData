@@ -323,7 +323,7 @@ AC-Begrenzung, Phasen), kann mitten im Laden einen veralteten Stand zeigen.
 
 <a id="entity-names-and-your-language"></a>
 
-Entitätsnamen folgen der Sprache von Home Assistant. Elf werden mitgeliefert:
+Entitätsnamen folgen der Sprache von Home Assistant. Zwölf werden mitgeliefert:
 
 | HA-Sprache | Was du bekommst |
 | --- | --- |
@@ -338,6 +338,7 @@ Entitätsnamen folgen der Sprache von Home Assistant. Elf werden mitgeliefert:
 | **Português** | *Pressão do pneu medida no pneu dianteiro esquerdo*, *Estado dos pneus* |
 | **Čeština** | *Změřený tlak v pneumatice vpředu vlevo*, *Stav pneumatik* |
 | **Svenska** | *Uppmätt däcktryck vänster fram*, *Däckstatus* |
+| **Magyar** | *Tire pressure (front left)*, *Gumiabroncsok állapota* |
 
 Außer im Englischen sind die Namen von BMWs Feldern **BMWs eigene** — aus dem
 Katalog, den BMW in jeder Sprache veröffentlicht. Sie entsprechen also dem
@@ -350,6 +351,13 @@ englischen Namen auch. Übersetzt sind außerdem die Einrichtungsdialoge, Option
 Reparaturhinweise, der Monatsbericht und die Dashboard-Karte. Portugiesisch ist
 europäisches Portugiesisch; eine Installation auf brasilianischem Portugiesisch
 zeigt in Home Assistant Englisch, die Karte aber Portugiesisch.
+
+Ungarisch ist die Ausnahme von BMWs eigenen Namen: BMW veröffentlicht seinen
+Katalog nicht auf Ungarisch, daher bleiben die Namen von BMWs Feldern dort
+englisch. Alles, was die Integration selbst schreibt, ist ungarisch: ihre eigenen
+Entitäten (*Valós hatótáv*, *Gumiabroncsok állapota*), die Zustände, die
+Einrichtungsdialoge, Optionen, Dienste, Reparaturhinweise, der Monatsbericht und
+die Dashboard-Karte.
 
 Umschalten unter *Profil → Sprache*; die Namen wechseln beim nächsten Neuladen.
 Die mitgelieferte Karte folgt derselben Einstellung.

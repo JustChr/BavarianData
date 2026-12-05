@@ -388,7 +388,9 @@ MAX_WWW_KB = 640
 # is catalogue.json and the ten translation files, which grow with BMW's
 # catalogue, not with features. Raised to 5120 for #300: every enum state BMW
 # documents labeled in all ten languages (~200 states, ~100 KB over 4608).
-MAX_TOTAL_KB = 5120
+# Raised to 5632 for Hungarian, an eleventh full language (one more
+# translations/*.json of ~200 KB).
+MAX_TOTAL_KB = 5632
 
 
 def test_shipped_payload_stays_small() -> None:

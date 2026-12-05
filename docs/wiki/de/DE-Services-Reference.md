@@ -259,7 +259,7 @@ nur den lokalen Speicher. Siehe
 ### `export_history`
 
 `vin`, `month` (`YYYY-MM`), `type` (`charging` · `trips` · `both`), `format`
-(`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv`, nur HTML-Bericht). Liefert den
+(`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv` · `hu`, nur HTML-Bericht). Liefert den
 Dateiinhalt als Antwortdaten; auf die Festplatte wird nichts geschrieben. Siehe
 [Export](DE-Feature-Export).
 

@@ -21,7 +21,7 @@
   <a href="https://github.com/JustChr/BavarianData/wiki/Getting-Started-2-Install"><img src="https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg" alt="In the Home Assistant Marketplace" /></a>
   <a href="https://github.com/JustChr/BavarianData/releases/latest"><img src="https://img.shields.io/github/v/release/JustChr/BavarianData" alt="Latest release" /></a>
   <a href="https://github.com/JustChr/BavarianData/wiki/Getting-Started-2-Install"><img src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41BDF5.svg" alt="Home Assistant 2026.10 or newer" /></a>
-  <a href="https://github.com/JustChr/BavarianData/wiki/Feature-Entities-and-Devices#entity-names-and-your-language"><img src="https://img.shields.io/badge/languages-10-41BDF5" alt="Ten languages" /></a>
+  <a href="https://github.com/JustChr/BavarianData/wiki/Feature-Entities-and-Devices#entity-names-and-your-language"><img src="https://img.shields.io/badge/languages-11-41BDF5" alt="Eleven languages" /></a>
   <a href="https://github.com/JustChr/BavarianData/releases"><img src="https://img.shields.io/endpoint?url=https://justchr.github.io/BavarianData/badges/downloads.json" alt="Downloads" /></a>
   <a href="https://github.com/JustChr/BavarianData/stargazers"><img src="https://img.shields.io/github/stars/JustChr/BavarianData?style=flat" alt="GitHub stars" /></a>
   <a href="https://github.com/JustChr/BavarianData/blob/main/LICENSE"><img src="https://img.shields.io/github/license/JustChr/BavarianData" alt="MIT license" /></a>

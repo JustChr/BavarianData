@@ -79,7 +79,10 @@ except the few overridden in `curated_titles.json` → `titles_i18n` (above).
 German comes from the main export; the others from `catalogue_i18n/<lang>.html`,
 the same portal export fetched with that market's locale (below). BMW localizes
 the catalogue for `de fr it es nl pl pt cs sv da fi`; other locales (`ro-ro`,
-`el-gr`, `hu-hu`) come back in English, which is why those are not shipped.
+`el-gr`, `hu-hu`) come back in English. Hungarian ships anyway, listed in
+`NO_BMW_CATALOGUE` in `generate_translations.py`: it has no export, so BMW's
+field names fall back to English there, while its state labels, derived
+entities, flows, card and reports are translated like every other language.
 
 To add a language: drop its export into `catalogue_i18n/`, add it to `LANGUAGES`
 and a column to `_STATE_ROWS` in `generate_translations.py`, add it to

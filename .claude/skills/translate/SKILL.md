@@ -1,11 +1,11 @@
 ---
 name: translate
-description: Carry changed or new English user-facing text into every shipped language (de fr it es nl pl pt cs sv) — HA flow/services/issues strings, the dashboard card, the month report. Use after editing any English string, when tools/i18n_gaps.py lists anything, when a parity test fails, or when adding a language.
+description: Carry changed or new English user-facing text into every shipped language (de fr it es nl pl pt cs sv hu) — HA flow/services/issues strings, the dashboard card, the month report. Use after editing any English string, when tools/i18n_gaps.py lists anything, when a parity test fails, or when adding a language.
 ---
 
 # Translate a change into every language
 
-Ten full languages ship: **en de fr it es nl pl pt cs sv** (plus `en-GB`, which is
+Eleven full languages ship: **en de fr it es nl pl pt cs sv hu** (plus `en-GB`, which is
 generated). English is the source; every other table must carry the same keys
 and the same `{placeholders}`, or Home Assistant silently drops the string.
 
@@ -74,6 +74,7 @@ with `\n` in it (the Bash tool un-escapes it).
 | pt | formal (você implied) | Configurar | Enviar | carregamento / viagem / grupo de dados | stream |
 | cs | vy | Nastavit | Odeslat | nabíjení / jízda / skupina dat | stream |
 | sv | du | Konfigurera | Bekräfta | laddning / resa / datagrupp | ström |
+| hu | formal (Ön, implied) | Konfigurálás | Mehet | töltés / út / adatcsoport | adatfolyam |
 
 HA's own labels for *Settings → Devices & services* and the integration's
 *Reconfigure* entry (frontend wheel 20260930): de Einstellungen → Geräte & Dienste,
@@ -82,14 +83,16 @@ Impostazioni → Dispositivi e servizi, Riconfigura · es Configuración → Dis
 y servicios, Reconfigurar · nl Instellingen → Apparaten en diensten, Herconfigureer
 · pl Ustawienia → Urządzenia oraz usługi, Rekonfiguracja · pt Configurações →
 Dispositivos & serviços, Reconfigurar · cs Nastavení → Zařízení a služby,
-Přenastavit · sv Inställningar → Enheter och tjänster, Konfigurera om. (Read
+Přenastavit · sv Inställningar → Enheter och tjänster, Konfigurera om · hu
+Beállítások → Eszközök és szolgáltatások, Újrakonfigurálás. (Read
 others from `ui.panel.config…` in the `home-assistant-frontend` wheel.)
 
 Trip classes: business/private/commute → de Geschäftlich/Privat/Pendeln · fr
 Professionnel/Privé/Domicile-travail · it Lavoro/Privato/Pendolarismo · es
 Trabajo/Privado/Desplazamiento · nl Zakelijk/Privé/Woon-werk · pl
 Służbowy/Prywatny/Dojazd · pt Profissional/Particular/Casa-trabalho · cs
-Služební/Soukromá/Dojíždění · sv Tjänst/Privat/Pendling.
+Služební/Soukromá/Dojíždění · sv Tjänst/Privat/Pendling · hu
+Üzleti/Magán/Ingázás.
 
 ## 4. Verify
 
