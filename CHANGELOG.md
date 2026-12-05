@@ -62,6 +62,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   diagnostics, repair notices and service messages.
 - **Privacy: BMW's answers to the *Fetch* services are logged only with
   debug logging on**, and without the full VIN.
+- **The MQTT bridge stays on when you close its evcc screen with X:** it was
+  switched on at once but saved only when that screen was submitted, so the
+  next restart switched it off again.
+- **A cleared price no longer blocks the charging costs screen:** after the
+  price was cleared, every later save was refused because the old price came
+  back into the form.
+- **Power meters can be removed under Energy sources:** a cleared PV, grid
+  or home battery meter was kept and went on being read.
+- **Setup: a Client ID that failed no longer carries its account over to the
+  next one:** after BMW refused the code for one Client ID, signing in with
+  another could merge the new account into the first one's entry. Every
+  sign-in now also refuses a Client ID of another BMW account.
 - **Hungarian setup wording:** the setup screens now ask you to *subscribe*
   your CarData client to both services ("iratkozzon fel"), not to pay for them.
   Thanks to @adkulik (#451).

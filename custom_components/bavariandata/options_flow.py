@@ -56,7 +56,7 @@ from .descriptors import default_sections, descriptors_for_sections, section_lab
 from .device_flow import CardataAuthError
 from .distance import async_apply_sensor_units, car_distance_unit, car_fuel_unit
 from .flow_activator import StreamActivatorFlow, schedule_vehicle_discovery
-from .flow_answers import in_catalogue_order, solar_price_error, units_line
+from .flow_answers import in_catalogue_order, merge_form, solar_price_error, units_line
 from .history.pricing import MODE_ENTITY, MODE_FIXED, PricingConfig, solar_mode, vehicle_pricing
 from .options_cars import PerCarScreens
 from .units import UNIT_CHOICES, unit_choices
@@ -498,10 +498,17 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                 errors={OPTION_PRICE_SOLAR_MODE: solar_error},
             )
 
-        options.update(user_input)
-        # Cleared fields leave the submitted data altogether: none, not unchanged.
-        for key in (OPTION_PRICE_SOLAR, OPTION_PRICE_SOLAR_ENTITY):
-            options[key] = user_input.get(key)
+        options = merge_form(
+            options,
+            user_input,
+            (
+                OPTION_PV_POWER_ENTITY,
+                OPTION_GRID_POWER_ENTITY,
+                OPTION_BATTERY_POWER_ENTITY,
+                OPTION_PRICE_SOLAR,
+                OPTION_PRICE_SOLAR_ENTITY,
+            ),
+        )
         # Applied in place rather than by reloading the entry: BMW allows one
         # concurrent stream per account, so a reload risks racing the reconnect.
         runtime = self._get_runtime()

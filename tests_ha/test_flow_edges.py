@@ -67,6 +67,31 @@ async def test_a_code_bmw_refuses_after_the_activator_reported_can_be_retried(
     assert "refused" in result["description_placeholders"]["error"]
 
 
+async def test_a_failed_client_id_does_not_take_its_entry_to_the_next_one(
+    hass: HomeAssistant, bmw_auth
+) -> None:
+    """Review F4: the entry an earlier client id matched stayed picked.
+
+    Its device code failed; the client id typed next belongs to another
+    account, whose tokens were merged into the first one's entry.
+    """
+
+    other = "99999999-8888-7777-6666-555555555555"
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=other, data={"client_id": other, "gcid": "gcid-other"}
+    )
+    entry.add_to_hass(hass)
+    result = await _start(hass, _Walk(), "manual")
+    bmw_auth.device_code.side_effect = CardataAuthError("refused")
+    result = await _step(hass, _Walk(), result, {"client_id": other})
+    bmw_auth.device_code.side_effect = None
+    result = await _step(hass, _Walk(), result, {"client_id": CLIENT_ID})
+    await _released(hass, bmw_auth)
+    await _step(hass, _Walk(), result)
+
+    assert entry.data == {"client_id": other, "gcid": "gcid-other"}
+
+
 async def test_only_this_setups_webhook_answers_with_what_the_activator_looks_for(
     hass: HomeAssistant, https, bmw_auth, hass_client_no_auth
 ) -> None:
