@@ -22,6 +22,7 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   without its charge level, so it gets no consumption of its own. Free, and no
   API quota. See
   [Spritmonitor](https://github.com/JustChr/BavarianData/wiki/Feature-Spritmonitor).
+  Thanks to @FundF, the makers of Spritmonitor (#462).
 
 ## [0.9.38-beta.1] - 2026-12-08
 

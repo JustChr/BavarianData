@@ -55,7 +55,7 @@ def car(**fields):
     return spritmonitor.SpritmonitorCar(**data)
 
 
-def entry(session, *, currencies=None, tz=UTC, first=False, **car_fields):
+def entry(session, *, currencies=None, tz=UTC, first=False, salt="", clientid=None, **car_fields):
     return spritmonitor.charge_entry(
         session,
         vin=VIN,
@@ -63,6 +63,8 @@ def entry(session, *, currencies=None, tz=UTC, first=False, **car_fields):
         currencies={"EUR": 0, "CHF": 1, "YEN": 31} if currencies is None else currencies,
         tz=tz,
         first=first,
+        clientid=clientid,
+        salt=salt,
     )
 
 
@@ -180,6 +182,16 @@ def test_client_id_is_32_hex_and_stable():
     assert len(first) == 32 and int(first, 16) >= 0
     assert first != spritmonitor.client_id(VIN, "b")
     assert first != spritmonitor.client_id(OTHER, "a")
+    # The install's salt changes it, so the VIN can't be guessed back from it.
+    salted = spritmonitor.client_id(VIN, "a", "0" * 32)
+    assert salted == spritmonitor.client_id(VIN, "a", "0" * 32)
+    assert salted != first and salted != spritmonitor.client_id(VIN, "a", "1" * 32)
+
+
+def test_a_new_entry_takes_the_salt_and_a_resend_keeps_its_key():
+    salted = entry(record(), salt="0" * 32)
+    assert salted["clientid"] == spritmonitor.client_id(VIN, record().id, "0" * 32)
+    assert entry(record(), salt="0" * 32, clientid="f" * 32)["clientid"] == "f" * 32
 
 
 def _due(sessions, *, plugged_at=None, sent=None):

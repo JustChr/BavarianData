@@ -25,6 +25,7 @@ from custom_components.bavariandata.spritmonitor import (
     Result,
     SpritmonitorConfig,
     Target,
+    client_id,
 )
 from custom_components.bavariandata.spritmonitor_push import (
     REFUSED_RETRY_S,
@@ -241,18 +242,24 @@ async def test_what_was_sent_survives_a_restart(hass: HomeAssistant, no_bmw, has
     key = store_key(push._coordinator.entry_id)
     stored = hass_storage[key]["data"]["vehicles"][VIN]
     assert list(stored["entries"]) == [_record(0).id]
+    # The clientid is salted with the install's own value, kept beside the log.
+    salt = hass_storage[key]["data"]["salt"]
+    assert len(salt) == 32 and int(salt, 16) >= 0
+    sent = add.await_args.kwargs["entry"]
+    assert sent["clientid"] == client_id(VIN, _record(0).id, salt)
 
     # A fresh push reading the same store, as after a restart.
     hass_storage[key] = {
         "version": 1,
         "minor_version": 1,
         "key": key,
-        "data": {"vehicles": {VIN: stored}},
+        "data": {"salt": salt, "vehicles": {VIN: stored}},
     }
     again = SpritmonitorPush(
         hass, push._coordinator, config=push.config, entry_id=push._coordinator.entry_id
     )
     await again.async_load()
+    assert again._salt == salt
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
         await again.async_send_all()

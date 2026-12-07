@@ -234,10 +234,16 @@ def fuelsort(value: Any) -> int:
 # --------------------------------------------------------------------------
 
 
-def client_id(vin: str, session_id: str) -> str:
-    """The entry's idempotency key: 32 hex digits, the same on every resend."""
+def client_id(vin: str, session_id: str, salt: str = "") -> str:
+    """The entry's idempotency key: 32 hex digits, the same on every resend.
 
-    digest = hashlib.sha256(f"bavariandata|{vin}|{session_id}".encode()).hexdigest()
+    ``salt`` is a random value kept with the sent log (``spritmonitor_push``):
+    the key holds the VIN, and a session id is the VIN plus the charge's start,
+    so without it the entry's date would leave little to guess on the way back
+    to the VIN.
+    """
+
+    digest = hashlib.sha256(f"bavariandata|{salt}|{vin}|{session_id}".encode()).hexdigest()
     return digest[:32]
 
 
@@ -447,12 +453,14 @@ def charge_entry(
     tz: tzinfo,
     first: bool = False,
     clientid: str | None = None,
+    salt: str = "",
 ) -> dict[str, str]:
     """The form Spritmonitor's ``fueling.json`` gets for one finished record.
 
     Only call it for a record :func:`skip_reason` lets through. ``first`` when
     the logbook's tank has no entry yet (see the module docstring);
-    ``clientid`` to resend under the key an unanswered send went out with.
+    ``clientid`` to resend under the key an unanswered send went out with;
+    ``salt`` goes into a new one (:func:`client_id`).
     """
 
     end = session.end or session.start
@@ -463,7 +471,7 @@ def charge_entry(
         "quantity": _number(energy, 2),
         "quantityunitid": str(QUANTITY_UNIT_KWH),
         "fuelsortid": str(car.fuelsort),
-        "clientid": clientid or client_id(vin, session.id),
+        "clientid": clientid or client_id(vin, session.id, salt),
     }
 
     mileage = _float(session.mileage_km) or 0.0

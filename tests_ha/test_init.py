@@ -351,6 +351,30 @@ async def test_deleting_a_car_clears_its_shared_stream(hass: HomeAssistant, no_b
     assert shared.await_args.kwargs["vins"] == [VIN]
 
 
+async def test_deleting_a_car_forgets_what_went_to_its_spritmonitor_logbook(
+    hass: HomeAssistant, no_bmw, hass_storage
+) -> None:
+    entry = _entry(**{VEHICLE_METADATA: {VIN: {"vin": VIN}, OTHER: {"vin": OTHER}}})
+    entry.add_to_hass(hass)
+    key = f"{DOMAIN}_{entry.entry_id}_spritmonitor"
+    log = {"target": "1:1", "entries": {"x": 7}, "windows": [], "attempts": []}
+    hass_storage[key] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": key,
+        "data": {"salt": "0" * 32, "vehicles": {VIN: log, OTHER: log}},
+    }
+    await _set_up(hass, entry)
+    await integration.async_forget_account_cars(hass, entry.entry_id, [VIN])
+    await hass.async_block_till_done()
+    assert hass_storage[key]["data"] == {"salt": "0" * 32, "vehicles": {OTHER: log}}
+
+    # A car that never logged anything leaves the store as it is.
+    await integration.async_forget_account_cars(hass, entry.entry_id, [VIN])
+    await hass.async_block_till_done()
+    assert hass_storage[key]["data"]["vehicles"] == {OTHER: log}
+
+
 async def test_every_stream_message_is_offered_to_the_bridge_after_the_coordinator(
     hass: HomeAssistant, no_bmw, caplog
 ) -> None:

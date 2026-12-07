@@ -24,6 +24,7 @@ from .coverage_store import CoverageStore
 from .evcc import BridgeConfig
 from .history.backfill import StatisticsPublisher
 from .history.store import HistoryStore
+from .spritmonitor_push import async_forget_vehicles as async_forget_spritmonitor
 from .tyre_store import TyreStore
 from .vehicle_options import without_vehicle
 from .vehicle_support import motorcycle_issue_id
@@ -109,6 +110,8 @@ async def _async_forget_vehicles_now(hass: HomeAssistant, entry_id: str, vins: l
         for vin in vins:
             tyre.forget_vehicle(vin)
         await tyre.async_save_now()
+    with suppress(Exception):
+        await async_forget_spritmonitor(hass, entry_id, vins)
     bridge_config = BridgeConfig.from_options(dict(entry.options))
     if bridge_config.any_enabled:
         with suppress(Exception):
