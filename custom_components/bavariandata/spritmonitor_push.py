@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
+import secrets
 import time
 from datetime import timedelta
 from typing import Any
@@ -62,6 +64,27 @@ def store_key(entry_id: str) -> str:
     return f"{DOMAIN}_{entry_id}_spritmonitor"
 
 
+def _salt(value: Any) -> str | None:
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) else None
+
+
+async def async_forget_vehicles(hass: HomeAssistant, entry_id: str, vins: list[str]) -> None:
+    """Drop these cars' sent logs (the cars left the account).
+
+    Called with the entry unloaded, so no push holds the log in memory and
+    writes it back. The entries already in the user's logbook stay theirs.
+    """
+
+    store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, store_key(entry_id))
+    data = await store.async_load()
+    vehicles = data.get("vehicles") if isinstance(data, dict) else None
+    if not isinstance(vehicles, dict) or not any(vin in vehicles for vin in vins):
+        return
+    assert isinstance(data, dict)
+    data["vehicles"] = {vin: log for vin, log in vehicles.items() if vin not in vins}
+    await store.async_save(data)
+
+
 class SpritmonitorPush:
     """Keeps each switched-on car's Spritmonitor logbook up with its charges."""
 
@@ -78,6 +101,8 @@ class SpritmonitorPush:
         self._config = config
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, store_key(entry_id))
         self._logs: dict[str, SentLog] = {}
+        # Mixed into every clientid (``spritmonitor.client_id``); made once, kept.
+        self._salt = ""
         self._loaded = False
         self._timers: dict[str, Any] = {}
         self._refused: dict[str, float] = {}
@@ -109,12 +134,18 @@ class SpritmonitorPush:
         vehicles = data.get("vehicles") if isinstance(data, dict) else None
         if isinstance(vehicles, dict):
             self._logs = {str(vin): SentLog.from_dict(log) for vin, log in vehicles.items()}
+        salt = _salt(data.get("salt")) if isinstance(data, dict) else None
+        self._salt = salt or secrets.token_hex(16)
         self._loaded = True
 
     @callback
     def _async_save(self) -> None:
         self._store.async_delay_save(
-            lambda: {"vehicles": {vin: log.as_dict() for vin, log in self._logs.items()}}, 1
+            lambda: {
+                "salt": self._salt,
+                "vehicles": {vin: log.as_dict() for vin, log in self._logs.items()},
+            },
+            1,
         )
 
     @callback
@@ -232,6 +263,7 @@ class SpritmonitorPush:
             tz=dt_util.get_default_time_zone(),
             first=first,
             clientid=None if unanswered is None else unanswered.clientid,
+            salt=self._salt,
         )
         added = await self._async_add(session, car, entry)
         if added.result is Result.INVALID and added.percent_refused and "percent" in entry:
