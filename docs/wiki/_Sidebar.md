@@ -30,6 +30,7 @@
 - [Energy & statistics](Feature-Energy-and-Statistics)
 - [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge)
 - [ABRP live data](Feature-ABRP)
+- [Spritmonitor charging log](Feature-Spritmonitor)
 - [Export](Feature-Export)
 
 **Your account**
@@ -82,6 +83,7 @@
 - [Energie & Statistiken](DE-Feature-Energy-and-Statistics)
 - [MQTT-Brücke (evcc & mehr)](DE-Feature-evcc-and-Wallbox-Bridge)
 - [ABRP-Live-Daten](DE-Feature-ABRP)
+- [Spritmonitor-Ladelog](DE-Feature-Spritmonitor)
 - [Export](DE-Feature-Export)
 
 **Dein Konto**

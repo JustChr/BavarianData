@@ -39,6 +39,26 @@ jobs:
           path.write_text(text.replace('PROJECT_API_KEY = ""', f'PROJECT_API_KEY = "{key}"'), encoding="utf-8")
           PY
 
+      - name: Write the Spritmonitor application id
+        # spritmonitor_key.py is empty in git, like abrp_key.py; the shipped zip
+        # carries the project's id from the SPRITMONITOR_APP_ID secret. Fails
+        # rather than ship a release whose Spritmonitor screen would ask every
+        # user for an id of their own.
+        env:
+          SPRITMONITOR_APP_ID: ${{ secrets.SPRITMONITOR_APP_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          app_id = os.environ.get("SPRITMONITOR_APP_ID", "").strip()
+          if not re.fullmatch(r"[0-9a-f]{32}", app_id):
+              raise SystemExit("SPRITMONITOR_APP_ID secret is missing or malformed")
+          path = pathlib.Path("custom_components/bavariandata/spritmonitor_key.py")
+          text = path.read_text(encoding="utf-8")
+          if 'PROJECT_APP_ID = ""' not in text:
+              raise SystemExit("spritmonitor_key.py no longer has the empty id to fill")
+          path.write_text(text.replace('PROJECT_APP_ID = ""', f'PROJECT_APP_ID = "{app_id}"'), encoding="utf-8")
+          PY
+
       - name: Build zip
         # Zip from *inside* the integration folder so HACS extracts the
         # contents straight into custom_components/bavariandata/.

@@ -43,6 +43,12 @@ from .account import (
 )
 from .abrp import AbrpConfig
 from .abrp_push import HEARTBEAT, AbrpPush
+from .spritmonitor import SpritmonitorConfig
+from .spritmonitor_push import (
+    RETRY as SPRITMONITOR_RETRY,
+    SpritmonitorPush,
+    store_key as spritmonitor_store_key,
+)
 from .account_rest import (
     LAST_TELEMATIC_POLL,
 )
@@ -283,6 +289,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
     # Before the stream starts, so the very first message can be shared too.
     bridge = _async_wire_bridge(hass, entry, coordinator, options)
     abrp = _async_wire_abrp(hass, entry, coordinator, options)
+    spritmonitor = await _async_wire_spritmonitor(hass, entry, coordinator, options)
 
     async def handle_message(payload: dict[str, Any]) -> None:
         await coordinator.async_handle_message(payload)
@@ -354,6 +361,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
         tyre=tyre_store,
         bridge=bridge,
         abrp=abrp,
+        spritmonitor=spritmonitor,
         bootstrap_task=None,
         quota_manager=quota_manager,
         telematic_task=None,
@@ -602,6 +610,48 @@ def _async_wire_abrp(
     return abrp
 
 
+async def _async_wire_spritmonitor(
+    hass: HomeAssistant,
+    entry: CardataConfigEntry,
+    coordinator: CardataCoordinator,
+    options: dict[str, Any],
+) -> SpritmonitorPush:
+    """The Spritmonitor log, sending each finished charge once its plug-in is over.
+
+    Looks whenever the charging history changes and once an hour for anything a
+    failed send left behind. Off unless the user switched a car on
+    (``spritmonitor_push.py``).
+    """
+
+    push = SpritmonitorPush(
+        hass,
+        coordinator,
+        config=SpritmonitorConfig.from_options(options),
+        entry_id=entry.entry_id,
+    )
+    await push.async_load()
+
+    @callback
+    def _spritmonitor_look(vin: Any = None) -> None:
+        push.async_schedule(vin if isinstance(vin, str) else None)
+
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, coordinator.signal_history, _spritmonitor_look)
+    )
+
+    @callback
+    def _spritmonitor_retry(_now: Any = None) -> None:
+        if push.enabled:
+            entry.async_create_background_task(
+                hass, push.async_send_all(), f"{DOMAIN}_spritmonitor"
+            )
+
+    entry.async_on_unload(async_track_time_interval(hass, _spritmonitor_retry, SPRITMONITOR_RETRY))
+    entry.async_on_unload(async_at_started(hass, _spritmonitor_retry))
+    entry.async_on_unload(push.async_shutdown)
+    return push
+
+
 @callback
 def _async_repair_registry(
     hass: HomeAssistant, entry: CardataConfigEntry, coordinator: CardataCoordinator
@@ -766,6 +816,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # Likewise the tyre diagnosis -- it names the car's fitted tyres and
         # their service dates, so it goes with everything else.
         await TyreStore(hass, entry.entry_id).async_clear()
+    with suppress(Exception):
+        # What was sent to Spritmonitor, and when: it names when the car charged.
+        # The entries themselves are the user's, in their own logbook, and stay.
+        await Store(hass, 1, spritmonitor_store_key(entry.entry_id)).async_remove()
     bridge_config = BridgeConfig.from_options(dict(entry.options))
     if bridge_config.any_sharing:
         with suppress(Exception):

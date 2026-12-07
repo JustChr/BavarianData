@@ -390,7 +390,8 @@
         "description": "Skicka bilens livetillstånd till andra appar, direkt från BMW:s ström och utan API-kostnad.",
         "menu_options": {
           "action_evcc_bridge": "MQTT-brygga (evcc med mera)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (laddlogg)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "Sträckan din försäkring tillåter per år.",
           "mileage_start_km": "Vid senaste årsstart. Ifylld med dagens ställning så länge ingen är sparad; senare år läses från bilens egna uppgifter."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (laddlogg)",
+        "description": "För in varje laddning av **{vehicle}** i din Spritmonitor.de-loggbok när kabeln är urkopplad: datum, mätarställning, energi, laddnivå och, om den är känd, kostnaden. Laddningar som slutade innan du slår på detta skickas inte. Använder inga av BMW:s dagliga förfrågningar.",
+        "data": {
+          "spritmonitor_enabled": "För in laddningar i Spritmonitor",
+          "spritmonitor_token": "API-token",
+          "spritmonitor_app_id": "Eget applikations-ID (valfritt)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Av som standard. Nästa skärm väljer det Spritmonitor-fordon som får laddningarna.",
+          "spritmonitor_token": "På spritmonitor.de: Change password, API Access Tokens, Create new token. Låter den här integrationen lägga till poster i din loggbok.",
+          "spritmonitor_app_id": "Bara om det inbyggda saknas eller slutar fungera: begär en app token på Spritmonitors API-sida (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Alla fordon",
+            "description": "Dessa inställningar gäller alla fordon på det här kontot.",
+            "data": {
+              "spritmonitor_app_id": "Eget applikations-ID (valfritt)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Bara om det inbyggda saknas eller slutar fungera: begär en app token på Spritmonitors API-sida (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (laddlogg)",
+        "description": "Varje fordon skriver till sitt eget Spritmonitor-fordon. Välj fordonet att ändra.",
+        "data": {
+          "vehicle": "Fordon"
+        },
+        "data_description": {
+          "vehicle": "Nästa skärm visar fordonets Spritmonitor-inställningar."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Spritmonitor-fordon",
+        "description": "Vilket av dina Spritmonitor-fordon som får laddningarna från **{vehicle}**. Bara fordon med en eltank listas.",
+        "data": {
+          "spritmonitor_target": "Spritmonitor-fordon"
+        },
+        "data_description": {
+          "spritmonitor_target": "Att byta senare börjar om: bara laddningar som slutar efter bytet går till det nya."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Klistra in biltoken från ABRP-appen, eller stäng av sändningen.",
       "abrp_token_rejected": "ABRP avvisade denna token. Kopiera den igen från ABRP-appen (bilens livedata, Custom connection).",
       "abrp_key_missing": "Den här kopian har ingen inbyggd ABRP-nyckel. Ange din egen API-nyckel från ditt ABRP-konto.",
-      "abrp_unreachable": "ABRP gick inte att nå. Kontrollera internetanslutningen och försök igen."
+      "abrp_unreachable": "ABRP gick inte att nå. Kontrollera internetanslutningen och försök igen.",
+      "spritmonitor_token_missing": "Klistra in en API-token från Spritmonitor, eller stäng av loggningen.",
+      "spritmonitor_app_id_missing": "Den här kopian har inget inbyggt Spritmonitor-applikations-ID. Ange ett eget.",
+      "spritmonitor_token_rejected": "Spritmonitor avvisade denna token. Skapa en ny (Change password, API Access Tokens) och klistra in den igen.",
+      "spritmonitor_unreachable": "Spritmonitor gick inte att nå. Kontrollera internetanslutningen och försök igen.",
+      "spritmonitor_no_electric_tank": "Ditt Spritmonitor-konto har inget fordon med eltank. Lägg till bilen där först (som elbil eller laddhybrid)."
     },
     "abort": {
       "reauth_started": "Auktoriseringen har startats om. Slutför den nya inloggningen från aviseringen som just dök upp.",

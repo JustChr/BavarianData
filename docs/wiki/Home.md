@@ -60,6 +60,7 @@ you add the card to a dashboard yourself. It has several views:
 - [Energy dashboard & long-term statistics](Feature-Energy-and-Statistics) — the car's charging in Home Assistant's Energy dashboard
 - [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge) — hand your state of charge to evcc, and the live stream to any other app (BMW allows one stream per account)
 - [ABRP live data](Feature-ABRP) — your real battery level in A Better Routeplanner, with a free ABRP account
+- [Spritmonitor charging log](Feature-Spritmonitor) — every charge in your Spritmonitor.de logbook, without typing it in
 - [Export (CSV / HTML report)](Feature-Export)
 
 ### Your account

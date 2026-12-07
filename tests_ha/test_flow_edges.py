@@ -303,6 +303,26 @@ async def test_abrp_needs_a_car(hass: HomeAssistant, no_bmw) -> None:
     assert "vehicles" not in entry.options
 
 
+async def test_spritmonitor_needs_a_car(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass)
+    result = await _configure(hass, entry, _Walk(), "share_live_data", "action_spritmonitor")
+    result = await _submit(hass, _Walk(), result, {"spritmonitor_enabled": False})
+
+    assert result["step_id"] == "action_spritmonitor"
+    assert result["errors"] == {"base": "no_vins"}
+    assert "vehicles" not in entry.options
+
+
+async def test_spritmonitor_target_without_a_lookup_goes_back(hass: HomeAssistant, no_bmw) -> None:
+    # Reached with nothing looked up (a stale form): back to the first screen.
+    entry = await _account(hass, VIN)
+    result = await _configure(hass, entry, _Walk(), "share_live_data", "action_spritmonitor")
+    flow = hass.config_entries.options._progress[result["flow_id"]]
+    result = await flow.async_step_spritmonitor_target({"spritmonitor_target": "1:1"})
+
+    assert result["step_id"] == "action_spritmonitor"
+
+
 async def test_switching_route_weather_on_fills_in_the_stored_trips(
     hass: HomeAssistant, no_bmw
 ) -> None:

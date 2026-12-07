@@ -390,7 +390,8 @@
         "description": "Posílejte živý stav auta do jiných aplikací, přímo ze streamu BMW a bez nákladů na API.",
         "menu_options": {
           "action_evcc_bridge": "Most MQTT (evcc a další)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (záznam nabíjení)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "Vzdálenost, kterou pojistka povoluje za rok.",
           "mileage_start_km": "K poslednímu začátku roku. Vyplněno dnešním stavem, dokud žádný není uložen; další roky se čtou z vlastních záznamů auta."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (záznam nabíjení)",
+        "description": "Zapíše každé nabíjení vozu **{vehicle}** do vaší knihy jízd Spritmonitor.de, jakmile je kabel odpojen: datum, stav tachometru, energii, stav nabití a, je-li známa, cenu. Nabíjení ukončená před zapnutím se neodesílají. Nespotřebuje žádný z denních požadavků BMW.",
+        "data": {
+          "spritmonitor_enabled": "Zapisovat nabíjení do Spritmonitoru",
+          "spritmonitor_token": "API token",
+          "spritmonitor_app_id": "Vlastní ID aplikace (volitelné)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Ve výchozím stavu vypnuto. Další obrazovka vybere vozidlo ve Spritmonitoru, do kterého nabíjení půjdou.",
+          "spritmonitor_token": "Na spritmonitor.de: Change password, API Access Tokens, Create new token. Umožní této integraci přidávat záznamy do vaší knihy jízd.",
+          "spritmonitor_app_id": "Jen pokud vestavěné chybí nebo přestane fungovat: požádejte o app token na stránce API Spritmonitoru (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Všechna vozidla",
+            "description": "Tato nastavení platí pro všechna vozidla tohoto účtu.",
+            "data": {
+              "spritmonitor_app_id": "Vlastní ID aplikace (volitelné)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Jen pokud vestavěné chybí nebo přestane fungovat: požádejte o app token na stránce API Spritmonitoru (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (záznam nabíjení)",
+        "description": "Každé vozidlo zapisuje do vlastního vozidla ve Spritmonitoru. Vyberte vozidlo, které chcete změnit.",
+        "data": {
+          "vehicle": "Vozidlo"
+        },
+        "data_description": {
+          "vehicle": "Další obrazovka ukáže nastavení Spritmonitoru pro toto vozidlo."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Vozidlo ve Spritmonitoru",
+        "description": "Které z vašich vozidel ve Spritmonitoru dostane nabíjení vozu **{vehicle}**. Uvedena jsou jen vozidla s nádrží na elektřinu.",
+        "data": {
+          "spritmonitor_target": "Vozidlo ve Spritmonitoru"
+        },
+        "data_description": {
+          "spritmonitor_target": "Pozdější změna začne znovu: do nového půjdou jen nabíjení ukončená po změně."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Vložte token auta z aplikace ABRP, nebo posílání vypněte.",
       "abrp_token_rejected": "ABRP tento token odmítlo. Zkopírujte ho znovu z aplikace ABRP (živá data vašeho auta, Custom connection).",
       "abrp_key_missing": "Tato kopie nemá vestavěný klíč ABRP. Zadejte vlastní klíč API ze svého účtu ABRP.",
-      "abrp_unreachable": "ABRP není dostupné. Zkontrolujte připojení k internetu a zkuste to znovu."
+      "abrp_unreachable": "ABRP není dostupné. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "spritmonitor_token_missing": "Vložte API token ze Spritmonitoru, nebo zapisování vypněte.",
+      "spritmonitor_app_id_missing": "Tato kopie nemá vestavěné ID aplikace Spritmonitoru. Zadejte vlastní.",
+      "spritmonitor_token_rejected": "Spritmonitor tento token odmítl. Vytvořte nový (Change password, API Access Tokens) a vložte ho znovu.",
+      "spritmonitor_unreachable": "Spritmonitor není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "spritmonitor_no_electric_tank": "Váš účet Spritmonitor nemá žádné vozidlo s nádrží na elektřinu. Nejprve tam auto přidejte (jako elektromobil nebo plug-in hybrid)."
     },
     "abort": {
       "reauth_started": "Autorizace byla znovu spuštěna. Dokončete nové přihlášení z oznámení, které se právě objevilo.",

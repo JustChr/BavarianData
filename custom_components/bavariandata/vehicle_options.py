@@ -30,6 +30,14 @@ from .const import (
     OPTION_ABRP_ENABLED,
     OPTION_ABRP_POSITION,
     OPTION_ABRP_TOKEN,
+    OPTION_SPRITMONITOR_ENABLED,
+    OPTION_SPRITMONITOR_FUELSORT,
+    OPTION_SPRITMONITOR_LABEL,
+    OPTION_SPRITMONITOR_SINCE,
+    OPTION_SPRITMONITOR_TANK,
+    OPTION_SPRITMONITOR_TOKEN,
+    OPTION_SPRITMONITOR_TRIP_UNIT,
+    OPTION_SPRITMONITOR_VEHICLE,
     OPTION_BATTERY_NOMINAL_KWH,
     OPTION_BRIDGE_ENABLED,
     OPTION_BRIDGE_STREAM,
@@ -93,6 +101,18 @@ MILEAGE_OPTIONS = (
 # Always stored under the car, like the mileage allowance: the token belongs to
 # the car saved in the ABRP app (``abrp_values``).
 ABRP_OPTIONS = (OPTION_ABRP_ENABLED, OPTION_ABRP_TOKEN, OPTION_ABRP_POSITION)
+# Always stored under the car, for the same reason: the token and the logbook
+# vehicle belong to one car (``spritmonitor_values``).
+SPRITMONITOR_OPTIONS = (
+    OPTION_SPRITMONITOR_ENABLED,
+    OPTION_SPRITMONITOR_TOKEN,
+    OPTION_SPRITMONITOR_VEHICLE,
+    OPTION_SPRITMONITOR_TANK,
+    OPTION_SPRITMONITOR_FUELSORT,
+    OPTION_SPRITMONITOR_TRIP_UNIT,
+    OPTION_SPRITMONITOR_LABEL,
+    OPTION_SPRITMONITOR_SINCE,
+)
 # Always stored under the car too: seats belong to one car, and a car added
 # later starts from BMW's default, not another car's (``upholstery_for``).
 UPHOLSTERY_OPTIONS = (OPTION_CONFIGURATOR_UPHOLSTERY,)
@@ -334,6 +354,21 @@ def store_abrp(options: Mapping[str, Any], vin: str, values: Mapping[str, Any]) 
 
     picked = {key: values.get(key) for key in ABRP_OPTIONS}
     return store_values(options, picked, ABRP_OPTIONS, vin=vin, per_vehicle=True)
+
+
+def spritmonitor_values(options: Mapping[str, Any], vin: str | None) -> dict[str, Any]:
+    """The car's own Spritmonitor settings; empty when it has none."""
+
+    return own_values(options, vin, SPRITMONITOR_OPTIONS) or {}
+
+
+def store_spritmonitor(
+    options: Mapping[str, Any], vin: str, values: Mapping[str, Any]
+) -> dict[str, Any]:
+    """New options with the car's Spritmonitor settings replaced by ``values``."""
+
+    picked = {key: values.get(key) for key in SPRITMONITOR_OPTIONS}
+    return store_values(options, picked, SPRITMONITOR_OPTIONS, vin=vin, per_vehicle=True)
 
 
 def mileage_allowances(options: Mapping[str, Any]) -> dict[str, dict[str, Any]]:

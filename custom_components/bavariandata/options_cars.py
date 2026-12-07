@@ -5,8 +5,8 @@ configurator picture's upholstery describe a car, so an account with more than o
 stores that car's values (``vehicle_options.py``); a single-car account sees
 no picker. :class:`PerCarScreens` is mixed into ``CardataOptionsFlowHandler``
 (``options_flow.py``) and relies on its ``_config_entry``, ``_get_runtime``,
-``_picked_vin``, ``_trips_pending``, ``_bridge_options`` and
-``_upholstery_choices``. The arithmetic
+``_picked_vin``, ``_trips_pending``, ``_bridge_options``,
+``_upholstery_choices`` and ``_spritmonitor_pending``. The arithmetic
 and checks are HA-free in ``flow_answers.py``.
 """
 
@@ -40,6 +40,11 @@ from .const import (
     OPTION_ABRP_ENABLED,
     OPTION_ABRP_POSITION,
     OPTION_ABRP_TOKEN,
+    OPTION_SPRITMONITOR_APP_ID,
+    OPTION_SPRITMONITOR_ENABLED,
+    OPTION_SPRITMONITOR_TANK,
+    OPTION_SPRITMONITOR_TOKEN,
+    OPTION_SPRITMONITOR_VEHICLE,
     OPTION_BRIDGE_ENABLED,
     OPTION_BRIDGE_PREFIX,
     OPTION_BRIDGE_RETAIN,
@@ -76,6 +81,12 @@ from .const import (
     UPHOLSTERY_DEFAULT,
 )
 from .abrp import AbrpConfig, api_key, async_check
+from .spritmonitor import (
+    SpritmonitorConfig,
+    Target as SpritmonitorTarget,
+    app_id as spritmonitor_app_id,
+    async_targets as spritmonitor_targets,
+)
 from .bridge import async_clear_shared
 from .configurator import async_upholstery
 from .distance import car_distance_unit
@@ -96,6 +107,9 @@ from .flow_answers import (
     price_display,
     price_error,
     split_shared,
+    spritmonitor_error,
+    spritmonitor_targets_error,
+    spritmonitor_to_store,
     to_display,
 )
 from .history.classify import DEFAULT_CLASS_CHOICES
@@ -128,6 +142,7 @@ from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .vehicle_options import (
     ABRP_OPTIONS,
     BRIDGE_OPTIONS,
+    SPRITMONITOR_OPTIONS,
     CAR_DETAILS_OPTIONS,
     CHARGING_OPTIONS,
     TRIP_OPTIONS,
@@ -138,6 +153,8 @@ from .vehicle_options import (
     mileage_values,
     store_abrp,
     store_bridge,
+    store_spritmonitor,
+    spritmonitor_values,
     store_car_details,
     store_mileage,
     store_upholstery,
@@ -156,6 +173,9 @@ PHONE_PAIRS = (
 PHONE_KEYS = tuple(key for pair in PHONE_PAIRS for key in pair)
 # ``CarScreen.vin`` before a car is picked (``None`` means "no car known").
 _PICK = object()
+# The Spritmonitor screen's second step: the logbook vehicle and tank, as
+# ``"<vehicle>:<tank>"`` (``spritmonitor.Target.key``).
+_SPRITMONITOR_TARGET_FIELD = "spritmonitor_target"
 
 
 @dataclass(frozen=True, slots=True)
@@ -337,6 +357,15 @@ class PerCarScreens(_FlowBase):
     ) -> ConfigFlowResult:
         return await self._vehicle_picker(
             step_id="abrp_vehicle", user_input=user_input, then=self.async_step_action_abrp
+        )
+
+    async def async_step_spritmonitor_vehicle(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return await self._vehicle_picker(
+            step_id="spritmonitor_vehicle",
+            user_input=user_input,
+            then=self.async_step_action_spritmonitor,
         )
 
     async def async_step_mileage_vehicle(
@@ -773,6 +802,151 @@ class PerCarScreens(_FlowBase):
         if push is not None:
             # In place, like every screen here: a reload would restart the stream.
             push.apply_config(AbrpConfig.from_options(options))
+            push.async_schedule(vin)
+        return self.async_create_entry(title="", data=options)
+
+    # --- Spritmonitor --------------------------------------------------------
+
+    async def async_step_action_spritmonitor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Log the car's finished charges in Spritmonitor.de (``spritmonitor.py``).
+
+        The switch and the token are the car's own, even on a single-car
+        account (the token and the logbook vehicle belong to one car); the
+        user's own application id is shared. Switching on asks Spritmonitor
+        for the account's vehicles, which checks the token too, and the next
+        screen picks the vehicle whose logbook the charges go into.
+        """
+
+        screen = self._car_screen()
+        if screen.unpicked:
+            return await self.async_step_spritmonitor_vehicle()
+        vin = screen.vin
+
+        options = dict(self._config_entry.options)
+        car = spritmonitor_values(options, vin)
+        before = dict(car)
+        if user_input is not None:
+            submitted, shared = split_shared(user_input, SPRITMONITOR_OPTIONS)
+            # The form's own fields as submitted: an emptied token field is
+            # left out of the input, and must clear the token, not keep it.
+            car = {
+                **car,
+                OPTION_SPRITMONITOR_ENABLED: bool(submitted.get(OPTION_SPRITMONITOR_ENABLED)),
+                OPTION_SPRITMONITOR_TOKEN: submitted.get(OPTION_SPRITMONITOR_TOKEN) or "",
+            }
+            options[OPTION_SPRITMONITOR_APP_ID] = shared.get(OPTION_SPRITMONITOR_APP_ID)
+        car_fields = {
+            vol.Required(
+                OPTION_SPRITMONITOR_ENABLED, default=bool(car.get(OPTION_SPRITMONITOR_ENABLED))
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                OPTION_SPRITMONITOR_TOKEN,
+                description={"suggested_value": car.get(OPTION_SPRITMONITOR_TOKEN) or ""},
+            ): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+        }
+        shared_fields = {
+            vol.Optional(
+                OPTION_SPRITMONITOR_APP_ID,
+                description={"suggested_value": options.get(OPTION_SPRITMONITOR_APP_ID) or ""},
+            ): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+        }
+        schema = screen.schema(car_fields, shared_fields)
+
+        def _form(errors: dict[str, str] | None = None) -> ConfigFlowResult:
+            return self._car_form(screen, schema, step_id="action_spritmonitor", errors=errors)
+
+        if user_input is None:
+            return _form()
+        if vin is None:
+            return _form({"base": "no_vins"})
+
+        own_id = (options.get(OPTION_SPRITMONITOR_APP_ID) or "").strip()
+        if own_id:
+            options[OPTION_SPRITMONITOR_APP_ID] = own_id
+        else:
+            options.pop(OPTION_SPRITMONITOR_APP_ID, None)
+        enabled = bool(car.get(OPTION_SPRITMONITOR_ENABLED))
+        token = (car.get(OPTION_SPRITMONITOR_TOKEN) or "").strip()
+        app = spritmonitor_app_id(options)
+        problem = spritmonitor_error(enabled=enabled, token=token, app_id=app)
+        if problem is not None:
+            return _form({problem[0]: problem[1]})
+        if not enabled:
+            values = spritmonitor_to_store(
+                before, enabled=False, token=token, target=None, now=dt_util.utcnow()
+            )
+            return self._save_spritmonitor(options, vin, values)
+
+        result, targets = await spritmonitor_targets(
+            async_get_clientsession(self.hass), app=app, token=token
+        )
+        problem = spritmonitor_targets_error(result, targets)
+        if problem is not None:
+            return _form({problem[0]: problem[1]})
+        self._spritmonitor_pending = (
+            {**before, OPTION_SPRITMONITOR_TOKEN: token},
+            options,
+            targets,
+        )
+        return await self.async_step_spritmonitor_target()
+
+    async def async_step_spritmonitor_target(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Which logbook vehicle (and which of its electricity tanks) gets the charges."""
+
+        before, options, targets = self._spritmonitor_pending
+        screen = self._car_screen()
+        vin = screen.vin
+        by_key: dict[str, SpritmonitorTarget] = {target.key: target for target in targets}
+        if not by_key or vin is None:
+            return await self.async_step_action_spritmonitor()
+        current = (
+            f"{before.get(OPTION_SPRITMONITOR_VEHICLE)}:{before.get(OPTION_SPRITMONITOR_TANK)}"
+        )
+        picked = None if user_input is None else user_input.get(_SPRITMONITOR_TARGET_FIELD)
+        if picked in by_key:
+            values = spritmonitor_to_store(
+                before,
+                enabled=True,
+                token=before.get(OPTION_SPRITMONITOR_TOKEN) or "",
+                target=by_key[picked],
+                now=dt_util.utcnow(),
+            )
+            return self._save_spritmonitor(options, vin, values)
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    _SPRITMONITOR_TARGET_FIELD,
+                    default=current if current in by_key else targets[0].key,
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[
+                            selector.SelectOptionDict(value=target.key, label=target.label)
+                            for target in targets
+                        ],
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                )
+            }
+        )
+        return self._car_form(screen, schema, step_id="spritmonitor_target")
+
+    def _save_spritmonitor(
+        self, options: dict[str, Any], vin: str, values: dict[str, Any]
+    ) -> ConfigFlowResult:
+        options = store_spritmonitor(options, vin, values)
+        runtime = self._get_runtime()
+        push = None if runtime is None else runtime.spritmonitor
+        if push is not None:
+            # In place, like every screen here: a reload would restart the stream.
+            push.apply_config(SpritmonitorConfig.from_options(options))
             push.async_schedule(vin)
         return self.async_create_entry(title="", data=options)
 
