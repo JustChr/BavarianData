@@ -2688,6 +2688,10 @@
               'action_abrp',
               'action_abrp',
             ]),
+            list([
+              'action_spritmonitor',
+              'action_spritmonitor',
+            ]),
           ]),
           'required': False,
           'type': 'select',
@@ -2697,6 +2701,7 @@
       'menu_options': list([
         'action_evcc_bridge',
         'action_abrp',
+        'action_spritmonitor',
       ]),
       'step_id': 'share_live_data',
       'type': 'menu',
@@ -3892,6 +3897,315 @@
       'description_placeholders': None,
       'title': '',
       'type': 'create_entry',
+    }),
+  ])
+# ---
+# name: test_configure_spritmonitor
+  list([
+    dict({
+      'data_schema': list([
+        dict({
+          'default': False,
+          'name': 'spritmonitor_enabled',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_token',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_app_id',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': None,
+      'last_step': None,
+      'step_id': 'action_spritmonitor',
+      'type': 'form',
+    }),
+    'switched on without a token',
+    dict({
+      'data_schema': list([
+        dict({
+          'default': True,
+          'name': 'spritmonitor_enabled',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_token',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_app_id',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': dict({
+        'spritmonitor_token': 'spritmonitor_token_missing',
+      }),
+      'last_step': None,
+      'step_id': 'action_spritmonitor',
+      'type': 'form',
+    }),
+    'a token Spritmonitor refuses',
+    dict({
+      'data_schema': list([
+        dict({
+          'default': True,
+          'name': 'spritmonitor_enabled',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': 'bad',
+          }),
+          'name': 'spritmonitor_token',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_app_id',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': dict({
+        'spritmonitor_token': 'spritmonitor_token_rejected',
+      }),
+      'last_step': None,
+      'step_id': 'action_spritmonitor',
+      'type': 'form',
+    }),
+    'a token Spritmonitor takes: pick the logbook vehicle',
+    dict({
+      'data_schema': list([
+        dict({
+          'default': '1234:1',
+          'name': 'spritmonitor_target',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                dict({
+                  'label': 'BMW i4 (M-AB 123)',
+                  'value': '1234:1',
+                }),
+                dict({
+                  'label': 'BMW X5 xDrive50e, Strom',
+                  'value': '5678:2',
+                }),
+              ]),
+              'sort': False,
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'i5 eDrive40',
+      }),
+      'errors': None,
+      'last_step': None,
+      'step_id': 'spritmonitor_target',
+      'type': 'form',
+    }),
+    dict({
+      'data': dict({
+        'vehicles': dict({
+          'WBATEST0000000001': dict({
+            'spritmonitor_enabled': True,
+            'spritmonitor_fuelsort': 24,
+            'spritmonitor_label': 'BMW X5 xDrive50e, Strom',
+            'spritmonitor_since': '2026-12-07T18:00:00+00:00',
+            'spritmonitor_tank': 2,
+            'spritmonitor_token': 'good',
+            'spritmonitor_trip_unit': 'km',
+            'spritmonitor_vehicle': 5678,
+          }),
+        }),
+      }),
+      'description_placeholders': None,
+      'title': '',
+      'type': 'create_entry',
+    }),
+  ])
+# ---
+# name: test_configure_spritmonitor_two_cars
+  list([
+    dict({
+      'data_schema': list([
+        dict({
+          'default': 'WBATEST0000000001',
+          'name': 'vehicle',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                dict({
+                  'label': 'i5 eDrive40',
+                  'value': 'WBATEST0000000001',
+                }),
+                dict({
+                  'label': 'iX1 xDrive30',
+                  'value': 'WBATEST0000000002',
+                }),
+              ]),
+              'sort': False,
+            }),
+          }),
+        }),
+      ]),
+      'description_placeholders': None,
+      'errors': None,
+      'last_step': False,
+      'step_id': 'spritmonitor_vehicle',
+      'type': 'form',
+    }),
+    'the application id sits in All vehicles',
+    dict({
+      'data_schema': list([
+        dict({
+          'default': False,
+          'name': 'spritmonitor_enabled',
+          'required': True,
+          'selector': dict({
+            'boolean': dict({
+            }),
+          }),
+        }),
+        dict({
+          'description': dict({
+            'suggested_value': '',
+          }),
+          'name': 'spritmonitor_token',
+          'optional': True,
+          'required': False,
+          'selector': dict({
+            'text': dict({
+              'multiline': False,
+              'multiple': False,
+              'type': 'password',
+            }),
+          }),
+        }),
+        dict({
+          'expanded': False,
+          'name': 'all_vehicles',
+          'required': True,
+          'schema': list([
+            dict({
+              'description': dict({
+                'suggested_value': '',
+              }),
+              'name': 'spritmonitor_app_id',
+              'optional': True,
+              'required': False,
+              'selector': dict({
+                'text': dict({
+                  'multiline': False,
+                  'multiple': False,
+                  'type': 'password',
+                }),
+              }),
+            }),
+          ]),
+          'type': 'expandable',
+        }),
+      ]),
+      'description_placeholders': dict({
+        'vehicle': 'iX1 xDrive30',
+      }),
+      'errors': None,
+      'last_step': None,
+      'step_id': 'action_spritmonitor',
+      'type': 'form',
     }),
   ])
 # ---

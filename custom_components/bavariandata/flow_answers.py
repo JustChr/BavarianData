@@ -11,12 +11,25 @@ checks, and the units each car is shown in.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 from collections.abc import Iterable, Mapping
 
 from .abrp import SendResult
-from .const import OPTION_ABRP_API_KEY, OPTION_ABRP_TOKEN
+from .const import (
+    OPTION_ABRP_API_KEY,
+    OPTION_ABRP_TOKEN,
+    OPTION_SPRITMONITOR_APP_ID,
+    OPTION_SPRITMONITOR_ENABLED,
+    OPTION_SPRITMONITOR_FUELSORT,
+    OPTION_SPRITMONITOR_LABEL,
+    OPTION_SPRITMONITOR_SINCE,
+    OPTION_SPRITMONITOR_TANK,
+    OPTION_SPRITMONITOR_TOKEN,
+    OPTION_SPRITMONITOR_TRIP_UNIT,
+    OPTION_SPRITMONITOR_VEHICLE,
+)
+from .spritmonitor import Result as SpritmonitorResult, Target as SpritmonitorTarget
 from .const import OPTION_PRICE_ENTITY, OPTION_PRICE_FIXED, OPTION_PRICE_MODE
 from .const import OPTION_PRICE_SOLAR, OPTION_PRICE_SOLAR_ENTITY, OPTION_PRICE_SOLAR_MODE
 from .const import SOLAR_MODE_IMPORT
@@ -208,6 +221,88 @@ def abrp_check_error(result: SendResult) -> tuple[str, str] | None:
     if result is SendResult.UNREACHABLE:
         return "base", "abrp_unreachable"
     return None
+
+
+def spritmonitor_error(*, enabled: bool, token: str, app_id: str) -> tuple[str, str] | None:
+    """``(field, error)`` for a Spritmonitor form that can't be checked yet, or ``None``.
+
+    As on the ABRP screen, only a car switched on needs a token and an
+    application id; switched off, whatever is typed is kept for next time.
+    """
+
+    if not enabled:
+        return None
+    if not token:
+        return OPTION_SPRITMONITOR_TOKEN, "spritmonitor_token_missing"
+    if not app_id:
+        return OPTION_SPRITMONITOR_APP_ID, "spritmonitor_app_id_missing"
+    return None
+
+
+def spritmonitor_targets_error(
+    result: SpritmonitorResult, targets: list[SpritmonitorTarget]
+) -> tuple[str, str] | None:
+    """``(field, error)`` for what Spritmonitor answered the vehicle lookup, or ``None``."""
+
+    if result is SpritmonitorResult.REJECTED:
+        return OPTION_SPRITMONITOR_TOKEN, "spritmonitor_token_rejected"
+    if result is not SpritmonitorResult.OK:
+        return "base", "spritmonitor_unreachable"
+    if not targets:
+        return "base", "spritmonitor_no_electric_tank"
+    return None
+
+
+def spritmonitor_to_store(
+    before: Mapping[str, Any],
+    *,
+    enabled: bool,
+    token: str,
+    target: SpritmonitorTarget | None,
+    now: datetime,
+) -> dict[str, Any]:
+    """A car's Spritmonitor settings as saved, from what it had and what was picked.
+
+    ``since`` (only charges that end after it are sent) starts when sending is
+    switched on and again when the logbook vehicle changes, so neither sends
+    the charges of a time the logbook was not being kept. Switched off, the
+    pick is kept for next time and ``since`` goes: switching on again starts
+    afresh.
+    """
+
+    values = {
+        OPTION_SPRITMONITOR_ENABLED: enabled,
+        OPTION_SPRITMONITOR_TOKEN: token,
+        OPTION_SPRITMONITOR_VEHICLE: before.get(OPTION_SPRITMONITOR_VEHICLE),
+        OPTION_SPRITMONITOR_TANK: before.get(OPTION_SPRITMONITOR_TANK),
+        OPTION_SPRITMONITOR_FUELSORT: before.get(OPTION_SPRITMONITOR_FUELSORT),
+        OPTION_SPRITMONITOR_TRIP_UNIT: before.get(OPTION_SPRITMONITOR_TRIP_UNIT),
+        OPTION_SPRITMONITOR_LABEL: before.get(OPTION_SPRITMONITOR_LABEL),
+        OPTION_SPRITMONITOR_SINCE: None,
+    }
+    if not enabled:
+        return values
+    same = (
+        target is not None
+        and before.get(OPTION_SPRITMONITOR_VEHICLE) == target.vehicle
+        and before.get(OPTION_SPRITMONITOR_TANK) == target.tank
+    )
+    if target is not None:
+        values.update(
+            {
+                OPTION_SPRITMONITOR_VEHICLE: target.vehicle,
+                OPTION_SPRITMONITOR_TANK: target.tank,
+                OPTION_SPRITMONITOR_FUELSORT: target.fuelsort,
+                OPTION_SPRITMONITOR_TRIP_UNIT: target.trip_unit,
+                OPTION_SPRITMONITOR_LABEL: target.label,
+            }
+        )
+    kept = before.get(OPTION_SPRITMONITOR_SINCE)
+    if same and before.get(OPTION_SPRITMONITOR_ENABLED) and isinstance(kept, str) and kept:
+        values[OPTION_SPRITMONITOR_SINCE] = kept
+    else:
+        values[OPTION_SPRITMONITOR_SINCE] = now.isoformat()
+    return values
 
 
 def price_error(shared: Mapping[str, Any]) -> str | None:

@@ -1,0 +1,322 @@
+"""File each switched-on car's finished charges in Spritmonitor.
+
+The Home Assistant half of the Spritmonitor log; the entry, the settings,
+which records are due and the HTTP calls live in the HA-free
+``spritmonitor.py``.
+
+Looked at whenever the charging history changes (a run closed, a plug-in
+folded at the unplug, BMW's history merged in), a moment after it settles, and
+once an hour for anything a failed send left behind. What was sent is kept in
+a store of its own, so a restart never sends a charge twice; Spritmonitor's
+``clientid`` covers the one case the store can't, a reply lost on the way.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from datetime import timedelta
+from typing import Any
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+from .debug import debug_enabled, mask_vin
+from .history.models import ChargingSession
+from .spritmonitor import (
+    AddResult,
+    Result,
+    SentLog,
+    SpritmonitorCar,
+    SpritmonitorConfig,
+    async_add,
+    async_currencies,
+    async_tank_empty,
+    charge_entry,
+    due,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+STORE_VERSION = 1
+# The history settles in bursts (a run's close, then the fold at the unplug).
+SEND_DEBOUNCE_S = 10
+# How often a car is looked at again for a charge a failed send left behind.
+RETRY_S = 3600
+RETRY = timedelta(seconds=RETRY_S)
+# A car whose token Spritmonitor refused is asked again this often, not on
+# every charge: the log says so once, and the Configure screen says why.
+REFUSED_RETRY_S = 6 * 3600
+# A charge Spritmonitor's server fails on (HTTP 500, an exception on that
+# entry's values) is given up after this many tries, so it can't hold back
+# every charge after it. Silence (no answer, a timeout, maintenance) never is.
+SERVER_FAILURES_MAX = 3
+
+
+def store_key(entry_id: str) -> str:
+    return f"{DOMAIN}_{entry_id}_spritmonitor"
+
+
+class SpritmonitorPush:
+    """Keeps each switched-on car's Spritmonitor logbook up with its charges."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        coordinator: Any,
+        *,
+        config: SpritmonitorConfig,
+        entry_id: str,
+    ) -> None:
+        self.hass = hass
+        self._coordinator = coordinator
+        self._config = config
+        self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, store_key(entry_id))
+        self._logs: dict[str, SentLog] = {}
+        self._loaded = False
+        self._timers: dict[str, Any] = {}
+        self._refused: dict[str, float] = {}
+        self._said_capacity: set[str] = set()
+        self._currencies: dict[str, int] | None = None
+        self._lock = asyncio.Lock()
+        self._clock = time.monotonic
+        self._closed = False
+
+    @property
+    def config(self) -> SpritmonitorConfig:
+        return self._config
+
+    @property
+    def enabled(self) -> bool:
+        return self._config.any_enabled and not self._closed
+
+    def sent_log(self, vin: str) -> SentLog:
+        return self._logs.setdefault(vin, SentLog())
+
+    async def async_load(self) -> None:
+        """Read what was sent before. A broken store starts empty, never blocks setup."""
+
+        try:
+            data = await self._store.async_load()
+        except Exception:  # noqa: BLE001 - a corrupt store must not block setup
+            _LOGGER.exception("Could not read the Spritmonitor log; starting fresh")
+            data = None
+        vehicles = data.get("vehicles") if isinstance(data, dict) else None
+        if isinstance(vehicles, dict):
+            self._logs = {str(vin): SentLog.from_dict(log) for vin, log in vehicles.items()}
+        self._loaded = True
+
+    @callback
+    def _async_save(self) -> None:
+        self._store.async_delay_save(
+            lambda: {"vehicles": {vin: log.as_dict() for vin, log in self._logs.items()}}, 1
+        )
+
+    @callback
+    def apply_config(self, config: SpritmonitorConfig) -> None:
+        """Adopt changed settings in place (a reload would restart the stream)."""
+
+        self._config = config
+        self._refused.clear()
+        self._said_capacity.clear()
+        self._currencies = None
+
+    @callback
+    def async_schedule(self, vin: str | None = None) -> None:
+        """Queue a look at one car (or all), coalescing a burst."""
+
+        if not self.enabled:
+            return
+        vins = [vin] if vin else list(self._config.cars)
+        for target in vins:
+            if not target or target in self._timers or not self._config.sends(target):
+                continue
+
+            @callback
+            def _fire(_now: Any, target: str = target) -> None:
+                self._timers.pop(target, None)
+                self.hass.async_create_task(self.async_send_due(target), eager_start=False)
+
+            self._timers[target] = async_call_later(self.hass, SEND_DEBOUNCE_S, _fire)
+
+    @callback
+    def async_shutdown(self) -> None:
+        self._closed = True
+        for cancel in self._timers.values():
+            cancel()
+        self._timers.clear()
+
+    async def async_send_all(self) -> None:
+        """The hourly retry."""
+
+        if not self.enabled:
+            return
+        for vin in list(self._config.cars):
+            await self.async_send_due(vin)
+
+    async def async_send_due(self, vin: str) -> None:
+        """Send every record of this car that is due, oldest first."""
+
+        if not self.enabled or not self._loaded or not self._config.sends(vin):
+            return
+        refused_at = self._refused.get(vin)
+        if refused_at is not None and self._clock() - refused_at < REFUSED_RETRY_S:
+            return
+        history = self._coordinator.history
+        if history is None:
+            return
+        car = self._config.car(vin)
+        assert car.since is not None and car.vehicle is not None and car.tank is not None
+        async with self._lock:
+            log = self.sent_log(vin)
+            target = f"{car.vehicle}:{car.tank}"
+            if log.target != target:
+                # Another logbook: what went to the old one doesn't count here.
+                log = self._logs[vin] = SentLog(target=target)
+            pending = due(
+                history.sessions(vin),
+                since=car.since,
+                plugged_at=history.plugged_at(vin),
+                sent=log,
+            )
+            if not pending:
+                return
+            session = async_get_clientsession(self.hass)
+            if self._currencies is None:
+                self._currencies = await async_currencies(
+                    session, app=self._config.app_id, token=car.token
+                )
+            if self._currencies is None and any(record.cost for record in pending):
+                # Sent now, the charge would go without its price for good.
+                return
+            # Only a logbook that has been sent nothing yet can start with this.
+            first = not log.entries and bool(
+                await async_tank_empty(
+                    session,
+                    app=self._config.app_id,
+                    token=car.token,
+                    vehicle=car.vehicle,
+                    tank=car.tank,
+                )
+            )
+            for record in pending:
+                if not await self._async_send_one(session, vin, car, log, record, first=first):
+                    return
+                first = False
+
+    async def _async_send_one(
+        self,
+        session: Any,
+        vin: str,
+        car: SpritmonitorCar,
+        log: SentLog,
+        record: ChargingSession,
+        *,
+        first: bool,
+    ) -> bool:
+        """File one record; whether to go on with the next one."""
+
+        unanswered = log.attempt(record)
+        if unanswered is not None and unanswered.first:
+            first = True
+        entry = charge_entry(
+            record,
+            vin=vin,
+            car=car,
+            currencies=self._currencies,
+            tz=dt_util.get_default_time_zone(),
+            first=first,
+            clientid=None if unanswered is None else unanswered.clientid,
+        )
+        added = await self._async_add(session, car, entry)
+        if added.result is Result.INVALID and added.percent_refused and "percent" in entry:
+            # The logbook vehicle has no battery capacity set, and Spritmonitor
+            # takes no charge level without one: file the charge without it.
+            if vin not in self._said_capacity:
+                self._said_capacity.add(vin)
+                _LOGGER.warning(
+                    "Spritmonitor takes no charge level for %s's logbook vehicle until "
+                    "its battery capacity is set in the vehicle's settings on "
+                    "spritmonitor.de; charges go without it meanwhile",
+                    mask_vin(vin),
+                )
+            entry = {key: value for key, value in entry.items() if key != "percent"}
+            added = await self._async_add(session, car, entry)
+        if added.result in (Result.REJECTED, Result.NO_TARGET):
+            if self._refused.get(vin) is None:
+                if added.result is Result.REJECTED:
+                    _LOGGER.warning(
+                        "Spritmonitor refused the token or the application id, so no "
+                        "charges reach the logbook. Check them in Configure > Share "
+                        "live data > Spritmonitor."
+                    )
+                else:
+                    _LOGGER.warning(
+                        "Spritmonitor takes no entries for %s's logbook vehicle (%s). "
+                        "Pick it again in Configure > Share live data > Spritmonitor; "
+                        "the charges wait until then.",
+                        mask_vin(vin),
+                        "; ".join(added.messages) or "no reason given",
+                    )
+            self._refused[vin] = self._clock()
+            return False
+        if added.result is Result.UNREACHABLE:
+            attempt = log.note_attempt(
+                record, entry["clientid"], failed=added.status == 500, first=first
+            )
+            self._async_save()
+            if attempt.failures < SERVER_FAILURES_MAX:
+                # Left due: the next change or the hourly retry sends it.
+                return False
+            _LOGGER.warning(
+                "Spritmonitor failed on the charge of %s ending %s %s times; "
+                "skipping it so the charges after it can go",
+                mask_vin(vin),
+                (record.end or record.start).isoformat(),
+                attempt.failures,
+            )
+        elif added.result is Result.INVALID:
+            # Spritmonitor will refuse this one every time; say so once and
+            # move on rather than block the charges after it.
+            _LOGGER.warning(
+                "Spritmonitor refused the charge of %s ending %s: %s",
+                mask_vin(vin),
+                (record.end or record.start).isoformat(),
+                "; ".join(added.messages) or "no reason given",
+            )
+        self._refused.pop(vin, None)
+        log.note(record, added.entry_id)
+        self._async_save()
+        if debug_enabled():
+            _LOGGER.debug(
+                "[spritmonitor] %s %s %s -> %s",
+                vin,
+                record.id,
+                sorted(entry),
+                added.result.value,
+            )
+        return True
+
+    async def _async_add(
+        self, session: Any, car: SpritmonitorCar, entry: dict[str, str]
+    ) -> AddResult:
+        assert car.vehicle is not None and car.tank is not None
+        return await async_add(
+            session,
+            app=self._config.app_id,
+            token=car.token,
+            vehicle=car.vehicle,
+            tank=car.tank,
+            entry=entry,
+        )
+
+    async def async_clear(self) -> None:
+        """Forget everything sent (the integration is being removed)."""
+
+        self._logs.clear()
+        await self._store.async_remove()

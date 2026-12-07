@@ -187,6 +187,17 @@
       "description": "Ladestand, Laden, Kilometerstand und Reichweite deines BMW oder MINI live aus BMW CarData an ABRP senden, damit Routen mit dem echten Akku beginnen. Kostenlos, ohne API-Kontingent."
     }
   },
+  "Feature-Spritmonitor": {
+    "slug": "spritmonitor",
+    "en": {
+      "title": "Log BMW charges in Spritmonitor.de via Home Assistant",
+      "description": "File every charge of your BMW or MINI in your Spritmonitor.de logbook automatically: odometer, kWh, charge level, AC or DC and cost from BMW CarData. Free, no API quota."
+    },
+    "de": {
+      "title": "BMW-Ladevorgänge automatisch in Spritmonitor.de eintragen",
+      "description": "Jeden Ladevorgang deines BMW oder MINI automatisch ins Spritmonitor.de-Fahrtenbuch eintragen: Kilometerstand, kWh, Ladestand, AC oder DC und Kosten aus BMW CarData. Kostenlos, ohne API-Kontingent."
+    }
+  },
   "Feature-Smart-Charging": {
     "slug": "smart-charging",
     "en": {

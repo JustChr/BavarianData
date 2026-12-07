@@ -9,6 +9,20 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Spritmonitor charging log.** *Configure → Share live data → Spritmonitor
+  (charging log)* files each charge in your Spritmonitor.de logbook once the
+  cable is out: one entry per plug-in with the date, odometer, energy (the
+  wallbox meter's or BMW's figure when there is one, marked as such, otherwise
+  the battery-side figure), the charge level at the end, AC or DC, power,
+  duration and cost. Off by default, per car, with an API token from
+  Spritmonitor and the Spritmonitor vehicle picked from your account. Only
+  charges that end after switching on are sent, each once; a charge that was
+  only the car warming itself up is left out, and one seen only in part goes
+  without its charge level, so it gets no consumption of its own. Free, and no
+  API quota. See
+  [Spritmonitor](https://github.com/JustChr/BavarianData/wiki/Feature-Spritmonitor).
+
 ## [0.9.38-beta.1] - 2026-12-08
 
 ### Changed

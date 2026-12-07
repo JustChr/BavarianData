@@ -62,6 +62,7 @@ hat mehrere Ansichten:
 - [Energie-Dashboard & Langzeitstatistiken](DE-Feature-Energy-and-Statistics) — das Laden des Autos im Energie-Dashboard von Home Assistant
 - [MQTT-Brücke (evcc & mehr)](DE-Feature-evcc-and-Wallbox-Bridge) — den Ladezustand an evcc und den Live-Stream an jede andere App geben (BMW erlaubt einen Stream pro Konto)
 - [ABRP-Live-Daten](DE-Feature-ABRP) — dein echter Akkustand in A Better Routeplanner, mit kostenlosem ABRP-Konto
+- [Spritmonitor-Ladelog](DE-Feature-Spritmonitor) — jeder Ladevorgang in deinem Spritmonitor.de-Fahrtenbuch, ohne Abtippen
 - [Export (CSV / HTML-Bericht)](DE-Feature-Export)
 
 ### Dein Konto

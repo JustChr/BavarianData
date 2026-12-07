@@ -26,7 +26,7 @@ The menu labels below are exactly as they appear in the UI.
 | **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and what BMW doesn't send about the car: its battery size when new and its tank size — below. |
 | **Charging costs & history** | settings | Price source, retention, statistics — below. |
 | **Solar & energy sources** | settings | Where each charge's energy came from: PV, house battery, grid — below. |
-| **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning — both below. |
+| **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning, **Spritmonitor (charging log)** to log every charge in your Spritmonitor.de logbook — all below. |
 | **Trips** | settings | Home zone, work zone, default type, commute stop tolerance, address resolution and route recording — below. |
 | **Mileage allowance** | settings | A lease or a yearly mileage limit for each car — below. |
 | **Units** | settings | Kilometers or miles, fuel, temperature and tire pressure units, for the card, the screens and the sensors — below. |
@@ -311,6 +311,41 @@ temperature, so ABRP doesn't get those.
 
 **Several cars on the account?** The screen first asks which vehicle; each car
 has its own switch and token.
+
+## Spritmonitor (charging log)
+
+Screen: **Configure → Share live data → Spritmonitor (charging log)**. What an
+entry holds and the questions people ask are on
+[Spritmonitor](Feature-Spritmonitor).
+
+Logs each of the car's charges in your [Spritmonitor.de](https://www.spritmonitor.de)
+logbook, one entry per plug-in, once the cable is out. It uses the charges
+BavarianData records, so it costs no [API quota](Feature-API-Quota), and a free
+Spritmonitor account is enough.
+
+**Before you start:** the car must exist in Spritmonitor with an electricity
+tank. On spritmonitor.de, open **Change password → API Access Tokens** and press
+**Create new token**.
+
+| Option | Values | Meaning |
+| --- | --- | --- |
+| **Log charges in Spritmonitor** | on/off | Default **off**. Switching on asks Spritmonitor for your vehicles (which checks the token too) and leads to the next screen; a token Spritmonitor refuses is said on the screen. Only charges that end after switching on are sent. Switching off simply stops; switching on again starts afresh. |
+| **API token** | text | The token from Spritmonitor's **API Access Tokens**. Belongs to this car only: a car added later doesn't inherit it. |
+| **Own application ID (optional)** | text | Leave empty. Every release carries BavarianData's own Spritmonitor application ID; enter yours (Spritmonitor's API page → **Request token**) only if that one stops working. With several cars it sits in the collapsed **All vehicles** section and applies to every car. |
+| **Spritmonitor vehicle** | list (second screen) | Which of your Spritmonitor vehicles gets the charges, by its electricity tank. Only vehicles with one are listed. Picking another one later starts afresh, like switching on. |
+
+**What is sent:** the date the charge ended, the odometer, the energy (the
+wallbox meter's or BMW's figure when there is one, marked as measured by the
+wallbox, otherwise the battery-side figure, marked as measured by the vehicle),
+the charge level at the end, AC or DC, the charging power and duration, and the
+cost when the charge has one. A charge that was only the car warming itself up
+is not sent; one seen only in part goes without its charge level, so it gets no
+consumption of its own. Each charge is sent once and never changed afterwards.
+For an electric car, set its battery capacity in Spritmonitor: without it,
+Spritmonitor takes no charge level, and charges go without one.
+
+**Several cars on the account?** The screen first asks which vehicle; each car
+has its own switch, token and Spritmonitor vehicle.
 
 ## Trips
 

@@ -11,6 +11,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 
 from .abrp_push import AbrpPush
+from .spritmonitor_push import SpritmonitorPush
 from .bridge import VehicleBridge
 from .container import (
     CardataContainerManager,
@@ -48,6 +49,7 @@ class CardataRuntimeData:
     tyre: TyreStore | None = None
     bridge: VehicleBridge | None = None
     abrp: AbrpPush | None = None
+    spritmonitor: SpritmonitorPush | None = None
     bootstrap_task: asyncio.Task[Any] | None = None
     quota_manager: QuotaManager | None = None
     telematic_task: asyncio.Task[Any] | None = None

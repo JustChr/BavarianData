@@ -390,7 +390,8 @@
         "description": "Stuur de live toestand van de auto naar andere apps, rechtstreeks uit de BMW-stream en zonder API-kosten.",
         "menu_options": {
           "action_evcc_bridge": "MQTT-brug (evcc & meer)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (laadlogboek)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "De afstand die je polis per jaar toestaat.",
           "mileage_start_km": "Op het laatste begin van het jaar. Ingevuld met de stand van vandaag zolang er geen is opgeslagen; latere jaren komen uit de eigen gegevens van de auto."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (laadlogboek)",
+        "description": "Zet elke laadbeurt van **{vehicle}** in je Spritmonitor.de-logboek zodra de kabel eruit is: datum, kilometerstand, energie, laadniveau en, als bekend, de kosten. Laadbeurten die eindigden voordat je dit aanzet, worden niet verstuurd. Gebruikt geen van de dagelijkse BMW-verzoeken.",
+        "data": {
+          "spritmonitor_enabled": "Laadbeurten in Spritmonitor zetten",
+          "spritmonitor_token": "API-token",
+          "spritmonitor_app_id": "Eigen applicatie-ID (optioneel)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Standaard uit. Het volgende scherm kiest het Spritmonitor-voertuig dat de laadbeurten krijgt.",
+          "spritmonitor_token": "Op spritmonitor.de: Change password, API Access Tokens, Create new token. Hiermee mag deze integratie items aan je logboek toevoegen.",
+          "spritmonitor_app_id": "Alleen als de ingebouwde ontbreekt of niet meer werkt: vraag een app token aan op de API-pagina van Spritmonitor (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Alle voertuigen",
+            "description": "Deze instellingen gelden voor alle voertuigen van dit account.",
+            "data": {
+              "spritmonitor_app_id": "Eigen applicatie-ID (optioneel)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Alleen als de ingebouwde ontbreekt of niet meer werkt: vraag een app token aan op de API-pagina van Spritmonitor (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (laadlogboek)",
+        "description": "Elk voertuig schrijft naar zijn eigen Spritmonitor-voertuig. Kies het voertuig dat je wilt wijzigen.",
+        "data": {
+          "vehicle": "Voertuig"
+        },
+        "data_description": {
+          "vehicle": "Het volgende scherm toont de Spritmonitor-instellingen van dit voertuig."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Spritmonitor-voertuig",
+        "description": "Welk van je Spritmonitor-voertuigen de laadbeurten van **{vehicle}** krijgt. Alleen voertuigen met een elektriciteitstank staan erbij.",
+        "data": {
+          "spritmonitor_target": "Spritmonitor-voertuig"
+        },
+        "data_description": {
+          "spritmonitor_target": "Later wijzigen begint opnieuw: alleen laadbeurten die na de wijziging eindigen, gaan naar het nieuwe."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Plak het autotoken uit de ABRP-app, of zet verzenden uit.",
       "abrp_token_rejected": "ABRP heeft dit token geweigerd. Kopieer het opnieuw uit de ABRP-app (live data van je auto, Custom connection).",
       "abrp_key_missing": "Deze kopie heeft geen ingebouwde ABRP-sleutel. Vul je eigen API-sleutel uit je ABRP-account in.",
-      "abrp_unreachable": "ABRP is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw."
+      "abrp_unreachable": "ABRP is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.",
+      "spritmonitor_token_missing": "Plak een API-token van Spritmonitor, of zet het bijhouden uit.",
+      "spritmonitor_app_id_missing": "Deze kopie heeft geen ingebouwde Spritmonitor-applicatie-ID. Vul er zelf een in.",
+      "spritmonitor_token_rejected": "Spritmonitor heeft dit token geweigerd. Maak een nieuw aan (Change password, API Access Tokens) en plak het opnieuw.",
+      "spritmonitor_unreachable": "Spritmonitor is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.",
+      "spritmonitor_no_electric_tank": "Je Spritmonitor-account heeft geen voertuig met een elektriciteitstank. Voeg de auto daar eerst toe (als elektrische auto of plug-in hybride)."
     },
     "abort": {
       "reauth_started": "Autorisatie opnieuw gestart. Rond de nieuwe aanmelding af via de melding die zojuist is verschenen.",

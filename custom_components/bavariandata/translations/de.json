@@ -390,7 +390,8 @@
         "description": "Den Live-Zustand des Autos an andere Apps senden, direkt aus BMWs Stream und ohne API-Kosten.",
         "menu_options": {
           "action_evcc_bridge": "MQTT-Brücke (evcc & mehr)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (Ladelog)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "Die Strecke, die deine Police pro Jahr erlaubt.",
           "mileage_start_km": "Am letzten Jahresbeginn. Vorbelegt mit dem heutigen Stand, solange keiner gespeichert ist; spätere Jahre liest BavarianData aus den eigenen Aufzeichnungen."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (Ladelog)",
+        "description": "Trägt jeden Ladevorgang von **{vehicle}** in dein Spritmonitor.de-Fahrtenbuch ein, sobald das Kabel ab ist: Datum, Kilometerstand, Energie, Ladestand und, wenn bekannt, die Kosten. Ladevorgänge, die vor dem Einschalten endeten, werden nicht gesendet. Verbraucht keine von BMWs täglichen Anfragen.",
+        "data": {
+          "spritmonitor_enabled": "Ladevorgänge in Spritmonitor eintragen",
+          "spritmonitor_token": "API-Token",
+          "spritmonitor_app_id": "Eigene Application-ID (optional)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Standardmäßig aus. Auf der nächsten Seite wählst du das Spritmonitor-Fahrzeug, in das die Ladevorgänge gehen.",
+          "spritmonitor_token": "Auf spritmonitor.de: Passwort ändern, API Zugriffstokens, Neuen Token erzeugen. Damit darf diese Integration Einträge in dein Fahrtenbuch schreiben.",
+          "spritmonitor_app_id": "Nur falls die eingebaute fehlt oder nicht mehr funktioniert: auf der API-Seite von Spritmonitor einen App Token anfordern (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Alle Fahrzeuge",
+            "description": "Diese Einstellungen gelten für alle Fahrzeuge dieses Kontos.",
+            "data": {
+              "spritmonitor_app_id": "Eigene Application-ID (optional)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Nur falls die eingebaute fehlt oder nicht mehr funktioniert: auf der API-Seite von Spritmonitor einen App Token anfordern (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (Ladelog)",
+        "description": "Jedes Fahrzeug schreibt in sein eigenes Spritmonitor-Fahrzeug. Wähle das Fahrzeug, das du ändern willst.",
+        "data": {
+          "vehicle": "Fahrzeug"
+        },
+        "data_description": {
+          "vehicle": "Die nächste Seite zeigt die Spritmonitor-Einstellungen dieses Fahrzeugs."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Spritmonitor-Fahrzeug",
+        "description": "Welches deiner Spritmonitor-Fahrzeuge die Ladevorgänge von **{vehicle}** bekommt. Aufgeführt sind nur Fahrzeuge mit einem Strom-Tank.",
+        "data": {
+          "spritmonitor_target": "Spritmonitor-Fahrzeug"
+        },
+        "data_description": {
+          "spritmonitor_target": "Ein späterer Wechsel fängt neu an: nur Ladevorgänge, die danach enden, gehen ins neue."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Füge den Auto-Token aus der ABRP-App ein oder schalte das Senden aus.",
       "abrp_token_rejected": "ABRP hat diesen Token abgelehnt. Kopiere ihn erneut aus der ABRP-App (Live-Daten deines Autos, Custom connection).",
       "abrp_key_missing": "Diese Kopie hat keinen eingebauten ABRP-Schlüssel. Gib deinen eigenen API-Schlüssel aus deinem ABRP-Konto ein.",
-      "abrp_unreachable": "ABRP war nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut."
+      "abrp_unreachable": "ABRP war nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.",
+      "spritmonitor_token_missing": "Füge einen API-Token von Spritmonitor ein oder schalte das Eintragen aus.",
+      "spritmonitor_app_id_missing": "Diese Kopie hat keine eingebaute Spritmonitor-Application-ID. Gib eine eigene ein.",
+      "spritmonitor_token_rejected": "Spritmonitor hat diesen Token abgelehnt. Erzeuge einen neuen (Passwort ändern, API Zugriffstokens) und füge ihn erneut ein.",
+      "spritmonitor_unreachable": "Spritmonitor war nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.",
+      "spritmonitor_no_electric_tank": "Dein Spritmonitor-Konto hat kein Fahrzeug mit Strom-Tank. Lege das Auto dort zuerst an (als Elektroauto oder Plug-in-Hybrid)."
     },
     "abort": {
       "reauth_started": "Autorisierung neu gestartet. Schließe die neue Anmeldung über die soeben erschienene Benachrichtigung ab.",

@@ -75,6 +75,13 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         self._trips_pending: tuple[dict[str, Any], dict[str, Any]] = ({}, {})
         # The upholstery BMW lists for the car being edited: ``(vin, choices)``.
         self._upholstery_choices: tuple[str | None, list[tuple[str, str]]] = (None, [])
+        # A Spritmonitor form waiting for its vehicle pick: ``(car values, options,
+        # the logbook's electricity tanks)``.
+        self._spritmonitor_pending: tuple[dict[str, Any], dict[str, Any], list[Any]] = (
+            {},
+            {},
+            [],
+        )
         self._init_activator_state()
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -106,7 +113,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
 
         return self.async_show_menu(
             step_id="share_live_data",
-            menu_options=["action_evcc_bridge", "action_abrp"],
+            menu_options=["action_evcc_bridge", "action_abrp", "action_spritmonitor"],
         )
 
     async def async_step_fetch_now(

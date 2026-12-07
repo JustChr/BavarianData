@@ -27,7 +27,7 @@ erscheinen (der Screenshot zeigt die englische).
 | **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und was BMW über das Auto nicht sendet: Akkugröße im Neuzustand und Tankgröße — unten. |
 | **Ladekosten & Verlauf** | Einstellungen | Preisquelle, Aufbewahrung, Statistiken — unten. |
 | **Solar & Energiequellen** | Einstellungen | Woher die Energie jeder Ladung kam: PV, Hausspeicher, Netz — unten. |
-| **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung — beides unten. |
+| **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung, **Spritmonitor (Ladelog)**, um jeden Ladevorgang in dein Spritmonitor.de-Fahrtenbuch einzutragen — alles unten. |
 | **Fahrten** | Einstellungen | Heimzone, Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Adressauflösung und Routenaufzeichnung — unten. |
 | **Kilometerkontingent** | Einstellungen | Ein Leasing oder eine jährliche Kilometergrenze pro Auto — unten. |
 | **Einheiten** | Einstellungen | Kilometer oder Meilen, Einheiten für Kraftstoff, Temperatur und Reifendruck, für Karte, Bildschirme und Sensoren — unten. |
@@ -333,6 +333,46 @@ daher bekommt ABRP beides nicht.
 
 **Mehrere Fahrzeuge im Konto?** Der Bildschirm fragt zuerst nach dem Fahrzeug;
 jedes Auto hat seinen eigenen Schalter und Token.
+
+## Spritmonitor (Ladelog)
+
+<a id="spritmonitor-charging-log"></a>
+
+Bildschirm: **Konfigurieren → Live-Daten teilen → Spritmonitor (Ladelog)**. Was
+ein Eintrag enthält und häufige Fragen stehen unter
+[Spritmonitor](DE-Feature-Spritmonitor).
+
+Trägt jeden Ladevorgang des Autos in dein
+[Spritmonitor.de](https://www.spritmonitor.de)-Fahrtenbuch ein, ein Eintrag je
+Einstecken, sobald das Kabel ab ist. Es nutzt die Ladevorgänge, die
+BavarianData aufzeichnet, verbraucht also kein [API-Kontingent](DE-Feature-API-Quota),
+und ein kostenloses Spritmonitor-Konto genügt.
+
+**Bevor du anfängst:** Das Auto muss in Spritmonitor mit einem Strom-Tank
+angelegt sein. Öffne auf spritmonitor.de **Passwort ändern → API Zugriffstokens**
+und drücke **Neuen Token erzeugen**.
+
+| Option | Werte | Bedeutung |
+| --- | --- | --- |
+| **Ladevorgänge in Spritmonitor eintragen** | an/aus | Standard **aus**. Einschalten fragt Spritmonitor nach deinen Fahrzeugen (und prüft damit den Token) und führt zur nächsten Seite; einen abgelehnten Token meldet der Bildschirm. Gesendet werden nur Ladevorgänge, die nach dem Einschalten enden. Ausschalten hört einfach auf; erneutes Einschalten fängt neu an. |
+| **API-Token** | Text | Der Token aus Spritmonitors **API Zugriffstokens**. Gehört nur zu diesem Auto: Ein später hinzugefügtes Auto übernimmt ihn nicht. |
+| **Eigene Application-ID (optional)** | Text | Leer lassen. Jede Version bringt BavarianDatas eigene Spritmonitor-Application-ID mit; trage deine (API-Seite von Spritmonitor → **Request token**) nur ein, wenn diese nicht mehr funktioniert. Bei mehreren Autos steht sie im eingeklappten Abschnitt **Alle Fahrzeuge** und gilt für jedes Auto. |
+| **Spritmonitor-Fahrzeug** | Liste (zweite Seite) | Welches deiner Spritmonitor-Fahrzeuge die Ladevorgänge bekommt, nach seinem Strom-Tank. Aufgeführt sind nur Fahrzeuge mit einem solchen. Ein späterer Wechsel fängt neu an, wie das Einschalten. |
+
+**Was gesendet wird:** das Datum, an dem der Ladevorgang endete, der
+Kilometerstand, die Energie (der Wert des Wallbox-Zählers oder von BMW, wenn es
+einen gibt, als von der Wallbox gemessen markiert, sonst der Wert am Akku, als
+vom Fahrzeug gemessen markiert), der Ladestand am Ende, AC oder DC, Ladeleistung
+und -dauer sowie die Kosten, wenn der Ladevorgang welche hat. Ein Vorgang, bei
+dem sich das Auto nur temperiert hat, wird nicht gesendet; einer, der nur
+teilweise gesehen wurde, geht ohne Ladestand hinein und bekommt so keinen
+eigenen Verbrauch. Jeder Ladevorgang wird einmal gesendet und danach nie
+geändert. Trage bei einem Elektroauto die Akkukapazität in Spritmonitor ein:
+Ohne sie nimmt Spritmonitor keinen Ladestand an, und die Ladevorgänge gehen
+ohne hinein.
+
+**Mehrere Fahrzeuge im Konto?** Der Bildschirm fragt zuerst nach dem Fahrzeug;
+jedes Auto hat seinen eigenen Schalter, Token und Spritmonitor-Fahrzeug.
 
 ## Fahrten
 

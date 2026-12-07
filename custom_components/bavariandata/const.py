@@ -345,6 +345,28 @@ OPTION_ABRP_POSITION = "abrp_position"
 # a release stops working. Empty means the shipped key.
 OPTION_ABRP_API_KEY = "abrp_api_key"
 
+# Log each car's finished charges in Spritmonitor.de, a fuel and charging
+# logbook (``spritmonitor.py``): one entry per plug-in, sent once the cable is
+# out. Always stored under the car's VIN, like ABRP: the token and the logbook
+# vehicle belong to one car, and a car added later must not inherit them.
+OPTION_SPRITMONITOR_ENABLED = "spritmonitor_enabled"
+OPTION_SPRITMONITOR_TOKEN = "spritmonitor_token"
+# The logbook vehicle and its electricity tank, picked from the user's account.
+OPTION_SPRITMONITOR_VEHICLE = "spritmonitor_vehicle"
+OPTION_SPRITMONITOR_TANK = "spritmonitor_tank"
+# Kept from the pick so a send needs no lookups: the fuel sort the tank used
+# last (Electricity or Green electricity), the logbook's distance unit, and the
+# vehicle's label for the screen.
+OPTION_SPRITMONITOR_FUELSORT = "spritmonitor_fuelsort"
+OPTION_SPRITMONITOR_TRIP_UNIT = "spritmonitor_trip_unit"
+OPTION_SPRITMONITOR_LABEL = "spritmonitor_label"
+# When sending was switched on (ISO time): only charges that ended after it
+# are sent, so switching on never floods the logbook with old ones.
+OPTION_SPRITMONITOR_SINCE = "spritmonitor_since"
+# The user's own application id, account-wide, for a copy without the shipped
+# one. Empty means the shipped id.
+OPTION_SPRITMONITOR_APP_ID = "spritmonitor_app_id"
+
 # A car's mileage allowance (Configure -> Mileage allowance; ``mileage.py``).
 # Always stored under the car's VIN, even on a single-car account: a lease
 # belongs to one car, and a car added later must not inherit it.

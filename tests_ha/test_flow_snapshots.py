@@ -32,6 +32,10 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.bavariandata.abrp import SendResult
+from custom_components.bavariandata.spritmonitor import (
+    Result as SpritmonitorResult,
+    Target as SpritmonitorTarget,
+)
 from custom_components.bavariandata.const import DOMAIN
 from custom_components.bavariandata.container import CardataContainerManager
 from custom_components.bavariandata.device_flow import CardataAuthError
@@ -569,6 +573,50 @@ async def test_configure_abrp_two_cars(hass: HomeAssistant, no_bmw, snapshot) ->
     entry = await _account(hass, VIN, VIN_B)
     result = await _configure(hass, entry, walk, "share_live_data", "action_abrp")
     walk.note("the key sits in All vehicles")
+    await _submit(hass, walk, result, {"vehicle": VIN_B})
+
+    assert walk.steps == snapshot
+
+
+async def test_configure_spritmonitor(hass: HomeAssistant, no_bmw, snapshot, freezer) -> None:
+    freezer.move_to("2026-12-07T18:00:00+00:00")  # the saved "since"
+    walk = _Walk()
+    entry = await _account(hass, VIN)
+    targets = f"{PACKAGE}.options_cars.spritmonitor_targets"
+    app_id = f"{PACKAGE}.spritmonitor.PROJECT_APP_ID"
+    with (
+        patch(app_id, "project-id"),
+        patch(targets, new_callable=AsyncMock, return_value=(SpritmonitorResult.REJECTED, [])),
+    ):
+        result = await _configure(hass, entry, walk, "share_live_data", "action_spritmonitor")
+        walk.note("switched on without a token")
+        result = await _submit(hass, walk, result, {"spritmonitor_enabled": True})
+        walk.note("a token Spritmonitor refuses")
+        result = await _submit(
+            hass, walk, result, {"spritmonitor_enabled": True, "spritmonitor_token": "bad"}
+        )
+    walk.note("a token Spritmonitor takes: pick the logbook vehicle")
+    found = [
+        SpritmonitorTarget(1234, 1, "BMW i4 (M-AB 123)", "km", 19),
+        SpritmonitorTarget(5678, 2, "BMW X5 xDrive50e, Strom", "km", 24),
+    ]
+    with (
+        patch(app_id, "project-id"),
+        patch(targets, new_callable=AsyncMock, return_value=(SpritmonitorResult.OK, found)),
+    ):
+        result = await _submit(
+            hass, walk, result, {"spritmonitor_enabled": True, "spritmonitor_token": "good"}
+        )
+        await _submit(hass, walk, result, {"spritmonitor_target": "5678:2"})
+
+    assert walk.steps == snapshot
+
+
+async def test_configure_spritmonitor_two_cars(hass: HomeAssistant, no_bmw, snapshot) -> None:
+    walk = _Walk()
+    entry = await _account(hass, VIN, VIN_B)
+    result = await _configure(hass, entry, walk, "share_live_data", "action_spritmonitor")
+    walk.note("the application id sits in All vehicles")
     await _submit(hass, walk, result, {"vehicle": VIN_B})
 
     assert walk.steps == snapshot

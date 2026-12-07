@@ -390,7 +390,8 @@
         "description": "Send the car's live state to other apps, straight off BMW's stream and at no API cost.",
         "menu_options": {
           "action_evcc_bridge": "MQTT bridge (evcc & more)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (charging log)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "The distance your policy allows each year.",
           "mileage_start_km": "On the most recent start of the year. Filled in with today's reading if none is saved yet; later years are read from the car's own record."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (charging log)",
+        "description": "Logs each of **{vehicle}**'s charges in your Spritmonitor.de logbook once the cable is out: date, odometer, energy, charge level and, where known, the cost. Charges that ended before you switch this on are not sent. Uses none of BMW's daily requests.",
+        "data": {
+          "spritmonitor_enabled": "Log charges in Spritmonitor",
+          "spritmonitor_token": "API token",
+          "spritmonitor_app_id": "Own application ID (optional)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Off by default. The next screen picks the Spritmonitor vehicle the charges go to.",
+          "spritmonitor_token": "On spritmonitor.de: Change password, API access tokens, Create new token. Lets this integration add entries to your logbook.",
+          "spritmonitor_app_id": "Only if the built-in one is missing or stops working: request an app token on Spritmonitor's API page (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "All vehicles",
+            "description": "These settings apply to every vehicle on this account.",
+            "data": {
+              "spritmonitor_app_id": "Own application ID (optional)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Only if the built-in one is missing or stops working: request an app token on Spritmonitor's API page (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (charging log)",
+        "description": "Each vehicle logs to its own Spritmonitor vehicle. Pick the vehicle to change.",
+        "data": {
+          "vehicle": "Vehicle"
+        },
+        "data_description": {
+          "vehicle": "The next screen shows this vehicle's Spritmonitor settings."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Spritmonitor vehicle",
+        "description": "Which of your Spritmonitor vehicles gets **{vehicle}**'s charges. Only vehicles with an electricity tank are listed.",
+        "data": {
+          "spritmonitor_target": "Spritmonitor vehicle"
+        },
+        "data_description": {
+          "spritmonitor_target": "Changing it later starts afresh: only charges that end after the change go to the new one."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Paste the car token from the ABRP app, or switch sending off.",
       "abrp_token_rejected": "ABRP refused this token. Copy it again from the ABRP app (your car's live data, Custom connection).",
       "abrp_key_missing": "This copy has no built-in ABRP key. Enter your own API key from your ABRP account.",
-      "abrp_unreachable": "ABRP couldn't be reached. Check the internet connection and try again."
+      "abrp_unreachable": "ABRP couldn't be reached. Check the internet connection and try again.",
+      "spritmonitor_token_missing": "Paste an API token from Spritmonitor, or switch logging off.",
+      "spritmonitor_app_id_missing": "This copy has no built-in Spritmonitor application ID. Enter one of your own.",
+      "spritmonitor_token_rejected": "Spritmonitor refused this token. Create a new one (Change password, API access tokens) and paste it again.",
+      "spritmonitor_unreachable": "Spritmonitor couldn't be reached. Check the internet connection and try again.",
+      "spritmonitor_no_electric_tank": "Your Spritmonitor account has no vehicle with an electricity tank. Add the car there first (as an electric car or a plug-in hybrid)."
     },
     "abort": {
       "reauth_started": "Authorization restarted. Finish the new login from the notification that just appeared.",

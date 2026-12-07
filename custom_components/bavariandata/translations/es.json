@@ -390,7 +390,8 @@
         "description": "Envía el estado en directo del coche a otras apps, directamente desde el stream de BMW y sin coste de API.",
         "menu_options": {
           "action_evcc_bridge": "Puente MQTT (evcc y más)",
-          "action_abrp": "ABRP (A Better Routeplanner)"
+          "action_abrp": "ABRP (A Better Routeplanner)",
+          "action_spritmonitor": "Spritmonitor (registro de cargas)"
         }
       },
       "abrp_vehicle": {
@@ -601,6 +602,52 @@
           "mileage_allowance_km": "La distancia que tu póliza permite cada año.",
           "mileage_start_km": "En el último inicio de año. Se rellena con la lectura de hoy mientras no haya una guardada; los años siguientes se leen del registro del coche."
         }
+      },
+      "action_spritmonitor": {
+        "title": "Spritmonitor (registro de cargas)",
+        "description": "Anota cada carga de **{vehicle}** en tu cuaderno de Spritmonitor.de cuando se desconecta el cable: fecha, kilometraje, energía, nivel de carga y, si se conoce, el coste. Las cargas que terminaron antes de activarlo no se envían. No usa ninguna de las solicitudes diarias de BMW.",
+        "data": {
+          "spritmonitor_enabled": "Anotar las cargas en Spritmonitor",
+          "spritmonitor_token": "Token de API",
+          "spritmonitor_app_id": "ID de aplicación propio (opcional)"
+        },
+        "data_description": {
+          "spritmonitor_enabled": "Desactivado por defecto. La siguiente pantalla elige el vehículo de Spritmonitor que recibe las cargas.",
+          "spritmonitor_token": "En spritmonitor.de: Cambiar contraseña, Fichas de acceso a la API, Crear nueva ficha. Permite a esta integración añadir entradas a tu cuaderno.",
+          "spritmonitor_app_id": "Solo si falta el integrado o deja de funcionar: solicita un app token en la página de la API de Spritmonitor (Request token)."
+        },
+        "sections": {
+          "all_vehicles": {
+            "name": "Todos los vehículos",
+            "description": "Estos ajustes se aplican a todos los vehículos de esta cuenta.",
+            "data": {
+              "spritmonitor_app_id": "ID de aplicación propio (opcional)"
+            },
+            "data_description": {
+              "spritmonitor_app_id": "Solo si falta el integrado o deja de funcionar: solicita un app token en la página de la API de Spritmonitor (Request token)."
+            }
+          }
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Spritmonitor (registro de cargas)",
+        "description": "Cada vehículo escribe en su propio vehículo de Spritmonitor. Elige el vehículo que quieres cambiar.",
+        "data": {
+          "vehicle": "Vehículo"
+        },
+        "data_description": {
+          "vehicle": "La siguiente pantalla muestra los ajustes de Spritmonitor de este vehículo."
+        }
+      },
+      "spritmonitor_target": {
+        "title": "Vehículo de Spritmonitor",
+        "description": "Cuál de tus vehículos de Spritmonitor recibe las cargas de **{vehicle}**. Solo se muestran vehículos con un depósito de electricidad.",
+        "data": {
+          "spritmonitor_target": "Vehículo de Spritmonitor"
+        },
+        "data_description": {
+          "spritmonitor_target": "Cambiarlo más tarde empieza de cero: solo las cargas que terminen después del cambio van al nuevo."
+        }
       }
     },
     "progress": {
@@ -631,7 +678,12 @@
       "abrp_token_missing": "Pega el token del coche desde la app de ABRP, o desactiva el envío.",
       "abrp_token_rejected": "ABRP rechazó este token. Cópialo de nuevo desde la app de ABRP (datos en directo de tu coche, Custom connection).",
       "abrp_key_missing": "Esta copia no tiene clave de ABRP integrada. Introduce tu propia clave API de tu cuenta de ABRP.",
-      "abrp_unreachable": "No se pudo contactar con ABRP. Comprueba la conexión a Internet e inténtalo de nuevo."
+      "abrp_unreachable": "No se pudo contactar con ABRP. Comprueba la conexión a Internet e inténtalo de nuevo.",
+      "spritmonitor_token_missing": "Pega un token de API de Spritmonitor, o desactiva el registro.",
+      "spritmonitor_app_id_missing": "Esta copia no tiene un ID de aplicación de Spritmonitor integrado. Introduce uno propio.",
+      "spritmonitor_token_rejected": "Spritmonitor rechazó este token. Crea uno nuevo (Cambiar contraseña, Fichas de acceso a la API) y pégalo de nuevo.",
+      "spritmonitor_unreachable": "No se pudo contactar con Spritmonitor. Comprueba la conexión a Internet e inténtalo de nuevo.",
+      "spritmonitor_no_electric_tank": "Tu cuenta de Spritmonitor no tiene ningún vehículo con depósito de electricidad. Añade allí el coche primero (como eléctrico o híbrido enchufable)."
     },
     "abort": {
       "reauth_started": "Autorización reiniciada. Completa el nuevo inicio de sesión desde la notificación que acaba de aparecer.",
