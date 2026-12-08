@@ -12,9 +12,11 @@ The keys come in groups -- one per Configure screen -- and a group is stored
 whole: a car either has all of a group's settings of its own or none of them,
 in which case the account-wide keys apply. Nothing is inherited key by key, so
 what a screen shows for a car is exactly what applies to it. Only an account
-with more than one car stores anything per car; a single-car account keeps
+with more than one car stores most groups per car; a single-car account keeps
 editing the account-wide keys, so a car added later starts from the settings
-already in use.
+already in use. What must not follow a car added later (a lease, an ABRP
+token, seats, and publishing it to an MQTT broker, VIN in the topic) is always
+the car's own.
 
 No Home Assistant imports: the rules are unit-tested directly.
 """
@@ -70,6 +72,10 @@ TRIP_OPTIONS = (
     OPTION_TRIP_PHONE_IN_CAR_2,
 )
 CHARGING_OPTIONS = (OPTION_GRID_ENERGY_ENTITY, OPTION_CHARGING_LOSS_PERCENT)
+# Always stored under the car, like the ABRP settings: a car added later is not
+# published to the broker (its VIN in the topic) until someone switches it on
+# (``bridge_values``). Releases before 0.9.38 kept them account-wide on a
+# single-car account; ``bridge_moved_to_cars`` moves them once.
 BRIDGE_OPTIONS = (OPTION_BRIDGE_ENABLED, OPTION_BRIDGE_STREAM)
 # Unlike the groups above, always stored under the car -- even on a single-car
 # account -- and never read from account-wide keys: a lease belongs to one car,
@@ -287,6 +293,40 @@ def abrp_values(options: Mapping[str, Any], vin: str | None) -> dict[str, Any]:
     """The car's own ABRP settings; empty when it has none."""
 
     return own_values(options, vin, ABRP_OPTIONS) or {}
+
+
+def bridge_values(options: Mapping[str, Any], vin: str | None) -> dict[str, Any]:
+    """The car's own MQTT bridge switches; empty (off) when it has none."""
+
+    return own_values(options, vin, BRIDGE_OPTIONS) or {}
+
+
+def store_bridge(options: Mapping[str, Any], vin: str, values: Mapping[str, Any]) -> dict[str, Any]:
+    """New options with the car's MQTT bridge switches replaced by ``values``."""
+
+    picked = {key: bool(values.get(key)) for key in BRIDGE_OPTIONS}
+    return store_values(options, picked, BRIDGE_OPTIONS, vin=vin, per_vehicle=True)
+
+
+def bridge_moved_to_cars(options: Mapping[str, Any], vins: list[str]) -> dict[str, Any] | None:
+    """Options with the account-wide bridge switches moved onto ``vins``, once.
+
+    Each car the account has now keeps publishing exactly as before: one with
+    switches of its own keeps them, every other one gets the account-wide
+    values. Then the account-wide keys go, so a car added later starts off.
+    ``None`` when there is nothing to move, or no car to move it to (then the
+    keys stay, rather than switching publishing off for a car not yet known).
+    """
+
+    account = {key: options[key] for key in BRIDGE_OPTIONS if key in options}
+    if not account or not vins:
+        return None
+    updated = {key: value for key, value in options.items() if key not in BRIDGE_OPTIONS}
+    for vin in vins:
+        if own_values(updated, vin, BRIDGE_OPTIONS) is None:
+            picked = {key: bool(account.get(key)) for key in BRIDGE_OPTIONS}
+            updated = store_values(updated, picked, BRIDGE_OPTIONS, vin=vin, per_vehicle=True)
+    return updated
 
 
 def store_abrp(options: Mapping[str, Any], vin: str, values: Mapping[str, Any]) -> dict[str, Any]:

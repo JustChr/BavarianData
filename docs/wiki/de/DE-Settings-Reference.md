@@ -262,7 +262,9 @@ und **Dieses Auto für evcc veröffentlichen** und **Ganzen Stream dieses Autos
 teilen** gelten je Auto, sodass ein Auto, das woanders lädt, samt FIN vom Broker
 fernbleiben kann. Schaltest du ein Auto aus, werden seine Topics entfernt.
 **Position weglassen**, **Topic-Prefix** und **Mit Retain veröffentlichen** gelten
-für alle Autos, im eingeklappten Abschnitt **Alle Fahrzeuge**.
+für alle Autos, im eingeklappten Abschnitt **Alle Fahrzeuge**. Beide Schalter
+gehören zum Auto, auch mit nur einem Auto im Konto: Ein später hinzugekommenes
+Auto startet mit beiden aus.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-evcc-bridge-second-car.png?v=2026-11-03" alt="MQTT-Brücke für ein zweites Auto: oben seine eigenen Schalter für evcc und den Stream, darunter Position weglassen, Topic-Prefix und Retain gemeinsam im geöffneten Abschnitt Alle Fahrzeuge" width="460" />

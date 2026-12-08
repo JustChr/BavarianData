@@ -191,6 +191,52 @@ def test_the_bridge_is_on_while_any_one_car_is_published() -> None:
     assert not EVCC.BridgeConfig.from_options({"bridge_enabled": False}).any_enabled
 
 
+# --- publishing to the broker: always the car's own ---------------------------
+
+
+def test_a_car_added_later_is_not_published_on_a_single_car_account() -> None:
+    """Chris's call (review §6): a new car's VIN reaches no broker until asked."""
+
+    stored = OPTIONS.store_bridge({}, A, {"bridge_enabled": True, "bridge_stream_enabled": True})
+
+    assert stored == {"vehicles": {A: {"bridge_enabled": True, "bridge_stream_enabled": True}}}
+    config = EVCC.BridgeConfig.from_options(stored)
+    assert config.publishes(A) and config.shares(A)
+    assert not config.publishes(B) and not config.shares(B)
+    assert OPTIONS.bridge_values(stored, B) == {}
+
+
+def test_the_account_wide_switches_move_onto_the_cars_there_are_now() -> None:
+    options = {"bridge_enabled": True, "bridge_stream_enabled": False, "bridge_prefix": "bmw"}
+
+    moved = OPTIONS.bridge_moved_to_cars(options, [A])
+
+    assert moved == {
+        "bridge_prefix": "bmw",
+        "vehicles": {A: {"bridge_enabled": True, "bridge_stream_enabled": False}},
+    }
+    config = EVCC.BridgeConfig.from_options(moved)
+    assert config.publishes(A) and not config.publishes(B)
+    assert OPTIONS.bridge_moved_to_cars(moved, [A, B]) is None, "once"
+
+
+def test_a_car_with_its_own_switches_keeps_them_when_they_move() -> None:
+    options = {"bridge_enabled": True, "vehicles": {B: {"bridge_enabled": False}}}
+
+    moved = OPTIONS.bridge_moved_to_cars(options, [A, B])
+
+    assert moved["vehicles"] == {
+        A: {"bridge_enabled": True, "bridge_stream_enabled": False},
+        B: {"bridge_enabled": False},
+    }
+    assert "bridge_enabled" not in moved
+
+
+def test_switches_with_no_car_to_move_to_stay_where_they_are() -> None:
+    assert OPTIONS.bridge_moved_to_cars({"bridge_enabled": True}, []) is None
+    assert OPTIONS.bridge_moved_to_cars({"price_fixed": 0.3}, [A]) is None
+
+
 # --- the mileage allowance: always the car's own -----------------------------
 
 LEASE_VALUES = {

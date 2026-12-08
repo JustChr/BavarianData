@@ -546,3 +546,39 @@ async def test_a_removed_power_meter_is_no_longer_read(hass: HomeAssistant, no_b
     for key in ("pv_power_entity", "grid_power_entity", "battery_power_entity"):
         assert entry.options.get(key) is None, key
     assert entry.runtime_data.coordinator.pricing.pv_power_entity is None
+
+
+async def test_clearing_the_tariff_removes_the_cost_sensors(hass: HomeAssistant, no_bmw) -> None:
+    """Chris's call on E4: no tariff, no cost sensor (they never come without one)."""
+
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+
+    entry = await _account(hass, VIN)
+    registry = er.async_get(hass)
+    for suffix in ("charging_cost_month", "charging_energy_month"):
+        registry.async_get_or_create("sensor", DOMAIN, f"{VIN}_{suffix}", config_entry=entry)
+    result = await _open(hass, entry, "action_charging_costs")
+    await _send(hass, result, {**_COSTS, "price_mode": "fixed", "price_fixed": 0.30})
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{VIN}_charging_cost_month")
+
+    result = await _open(hass, entry, "action_charging_costs")
+    await _send(hass, result, {**_COSTS, "price_mode": "none"})
+
+    assert not registry.async_get_entity_id("sensor", DOMAIN, f"{VIN}_charging_cost_month")
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{VIN}_charging_energy_month")
+
+
+async def test_a_car_added_later_is_not_published(hass: HomeAssistant, no_bmw) -> None:
+    """Chris's call (review §6): the one car's switch is its own, not the account's."""
+
+    from custom_components.bavariandata.evcc import BridgeConfig  # noqa: PLC0415
+
+    entry = await _account(hass, VIN)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "bridge_enabled": True})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    config = BridgeConfig.from_options(entry.options)
+    assert "bridge_enabled" not in entry.options, "moved onto the car"
+    assert config.publishes(VIN)
+    assert not config.publishes("WBANEWCAR00000001")

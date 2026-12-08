@@ -8,6 +8,8 @@ following BMW's diagnosis.
 
 from __future__ import annotations
 
+import pytest
+
 from types import SimpleNamespace
 from typing import Any
 
@@ -257,13 +259,33 @@ def test_each_derived_sensor_is_restored_as_itself() -> None:
         plan_module.REAL_RANGE,
         plan_module.VEHICLE_REPORT,
         plan_module.MILEAGE_ALLOWANCE,
-        "charging_cost_session",
+        plan_module.CHARGING_ENERGY_MONTH,
     ):
         assert plan.restore(f"{EV}_{suffix}")
     kinds = added.kinds()
     assert plan_module.DESCRIPTOR not in kinds
     for kind in (*SOC_TRACKING, plan_module.CHARGING_ENERGY_MONTH, plan_module.MILEAGE_ALLOWANCE):
         assert kind in kinds
+
+
+@pytest.mark.parametrize("suffix", sorted(plan_module.PRICED))
+def test_a_cost_sensor_goes_with_the_tariff(suffix) -> None:
+    """Chris's call on E4: no tariff, no cost sensor, also for one made before."""
+
+    plan, coordinator, added = make()
+    assert not plan.restore(f"{EV}_{suffix}")
+    assert added.kinds() == []
+
+    coordinator.pricing.enabled = True
+    assert plan.restore(f"{EV}_{suffix}")
+
+
+def test_only_cost_sensors_are_cost_sensors() -> None:
+    assert plan_module.is_cost_sensor(f"{EV}_charging_cost_month")
+    assert plan_module.is_cost_sensor(f"{EV}_charging_cost_per_100km")
+    assert not plan_module.is_cost_sensor(f"{EV}_charging_energy_month")
+    assert not plan_module.is_cost_sensor(None)
+    assert not plan_module.is_cost_sensor("plain")
 
 
 def test_the_distance_cost_comes_back_after_a_restart() -> None:

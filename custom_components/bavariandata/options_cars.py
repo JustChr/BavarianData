@@ -21,6 +21,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -121,6 +122,7 @@ from .mileage import (
     KINDS as MILEAGE_KINDS,
     allowance_settings,
 )
+from .sensor_plan import is_cost_sensor
 from .stream_share import sweeps
 from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .vehicle_options import (
@@ -131,9 +133,11 @@ from .vehicle_options import (
     TRIP_OPTIONS,
     mileage_allowances,
     abrp_values,
+    bridge_values,
     car_details,
     mileage_values,
     store_abrp,
+    store_bridge,
     store_car_details,
     store_mileage,
     store_upholstery,
@@ -475,6 +479,11 @@ class PerCarScreens(_FlowBase):
         # concurrent stream per account, so a reload risks racing the reconnect.
         runtime = self._get_runtime()
         if runtime is not None:
+            if (
+                runtime.coordinator.pricing.enabled
+                and not PricingConfig.from_options(options).enabled
+            ):
+                self._remove_cost_sensors()
             runtime.coordinator.pricing = PricingConfig.from_options(options)
             runtime.coordinator.vehicle_pricing = vehicle_pricing(options)
             if runtime.history is not None:
@@ -499,6 +508,14 @@ class PerCarScreens(_FlowBase):
                     await runtime.statistics.async_remove()
         return self.async_create_entry(title="", data=options)
 
+    def _remove_cost_sensors(self) -> None:
+        """The tariff was cleared: the cost sensors go, as they never come without one."""
+
+        registry = er.async_get(self.hass)
+        for entity in er.async_entries_for_config_entry(registry, self._config_entry.entry_id):
+            if entity.domain == "sensor" and is_cost_sensor(entity.unique_id):
+                registry.async_remove(entity.entity_id)
+
     # --- evcc bridge --------------------------------------------------------
 
     async def async_step_action_evcc_bridge(
@@ -512,8 +529,9 @@ class PerCarScreens(_FlowBase):
         charging against a state of charge frozen at that moment.
 
         Whether a car is published -- for evcc, and its whole stream for any
-        other app -- is per car on an account with more than one (a company car
-        charged elsewhere stays off the broker, VIN included); the position
+        other app -- is always the car's own (a company car charged elsewhere
+        stays off the broker, VIN included, and a car added later starts off,
+        even on an account that had one car); the position
         rule, the topic prefix and the retained flag are shared, in the
         collapsed "All vehicles" section.
         """
@@ -525,7 +543,7 @@ class PerCarScreens(_FlowBase):
 
         options = dict(self._config_entry.options)
         before = BridgeConfig.from_options(options)
-        car = values_for(options, vin, BRIDGE_OPTIONS)
+        car = bridge_values(options, vin)
         car_fields = {
             vol.Required(
                 OPTION_BRIDGE_ENABLED, default=bool(car.get(OPTION_BRIDGE_ENABLED))
@@ -573,9 +591,7 @@ class PerCarScreens(_FlowBase):
             return _form({"base": "mqtt_missing"})
 
         options.update(shared)
-        options = store_values(
-            options, submitted, BRIDGE_OPTIONS, vin=vin, per_vehicle=screen.per_vehicle
-        )
+        options = store_bridge(options, vin, submitted)
         after = BridgeConfig.from_options(options)
         runtime = self._get_runtime()
         bridge = None if runtime is None else runtime.bridge
