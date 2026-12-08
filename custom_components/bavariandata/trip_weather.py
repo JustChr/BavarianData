@@ -28,7 +28,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, UTC
 from typing import TYPE_CHECKING, Any, Protocol
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Coroutine, Sequence
 
 from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -96,6 +96,11 @@ class TripWeather:
         self._host = host
         self._backfill_timer: Any | None = None
         self._day_timer: Any | None = None
+        # Each trip's one retry: cancelled with the entry, or it wrote through
+        # a history store already unloaded (T3). A lookup already under way
+        # may finish, but writes nothing once ``_closed`` is set.
+        self._retries: set[Any] = set()
+        self._closed = False
 
     @property
     def enabled(self) -> bool:
@@ -158,9 +163,23 @@ class TripWeather:
         lat, lon = end if end is not None else (None, None)
         points = sampler.finish(lat, lon, trip.end or trip.start)
         if points:
-            self._host.hass.async_create_task(
-                self._look_up(vin, trip.id, trip.start, points, "route", retry=True)
-            )
+            self._start(self._look_up(vin, trip.id, trip.start, points, "route", retry=True))
+
+    def _start(self, lookup: Coroutine[Any, Any, bool]) -> None:
+        if self._closed:
+            lookup.close()
+            return
+        self._host.hass.async_create_task(lookup)
+
+    def close(self) -> None:
+        """The entry is going: stop every timer and retry; nothing writes after this."""
+
+        self._closed = True
+        self.cancel_backfill()
+        self.cancel_day()
+        for cancel in list(self._retries):
+            cancel()
+        self._retries.clear()
 
     async def _look_up(
         self,
@@ -184,17 +203,18 @@ class TripWeather:
                 # the executor, where async_create_task refuses.
                 @callback
                 def _again(_now: datetime) -> None:
-                    self._host.hass.async_create_task(
-                        self._look_up(vin, trip_id, start, held, source, retry=False)
-                    )
+                    self._retries.discard(cancel)
+                    self._start(self._look_up(vin, trip_id, start, held, source, retry=False))
 
-                async_call_later(self._host.hass, RETRY_S, _again)
+                if not self._closed:
+                    cancel = async_call_later(self._host.hass, RETRY_S, _again)
+                    self._retries.add(cancel)
             return False
         return self._write(vin, trip_id, weather)
 
     def _write(self, vin: str, trip_id: str, weather: dict[str, Any]) -> bool:
         history = self._host.history
-        if history is None:
+        if history is None or self._closed:
             return False
         trip = history.find_trip(vin, trip_id)
         if trip is None:

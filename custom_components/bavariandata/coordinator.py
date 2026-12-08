@@ -361,8 +361,7 @@ class CardataCoordinator:
     async def async_flush_trips(self) -> None:
         """Close and persist any in-progress trips (unload, reload, shutdown)."""
 
-        self.weather.cancel_backfill()
-        self.weather.cancel_day()
+        self.weather.close()
         await self.trips.async_flush_trips()
 
     def mark_trip_start(self, vin: str, at: datetime) -> None:

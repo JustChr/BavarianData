@@ -36,6 +36,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   request for the account's cars got lost to the network, a BMW server error
   or a spent quota, the integration treated the account as having no cars and
   never asked again. It now asks again on the next start.
+- **One damaged record no longer stops the integration from starting:** if a
+  single stored trip or charge couldn't be read, the whole account failed to
+  set up. That record is now left out and logged, and the rest of the history
+  loads.
+- **Going back to an older version no longer wipes the history a newer one
+  wrote:** the older version read nothing from it, as intended, but then
+  saved its own empty history over it. It now leaves the file alone, so
+  updating again finds everything.
+- **Weather along a trip is no longer written after the integration
+  stopped:** a lookup's retry could still run after a reload or restart and
+  write to the history the integration had already closed.
 
 ## [0.9.37] - 2026-12-08
 
