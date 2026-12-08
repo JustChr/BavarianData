@@ -567,6 +567,21 @@ class CardataConfigFlow(StreamActivatorFlow, config_entries.ConfigFlow, domain=D
             )
         return await self.async_step_authorize()
 
+    @callback
+    def async_remove(self) -> None:
+        """A reauth flow that ends without new tokens tells the gate (R4).
+
+        Home Assistant calls this however the flow ends: closed by the user,
+        aborted, or finished (the gate has heard ``authorized()`` by then).
+        """
+
+        super().async_remove()
+        if self.source != config_entries.SOURCE_REAUTH or self._reauth_entry is None:
+            return
+        runtime = getattr(self._reauth_entry, "runtime_data", None)
+        if runtime is not None:
+            runtime.reauth.abandoned(self.flow_id)
+
     @staticmethod
     @callback
     def async_get_options_flow(

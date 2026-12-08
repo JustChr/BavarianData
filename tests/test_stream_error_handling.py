@@ -225,11 +225,52 @@ def test_the_config_flow_resets_and_sets_the_gate():
 
     gate.flow_id = "flow"
     gate.abandoned()
-    assert not gate.in_progress and gate.flow_id is None and gate.pending
+    assert not gate.in_progress and gate.flow_id is None and not gate.pending
 
     gate.last_reauth_attempt = gate.last_refresh_attempt = 5.0
     gate.authorized()
     assert (gate.pending, gate.last_reauth_attempt, gate.last_refresh_attempt) == (False, 0, 0)
+
+
+def test_a_closed_reauth_flow_lets_the_next_refusal_open_another():
+    """R4: the user closed the flow; the gate must not wait for it forever."""
+
+    clock = _Clock()
+    host = _Host()
+    gate = reauth.ReauthGate(clock=clock)
+    asyncio.run(gate.request(host, "Token refresh rejected"))
+    gate.abandoned("flow-1")
+
+    clock.now += reauth.RETRY_SPACING_S
+    asyncio.run(gate.request(host, "Token refresh rejected"))
+
+    assert gate.in_progress and gate.flow_id == "flow-2"
+
+
+def test_a_flow_the_gate_is_not_waiting_for_changes_nothing():
+    host = _Host()
+    gate = reauth.ReauthGate()
+    asyncio.run(gate.request(host, "Token refresh rejected"))
+    gate.abandoned("someone-else")
+
+    assert gate.in_progress and gate.flow_id == "flow-1"
+
+
+def test_replacing_a_stale_flow_keeps_the_new_request():
+    """Aborting the old flow reports it abandoned before the new one starts."""
+
+    host = _Host()
+    gate = reauth.ReauthGate()
+    gate.flow_id = "old"
+
+    async def _abort(flow_id):
+        host.aborted.append(flow_id)
+        gate.abandoned(flow_id)
+
+    host.abort_flow = _abort
+    asyncio.run(gate.request(host, "Token refresh rejected"))
+
+    assert gate.in_progress and gate.flow_id == "flow-1"
 
 
 def test_a_refresh_answer_without_an_id_token_is_refused():

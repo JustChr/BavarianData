@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
 from .conftest import load_module
 from .fake_account import FakeBmw, FakeHost, api, stored_containers
 
 account_rest = load_module("account_rest")
 const = load_module("const")
 device_flow = load_module("device_flow")
+rest = load_module("rest")
 
 CAR_A = "WBA00000000000001"
 CAR_B = "WBA00000000000002"
@@ -87,6 +90,26 @@ def test_a_failed_mapping_request_is_an_account_without_cars():
     host = FakeHost(bmw)
     asyncio.run(account_rest.AccountRest(host).bootstrap())
     assert host.data[const.BOOTSTRAP_COMPLETE] is True
+    assert not host.devices
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        api.CardataApiError("Timed out"),
+        api.CardataApiError("HTTP 503", status=503),
+        rest.CardataQuotaError("quota spent"),
+    ],
+    ids=["network", "server", "quota"],
+)
+def test_a_mapping_request_bmw_never_answered_is_asked_again(error):
+    """Review R9: one lost request marked the bootstrap done, and the account's
+    cars were never looked up again."""
+
+    bmw = FakeBmw({api.async_get_vehicle_mappings: error})
+    host = FakeHost(bmw)
+    asyncio.run(account_rest.AccountRest(host).bootstrap())
+    assert const.BOOTSTRAP_COMPLETE not in host.data
     assert not host.devices
 
 

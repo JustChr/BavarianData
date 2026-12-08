@@ -9,6 +9,21 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Closing the sign-in request no longer silences the next one:** when BMW
+  refused the login and you closed Home Assistant's *Reauthenticate* dialog
+  without signing in, the integration kept waiting for that dialog. If BMW
+  refused the login again, no new request appeared until Home Assistant
+  restarted, and the cars stayed unavailable without saying why.
+- **A data container BMW forgot is made again:** when BMW no longer knew the
+  container the integration reads from (`CU-105`), every fetch failed until you
+  ran *Reset data container*. The integration now makes a new one by itself,
+  once per fetch.
+- **First setup looks for your cars again after a lost request:** if the
+  request for the account's cars got lost to the network, a BMW server error
+  or a spent quota, the integration treated the account as having no cars and
+  never asked again. It now asks again on the next start.
+
 ## [0.9.37] - 2026-12-08
 
 Needs Home Assistant 2026.10 or newer. Mostly fixes: restarts no longer undo or

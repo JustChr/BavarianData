@@ -100,6 +100,34 @@ async def test_a_refused_login_makes_the_cars_unavailable_until_it_works(
     assert caplog.text.count("BMW accepts the login") == 1
 
 
+async def test_a_closed_reauth_flow_does_not_block_the_next_one(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """R4: the user closes the reauth dialog; BMW refusing again opens a new one."""
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    gate = entry.runtime_data.reauth
+
+    with (
+        patch(f"{FLOW}.request_device_code", AsyncMock(return_value=DEVICE)),
+        patch(f"{FLOW}.poll_for_tokens", AsyncMock(side_effect=CardataAuthError("waiting"))),
+    ):
+        await async_request_reauth(hass, entry, "Token refresh rejected")
+        await hass.async_block_till_done()
+        [flow] = hass.config_entries.flow.async_progress()
+        hass.config_entries.flow.async_abort(flow["flow_id"])
+        await hass.async_block_till_done()
+        assert not gate.in_progress and gate.flow_id is None
+
+        gate.last_reauth_attempt = 0.0  # past the retry spacing
+        await async_request_reauth(hass, entry, "Token refresh rejected")
+        await hass.async_block_till_done()
+        assert [f["flow_id"] for f in hass.config_entries.flow.async_progress()] == [gate.flow_id]
+        hass.config_entries.flow.async_abort(gate.flow_id)
+        await hass.async_block_till_done()
+
+
 async def test_an_entry_without_tokens_is_retried_not_failed(hass: HomeAssistant, no_bmw) -> None:
     entry = _entry(id_token=None)
     entry.add_to_hass(hass)

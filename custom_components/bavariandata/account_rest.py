@@ -52,6 +52,11 @@ _LOGGER = logging.getLogger(__name__)
 
 # Where the entry keeps the time of its last daily refresh.
 LAST_TELEMATIC_POLL = "last_telematic_poll"
+# BMW's words for a container id it doesn't know (any more): "No permission for
+# specified containerId" (it doesn't exist or isn't the user's) and "Format of
+# parameter containerId is invalid". A bare 404 is not taken as one: making a
+# container costs requests, and BMW answers 404 for other reasons too.
+VANISHED_CONTAINER_ERRORS = frozenset({"CU-105", "CU-121"})
 
 
 class FetchFailed(Refusal):
@@ -206,6 +211,10 @@ class AccountRest:
             # Not marked complete: the next start tries again.
             _LOGGER.warning("Bootstrap for entry %s has no valid token: %s", host.entry_id, err)
             return
+        if vins is None:
+            # BMW was never reached, or the quota is spent: not an account
+            # without cars. The next start asks again (R9).
+            return
         if not vins:
             self.mark_bootstrap_complete()
             return
@@ -225,17 +234,24 @@ class AccountRest:
         await self.fetch_basic_data(vins)
         self.mark_bootstrap_complete()
 
-    async def fetch_primary_vins(self) -> list[str]:
-        """The account's own cars (BMW's ``PRIMARY`` mappings); empty on failure."""
+    async def fetch_primary_vins(self) -> list[str] | None:
+        """The account's own cars (BMW's ``PRIMARY`` mappings).
+
+        Empty when BMW refused the request (an answer: asking again changes
+        nothing), ``None`` when it never answered: lost to the network, a
+        server error, or no quota left.
+        """
 
         entry_id = self._host.entry_id
         try:
             payload = await self._host.rest.call(async_get_vehicle_mappings)
         except CardataQuotaError as err:
             _LOGGER.warning("Bootstrap mapping request skipped for entry %s: %s", entry_id, err)
-            return []
+            return None
         except CardataApiError as err:
             _LOGGER.warning("Bootstrap mapping request failed for entry %s: %s", entry_id, err)
+            if err.status is None or err.status >= 500:
+                return None
             return []
 
         vins = primary_vins(payload)
@@ -270,10 +286,34 @@ class AccountRest:
         container_ids: dict[str, str | None] = {}
         failures: list[str] = []
 
+        replaced: set[str] = set()
+
         async def container_id(kind: ContainerKind) -> str | None:
             if kind.key not in container_ids:
                 container_ids[kind.key] = await self.container_id(kind)
             return container_ids[kind.key]
+
+        async def replace_vanished(kind: ContainerKind, err: CardataApiError) -> bool:
+            """BMW no longer knows the stored container: make a new one, once a run (R6).
+
+            Before, only *Reset data container* cured it, and every fetch failed
+            until someone did.
+            """
+
+            vanished = err.error_id in VANISHED_CONTAINER_ERRORS
+            if not vanished or kind.key in replaced:
+                return False
+            replaced.add(kind.key)
+            _LOGGER.warning(
+                "%s: BMW no longer knows entry %s's %s REST container (%s); making a new one",
+                label,
+                host.entry_id,
+                kind.key,
+                err.error_id or err.status,
+            )
+            self._update_data(**{kind.id_key: None})
+            container_ids.pop(kind.key, None)
+            return bool(await container_id(kind))
 
         async def fetch(vin: str) -> bool:
             """One car; whether BMW answered (a refusal is an answer too).
@@ -292,7 +332,13 @@ class AccountRest:
                     failures.append(f"no {kind.key} REST container")
                     continue
                 try:
-                    payload = await host.rest.call(async_get_telematic_data, vin, found)
+                    try:
+                        payload = await host.rest.call(async_get_telematic_data, vin, found)
+                    except CardataApiError as err:
+                        if not await replace_vanished(kind, err):
+                            raise
+                        found = cast(str, container_ids[kind.key])
+                        payload = await host.rest.call(async_get_telematic_data, vin, found)
                 except CardataApiError as err:
                     # Neither another container nor another car pays for it.
                     _LOGGER.error("%s: request failed for %s: %s", label, mask_vin(vin), err)

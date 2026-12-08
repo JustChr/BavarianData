@@ -12,6 +12,7 @@ import aiohttp
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
@@ -127,7 +128,10 @@ class _ReauthHost:
             context={"source": SOURCE_REAUTH, "entry_id": self.entry_id},
             data={**self._entry.data, "entry_id": self.entry_id},
         )
-        return result.get("flow_id") if isinstance(result, dict) else None
+        if not isinstance(result, dict) or result.get("type") == FlowResultType.ABORT:
+            # A flow that ended at once has told the gate itself (abandoned).
+            return None
+        return result.get("flow_id")
 
     async def abort_flow(self, flow_id: str) -> None:
         # A callback in Home Assistant, not a coroutine: awaited only if a
