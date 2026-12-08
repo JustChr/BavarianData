@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (registro ricariche)",
-        "description": "Ogni veicolo scrive nel proprio veicolo Spritmonitor. Scegli il veicolo da modificare.",
+        "description": "Le ricariche di ogni veicolo vanno nel suo veicolo Spritmonitor. Scegli il veicolo da modificare.",
         "data": {
           "vehicle": "Veicolo"
         },

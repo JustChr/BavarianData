@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (registo de carregamentos)",
-        "description": "Cada veículo escreve no seu próprio veículo do Spritmonitor. Escolha o veículo a alterar.",
+        "description": "Os carregamentos de cada veículo vão para o seu próprio veículo do Spritmonitor. Escolha o veículo a alterar.",
         "data": {
           "vehicle": "Veículo"
         },

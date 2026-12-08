@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (laddlogg)",
-        "description": "Varje fordon skriver till sitt eget Spritmonitor-fordon. Välj fordonet att ändra.",
+        "description": "Varje fordons laddningar går till ett eget Spritmonitor-fordon. Välj fordonet att ändra.",
         "data": {
           "vehicle": "Fordon"
         },
