@@ -19,7 +19,6 @@ from .abrp import SendResult
 from .const import (
     OPTION_ABRP_API_KEY,
     OPTION_ABRP_TOKEN,
-    OPTION_SPRITMONITOR_APP_ID,
     OPTION_SPRITMONITOR_ENABLED,
     OPTION_SPRITMONITOR_FUELSORT,
     OPTION_SPRITMONITOR_LABEL,
@@ -223,19 +222,17 @@ def abrp_check_error(result: SendResult) -> tuple[str, str] | None:
     return None
 
 
-def spritmonitor_error(*, enabled: bool, token: str, app_id: str) -> tuple[str, str] | None:
+def spritmonitor_error(*, enabled: bool, token: str) -> tuple[str, str] | None:
     """``(field, error)`` for a Spritmonitor form that can't be checked yet, or ``None``.
 
-    As on the ABRP screen, only a car switched on needs a token and an
-    application id; switched off, whatever is typed is kept for next time.
+    As on the ABRP screen, only a car switched on needs a token; switched off,
+    whatever is typed is kept for next time.
     """
 
     if not enabled:
         return None
     if not token:
         return OPTION_SPRITMONITOR_TOKEN, "spritmonitor_token_missing"
-    if not app_id:
-        return OPTION_SPRITMONITOR_APP_ID, "spritmonitor_app_id_missing"
     return None
 
 
@@ -246,6 +243,8 @@ def spritmonitor_targets_error(
 
     if result is SpritmonitorResult.REJECTED:
         return OPTION_SPRITMONITOR_TOKEN, "spritmonitor_token_rejected"
+    if result is SpritmonitorResult.APP_REFUSED:
+        return "base", "spritmonitor_app_refused"
     if result is not SpritmonitorResult.OK:
         return "base", "spritmonitor_unreachable"
     if not targets:
@@ -264,7 +263,7 @@ def spritmonitor_to_store(
     """A car's Spritmonitor settings as saved, from what it had and what was picked.
 
     ``since`` (only charges that end after it are sent) starts when sending is
-    switched on and again when the logbook vehicle changes, so neither sends
+    switched on and again when the Spritmonitor vehicle changes, so neither sends
     the charges of a time the logbook was not being kept. Switched off, the
     pick is kept for next time and ``since`` goes: switching on again starts
     afresh.

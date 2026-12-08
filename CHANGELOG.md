@@ -11,7 +11,7 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ### Added
 - **Spritmonitor charging log.** *Configure → Share live data → Spritmonitor
-  (charging log)* files each charge in your Spritmonitor.de logbook once the
+  (charging log)* adds each charge to your vehicle on Spritmonitor.de once the
   cable is out: one entry per plug-in with the date, odometer, energy (the
   wallbox meter's or BMW's figure when there is one, marked as such, otherwise
   the battery-side figure), the charge level at the end, AC or DC, power,

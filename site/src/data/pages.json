@@ -191,11 +191,11 @@
     "slug": "spritmonitor",
     "en": {
       "title": "Log BMW charges in Spritmonitor.de via Home Assistant",
-      "description": "File every charge of your BMW or MINI in your Spritmonitor.de logbook automatically: odometer, kWh, charge level, AC or DC and cost from BMW CarData. Free, no API quota."
+      "description": "Add every charge of your BMW or MINI to your vehicle on Spritmonitor.de automatically: odometer, kWh, charge level, AC or DC and cost from BMW CarData. Free, no API quota."
     },
     "de": {
       "title": "BMW-Ladevorgänge automatisch in Spritmonitor.de eintragen",
-      "description": "Jeden Ladevorgang deines BMW oder MINI automatisch ins Spritmonitor.de-Fahrtenbuch eintragen: Kilometerstand, kWh, Ladestand, AC oder DC und Kosten aus BMW CarData. Kostenlos, ohne API-Kontingent."
+      "description": "Jeden Ladevorgang deines BMW oder MINI automatisch auf Spritmonitor.de eintragen: Kilometerstand, kWh, Ladestand, AC oder DC und Kosten aus BMW CarData. Kostenlos, ohne API-Kontingent."
     }
   },
   "Feature-Smart-Charging": {

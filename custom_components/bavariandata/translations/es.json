@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (registro de cargas)",
-        "description": "Anota cada carga de **{vehicle}** en tu cuaderno de Spritmonitor.de cuando se desconecta el cable: fecha, kilometraje, energía, nivel de carga y, si se conoce, el coste. Las cargas que terminaron antes de activarlo no se envían. No usa ninguna de las solicitudes diarias de BMW.",
+        "description": "Anota cada carga de **{vehicle}** en tu vehículo de Spritmonitor.de cuando se desconecta el cable: fecha, kilometraje, energía, nivel de carga y, si se conoce, el coste. Las cargas que terminaron antes de activarlo no se envían. No usa ninguna de las solicitudes diarias de BMW.",
         "data": {
           "spritmonitor_enabled": "Anotar las cargas en Spritmonitor",
-          "spritmonitor_token": "Token de API",
-          "spritmonitor_app_id": "ID de aplicación propio (opcional)"
+          "spritmonitor_token": "Token de API"
         },
         "data_description": {
           "spritmonitor_enabled": "Desactivado por defecto. La siguiente pantalla elige el vehículo de Spritmonitor que recibe las cargas.",
-          "spritmonitor_token": "En spritmonitor.de: Cambiar contraseña, Fichas de acceso a la API, Crear nueva ficha. Permite a esta integración añadir entradas a tu cuaderno.",
-          "spritmonitor_app_id": "Solo si falta el integrado o deja de funcionar: solicita un app token en la página de la API de Spritmonitor (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Todos los vehículos",
-            "description": "Estos ajustes se aplican a todos los vehículos de esta cuenta.",
-            "data": {
-              "spritmonitor_app_id": "ID de aplicación propio (opcional)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Solo si falta el integrado o deja de funcionar: solicita un app token en la página de la API de Spritmonitor (Request token)."
-            }
-          }
+          "spritmonitor_token": "En spritmonitor.de: Cambiar contraseña, Fichas de acceso a la API, Crear nueva ficha. Permite a esta integración añadir cargas a tus vehículos de Spritmonitor."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Esta copia no tiene clave de ABRP integrada. Introduce tu propia clave API de tu cuenta de ABRP.",
       "abrp_unreachable": "No se pudo contactar con ABRP. Comprueba la conexión a Internet e inténtalo de nuevo.",
       "spritmonitor_token_missing": "Pega un token de API de Spritmonitor, o desactiva el registro.",
-      "spritmonitor_app_id_missing": "Esta copia no tiene un ID de aplicación de Spritmonitor integrado. Introduce uno propio.",
       "spritmonitor_token_rejected": "Spritmonitor rechazó este token. Crea uno nuevo (Cambiar contraseña, Fichas de acceso a la API) y pégalo de nuevo.",
+      "spritmonitor_app_refused": "Spritmonitor ya no acepta esta versión de BavarianData. Actualiza BavarianData y vuelve a intentarlo.",
       "spritmonitor_unreachable": "No se pudo contactar con Spritmonitor. Comprueba la conexión a Internet e inténtalo de nuevo.",
       "spritmonitor_no_electric_tank": "Tu cuenta de Spritmonitor no tiene ningún vehículo con depósito de electricidad. Añade allí el coche primero (como eléctrico o híbrido enchufable)."
     },

@@ -3928,21 +3928,6 @@
             }),
           }),
         }),
-        dict({
-          'description': dict({
-            'suggested_value': '',
-          }),
-          'name': 'spritmonitor_app_id',
-          'optional': True,
-          'required': False,
-          'selector': dict({
-            'text': dict({
-              'multiline': False,
-              'multiple': False,
-              'type': 'password',
-            }),
-          }),
-        }),
       ]),
       'description_placeholders': dict({
         'vehicle': 'i5 eDrive40',
@@ -3969,21 +3954,6 @@
             'suggested_value': '',
           }),
           'name': 'spritmonitor_token',
-          'optional': True,
-          'required': False,
-          'selector': dict({
-            'text': dict({
-              'multiline': False,
-              'multiple': False,
-              'type': 'password',
-            }),
-          }),
-        }),
-        dict({
-          'description': dict({
-            'suggested_value': '',
-          }),
-          'name': 'spritmonitor_app_id',
           'optional': True,
           'required': False,
           'selector': dict({
@@ -4032,21 +4002,6 @@
             }),
           }),
         }),
-        dict({
-          'description': dict({
-            'suggested_value': '',
-          }),
-          'name': 'spritmonitor_app_id',
-          'optional': True,
-          'required': False,
-          'selector': dict({
-            'text': dict({
-              'multiline': False,
-              'multiple': False,
-              'type': 'password',
-            }),
-          }),
-        }),
       ]),
       'description_placeholders': dict({
         'vehicle': 'i5 eDrive40',
@@ -4058,7 +4013,7 @@
       'step_id': 'action_spritmonitor',
       'type': 'form',
     }),
-    'a token Spritmonitor takes: pick the logbook vehicle',
+    'a token Spritmonitor takes: pick the Spritmonitor vehicle',
     dict({
       'data_schema': list([
         dict({
@@ -4148,7 +4103,7 @@
       'step_id': 'spritmonitor_vehicle',
       'type': 'form',
     }),
-    'the application id sits in All vehicles',
+    "only the car's own fields: nothing is shared",
     dict({
       'data_schema': list([
         dict({
@@ -4174,29 +4129,6 @@
               'type': 'password',
             }),
           }),
-        }),
-        dict({
-          'expanded': False,
-          'name': 'all_vehicles',
-          'required': True,
-          'schema': list([
-            dict({
-              'description': dict({
-                'suggested_value': '',
-              }),
-              'name': 'spritmonitor_app_id',
-              'optional': True,
-              'required': False,
-              'selector': dict({
-                'text': dict({
-                  'multiline': False,
-                  'multiple': False,
-                  'type': 'password',
-                }),
-              }),
-            }),
-          ]),
-          'type': 'expandable',
         }),
       ]),
       'description_placeholders': dict({

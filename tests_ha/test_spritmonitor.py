@@ -43,7 +43,6 @@ ADD = f"{PACKAGE}.spritmonitor_push.async_add"
 CURRENCIES = f"{PACKAGE}.spritmonitor_push.async_currencies"
 EMPTY = f"{PACKAGE}.spritmonitor_push.async_tank_empty"
 TARGETS = f"{PACKAGE}.options_cars.spritmonitor_targets"
-APP_ID = f"{PACKAGE}.spritmonitor.PROJECT_APP_ID"
 
 SINCE = datetime(2026, 12, 1, tzinfo=UTC)
 START = datetime(2026, 12, 6, 21, 0, tzinfo=UTC)
@@ -84,8 +83,7 @@ async def _push(hass: HomeAssistant, options=None, *records) -> SpritmonitorPush
     coordinator = entry.runtime_data.coordinator
     for record in records:
         coordinator.history.add_session(record)
-    with patch(APP_ID, "project-id"):
-        config = SpritmonitorConfig.from_options(options if options is not None else _options())
+    config = SpritmonitorConfig.from_options(options if options is not None else _options())
     push = SpritmonitorPush(hass, coordinator, config=config, entry_id=entry.entry_id)
     await push.async_load()
     return push
@@ -122,8 +120,7 @@ async def test_a_finished_charge_is_sent_once(hass: HomeAssistant, no_bmw, caplo
         set_debug_enabled(False, entry_id="spritmonitor")
     assert add.await_count == 2, "each charge once, however often it is looked at"
     first, second = (call.kwargs for call in add.await_args_list)
-    assert (first["app"], first["token"], first["vehicle"], first["tank"]) == (
-        "project-id",
+    assert (first["token"], first["vehicle"], first["tank"]) == (
         "tok",
         1234,
         1,
@@ -163,18 +160,15 @@ async def test_a_charge_still_plugged_in_waits(hass: HomeAssistant, no_bmw) -> N
     add.assert_awaited_once()
 
 
-async def test_nothing_without_an_app_id_or_a_switch(hass: HomeAssistant, no_bmw) -> None:
+async def test_nothing_with_the_switch_off(hass: HomeAssistant, no_bmw) -> None:
     push = await _push(hass, None, _record(0))
-    with patch(APP_ID, ""):
-        push.apply_config(SpritmonitorConfig.from_options(_options()))
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
+        push.apply_config(
+            SpritmonitorConfig.from_options(_options(dict(ON, spritmonitor_enabled=False)))
+        )
         await push.async_send_all()
         push.async_schedule()
-        with patch(APP_ID, "project-id"):
-            push.apply_config(
-                SpritmonitorConfig.from_options(_options(dict(ON, spritmonitor_enabled=False)))
-            )
         await push.async_send_due(VIN)
     add.assert_not_awaited()
 
@@ -203,6 +197,24 @@ async def test_a_refused_entry_is_logged_and_passed(hass: HomeAssistant, no_bmw,
     assert "quantity: too big" in caplog.text
 
 
+async def test_a_refused_application_id_says_update_not_token(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
+    push = await _push(hass, None, _record(0))
+    now = [1000.0]
+    push._clock = lambda: now[0]
+    add_patch, currencies_patch, empty_patch = _patched(AddResult(Result.APP_REFUSED))
+    with add_patch as add, currencies_patch, empty_patch:
+        await push.async_send_all()
+        now[0] += RETRY_S
+        await push.async_send_all()
+        assert add.await_count == 1, "paused like a refused token"
+    assert caplog.text.count("no longer accepts this version of BavarianData") == 1
+    assert "refused the token" not in caplog.text
+    # The charge waits: a later release with an id Spritmonitor takes sends it.
+    assert push.sent_log(VIN).entries == {}
+
+
 async def test_a_refused_token_is_logged_once_and_left_alone(
     hass: HomeAssistant, no_bmw, caplog
 ) -> None:
@@ -221,10 +233,7 @@ async def test_a_refused_token_is_logged_once_and_left_alone(
         assert add.await_count == 2
     assert caplog.text.count("Spritmonitor refused the token") == 1
     # New settings (a corrected token) are tried at once.
-    with patch(APP_ID, "project-id"):
-        push.apply_config(
-            SpritmonitorConfig.from_options(_options(dict(ON, spritmonitor_token="new")))
-        )
+    push.apply_config(SpritmonitorConfig.from_options(_options(dict(ON, spritmonitor_token="new"))))
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
         await push.async_send_all()
@@ -306,8 +315,7 @@ async def test_setup_wires_the_history_signal_and_the_retry(hass: HomeAssistant,
     push = runtime.spritmonitor
     assert push is not None and not push.enabled
     runtime.coordinator.history.add_session(_record(0))
-    with patch(APP_ID, "project-id"):
-        push.apply_config(SpritmonitorConfig.from_options(_options()))
+    push.apply_config(SpritmonitorConfig.from_options(_options()))
     with patch.object(push, "async_send_due", new_callable=AsyncMock) as look:
         async_dispatcher_send(hass, runtime.coordinator.signal_history, VIN)
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=SEND_DEBOUNCE_S + 1))
@@ -327,12 +335,11 @@ async def test_another_logbook_starts_its_own_log(hass: HomeAssistant, no_bmw) -
     assert push.sent_log(VIN).target == "1234:1"
     # Pointed at another (empty) logbook, its first charge is its first entry.
     push._coordinator.history.add_session(_record(1))
-    with patch(APP_ID, "project-id"):
-        push.apply_config(
-            SpritmonitorConfig.from_options(
-                _options(dict(ON, spritmonitor_vehicle=5678, spritmonitor_tank=2))
-            )
+    push.apply_config(
+        SpritmonitorConfig.from_options(
+            _options(dict(ON, spritmonitor_vehicle=5678, spritmonitor_tank=2))
         )
+    )
     add_patch, currencies_patch, empty_patch = _patched(empty=True)
     with add_patch as add, currencies_patch, empty_patch:
         await push.async_send_all()
@@ -468,24 +475,21 @@ async def test_switching_on_picks_the_vehicle_and_starts_now(hass: HomeAssistant
     entry = await _account(hass, VIN)
     other = Target(5678, 2, "BMW X5, Strom", "mi", 24)
     with (
-        patch(APP_ID, "project-id"),
         patch(TARGETS, new_callable=AsyncMock, return_value=(Result.OK, [TARGET, other])) as look,
         patch(f"{PACKAGE}.spritmonitor_push.SpritmonitorPush.async_schedule") as schedule,
     ):
-        result = await _spritmonitor(hass, entry, {**SWITCH_ON, "spritmonitor_app_id": " "})
+        result = await _spritmonitor(hass, entry, SWITCH_ON)
         assert result["step_id"] == "spritmonitor_target"
         result = await _submit(hass, _Walk(), result, {"spritmonitor_target": "5678:2"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert look.await_args.kwargs == {"app": "project-id", "token": "tok"}
+    assert look.await_args.kwargs == {"token": "tok"}
     saved = entry.options["vehicles"][VIN]
     assert (saved["spritmonitor_vehicle"], saved["spritmonitor_tank"]) == (5678, 2)
     assert (saved["spritmonitor_fuelsort"], saved["spritmonitor_trip_unit"]) == (24, "mi")
     assert saved["spritmonitor_token"] == "tok"
     assert datetime.fromisoformat(saved["spritmonitor_since"]) <= dt_util.utcnow()
-    assert "spritmonitor_app_id" not in entry.options
     schedule.assert_called_once_with(VIN)
-    with patch(APP_ID, "project-id"):
-        assert entry.runtime_data.spritmonitor.config.sends(VIN)
+    assert entry.runtime_data.spritmonitor.config.sends(VIN)
 
 
 async def test_switching_off_needs_no_lookup(hass: HomeAssistant, no_bmw) -> None:
@@ -497,44 +501,27 @@ async def test_switching_off_needs_no_lookup(hass: HomeAssistant, no_bmw) -> Non
     assert entry.options["vehicles"][VIN]["spritmonitor_enabled"] is False
 
 
-async def test_a_copy_without_an_app_id_asks_for_one(hass: HomeAssistant, no_bmw) -> None:
-    entry = await _account(hass, VIN)
-    with patch(APP_ID, ""):
-        result = await _spritmonitor(hass, entry, SWITCH_ON)
-    assert result["errors"] == {"spritmonitor_app_id": "spritmonitor_app_id_missing"}
-
-
 async def test_lookup_problems_are_said_on_the_screen(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass, VIN)
     for answer, error in (
         ((Result.REJECTED, []), {"spritmonitor_token": "spritmonitor_token_rejected"}),
+        ((Result.APP_REFUSED, []), {"base": "spritmonitor_app_refused"}),
         ((Result.UNREACHABLE, []), {"base": "spritmonitor_unreachable"}),
         ((Result.OK, []), {"base": "spritmonitor_no_electric_tank"}),
     ):
         with (
-            patch(APP_ID, "project-id"),
             patch(TARGETS, new_callable=AsyncMock, return_value=answer),
         ):
             result = await _spritmonitor(hass, entry, SWITCH_ON)
         assert result["errors"] == error
 
 
-async def test_two_cars_each_their_own_logbook_and_one_app_id(hass: HomeAssistant, no_bmw) -> None:
+async def test_two_cars_each_their_own_spritmonitor_vehicle(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass, VIN, VIN_B)
-    with (
-        patch(APP_ID, ""),
-        patch(TARGETS, new_callable=AsyncMock, return_value=(Result.OK, [TARGET])) as look,
-    ):
-        result = await _spritmonitor(
-            hass,
-            entry,
-            {**SWITCH_ON, "all_vehicles": {"spritmonitor_app_id": "mine"}},
-            vin=VIN_B,
-        )
+    with patch(TARGETS, new_callable=AsyncMock, return_value=(Result.OK, [TARGET])):
+        result = await _spritmonitor(hass, entry, SWITCH_ON, vin=VIN_B)
         result = await _submit(hass, _Walk(), result, {"spritmonitor_target": TARGET.key})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert look.await_args.kwargs["app"] == "mine"
-    assert entry.options["spritmonitor_app_id"] == "mine"
     assert entry.options["vehicles"][VIN_B]["spritmonitor_vehicle"] == 1234
     assert VIN not in entry.options.get("vehicles", {})
 
@@ -542,7 +529,6 @@ async def test_two_cars_each_their_own_logbook_and_one_app_id(hass: HomeAssistan
 async def test_an_emptied_token_is_cleared_not_kept(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass, VIN)
     with (
-        patch(APP_ID, "project-id"),
         patch(TARGETS, new_callable=AsyncMock, return_value=(Result.OK, [TARGET])),
     ):
         result = await _spritmonitor(hass, entry, SWITCH_ON)
@@ -553,6 +539,5 @@ async def test_an_emptied_token_is_cleared_not_kept(hass: HomeAssistant, no_bmw)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["vehicles"][VIN]["spritmonitor_token"] == ""
     # Left on with the field emptied: asked for one.
-    with patch(APP_ID, "project-id"):
-        result = await _spritmonitor(hass, entry, {"spritmonitor_enabled": True})
+    result = await _spritmonitor(hass, entry, {"spritmonitor_enabled": True})
     assert result["errors"] == {"spritmonitor_token": "spritmonitor_token_missing"}

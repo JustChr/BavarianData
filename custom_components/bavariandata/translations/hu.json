@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (töltési napló)",
-        "description": "A(z) **{vehicle}** minden töltését beírja a Spritmonitor.de naplójába, amint a kábelt kihúzták: dátum, kilométeróra-állás, energia, töltöttség és, ha ismert, a költség. A bekapcsolás előtt befejeződött töltéseket nem küldi el. Nem használ a BMW napi kéréseiből.",
+        "description": "A(z) **{vehicle}** minden töltését beírja a Spritmonitor.de-n lévő járművéhez, amint a kábelt kihúzták: dátum, kilométeróra-állás, energia, töltöttség és, ha ismert, a költség. A bekapcsolás előtt befejeződött töltéseket nem küldi el. Nem használ a BMW napi kéréseiből.",
         "data": {
           "spritmonitor_enabled": "Töltések beírása a Spritmonitorba",
-          "spritmonitor_token": "API-token",
-          "spritmonitor_app_id": "Saját alkalmazásazonosító (nem kötelező)"
+          "spritmonitor_token": "API-token"
         },
         "data_description": {
           "spritmonitor_enabled": "Alapértelmezetten ki. A következő képernyőn választja ki a Spritmonitor-járművet, amelybe a töltések kerülnek.",
-          "spritmonitor_token": "A spritmonitor.de oldalon: Change password, API Access Tokens, Create new token. Ezzel az integráció bejegyzéseket adhat a naplójához.",
-          "spritmonitor_app_id": "Csak ha a beépített hiányzik vagy leáll: kérjen app tokent a Spritmonitor API-oldalán (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Minden jármű",
-            "description": "Ezek a beállítások a fiók minden járművére vonatkoznak.",
-            "data": {
-              "spritmonitor_app_id": "Saját alkalmazásazonosító (nem kötelező)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Csak ha a beépített hiányzik vagy leáll: kérjen app tokent a Spritmonitor API-oldalán (Request token)."
-            }
-          }
+          "spritmonitor_token": "A spritmonitor.de oldalon: Change password, API Access Tokens, Create new token. Ezzel az integráció töltéseket adhat a Spritmonitor-járműveihez."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Ebben a példányban nincs beépített ABRP-kulcs. Adja meg a saját API-kulcsát az ABRP-fiókjából.",
       "abrp_unreachable": "Az ABRP nem érhető el. Ellenőrizze az internetkapcsolatot, és próbálja újra.",
       "spritmonitor_token_missing": "Illesszen be egy API-tokent a Spritmonitorból, vagy kapcsolja ki a naplózást.",
-      "spritmonitor_app_id_missing": "Ebben a példányban nincs beépített Spritmonitor-alkalmazásazonosító. Adjon meg sajátot.",
       "spritmonitor_token_rejected": "A Spritmonitor elutasította ezt a tokent. Hozzon létre újat (Change password, API Access Tokens), és illessze be újra.",
+      "spritmonitor_app_refused": "A Spritmonitor már nem fogadja el a BavarianData ezen verzióját. Frissítse a BavarianData-t, és próbálja újra.",
       "spritmonitor_unreachable": "A Spritmonitor nem érhető el. Ellenőrizze az internetkapcsolatot, és próbálja újra.",
       "spritmonitor_no_electric_tank": "A Spritmonitor-fiókjában nincs áram tankkal rendelkező jármű. Előbb ott vegye fel az autót (elektromos autóként vagy plug-in hibridként)."
     },

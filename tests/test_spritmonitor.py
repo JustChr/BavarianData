@@ -9,6 +9,7 @@ an incomplete energy figure never gets a consumption of its own.
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import datetime, timedelta, timezone, UTC
 
 import aiohttp
@@ -92,8 +93,7 @@ def _stored(**fields):
     return values
 
 
-def test_config_per_car(monkeypatch):
-    monkeypatch.setattr(spritmonitor, "PROJECT_APP_ID", "project-id")
+def test_config_per_car():
     config = spritmonitor.SpritmonitorConfig.from_options(
         _options(
             **{
@@ -102,7 +102,6 @@ def test_config_per_car(monkeypatch):
             }
         )
     )
-    assert config.app_id == "project-id"
     assert config.sends(VIN)
     mine = config.car(VIN)
     assert (mine.token, mine.vehicle, mine.tank) == ("tok", 1234, 2)
@@ -123,28 +122,14 @@ def test_config_per_car(monkeypatch):
         {"spritmonitor_since": "not a time"},
     ],
 )
-def test_a_car_sends_only_when_complete(monkeypatch, missing):
-    monkeypatch.setattr(spritmonitor, "PROJECT_APP_ID", "project-id")
+def test_a_car_sends_only_when_complete(missing):
     config = spritmonitor.SpritmonitorConfig.from_options(_options(**{VIN: _stored(**missing)}))
     assert not config.sends(VIN)
 
 
-def test_own_app_id_wins(monkeypatch):
-    monkeypatch.setattr(spritmonitor, "PROJECT_APP_ID", "project-id")
-    assert spritmonitor.app_id({"spritmonitor_app_id": " mine "}) == "mine"
-    assert spritmonitor.app_id({"spritmonitor_app_id": ""}) == "project-id"
-
-
-def test_no_app_id_sends_nothing(monkeypatch):
-    monkeypatch.setattr(spritmonitor, "PROJECT_APP_ID", "")
-    config = spritmonitor.SpritmonitorConfig.from_options(_options(**{VIN: _stored()}))
-    assert not config.sends(VIN)
-    assert not config.any_enabled
-
-
-def test_git_copy_ships_no_app_id():
-    # The release workflow fills this in, as it does the ABRP key.
-    assert load_module("spritmonitor_key").PROJECT_APP_ID == ""
+def test_the_application_id_is_spritmonitors_one_for_bavariandata():
+    # Issued by Spritmonitor for this integration; every install uses it.
+    assert re.fullmatch(r"[0-9a-f]{32}", spritmonitor.APP_ID)
 
 
 def test_a_stored_fuelsort_that_is_not_electricity_falls_back():
@@ -162,9 +147,7 @@ def test_a_naive_since_is_read_as_utc():
 
 
 def test_settings_are_always_the_cars_own():
-    stored = vehicle_options.store_spritmonitor(
-        {"spritmonitor_app_id": "mine"}, VIN, _stored(spritmonitor_token="tok")
-    )
+    stored = vehicle_options.store_spritmonitor({}, VIN, _stored(spritmonitor_token="tok"))
     assert stored[const.OPTION_VEHICLES][VIN]["spritmonitor_token"] == "tok"
     assert "spritmonitor_token" not in stored
     assert vehicle_options.spritmonitor_values(stored, VIN)["spritmonitor_vehicle"] == 1234
@@ -412,16 +395,12 @@ def test_no_price_unless_it_is_whole_and_its_currency_known(cost, currencies):
 
 def test_form_errors():
     check = flow_answers.spritmonitor_error
-    assert check(enabled=False, token="", app_id="") is None
-    assert check(enabled=True, token="", app_id="a") == (
+    assert check(enabled=False, token="") is None
+    assert check(enabled=True, token="") == (
         "spritmonitor_token",
         "spritmonitor_token_missing",
     )
-    assert check(enabled=True, token="t", app_id="") == (
-        "spritmonitor_app_id",
-        "spritmonitor_app_id_missing",
-    )
-    assert check(enabled=True, token="t", app_id="a") is None
+    assert check(enabled=True, token="t") is None
 
 
 def _target(vehicle=1234, tank=2):
@@ -434,6 +413,8 @@ def test_lookup_errors():
     assert check(result.OK, [_target()]) is None
     assert check(result.OK, []) == ("base", "spritmonitor_no_electric_tank")
     assert check(result.REJECTED, []) == ("spritmonitor_token", "spritmonitor_token_rejected")
+    # A refused application id is no token problem: the user can only update.
+    assert check(result.APP_REFUSED, []) == ("base", "spritmonitor_app_refused")
     assert check(result.UNREACHABLE, []) == ("base", "spritmonitor_unreachable")
 
 
@@ -556,7 +537,7 @@ def _account(**extra):
 
 
 def _targets(session):
-    return asyncio.run(spritmonitor.async_targets(session, app="APP", token="TOK"))
+    return asyncio.run(spritmonitor.async_targets(session, token="TOK"))
 
 
 def test_targets_are_the_electricity_tanks():
@@ -570,7 +551,11 @@ def test_targets_are_the_electricity_tanks():
     assert targets[0].key == "1234:1"
     method, path, headers, data, params = session.calls[0]
     assert (method, path, data) == ("GET", "vehicles.json", None)
-    assert headers == {"Application-Id": "APP", "Authorization": "Bearer TOK"}
+    assert headers == {
+        "Application-Id": spritmonitor.APP_ID,
+        "Authorization": "Bearer TOK",
+        "User-Agent": spritmonitor.USER_AGENT,
+    }
     newest = [call for call in session.calls if call[1].endswith("fuelings.json")]
     assert newest[0][4] == {"limit": "1"}
 
@@ -579,7 +564,7 @@ def test_targets_are_the_electricity_tanks():
     ("answers", "expected"),
     [
         ({"vehicles.json": (401, None)}, spritmonitor.Result.REJECTED),
-        ({"vehicles.json": (403, None)}, spritmonitor.Result.REJECTED),
+        ({"vehicles.json": (403, None)}, spritmonitor.Result.APP_REFUSED),
         ({"vehicles.json": (500, None)}, spritmonitor.Result.UNREACHABLE),
         ({"vehicles.json": (200, {"oops": 1})}, spritmonitor.Result.UNREACHABLE),
         ({"vehicles.json": aiohttp.ClientError()}, spritmonitor.Result.UNREACHABLE),
@@ -619,10 +604,10 @@ def test_currencies_by_code():
     session = FakeSession(
         {"currencies.json": (200, [{"id": 0, "name": "EUR"}, {"id": 31, "name": "YEN"}, "x"])}
     )
-    found = asyncio.run(spritmonitor.async_currencies(session, app="APP", token="TOK"))
+    found = asyncio.run(spritmonitor.async_currencies(session, token="TOK"))
     assert found == {"EUR": 0, "YEN": 31}
     failed = FakeSession({"currencies.json": (500, None)})
-    assert asyncio.run(spritmonitor.async_currencies(failed, app="APP", token="TOK")) is None
+    assert asyncio.run(spritmonitor.async_currencies(failed, token="TOK")) is None
 
 
 @pytest.mark.parametrize(
@@ -636,9 +621,7 @@ def test_currencies_by_code():
 )
 def test_tank_empty(answer, expected):
     session = FakeSession({"vehicle/1234/tank/1/fuelings.json": answer})
-    found = asyncio.run(
-        spritmonitor.async_tank_empty(session, app="APP", token="TOK", vehicle=1234, tank=1)
-    )
+    found = asyncio.run(spritmonitor.async_tank_empty(session, token="TOK", vehicle=1234, tank=1))
     assert found is expected
     assert session.calls[0][4] == {"limit": "1"}
 
@@ -646,7 +629,7 @@ def test_tank_empty(answer, expected):
 def _add(session):
     return asyncio.run(
         spritmonitor.async_add(
-            session, app="APP", token="TOK", vehicle=1234, tank=1, entry={"date": "07.12.2026"}
+            session, token="TOK", vehicle=1234, tank=1, entry={"date": "07.12.2026"}
         )
     )
 
@@ -670,6 +653,7 @@ def test_a_refused_entry_says_why():
     ("answer", "expected"),
     [
         ((401, None), spritmonitor.Result.REJECTED),
+        ((403, None), spritmonitor.Result.APP_REFUSED),
         ((502, None), spritmonitor.Result.UNREACHABLE),
         ((200, ["not", "an", "object"]), spritmonitor.Result.UNREACHABLE),
         (aiohttp.ClientError(), spritmonitor.Result.UNREACHABLE),

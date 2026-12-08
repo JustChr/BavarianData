@@ -54,10 +54,8 @@ TO_REDACT = {
     # ABRP's car token and the user's own API key: either sends data as them.
     "abrp_token",
     "abrp_api_key",
-    # Spritmonitor's token and the user's own application id: the token writes
-    # to their logbook.
+    # Spritmonitor's token: it writes to the user's Spritmonitor vehicle.
     "spritmonitor_token",
-    "spritmonitor_app_id",
 }
 
 
