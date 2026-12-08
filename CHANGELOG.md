@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.2] - 2026-12-08
+
 ### Added
 - **Spritmonitor charging log.** *Configure → Share live data → Spritmonitor
   (charging log)* adds each charge to your vehicle on Spritmonitor.de once the
