@@ -59,8 +59,8 @@ async def test_the_status_names_the_car_and_never_its_vin(hass: HomeAssistant, n
         {
             "vin": VIN,
             "data": {
-                LAT: {"value": 48.0, "unit": None, "timestamp": stamp},
-                LON: {"value": 11.0, "unit": None, "timestamp": stamp},
+                LAT: {"value": 61.4987, "unit": None, "timestamp": stamp},
+                LON: {"value": 123.7609, "unit": None, "timestamp": stamp},
             },
         }
     )
@@ -70,7 +70,9 @@ async def test_the_status_names_the_car_and_never_its_vin(hass: HomeAssistant, n
 
     assert answer["car"]
     assert VIN not in str(answer)
-    assert "48.0" not in str(answer)
+    # Whole parts of 60 and more: no time's seconds can hold them. "48.0" once
+    # matched a timestamp (05:48.070825).
+    assert "61.4987" not in str(answer) and "123.7609" not in str(answer)
 
 
 async def test_every_history_tool_answers(hass: HomeAssistant, no_bmw) -> None:
