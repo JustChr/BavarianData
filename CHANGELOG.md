@@ -23,6 +23,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   restart).
 
 ### Fixed
+- **A charge that ran through a restart shows all its energy in the solar/grid
+  mix:** what the wallbox counted while Home Assistant was down reached the
+  charge's total and its cost (as unpriced), but not the mix, which then came
+  up short. It now counts there as *unknown*, since nothing watched the house
+  meanwhile.
 - **Closing the sign-in request no longer silences the next one:** when BMW
   refused the login and you closed Home Assistant's *Reauthenticate* dialog
   without signing in, the integration kept waiting for that dialog. If BMW

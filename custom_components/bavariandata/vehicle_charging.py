@@ -639,16 +639,23 @@ class VehicleCharging:
         return meter_now - previous
 
     def _count_unpriced_gap(self, vin: str, kwh: float) -> None:
-        """What the meter counted across a restart: this run's, at no known price."""
+        """What the meter counted across a restart: this run's, at no known price.
+
+        Nothing was watching the house meanwhile, so it is ``unknown`` in the
+        mix as well (G11: it reached ``grid_kwh`` and the cost, not the mix).
+        """
 
         session = self._host._peek(vin).session
         builder = session.builder
         if (
-            kwh > 0
-            and session.cost is not None
-            and builder is not None
-            and house_supplies_this_session(builder.location, self._host.places.home_zone_name())
+            kwh <= 0
+            or builder is None
+            or not house_supplies_this_session(builder.location, self._host.places.home_zone_name())
         ):
+            return
+        if session.mix is not None:
+            session.mix.add(kwh, None)
+        if session.cost is not None:
             session.cost.add(kwh, None)
 
     def fire_charging_event(
