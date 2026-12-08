@@ -9,7 +9,201 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.37] - 2026-12-08
+
+Needs Home Assistant 2026.10 or newer. Mostly fixes: restarts no longer undo or
+split what the car reported, the wallbox meter works for cars that never report
+their charging power, fewer requests spent, and four privacy fixes. Also
+new: your car's picture as its marker on the map, and Hungarian.
+
+### Added
+- **Diagnostics count how each car's trips are timed:** how many are stored
+  with a duration, in 0 seconds, or with none, how many carry their odometer,
+  and whether the car tells its drives in one go when it parks. Counts only,
+  never a time or a place. It answers from the file whether the *Trips that
+  can't be real* repair judges a car's trips at all (#426).
+- **Your car's picture on Home Assistant's map:** the car's location tracker
+  now shows the vehicle image as its map marker instead of the round initials.
+  The picture's address is signed so the map can load it, renewed every few
+  days, and kept out of the recorder. With the vehicle image turned off, the
+  marker stays as it was.
+- **Hungarian:** the setup screens, options, services, repair notices, the
+  integration's own entities and states, the month report, the service
+  calendar and the dashboard card are now in Hungarian. BMW doesn't publish its
+  field catalogue in Hungarian, so the names of BMW's own fields stay English.
+  Thanks to @adkulik (#450, #451).
+
 ### Fixed
+- **Last trip time shows a date:** it showed a bare number such as
+  1796296721, the seconds BMW sends. It is now a timestamp that Home Assistant
+  shows as a date and time, and automations can compare it with other
+  times. The value saved before the update comes back as a date
+  too (D#433). For integrations and templates that read it: the state of
+  `<VIN>_vehicle.trip.segment.end.time` changes from `1796296721` to
+  `2026-12-03T11:18:41+00:00`, with device class `timestamp`.
+- **Charging profile is translated:** it showed BMW's raw `IMMEDIATE_CHARGING`
+  in every language. It now reads *Immediate charging* (*Sofortladen*, …) or
+  *Delayed charging*, and the automation editor offers both as states. For
+  integrations and templates that read it: the state of
+  `<VIN>_vehicle.drivetrain.electricEngine.charging.profile.mode` changes from
+  `IMMEDIATE_CHARGING` to `immediate_charging` (and `delayed_charging`), with
+  device class `enum`.
+- **Lifetime counters no longer show BMW's `-5`:** on a car without a plug-in
+  hybrid drivetrain, BMW can send the hybrid's lifetime fuel and distance
+  counters as `-5`, which showed as a reading and made Home Assistant log a
+  warning for each one. A negative lifetime counter is now treated as no
+  reading: the sensor stays unknown, and a stored `-5` is not restored after a
+  restart. A counter at 0 still counts.
+- **A charge's record keeps the target it ended at:** when you changed the
+  charge target while the car was charging, the stored charge kept the target
+  from when it started (for example 100 % after you lowered it to 80 %), while
+  the notifications already said 80 %. The record now keeps the last target the
+  car sent. A plug-in with several charging runs keeps its last run's target.
+- **A car BMW has no picture for no longer uses up requests:** each time the
+  card or the map showed such a car, the integration asked BMW for the picture
+  again, and every ask counted against the 50 requests a day. Now it asks once,
+  and again after six hours at the earliest; several views at the same time
+  share one request. *Fetch vehicle image* still asks BMW straight away.
+- **A restart no longer undoes what the car just reported:** when Home
+  Assistant starts, BMW's first message can arrive before the entities have put
+  back what they showed before the restart. Those older values used to win:
+  a charge that began while Home Assistant was down could read as "not
+  charging" again, stop counting energy, and announce its start a second time;
+  the battery level and mileage could step back for a while. What the car
+  reports after the restart now stands.
+- **A wrong date from the car can no longer delete your history:** the history
+  drops trips and charges older than its retention window, but it counted that
+  window back from the newest record instead of from today. One record dated
+  years ahead (a car whose clock went wrong) deleted every trip or charge before
+  it. The window now counts back from today, and a trip from a car that reports
+  only when parked is never dated later than now.
+- **The wallbox meter works for cars that don't report their charging power:**
+  some cars (an i3s, a MINI) say they are charging but never how fast, and the
+  meter only counted while the car reported power. For those cars a charge got
+  no cost and no solar/grid mix; another car charging on the same wallbox
+  wasn't noticed; and after a restart, a charge that had already ended could
+  be taken as still running, so the next charge was never recorded. Cars that
+  do report power lost the meter's last step, about 9 % of the cost.
+- **A charge cut off by a long restart is no longer billed for what came
+  after:** when Home Assistant was down for a long time, a charge that had been
+  running was billed for everything the wallbox counted while it was down,
+  including other charges (7 kWh filed as 46.9 kWh). It now ends where it was
+  last seen charging.
+- **Energy counted while Home Assistant was down isn't priced at the wrong
+  tariff:** when a charge carried on through a restart, what the wallbox
+  counted in the meantime was billed at the price that applied after the
+  restart. Nobody knows what it cost, so it now counts as unpriced, and the
+  charge's cost is marked partial. A charge that stopped just as Home Assistant
+  stopped is no longer taken as still running after the restart.
+- **A wallbox meter that misreads once no longer creates a phantom charge:**
+  one low reading followed by the right one again (some go-e chargers do this)
+  was recorded as a charge without the car's word, for the whole difference
+  (14 kWh in one case). A dip now waits for the next reading, as it already did
+  during a charge.
+- **A restart just after you arrived no longer joins your next drive onto
+  the last one:** when Home Assistant restarted within a few minutes of an
+  arrival, the next errand (there and back home) was stored as one trip with
+  the drive before it. Once the car is seen parked after the restart, the next
+  drive is a trip of its own.
+- **The first drive after a restart counts from where the car was parked:**
+  on cars that send their data in bursts while driving (such as the i4), that
+  drive started counting at the first burst and lost its first few kilometres
+  and its starting charge.
+- **A wild position right after a restart is no longer a trip:** the check
+  that throws out impossible GPS jumps (0.9.35) now also covers the first
+  position after a restart.
+- **The charging cost per 100 km sensor comes back after a restart:** it was
+  left behind in the entity registry, without a value.
+- **Doors, windows, trunk and locks agree after a restart:** the assistant
+  tools and the device triggers read their state from before the restart, as
+  the entities in Home Assistant already did. Before, the assistant could say
+  nothing was open while Home Assistant showed the trunk open.
+- **Fetching by hand no longer postpones the daily refresh:** each
+  *Fetch telematic data* call (by hand or from an automation) moved the
+  daily refresh a day on, so an automation calling it every day meant the
+  tire diagnosis, and every car the call didn't name, were never refreshed.
+- **A daily refresh that never reached BMW is tried again:** with the network
+  down it was still counted as done for the day. It now tries again after an
+  hour, twice at most.
+- **A lost network while renewing the BMW token no longer stops the other
+  cars:** the error ended the refresh for every car after the first, and a
+  service call showed it untranslated.
+- **Charging history: a date it can't read no longer spends a request:**
+  *Fetch charging history* now refuses a date it can't read, or a start after
+  the end, before it asks BMW. Before, BMW refused the request and it still
+  counted against the 50 a day.
+- **A renewed BMW token no longer undoes what was saved meanwhile:** a new data
+  container stored while the token was being renewed was forgotten and made
+  again, costing more requests. *Reset data container* had the same flaw with
+  the tokens.
+- **ABRP: a refused token is no longer sent every 30 seconds:** after ABRP
+  refuses a car's token, that car is tried again once an hour, or at once
+  when you change its ABRP settings.
+- **Privacy: *Leave out the position* now also holds back where the last trip
+  ended:** the shared stream on your MQTT broker still published that position.
+  If you share the stream with the position left out, switch *Leave out the
+  position* off and on once to remove the trip-end topics already on your
+  broker.
+- **Privacy: the connection status sensor no longer shows your account's IDs:**
+  the BMW account ID (GCID), the client ID and the stream topic were attributes
+  anyone with access to Home Assistant could read, and the recorder kept them.
+  Diagnostics already hid them.
+- **Privacy: a car BMW sends no model for is no longer named by its VIN** in
+  diagnostics, repair notices and service messages.
+- **Privacy: BMW's answers to the *Fetch* services are logged only with
+  debug logging on**, and without the full VIN.
+- **The MQTT bridge stays on when you close its evcc screen with X:** it was
+  switched on at once but saved only when that screen was submitted, so the
+  next restart switched it off again.
+- **A cleared price no longer blocks the charging costs screen:** after the
+  price was cleared, every later save was refused because the old price came
+  back into the form.
+- **Power meters can be removed under Energy sources:** a cleared PV, grid
+  or home battery meter was kept and went on being read.
+- **Setup: a Client ID that failed no longer carries its account over to the
+  next one:** after BMW refused the code for one Client ID, signing in with
+  another could merge the new account into the first one's entry. Every
+  sign-in now also refuses a Client ID of another BMW account.
+- **No more negative months in the statistics:** the monthly charging energy,
+  charging cost and distance sensors, and the last charge's cost, now tell
+  Home Assistant when they start again (on the 1st, or with each charge).
+  Before, the fall back to zero could show up as a negative value in the
+  Energy dashboard and long-term statistics.
+- **A trip's comfort energy is no longer a lifetime counter:** BMW's
+  per-trip energy for heating and cooling was set up as an ever-growing total,
+  so every new trip looked like a meter reset. Home Assistant may offer to
+  fix its old statistics once.
+- **Charge targets are no longer shown as battery levels:** the charge target
+  and its limits lost the battery device class, so they no longer show a
+  battery icon or appear where a charge level is asked for.
+- **An ended lease stops counting:** after a lease's end date the mileage
+  figures kept adding what the car drove afterwards, so a year later it
+  showed thousands of km "over" a lease that had already ended.
+- **One wrong first odometer reading no longer blocks the mileage log:** a
+  reading far too high (one taken in the wrong unit) as the very first one
+  held every true reading out. Once the next day's reading follows on from
+  the one before, the wrong one is dropped.
+- **A failed tire diagnosis keeps the last good one:** when BMW answered with
+  an error instead of the diagnosis, the tire sensors went unknown until the
+  next day.
+- **Assist: lease prices per mile are right:** the price and refund per
+  kilometer were divided instead of multiplied when converted to miles, and
+  rounded away. A trip's consumption beside a distance in miles is now named
+  per 100 miles.
+- **Trip and charge exports can't carry spreadsheet formulas:** a place name
+  starting with `=`, `+`, `-` or `@` is written so Excel shows it as text.
+- **A charge that ends after a pause is closed at once:** when BMW said
+  *charging ended* after a pause or *not charging*, the charge waited out its
+  timer, was filed with the pause as its reason and announced a pause that was
+  the end.
+- **A late charge reading no longer takes the estimate back:** with the
+  wallbox meter driving the charge estimate, a reading taken an hour earlier
+  that arrived late pulled the estimate back by everything the meter had
+  counted since.
+- **A stream that never delivers is now reported even with the daily refresh
+  running:** BMW's daily REST answer counted as a stream message, so the
+  *no data* repair never came for a stream that was never switched on in the
+  portal. Diagnostics now count REST answers apart from the stream's.
 - **The iX3 (G08) charge target no longer jumps to 100 %:** that car streams
   its real target together with its charging data on events, and a 100 every
   few minutes without it. Once the real value has come back after a 100 twice,
