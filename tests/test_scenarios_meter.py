@@ -1032,3 +1032,78 @@ def test_a_charge_that_stopped_as_ha_stopped_ends_where_it_was_last_seen(order):
         assert session.grid_kwh == pytest.approx(7.0 * 50 / 60, abs=0.01)
     finally:
         h.close()
+
+
+def test_what_the_meter_counted_across_a_restart_is_in_the_mix_as_unknown():
+    """G11 (found live 2026-12-07): the gap reached grid_kwh and the cost as
+    unpriced, but never the mix, which came up 0.171 kWh short with no
+    ``unknown`` share. The model counts every gap as ``unknown``."""
+
+    home = (48.1, 11.5)
+    h = CoordinatorHarness(
+        wallbox_meter=METER,
+        home=home,
+        pricing={**TARIFF, "grid_power_entity": "sensor.grid", "pv_power_entity": "sensor.pv"},
+    )
+    try:
+        h.hass.add_zone("Home", *home, radius_m=100)
+        h.hass.set_state("sensor.grid", 7000, unit_of_measurement="W")
+        h.hass.set_state("sensor.pv", 0, unit_of_measurement="W")
+        h.fix(5, *home)
+        h.send(9, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        for minute in range(11, 61):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.advance_to(60)
+        h.restart(downtime_s=3600, meter_after=1000.0 + 7.0 * 110 / 60)
+        h.send(121, soc=55, status="CHARGINGACTIVE", power=7000, step="still charging")
+        for minute in range(121, 126):  # the wallbox counts on, as it does
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.send(126, soc=56, status="CHARGINGENDED", power=0)
+
+        (session,) = h.sessions()
+        mix = {k: v for k, v in session.energy_mix.items() if k != "solar_percent"}
+        assert mix["unknown"] == pytest.approx(session.cost["unpriced_kwh"], abs=0.01)
+        # The downtime, to the first reading after it (minute 121).
+        assert mix["unknown"] == pytest.approx(7.0 * 61 / 60, abs=0.01)
+        # Within one tick: the first after the restart is billed from the car's
+        # power before the meter's new baseline (as the G7 test's cost notes).
+        assert sum(mix.values()) == pytest.approx(session.grid_kwh, abs=0.07)
+    finally:
+        h.close()
+
+
+@pytest.mark.xfail(strict=True, reason="first tick after a restart billed on top of the meter")
+def test_the_first_tick_after_a_restart_is_not_counted_twice():
+    """The mix and cost bill the first tick after a restart from the car's power,
+    and the meter's gap covers the same seconds: ~0.06 kWh twice at 7 kW."""
+
+    home = (48.1, 11.5)
+    h = CoordinatorHarness(
+        wallbox_meter=METER,
+        home=home,
+        pricing={**TARIFF, "grid_power_entity": "sensor.grid", "pv_power_entity": "sensor.pv"},
+    )
+    try:
+        h.hass.add_zone("Home", *home, radius_m=100)
+        h.hass.set_state("sensor.grid", 7000, unit_of_measurement="W")
+        h.hass.set_state("sensor.pv", 0, unit_of_measurement="W")
+        h.fix(5, *home)
+        h.send(9, target=100, step="target 100")
+        h.meter(10, 1000.0)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        for minute in range(11, 61):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.advance_to(60)
+        h.restart(downtime_s=3600, meter_after=1000.0 + 7.0 * 110 / 60)
+        h.send(121, soc=55, status="CHARGINGACTIVE", power=7000, step="still charging")
+        for minute in range(121, 126):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+        h.send(126, soc=56, status="CHARGINGENDED", power=0)
+
+        (session,) = h.sessions()
+        mix = {k: v for k, v in session.energy_mix.items() if k != "solar_percent"}
+        assert sum(mix.values()) == pytest.approx(session.grid_kwh, abs=0.01)
+    finally:
+        h.close()
