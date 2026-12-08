@@ -54,7 +54,7 @@ integration's own translations (so they are named in your language too).
 | **Charged Energy (Session)** | Resets at the start of each charging session. |
 | **Charging Energy (This Month)** | Monthly charged-energy total. |
 | **Charging Cost (This Month)** | Monthly cost — only once a price source is set. |
-| **Charging Cost (Last Session)** | Cost of the most recent session — only with a price source. |
+| **Charging Cost (Last Session)** | Cost of the most recent session — only with a price source. Remove the price source and the cost sensors go with it. |
 | **Charging Cost per 100 km** | Needs the odometer and two sessions to measure a distance. Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
 | **Battery Health** | Learned usable capacity (kWh), with vs-new %, sample count and a capacity-vs-mileage trend. |
 | **Real Range** | How far the car really goes from its current charge (km), from measured consumption and usable capacity — with the car's own prediction and the difference as attributes. Reads `unknown` until your charging history can support a figure; the `status` attribute says why ([details](Feature-Efficiency-and-Range#the-real-range-sensor)). Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |

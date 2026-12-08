@@ -183,10 +183,10 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `statistics_import` | Charging costs & history | 🟢 Settings-Reference → "Charging costs & history" + Feature-Energy-and-Statistics → "Turning it off" |
 | `charge_locations` (Remember charging locations; off deletes coordinates) | Charging costs & history | 🟢 Settings-Reference + Feature-Charging-History-and-Cost → "Remember charging locations" (EN + DE) |
 | `refresh_on_start` | Automatic data refresh | 🟢 Settings-Reference → "Automatic data refresh" + Feature-Charging-History-and-Cost → "Restarting while the car is charging" |
-| `bridge_enabled` | MQTT bridge (evcc & more) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge (incl. "Away from home, the status is withheld") |
+| `bridge_enabled` | MQTT bridge (evcc & more), always per car (a car added later starts off; moved off the account-wide key once, 0.9.38) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge (incl. "Away from home, the status is withheld", and "Sharing the whole stream" for the car added later) + Feature-Multiple-Cars-and-Accounts |
 | `mileage_kind`, `mileage_start`, `mileage_end`, `mileage_allowance_km`, `mileage_start_km`, `mileage_extra_price`, `mileage_unused_refund`, `mileage_tolerance_km` (lease only, section `lease_costs`; #325: Feature-Mileage → "What it costs at the return", EN + DE; `-lease.png` / `-lease-de.png` show the section open) | Mileage allowance (stored under `vehicles[VIN]`) | 🟢 Settings-Reference → "Mileage allowance" + Feature-Mileage |
 | `unit_distance`, `unit_fuel`, `unit_temperature`, `unit_pressure` | Units | 🟢 Settings-Reference → "Units" (EN + DE) |
-| `bridge_stream_enabled` | MQTT bridge (evcc & more), per car | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge → "Sharing the whole stream, with other apps" |
+| `bridge_stream_enabled` | MQTT bridge (evcc & more), always per car | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge → "Sharing the whole stream, with other apps" |
 | `bridge_stream_hide_position` | MQTT bridge (evcc & more), all vehicles | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge → "Sharing the whole stream, with other apps" |
 | `bridge_topic_prefix` | MQTT bridge (evcc & more) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge |
 | `bridge_retain` | MQTT bridge (evcc & more) | 🟢 Settings-Reference + Feature-evcc-and-Wallbox-Bridge |

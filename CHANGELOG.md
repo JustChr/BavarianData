@@ -9,6 +9,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **A car added later is not published to your MQTT broker until you say so:**
+  on an account with one car, *Publish this car for evcc* and *Share this car's
+  whole stream* applied to the whole account, so a second car added to your BMW
+  account later went straight onto the broker, VIN in the topic. Both switches
+  now belong to each car, as ABRP's already do. The cars you have keep exactly
+  what they had: the switches are moved onto them once, on the first start.
+- **Removing the price source removes the cost sensors:** *Charging cost (this
+  month)*, *(last session)* and *per 100 km* are only made once a price source
+  is set, but they stayed behind, at their last value, when it was removed.
+  They now go with it, and come back when you set a price again (after a
+  restart).
+
 ### Fixed
 - **Closing the sign-in request no longer silences the next one:** when BMW
   refused the login and you closed Home Assistant's *Reauthenticate* dialog

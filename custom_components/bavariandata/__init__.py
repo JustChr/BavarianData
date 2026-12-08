@@ -100,6 +100,7 @@ from .startup_refresh import (
 )
 from .stream import CardataStreamManager
 from .tyre_store import TyreStore
+from .vehicle_options import bridge_moved_to_cars
 from .vehicle_removal import async_forget_account_cars
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,6 +180,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
 
     data: Mapping[str, Any] = entry.data
     options = dict(entry.options) if entry.options else {}
+    # Once, from releases that kept the bridge switches account-wide: the cars
+    # there are now keep publishing, a car added later starts off.
+    moved = bridge_moved_to_cars(options, account_vins(hass, entry))
+    if moved is not None:
+        options = moved
+        hass.config_entries.async_update_entry(entry, options=options)
     set_debug_enabled(entry_setup.debug_flag(options), entry_id=entry.entry_id)
     should_bootstrap = not data.get(BOOTSTRAP_COMPLETE)
     client_id = data["client_id"]

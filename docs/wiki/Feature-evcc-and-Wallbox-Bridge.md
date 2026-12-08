@@ -247,6 +247,10 @@ stream**. It's off by default and set per car, like the evcc switch, and the two
 are independent: a car can share its stream without being published for evcc.
 It needs the MQTT integration too.
 
+Both switches belong to the car, even when the account has just one: a car you
+add to your BMW account later is neither published nor shared until you switch
+it on here, so its VIN never lands on your broker unasked.
+
 Two shapes, under the same prefix:
 
 | Topic | Retained | Payload |

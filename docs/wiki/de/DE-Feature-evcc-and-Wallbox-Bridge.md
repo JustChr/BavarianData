@@ -261,6 +261,11 @@ teilen** anhaken. Standardmäßig aus und je Auto eingestellt, wie der evcc-Scha
 und beide sind unabhängig: Ein Auto kann seinen Stream teilen, ohne für evcc
 veröffentlicht zu werden. Auch das braucht die MQTT-Integration.
 
+Beide Schalter gehören zum Auto, auch wenn das Konto nur eines hat: Ein Auto,
+das du später zu deinem BMW-Konto hinzufügst, wird weder veröffentlicht noch
+geteilt, bis du es hier einschaltest. Seine FIN landet also nie ungefragt auf
+deinem Broker.
+
 Zwei Formen, unter demselben Prefix:
 
 | Topic | Retained | Inhalt |

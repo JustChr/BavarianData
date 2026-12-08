@@ -245,7 +245,8 @@ topic table and the troubleshooting.
 so a car charged elsewhere can stay off the broker, VIN included. Switching one
 car off removes that car's topics. **Leave out the position**, **Topic prefix**
 and **Publish retained** apply to every car, in the collapsed **All vehicles**
-section.
+section. Both switches are the car's own even with one car on the account: a
+car added later starts with both off.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-evcc-bridge-second-car.png?v=2026-11-03" alt="MQTT bridge for a second car: its own evcc and stream switches on top, leave out the position, topic prefix and retained shared in the opened All vehicles section" width="460" />

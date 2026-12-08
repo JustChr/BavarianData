@@ -2174,10 +2174,14 @@
     'nothing on: no evcc configuration to paste',
     dict({
       'data': dict({
-        'bridge_enabled': False,
         'bridge_retain': True,
-        'bridge_stream_enabled': False,
         'bridge_stream_hide_position': True,
+        'vehicles': dict({
+          'WBATEST0000000001': dict({
+            'bridge_enabled': False,
+            'bridge_stream_enabled': False,
+          }),
+        }),
       }),
       'description_placeholders': None,
       'title': '',
@@ -2266,11 +2270,15 @@
     }),
     dict({
       'data': dict({
-        'bridge_enabled': True,
         'bridge_retain': False,
-        'bridge_stream_enabled': False,
         'bridge_stream_hide_position': True,
         'bridge_topic_prefix': 'cars',
+        'vehicles': dict({
+          'WBATEST0000000001': dict({
+            'bridge_enabled': True,
+            'bridge_stream_enabled': False,
+          }),
+        }),
       }),
       'description_placeholders': None,
       'title': '',
@@ -2340,11 +2348,15 @@
     }),
     dict({
       'data': dict({
-        'bridge_enabled': False,
         'bridge_retain': True,
-        'bridge_stream_enabled': True,
         'bridge_stream_hide_position': False,
         'bridge_topic_prefix': 'cars',
+        'vehicles': dict({
+          'WBATEST0000000001': dict({
+            'bridge_enabled': False,
+            'bridge_stream_enabled': True,
+          }),
+        }),
       }),
       'description_placeholders': None,
       'title': '',

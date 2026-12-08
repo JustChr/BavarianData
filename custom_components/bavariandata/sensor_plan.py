@@ -44,6 +44,17 @@ CHARGING_ENERGY_MONTH = "charging_energy_month"
 CHARGING_COST = ("charging_cost_month", "charging_cost_session")
 CHARGING_COST_PER_DISTANCE = "charging_cost_per_100km"
 CHARGING_SUMMARY = (CHARGING_ENERGY_MONTH, *CHARGING_COST, CHARGING_COST_PER_DISTANCE)
+PRICED = frozenset({*CHARGING_COST, CHARGING_COST_PER_DISTANCE})
+
+
+def is_cost_sensor(unique_id: str | None) -> bool:
+    """Whether ``unique_id`` is a car's cost sensor, which exists only with a tariff."""
+
+    if not unique_id or "_" not in unique_id:
+        return False
+    return unique_id.split("_", 1)[1] in PRICED
+
+
 BATTERY_HEALTH = "battery_health"
 DRIVING_DISTANCE = "driving_distance_month"
 REAL_RANGE = "real_range"
@@ -389,6 +400,10 @@ class SensorPlan:
                 self.tyres(vin, positions=set(), status=True)
             else:
                 self.tyres(vin, positions={descriptor[len("tyre_") :]})
+        elif descriptor in PRICED and not self._host.pricing.enabled:
+            # The tariff was removed: its sensors go with it, as they never
+            # come without one (``charging_summary``).
+            return False
         elif descriptor in CHARGING_SUMMARY:
             self.charging_summary(
                 vin, force=True, per_distance=descriptor == CHARGING_COST_PER_DISTANCE
