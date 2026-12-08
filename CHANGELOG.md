@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.1] - 2026-12-08
+
 ### Changed
 - **A car added later is not published to your MQTT broker until you say so:**
   on an account with one car, *Publish this car for evcc* and *Share this car's
