@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (journal de recharge)",
-        "description": "Inscrit chaque recharge de **{vehicle}** dans votre carnet Spritmonitor.de une fois le câble débranché : date, kilométrage, énergie, niveau de charge et, s'il est connu, le coût. Les recharges terminées avant l'activation ne sont pas envoyées. N'utilise aucune des requêtes quotidiennes BMW.",
+        "description": "Inscrit chaque recharge de **{vehicle}** pour votre véhicule sur Spritmonitor.de une fois le câble débranché : date, kilométrage, énergie, niveau de charge et, s'il est connu, le coût. Les recharges terminées avant l'activation ne sont pas envoyées. N'utilise aucune des requêtes quotidiennes BMW.",
         "data": {
           "spritmonitor_enabled": "Inscrire les recharges dans Spritmonitor",
-          "spritmonitor_token": "Jeton API",
-          "spritmonitor_app_id": "ID d'application personnel (facultatif)"
+          "spritmonitor_token": "Jeton API"
         },
         "data_description": {
           "spritmonitor_enabled": "Désactivé par défaut. L'écran suivant choisit le véhicule Spritmonitor qui reçoit les recharges.",
-          "spritmonitor_token": "Sur spritmonitor.de : Modifier votre mot de passe, Jetons d'accès à l'API, Créer un nouveau jeton. Permet à cette intégration d'ajouter des entrées à votre carnet.",
-          "spritmonitor_app_id": "Seulement si l'ID intégré manque ou cesse de fonctionner : demandez un app token sur la page API de Spritmonitor (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Tous les véhicules",
-            "description": "Ces réglages s'appliquent à tous les véhicules de ce compte.",
-            "data": {
-              "spritmonitor_app_id": "ID d'application personnel (facultatif)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Seulement si l'ID intégré manque ou cesse de fonctionner : demandez un app token sur la page API de Spritmonitor (Request token)."
-            }
-          }
+          "spritmonitor_token": "Sur spritmonitor.de : Modifier votre mot de passe, Jetons d'accès à l'API, Créer un nouveau jeton. Permet à cette intégration d'ajouter des recharges à vos véhicules Spritmonitor."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Cette copie n'a pas de clé ABRP intégrée. Saisissez votre propre clé API de votre compte ABRP.",
       "abrp_unreachable": "ABRP est injoignable. Vérifiez la connexion Internet et réessayez.",
       "spritmonitor_token_missing": "Collez un jeton API de Spritmonitor, ou désactivez l'inscription.",
-      "spritmonitor_app_id_missing": "Cette copie n'a pas d'ID d'application Spritmonitor intégré. Saisissez le vôtre.",
       "spritmonitor_token_rejected": "Spritmonitor a refusé ce jeton. Créez-en un nouveau (Modifier votre mot de passe, Jetons d'accès à l'API) et collez-le à nouveau.",
+      "spritmonitor_app_refused": "Spritmonitor n'accepte plus cette version de BavarianData. Mettez BavarianData à jour et réessayez.",
       "spritmonitor_unreachable": "Spritmonitor est injoignable. Vérifiez la connexion Internet et réessayez.",
       "spritmonitor_no_electric_tank": "Votre compte Spritmonitor n'a aucun véhicule avec un réservoir électricité. Ajoutez d'abord la voiture là-bas (en électrique ou hybride rechargeable)."
     },

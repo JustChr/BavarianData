@@ -40,7 +40,6 @@ from .const import (
     OPTION_ABRP_ENABLED,
     OPTION_ABRP_POSITION,
     OPTION_ABRP_TOKEN,
-    OPTION_SPRITMONITOR_APP_ID,
     OPTION_SPRITMONITOR_ENABLED,
     OPTION_SPRITMONITOR_TANK,
     OPTION_SPRITMONITOR_TOKEN,
@@ -84,7 +83,6 @@ from .abrp import AbrpConfig, api_key, async_check
 from .spritmonitor import (
     SpritmonitorConfig,
     Target as SpritmonitorTarget,
-    app_id as spritmonitor_app_id,
     async_targets as spritmonitor_targets,
 )
 from .bridge import async_clear_shared
@@ -142,7 +140,6 @@ from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .vehicle_options import (
     ABRP_OPTIONS,
     BRIDGE_OPTIONS,
-    SPRITMONITOR_OPTIONS,
     CAR_DETAILS_OPTIONS,
     CHARGING_OPTIONS,
     TRIP_OPTIONS,
@@ -173,7 +170,7 @@ PHONE_PAIRS = (
 PHONE_KEYS = tuple(key for pair in PHONE_PAIRS for key in pair)
 # ``CarScreen.vin`` before a car is picked (``None`` means "no car known").
 _PICK = object()
-# The Spritmonitor screen's second step: the logbook vehicle and tank, as
+# The Spritmonitor screen's second step: the Spritmonitor vehicle and tank, as
 # ``"<vehicle>:<tank>"`` (``spritmonitor.Target.key``).
 _SPRITMONITOR_TARGET_FIELD = "spritmonitor_target"
 
@@ -813,10 +810,10 @@ class PerCarScreens(_FlowBase):
         """Log the car's finished charges in Spritmonitor.de (``spritmonitor.py``).
 
         The switch and the token are the car's own, even on a single-car
-        account (the token and the logbook vehicle belong to one car); the
-        user's own application id is shared. Switching on asks Spritmonitor
-        for the account's vehicles, which checks the token too, and the next
-        screen picks the vehicle whose logbook the charges go into.
+        account (the token and the Spritmonitor vehicle belong to one car), so
+        the screen has no shared section. Switching on asks Spritmonitor for
+        the account's vehicles, which checks the token too, and the next
+        screen picks the vehicle the charges go to.
         """
 
         screen = self._car_screen()
@@ -828,15 +825,13 @@ class PerCarScreens(_FlowBase):
         car = spritmonitor_values(options, vin)
         before = dict(car)
         if user_input is not None:
-            submitted, shared = split_shared(user_input, SPRITMONITOR_OPTIONS)
             # The form's own fields as submitted: an emptied token field is
             # left out of the input, and must clear the token, not keep it.
             car = {
                 **car,
-                OPTION_SPRITMONITOR_ENABLED: bool(submitted.get(OPTION_SPRITMONITOR_ENABLED)),
-                OPTION_SPRITMONITOR_TOKEN: submitted.get(OPTION_SPRITMONITOR_TOKEN) or "",
+                OPTION_SPRITMONITOR_ENABLED: bool(user_input.get(OPTION_SPRITMONITOR_ENABLED)),
+                OPTION_SPRITMONITOR_TOKEN: user_input.get(OPTION_SPRITMONITOR_TOKEN) or "",
             }
-            options[OPTION_SPRITMONITOR_APP_ID] = shared.get(OPTION_SPRITMONITOR_APP_ID)
         car_fields = {
             vol.Required(
                 OPTION_SPRITMONITOR_ENABLED, default=bool(car.get(OPTION_SPRITMONITOR_ENABLED))
@@ -848,15 +843,7 @@ class PerCarScreens(_FlowBase):
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
             ),
         }
-        shared_fields = {
-            vol.Optional(
-                OPTION_SPRITMONITOR_APP_ID,
-                description={"suggested_value": options.get(OPTION_SPRITMONITOR_APP_ID) or ""},
-            ): selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-            ),
-        }
-        schema = screen.schema(car_fields, shared_fields)
+        schema = vol.Schema(car_fields)
 
         def _form(errors: dict[str, str] | None = None) -> ConfigFlowResult:
             return self._car_form(screen, schema, step_id="action_spritmonitor", errors=errors)
@@ -866,15 +853,9 @@ class PerCarScreens(_FlowBase):
         if vin is None:
             return _form({"base": "no_vins"})
 
-        own_id = (options.get(OPTION_SPRITMONITOR_APP_ID) or "").strip()
-        if own_id:
-            options[OPTION_SPRITMONITOR_APP_ID] = own_id
-        else:
-            options.pop(OPTION_SPRITMONITOR_APP_ID, None)
         enabled = bool(car.get(OPTION_SPRITMONITOR_ENABLED))
         token = (car.get(OPTION_SPRITMONITOR_TOKEN) or "").strip()
-        app = spritmonitor_app_id(options)
-        problem = spritmonitor_error(enabled=enabled, token=token, app_id=app)
+        problem = spritmonitor_error(enabled=enabled, token=token)
         if problem is not None:
             return _form({problem[0]: problem[1]})
         if not enabled:
@@ -884,7 +865,7 @@ class PerCarScreens(_FlowBase):
             return self._save_spritmonitor(options, vin, values)
 
         result, targets = await spritmonitor_targets(
-            async_get_clientsession(self.hass), app=app, token=token
+            async_get_clientsession(self.hass), token=token
         )
         problem = spritmonitor_targets_error(result, targets)
         if problem is not None:
@@ -899,7 +880,7 @@ class PerCarScreens(_FlowBase):
     async def async_step_spritmonitor_target(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Which logbook vehicle (and which of its electricity tanks) gets the charges."""
+        """Which Spritmonitor vehicle (and which of its electricity tanks) gets the charges."""
 
         before, options, targets = self._spritmonitor_pending
         screen = self._car_screen()

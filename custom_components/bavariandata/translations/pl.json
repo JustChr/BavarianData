@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (dziennik ładowań)",
-        "description": "Wpisuje każde ładowanie **{vehicle}** do Twojego dziennika Spritmonitor.de po odłączeniu kabla: datę, przebieg, energię, poziom naładowania i, jeśli jest znany, koszt. Ładowania zakończone przed włączeniem nie są wysyłane. Nie zużywa żadnych dziennych zapytań BMW.",
+        "description": "Wpisuje każde ładowanie **{vehicle}** do Twojego pojazdu w Spritmonitor.de po odłączeniu kabla: datę, przebieg, energię, poziom naładowania i, jeśli jest znany, koszt. Ładowania zakończone przed włączeniem nie są wysyłane. Nie zużywa żadnych dziennych zapytań BMW.",
         "data": {
           "spritmonitor_enabled": "Wpisuj ładowania do Spritmonitor",
-          "spritmonitor_token": "Token API",
-          "spritmonitor_app_id": "Własny identyfikator aplikacji (opcjonalnie)"
+          "spritmonitor_token": "Token API"
         },
         "data_description": {
           "spritmonitor_enabled": "Domyślnie wyłączone. Następny ekran wybiera pojazd w Spritmonitor, do którego trafiają ładowania.",
-          "spritmonitor_token": "Na spritmonitor.de: Change password, API Access Tokens, Create new token. Pozwala tej integracji dodawać wpisy do Twojego dziennika.",
-          "spritmonitor_app_id": "Tylko jeśli wbudowanego brakuje lub przestał działać: poproś o app token na stronie API Spritmonitor (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Wszystkie pojazdy",
-            "description": "Te ustawienia dotyczą wszystkich pojazdów na tym koncie.",
-            "data": {
-              "spritmonitor_app_id": "Własny identyfikator aplikacji (opcjonalnie)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Tylko jeśli wbudowanego brakuje lub przestał działać: poproś o app token na stronie API Spritmonitor (Request token)."
-            }
-          }
+          "spritmonitor_token": "Na spritmonitor.de: Change password, API Access Tokens, Create new token. Pozwala tej integracji dodawać ładowania do Twoich pojazdów w Spritmonitor."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Ta kopia nie ma wbudowanego klucza ABRP. Wpisz własny klucz API z konta ABRP.",
       "abrp_unreachable": "Nie można połączyć się z ABRP. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "spritmonitor_token_missing": "Wklej token API ze Spritmonitor albo wyłącz wpisywanie.",
-      "spritmonitor_app_id_missing": "Ta kopia nie ma wbudowanego identyfikatora aplikacji Spritmonitor. Wpisz własny.",
       "spritmonitor_token_rejected": "Spritmonitor odrzucił ten token. Utwórz nowy (Change password, API Access Tokens) i wklej go ponownie.",
+      "spritmonitor_app_refused": "Spritmonitor nie akceptuje już tej wersji BavarianData. Zaktualizuj BavarianData i spróbuj ponownie.",
       "spritmonitor_unreachable": "Nie udało się połączyć ze Spritmonitor. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "spritmonitor_no_electric_tank": "Twoje konto Spritmonitor nie ma pojazdu ze zbiornikiem na prąd. Najpierw dodaj tam samochód (jako elektryczny lub hybrydę plug-in)."
     },

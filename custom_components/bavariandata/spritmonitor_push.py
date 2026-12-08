@@ -219,9 +219,7 @@ class SpritmonitorPush:
                 return
             session = async_get_clientsession(self.hass)
             if self._currencies is None:
-                self._currencies = await async_currencies(
-                    session, app=self._config.app_id, token=car.token
-                )
+                self._currencies = await async_currencies(session, token=car.token)
             if self._currencies is None and any(record.cost for record in pending):
                 # Sent now, the charge would go without its price for good.
                 return
@@ -229,7 +227,6 @@ class SpritmonitorPush:
             first = not log.entries and bool(
                 await async_tank_empty(
                     session,
-                    app=self._config.app_id,
                     token=car.token,
                     vehicle=car.vehicle,
                     tank=car.tank,
@@ -267,29 +264,35 @@ class SpritmonitorPush:
         )
         added = await self._async_add(session, car, entry)
         if added.result is Result.INVALID and added.percent_refused and "percent" in entry:
-            # The logbook vehicle has no battery capacity set, and Spritmonitor
+            # The Spritmonitor vehicle has no battery capacity set, and Spritmonitor
             # takes no charge level without one: file the charge without it.
             if vin not in self._said_capacity:
                 self._said_capacity.add(vin)
                 _LOGGER.warning(
-                    "Spritmonitor takes no charge level for %s's logbook vehicle until "
+                    "Spritmonitor takes no charge level for %s's Spritmonitor vehicle until "
                     "its battery capacity is set in the vehicle's settings on "
                     "spritmonitor.de; charges go without it meanwhile",
                     mask_vin(vin),
                 )
             entry = {key: value for key, value in entry.items() if key != "percent"}
             added = await self._async_add(session, car, entry)
-        if added.result in (Result.REJECTED, Result.NO_TARGET):
+        if added.result in (Result.REJECTED, Result.APP_REFUSED, Result.NO_TARGET):
             if self._refused.get(vin) is None:
                 if added.result is Result.REJECTED:
                     _LOGGER.warning(
-                        "Spritmonitor refused the token or the application id, so no "
-                        "charges reach the logbook. Check them in Configure > Share "
-                        "live data > Spritmonitor."
+                        "Spritmonitor refused the token, so no charges reach "
+                        "Spritmonitor. Check it in Configure > Share live data > "
+                        "Spritmonitor."
+                    )
+                elif added.result is Result.APP_REFUSED:
+                    _LOGGER.warning(
+                        "Spritmonitor no longer accepts this version of BavarianData, "
+                        "so no charges reach Spritmonitor. Update BavarianData; the "
+                        "charges wait until then."
                     )
                 else:
                     _LOGGER.warning(
-                        "Spritmonitor takes no entries for %s's logbook vehicle (%s). "
+                        "Spritmonitor takes no entries for %s's Spritmonitor vehicle (%s). "
                         "Pick it again in Configure > Share live data > Spritmonitor; "
                         "the charges wait until then.",
                         mask_vin(vin),
@@ -340,7 +343,6 @@ class SpritmonitorPush:
         assert car.vehicle is not None and car.tank is not None
         return await async_add(
             session,
-            app=self._config.app_id,
             token=car.token,
             vehicle=car.vehicle,
             tank=car.tank,

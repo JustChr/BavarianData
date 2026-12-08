@@ -49,7 +49,6 @@ from typing import Any
 import aiohttp
 
 from .const import (
-    OPTION_SPRITMONITOR_APP_ID,
     OPTION_SPRITMONITOR_ENABLED,
     OPTION_SPRITMONITOR_FUELSORT,
     OPTION_SPRITMONITOR_LABEL,
@@ -60,12 +59,18 @@ from .const import (
     OPTION_SPRITMONITOR_VEHICLE,
 )
 from .history.models import ChargingSession
-from .spritmonitor_key import PROJECT_APP_ID
 from .vehicle_options import SPRITMONITOR_OPTIONS, cars_with_own
 
 _LOGGER = logging.getLogger(__name__)
 
 API_URL = "https://api.spritmonitor.de/v1/"
+# Spritmonitor's application id for BavarianData, issued by Spritmonitor for
+# this integration. It names the client, it is no login and grants nothing on
+# its own (every call also needs the user's token), so it lives in git.
+APP_ID = "587cd2596d3f4e4a55a5ffe4c3f348ff"
+# So Spritmonitor's logs can tell this integration from other Home Assistant
+# setups, which share aiohttp's default agent.
+USER_AGENT = "BavarianData/HomeAssistant (https://github.com/JustChr/BavarianData)"
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 
 # Spritmonitor's own ids (its API's fuelsorts.json, tanks.json, quantityunits.json).
@@ -100,12 +105,15 @@ class Result(enum.Enum):
     """How a call went, in the terms the Configure screen and the log report."""
 
     OK = "ok"
-    # The token or the application id was refused (HTTP 401/403).
+    # The user's token was refused (HTTP 401): a setting to fix.
     REJECTED = "rejected"
+    # BavarianData's application id was refused (HTTP 403, "Invalid application
+    # identifier"): no token helps, only a release with an id Spritmonitor takes.
+    APP_REFUSED = "app_refused"
     # Spritmonitor answered, but refused the entry's values (``errors`` > 0,
     # with the form's messages per field).
     INVALID = "invalid"
-    # Spritmonitor answered, but the logbook vehicle or tank takes no entries
+    # Spritmonitor answered, but the Spritmonitor vehicle or tank takes no entries
     # (deleted, someone else's, unreadable): a setting to fix, not a charge.
     NO_TARGET = "no_target"
     # Nothing usable came back: no network, a timeout, Spritmonitor down.
@@ -145,8 +153,6 @@ class SpritmonitorCar:
 class SpritmonitorConfig:
     """The Spritmonitor settings, read off the config entry's options."""
 
-    # The user's own application id, else the one this release ships with.
-    app_id: str = ""
     cars: dict[str, SpritmonitorCar] = field(default_factory=dict)
 
     def car(self, vin: str) -> SpritmonitorCar:
@@ -155,17 +161,16 @@ class SpritmonitorConfig:
     def sends(self, vin: str) -> bool:
         """Whether ``vin``'s charges are sent to Spritmonitor."""
 
-        return bool(self.app_id) and self.car(vin).sends
+        return self.car(vin).sends
 
     @property
     def any_enabled(self) -> bool:
-        return bool(self.app_id) and any(car.sends for car in self.cars.values())
+        return any(car.sends for car in self.cars.values())
 
     @classmethod
     def from_options(cls, options: Mapping[str, Any]) -> SpritmonitorConfig:
         own = cars_with_own(options, SPRITMONITOR_OPTIONS)
         return cls(
-            app_id=app_id(options),
             cars={
                 vin: SpritmonitorCar(
                     enabled=bool(values.get(OPTION_SPRITMONITOR_ENABLED)),
@@ -214,12 +219,6 @@ def _time(value: Any) -> datetime | None:
     except ValueError:
         return None
     return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
-
-
-def app_id(options: Mapping[str, Any]) -> str:
-    """The application id calls go out with: the user's own, else the shipped one."""
-
-    return _text(options.get(OPTION_SPRITMONITOR_APP_ID)) or PROJECT_APP_ID.strip()
 
 
 def fuelsort(value: Any) -> int:
@@ -542,7 +541,7 @@ def _price(cost: Any, currencies: Mapping[str, int] | None) -> tuple[float, int]
 
 @dataclass(frozen=True)
 class Target:
-    """A logbook vehicle's electricity tank, as the Configure screen offers it."""
+    """A Spritmonitor vehicle's electricity tank, as the Configure screen offers it."""
 
     vehicle: int
     tank: int
@@ -555,15 +554,14 @@ class Target:
         return f"{self.vehicle}:{self.tank}"
 
 
-def _headers(app: str, token: str) -> dict[str, str]:
-    return {"Application-Id": app, "Authorization": f"Bearer {token}"}
+def _headers(token: str) -> dict[str, str]:
+    return {"Application-Id": APP_ID, "Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
 
 
 async def _call(
     session: aiohttp.ClientSession,
     path: str,
     *,
-    app: str,
     token: str,
     data: Mapping[str, str] | None = None,
     params: Mapping[str, str] | None = None,
@@ -579,13 +577,15 @@ async def _call(
         async with session.request(
             method,
             API_URL + path,
-            headers=_headers(app, token),
+            headers=_headers(token),
             data=dict(data) if data is not None else None,
             params=dict(params) if params is not None else None,
             timeout=TIMEOUT,
         ) as response:
-            if response.status in (401, 403):
+            if response.status == 401:
                 return Result.REJECTED, None
+            if response.status == 403:
+                return Result.APP_REFUSED, None
             if response.status != 200:
                 _LOGGER.debug("[spritmonitor] %s answered HTTP %s", path, response.status)
                 return Result.UNREACHABLE, response.status
@@ -608,11 +608,11 @@ def _label(vehicle: Mapping[str, Any], tank: Mapping[str, Any], *, tanks: int) -
 
 
 async def async_targets(
-    session: aiohttp.ClientSession, *, app: str, token: str
+    session: aiohttp.ClientSession, *, token: str
 ) -> tuple[Result, list[Target]]:
     """The user's vehicles' electricity tanks, for the Configure screen to offer."""
 
-    result, vehicles = await _call(session, "vehicles.json", app=app, token=token)
+    result, vehicles = await _call(session, "vehicles.json", token=token)
     if result is not Result.OK:
         return result, []
     if not isinstance(vehicles, list):
@@ -623,9 +623,7 @@ async def async_targets(
             continue
         vehicle_id = _int(vehicle.get("id"))
         assert vehicle_id is not None
-        result, tanks = await _call(
-            session, f"vehicle/{vehicle_id}/tanks.json", app=app, token=token
-        )
+        result, tanks = await _call(session, f"vehicle/{vehicle_id}/tanks.json", token=token)
         if result is not Result.OK:
             return result, []
         if not isinstance(tanks, list):
@@ -646,7 +644,7 @@ async def async_targets(
                     label=_label(vehicle, tank, tanks=len(known)),
                     trip_unit=_text(vehicle.get("tripunit")) or "km",
                     fuelsort=await _last_fuelsort(
-                        session, app=app, token=token, vehicle=vehicle_id, tank=tank_id
+                        session, token=token, vehicle=vehicle_id, tank=tank_id
                     ),
                 )
             )
@@ -654,7 +652,7 @@ async def async_targets(
 
 
 async def _last_fuelsort(
-    session: aiohttp.ClientSession, *, app: str, token: str, vehicle: int, tank: int
+    session: aiohttp.ClientSession, *, token: str, vehicle: int, tank: int
 ) -> int:
     """The electricity sort the tank's newest entry used: an owner on green
     electricity keeps it. Plain Electricity when the tank is empty."""
@@ -662,7 +660,6 @@ async def _last_fuelsort(
     result, entries = await _call(
         session,
         f"vehicle/{vehicle}/tank/{tank}/fuelings.json",
-        app=app,
         token=token,
         params={"limit": "1"},
     )
@@ -677,14 +674,13 @@ async def _last_fuelsort(
 
 
 async def async_tank_empty(
-    session: aiohttp.ClientSession, *, app: str, token: str, vehicle: int, tank: int
+    session: aiohttp.ClientSession, *, token: str, vehicle: int, tank: int
 ) -> bool | None:
     """Whether the logbook tank has no entry yet; ``None`` when that can't be told."""
 
     result, entries = await _call(
         session,
         f"vehicle/{vehicle}/tank/{tank}/fuelings.json",
-        app=app,
         token=token,
         params={"limit": "1"},
     )
@@ -693,12 +689,10 @@ async def async_tank_empty(
     return not entries
 
 
-async def async_currencies(
-    session: aiohttp.ClientSession, *, app: str, token: str
-) -> dict[str, int] | None:
+async def async_currencies(session: aiohttp.ClientSession, *, token: str) -> dict[str, int] | None:
     """Spritmonitor's currency ids by code (``{"EUR": 0, ...}``), or ``None``."""
 
-    result, body = await _call(session, "currencies.json", app=app, token=token)
+    result, body = await _call(session, "currencies.json", token=token)
     if result is not Result.OK or not isinstance(body, list):
         return None
     found: dict[str, int] = {}
@@ -719,7 +713,7 @@ class AddResult:
     messages: Sequence[str] = ()
     # The HTTP status of an error answer (``UNREACHABLE`` only).
     status: int | None = None
-    # The form refused the charge level: a battery-electric logbook vehicle
+    # The form refused the charge level: a battery-electric Spritmonitor vehicle
     # without its battery capacity set refuses any entry that carries one.
     percent_refused: bool = False
 
@@ -745,7 +739,6 @@ def _messages(errors: Any) -> list[str]:
 async def async_add(
     session: aiohttp.ClientSession,
     *,
-    app: str,
     token: str,
     vehicle: int,
     tank: int,
@@ -754,7 +747,7 @@ async def async_add(
     """File one entry. A repeat of the same ``clientid`` answers with the stored entry."""
 
     result, body = await _call(
-        session, f"vehicle/{vehicle}/tank/{tank}/fueling.json", app=app, token=token, data=entry
+        session, f"vehicle/{vehicle}/tank/{tank}/fueling.json", token=token, data=entry
     )
     if result is not Result.OK:
         status = body if isinstance(body, int) and not isinstance(body, bool) else None

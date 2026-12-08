@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (Ladelog)",
-        "description": "Trägt jeden Ladevorgang von **{vehicle}** in dein Spritmonitor.de-Fahrtenbuch ein, sobald das Kabel ab ist: Datum, Kilometerstand, Energie, Ladestand und, wenn bekannt, die Kosten. Ladevorgänge, die vor dem Einschalten endeten, werden nicht gesendet. Verbraucht keine von BMWs täglichen Anfragen.",
+        "description": "Trägt jeden Ladevorgang von **{vehicle}** bei deinem Fahrzeug auf Spritmonitor.de ein, sobald das Kabel ab ist: Datum, Kilometerstand, Energie, Ladestand und, wenn bekannt, die Kosten. Ladevorgänge, die vor dem Einschalten endeten, werden nicht gesendet. Verbraucht keine von BMWs täglichen Anfragen.",
         "data": {
           "spritmonitor_enabled": "Ladevorgänge in Spritmonitor eintragen",
-          "spritmonitor_token": "API-Token",
-          "spritmonitor_app_id": "Eigene Application-ID (optional)"
+          "spritmonitor_token": "API-Token"
         },
         "data_description": {
           "spritmonitor_enabled": "Standardmäßig aus. Auf der nächsten Seite wählst du das Spritmonitor-Fahrzeug, in das die Ladevorgänge gehen.",
-          "spritmonitor_token": "Auf spritmonitor.de: Passwort ändern, API Zugriffstokens, Neuen Token erzeugen. Damit darf diese Integration Einträge in dein Fahrtenbuch schreiben.",
-          "spritmonitor_app_id": "Nur falls die eingebaute fehlt oder nicht mehr funktioniert: auf der API-Seite von Spritmonitor einen App Token anfordern (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Alle Fahrzeuge",
-            "description": "Diese Einstellungen gelten für alle Fahrzeuge dieses Kontos.",
-            "data": {
-              "spritmonitor_app_id": "Eigene Application-ID (optional)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Nur falls die eingebaute fehlt oder nicht mehr funktioniert: auf der API-Seite von Spritmonitor einen App Token anfordern (Request token)."
-            }
-          }
+          "spritmonitor_token": "Auf spritmonitor.de: Passwort ändern, API Zugriffstokens, Neuen Token erzeugen. Damit darf diese Integration Ladevorgänge bei deinen Spritmonitor-Fahrzeugen eintragen."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Diese Kopie hat keinen eingebauten ABRP-Schlüssel. Gib deinen eigenen API-Schlüssel aus deinem ABRP-Konto ein.",
       "abrp_unreachable": "ABRP war nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.",
       "spritmonitor_token_missing": "Füge einen API-Token von Spritmonitor ein oder schalte das Eintragen aus.",
-      "spritmonitor_app_id_missing": "Diese Kopie hat keine eingebaute Spritmonitor-Application-ID. Gib eine eigene ein.",
       "spritmonitor_token_rejected": "Spritmonitor hat diesen Token abgelehnt. Erzeuge einen neuen (Passwort ändern, API Zugriffstokens) und füge ihn erneut ein.",
+      "spritmonitor_app_refused": "Spritmonitor nimmt diese Version von BavarianData nicht mehr an. Aktualisiere BavarianData und versuche es erneut.",
       "spritmonitor_unreachable": "Spritmonitor war nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.",
       "spritmonitor_no_electric_tank": "Dein Spritmonitor-Konto hat kein Fahrzeug mit Strom-Tank. Lege das Auto dort zuerst an (als Elektroauto oder Plug-in-Hybrid)."
     },

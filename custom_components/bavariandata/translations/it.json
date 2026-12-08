@@ -605,28 +605,14 @@
       },
       "action_spritmonitor": {
         "title": "Spritmonitor (registro ricariche)",
-        "description": "Registra ogni ricarica di **{vehicle}** nel tuo diario Spritmonitor.de quando il cavo viene staccato: data, chilometraggio, energia, livello di carica e, se noto, il costo. Le ricariche terminate prima dell'attivazione non vengono inviate. Non usa nessuna delle richieste giornaliere BMW.",
+        "description": "Registra ogni ricarica di **{vehicle}** per il tuo veicolo su Spritmonitor.de quando il cavo viene staccato: data, chilometraggio, energia, livello di carica e, se noto, il costo. Le ricariche terminate prima dell'attivazione non vengono inviate. Non usa nessuna delle richieste giornaliere BMW.",
         "data": {
           "spritmonitor_enabled": "Registra le ricariche in Spritmonitor",
-          "spritmonitor_token": "Token API",
-          "spritmonitor_app_id": "ID applicazione personale (facoltativo)"
+          "spritmonitor_token": "Token API"
         },
         "data_description": {
           "spritmonitor_enabled": "Disattivato di default. La schermata successiva sceglie il veicolo Spritmonitor che riceve le ricariche.",
-          "spritmonitor_token": "Su spritmonitor.de: Change password, API Access Tokens, Create new token. Permette a questa integrazione di aggiungere voci al tuo diario.",
-          "spritmonitor_app_id": "Solo se quello integrato manca o smette di funzionare: richiedi un app token sulla pagina API di Spritmonitor (Request token)."
-        },
-        "sections": {
-          "all_vehicles": {
-            "name": "Tutti i veicoli",
-            "description": "Queste impostazioni valgono per tutti i veicoli di questo account.",
-            "data": {
-              "spritmonitor_app_id": "ID applicazione personale (facoltativo)"
-            },
-            "data_description": {
-              "spritmonitor_app_id": "Solo se quello integrato manca o smette di funzionare: richiedi un app token sulla pagina API di Spritmonitor (Request token)."
-            }
-          }
+          "spritmonitor_token": "Su spritmonitor.de: Change password, API Access Tokens, Create new token. Permette a questa integrazione di aggiungere ricariche ai tuoi veicoli Spritmonitor."
         }
       },
       "spritmonitor_vehicle": {
@@ -680,8 +666,8 @@
       "abrp_key_missing": "Questa copia non ha una chiave ABRP integrata. Inserisci la tua chiave API dal tuo account ABRP.",
       "abrp_unreachable": "ABRP non è raggiungibile. Controlla la connessione Internet e riprova.",
       "spritmonitor_token_missing": "Incolla un token API di Spritmonitor, oppure disattiva la registrazione.",
-      "spritmonitor_app_id_missing": "Questa copia non ha un ID applicazione Spritmonitor integrato. Inseriscine uno tuo.",
       "spritmonitor_token_rejected": "Spritmonitor ha rifiutato questo token. Creane uno nuovo (Change password, API Access Tokens) e incollalo di nuovo.",
+      "spritmonitor_app_refused": "Spritmonitor non accetta più questa versione di BavarianData. Aggiorna BavarianData e riprova.",
       "spritmonitor_unreachable": "Spritmonitor non è raggiungibile. Controlla la connessione Internet e riprova.",
       "spritmonitor_no_electric_tank": "Il tuo account Spritmonitor non ha veicoli con un serbatoio elettricità. Aggiungi prima lì l'auto (come elettrica o ibrida plug-in)."
     },
