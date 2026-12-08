@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (záznam nabíjení)",
-        "description": "Každé vozidlo zapisuje do vlastního vozidla ve Spritmonitoru. Vyberte vozidlo, které chcete změnit.",
+        "description": "Nabíjení každého vozidla jdou do jeho vlastního vozidla ve Spritmonitoru. Vyberte vozidlo, které chcete změnit.",
         "data": {
           "vehicle": "Vozidlo"
         },

@@ -607,29 +607,29 @@
         "title": "Spritmonitor (dziennik ładowań)",
         "description": "Wpisuje każde ładowanie **{vehicle}** do Twojego pojazdu w Spritmonitor.de po odłączeniu kabla: datę, przebieg, energię, poziom naładowania i, jeśli jest znany, koszt. Ładowania zakończone przed włączeniem nie są wysyłane. Nie zużywa żadnych dziennych zapytań BMW.",
         "data": {
-          "spritmonitor_enabled": "Wpisuj ładowania do Spritmonitor",
+          "spritmonitor_enabled": "Wpisuj ładowania do Spritmonitora",
           "spritmonitor_token": "Token API"
         },
         "data_description": {
-          "spritmonitor_enabled": "Domyślnie wyłączone. Następny ekran wybiera pojazd w Spritmonitor, do którego trafiają ładowania.",
-          "spritmonitor_token": "Na spritmonitor.de: Change password, API Access Tokens, Create new token. Pozwala tej integracji dodawać ładowania do Twoich pojazdów w Spritmonitor."
+          "spritmonitor_enabled": "Domyślnie wyłączone. Następny ekran wybiera pojazd w Spritmonitorze, do którego trafiają ładowania.",
+          "spritmonitor_token": "Na spritmonitor.de: Change password, API Access Tokens, Create new token. Pozwala tej integracji dodawać ładowania do Twoich pojazdów w Spritmonitorze."
         }
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (dziennik ładowań)",
-        "description": "Każdy pojazd zapisuje do własnego pojazdu w Spritmonitor. Wybierz pojazd do zmiany.",
+        "description": "Ładowania każdego pojazdu trafiają do jego własnego pojazdu w Spritmonitorze. Wybierz pojazd, który chcesz zmienić.",
         "data": {
           "vehicle": "Pojazd"
         },
         "data_description": {
-          "vehicle": "Następny ekran pokazuje ustawienia Spritmonitor tego pojazdu."
+          "vehicle": "Następny ekran pokazuje ustawienia Spritmonitora tego pojazdu."
         }
       },
       "spritmonitor_target": {
-        "title": "Pojazd w Spritmonitor",
-        "description": "Który z Twoich pojazdów w Spritmonitor otrzymuje ładowania **{vehicle}**. Wymienione są tylko pojazdy ze zbiornikiem na prąd.",
+        "title": "Pojazd w Spritmonitorze",
+        "description": "Który z Twoich pojazdów w Spritmonitorze otrzymuje ładowania **{vehicle}**. Wymienione są tylko pojazdy ze zbiornikiem na prąd.",
         "data": {
-          "spritmonitor_target": "Pojazd w Spritmonitor"
+          "spritmonitor_target": "Pojazd w Spritmonitorze"
         },
         "data_description": {
           "spritmonitor_target": "Późniejsza zmiana zaczyna od nowa: do nowego trafiają tylko ładowania zakończone po zmianie."
@@ -665,10 +665,10 @@
       "abrp_token_rejected": "ABRP odrzucił ten token. Skopiuj go ponownie z aplikacji ABRP (dane na żywo auta, Custom connection).",
       "abrp_key_missing": "Ta kopia nie ma wbudowanego klucza ABRP. Wpisz własny klucz API z konta ABRP.",
       "abrp_unreachable": "Nie można połączyć się z ABRP. Sprawdź połączenie z internetem i spróbuj ponownie.",
-      "spritmonitor_token_missing": "Wklej token API ze Spritmonitor albo wyłącz wpisywanie.",
+      "spritmonitor_token_missing": "Wklej token API ze Spritmonitora albo wyłącz wpisywanie.",
       "spritmonitor_token_rejected": "Spritmonitor odrzucił ten token. Utwórz nowy (Change password, API Access Tokens) i wklej go ponownie.",
       "spritmonitor_app_refused": "Spritmonitor nie akceptuje już tej wersji BavarianData. Zaktualizuj BavarianData i spróbuj ponownie.",
-      "spritmonitor_unreachable": "Nie udało się połączyć ze Spritmonitor. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "spritmonitor_unreachable": "Nie udało się połączyć ze Spritmonitorem. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "spritmonitor_no_electric_tank": "Twoje konto Spritmonitor nie ma pojazdu ze zbiornikiem na prąd. Najpierw dodaj tam samochód (jako elektryczny lub hybrydę plug-in)."
     },
     "abort": {

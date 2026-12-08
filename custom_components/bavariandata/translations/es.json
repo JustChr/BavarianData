@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (registro de cargas)",
-        "description": "Cada vehículo escribe en su propio vehículo de Spritmonitor. Elige el vehículo que quieres cambiar.",
+        "description": "Las cargas de cada vehículo van a su propio vehículo de Spritmonitor. Elige el vehículo que quieres cambiar.",
         "data": {
           "vehicle": "Vehículo"
         },

@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (journal de recharge)",
-        "description": "Chaque véhicule écrit dans son propre véhicule Spritmonitor. Choisissez le véhicule à modifier.",
+        "description": "Les recharges de chaque véhicule vont dans son propre véhicule Spritmonitor. Choisissez le véhicule à modifier.",
         "data": {
           "vehicle": "Véhicule"
         },

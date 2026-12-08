@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (laadlogboek)",
-        "description": "Elk voertuig schrijft naar zijn eigen Spritmonitor-voertuig. Kies het voertuig dat je wilt wijzigen.",
+        "description": "De laadbeurten van elk voertuig gaan naar een eigen Spritmonitor-voertuig. Kies het voertuig dat je wilt wijzigen.",
         "data": {
           "vehicle": "Voertuig"
         },

@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (charging log)",
-        "description": "Each vehicle logs to its own Spritmonitor vehicle. Pick the vehicle to change.",
+        "description": "Each vehicle's charges go to its own Spritmonitor vehicle. Pick the vehicle to change.",
         "data": {
           "vehicle": "Vehicle"
         },

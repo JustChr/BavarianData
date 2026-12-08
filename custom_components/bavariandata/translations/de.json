@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (Ladelog)",
-        "description": "Jedes Fahrzeug schreibt in sein eigenes Spritmonitor-Fahrzeug. Wähle das Fahrzeug, das du ändern willst.",
+        "description": "Die Ladevorgänge jedes Fahrzeugs gehen in sein eigenes Spritmonitor-Fahrzeug. Wähle das Fahrzeug, das du ändern willst.",
         "data": {
           "vehicle": "Fahrzeug"
         },

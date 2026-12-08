@@ -617,7 +617,7 @@
       },
       "spritmonitor_vehicle": {
         "title": "Spritmonitor (töltési napló)",
-        "description": "Minden jármű a saját Spritmonitor-járművébe ír. Válassza ki a módosítandó járművet.",
+        "description": "Minden jármű töltései a saját Spritmonitor-járművébe kerülnek. Válassza ki a módosítandó járművet.",
         "data": {
           "vehicle": "Jármű"
         },
@@ -627,7 +627,7 @@
       },
       "spritmonitor_target": {
         "title": "Spritmonitor-jármű",
-        "description": "Melyik Spritmonitor-járműve kapja a(z) **{vehicle}** töltéseit. Csak az áram tankkal rendelkező járművek szerepelnek.",
+        "description": "Melyik Spritmonitor-járműve kapja a(z) **{vehicle}** töltéseit. Csak az elektromos tankkal rendelkező járművek szerepelnek.",
         "data": {
           "spritmonitor_target": "Spritmonitor-jármű"
         },
@@ -669,7 +669,7 @@
       "spritmonitor_token_rejected": "A Spritmonitor elutasította ezt a tokent. Hozzon létre újat (Change password, API Access Tokens), és illessze be újra.",
       "spritmonitor_app_refused": "A Spritmonitor már nem fogadja el a BavarianData ezen verzióját. Frissítse a BavarianData-t, és próbálja újra.",
       "spritmonitor_unreachable": "A Spritmonitor nem érhető el. Ellenőrizze az internetkapcsolatot, és próbálja újra.",
-      "spritmonitor_no_electric_tank": "A Spritmonitor-fiókjában nincs áram tankkal rendelkező jármű. Előbb ott vegye fel az autót (elektromos autóként vagy plug-in hibridként)."
+      "spritmonitor_no_electric_tank": "A Spritmonitor-fiókjában nincs elektromos tankkal rendelkező jármű. Előbb ott vegye fel az autót (elektromos autóként vagy plug-in hibridként)."
     },
     "abort": {
       "reauth_started": "Az engedélyezés újraindult. Fejezze be az új bejelentkezést az imént megjelent értesítésből.",
