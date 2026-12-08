@@ -90,11 +90,20 @@ class ReauthGate:
         self.last_refresh_attempt = 0.0
         self.pending = False
 
-    def abandoned(self) -> None:
-        """The reauth flow ended without new tokens."""
+    def abandoned(self, flow_id: str | None = None) -> None:
+        """A reauth flow ended without new tokens: closed, aborted or refused.
 
+        Without this, ``in_progress`` stayed set after the user closed the
+        flow, and no refusal ever opened another one until a restart (R4).
+        A flow other than the one the gate is waiting for changes nothing, and
+        the next refusal tries a token refresh first again.
+        """
+
+        if flow_id is not None and self.flow_id is not None and flow_id != self.flow_id:
+            return
         self.in_progress = False
         self.flow_id = None
+        self.pending = False
 
     def started_by_user(self) -> None:
         """The user started a reauth themselves (Configure)."""
@@ -186,14 +195,16 @@ class ReauthGate:
             _LOGGER.debug("Reauth already requested for entry %s; skipping new flow", host.entry_id)
             return
 
-        self.in_progress = True
-        self.last_reauth_attempt = now
-        self.pending = False
-        _LOGGER.error("%s; starting reauth flow", why)
+        # The stale flow goes first: closing it reports itself abandoned, which
+        # must not undo the request made below.
         if self.flow_id:
             with suppress(Exception):
                 await host.abort_flow(self.flow_id)
             self.flow_id = None
+        self.in_progress = True
+        self.last_reauth_attempt = now
+        self.pending = False
+        _LOGGER.error("%s; starting reauth flow", why)
         # No notice of our own: Home Assistant posts one for every reauth flow,
         # and its card names the entry, whose title is its cars. Ours was a
         # second, English-only one that said neither which account nor which car.

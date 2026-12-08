@@ -216,6 +216,9 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                 reason=flow_result.get("reason", "reauth_failed"),
                 description_placeholders=flow_result.get("description_placeholders"),
             )
+        if runtime:
+            # So closing that flow later reports it abandoned (R4).
+            runtime.reauth.flow_id = flow_result["flow_id"]
         return self.async_abort(reason="reauth_started")
 
     async def async_step_action_reset_container(

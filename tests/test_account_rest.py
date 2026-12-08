@@ -318,3 +318,59 @@ def test_a_daily_refresh_bmw_refused_still_counts_as_done() -> None:
 
     assert asyncio.run(_account(host).daily_refresh()) is True
     assert host.data[account_rest.LAST_TELEMATIC_POLL] > 0
+
+
+# -- a container BMW forgot -------------------------------------------------
+
+VANISHED = api.CardataApiError(
+    "HTTP 403 (CU-105: No permission for specified containerId)", status=403, error_id="CU-105"
+)
+
+
+def _forgetful_bmw() -> FakeBmw:
+    """BMW refuses the stored container's id and answers for the new one."""
+
+    def telematics(vin, container_id):
+        if container_id == "id-full":
+            return VANISHED
+        return {"telematicData": {"x": {"value": 1}}}
+
+    return FakeBmw({api.async_get_telematic_data: telematics})
+
+
+def test_a_container_bmw_no_longer_knows_is_replaced_and_asked_again() -> None:
+    """Review R6: only *Reset data container* cured it; every fetch failed till then."""
+
+    host = FakeHost(_forgetful_bmw(), vins=(CAR_A, CAR_B), data=stored_containers())
+    host.containers[FULL.key] = FakeContainer(FULL, created="new")
+
+    asyncio.run(_account(host).fetch_telematics([CAR_A, CAR_B], strict=True))
+
+    assert host.containers[FULL.key].calls == ["ensure"], "one new container for both cars"
+    assert host.data[FULL.id_key] == "new"
+    assert host.rest.asked(api.async_get_telematic_data) == [
+        (CAR_A, "id-full"),
+        (CAR_A, "new"),
+        (CAR_B, "new"),
+    ]
+
+
+def test_a_new_container_bmw_refuses_too_is_not_replaced_again() -> None:
+    bmw = FakeBmw({api.async_get_telematic_data: VANISHED})
+    host = FakeHost(bmw, vins=(CAR_A, CAR_B), data=stored_containers())
+    host.containers[FULL.key] = FakeContainer(FULL, created="new")
+
+    with pytest.raises(account_rest.FetchFailed):
+        asyncio.run(_account(host).fetch_telematics([CAR_A, CAR_B], strict=True))
+
+    assert host.containers[FULL.key].calls == ["ensure"]
+    assert len(host.rest.asked(api.async_get_telematic_data)) == 3
+
+
+def test_another_refusal_keeps_the_container() -> None:
+    refused = api.CardataApiError("HTTP 404", status=404)
+    host = FakeHost(FakeBmw({api.async_get_telematic_data: refused}), data=stored_containers())
+
+    asyncio.run(_account(host).fetch_telematics([CAR_A]))
+
+    assert host.containers[FULL.key].calls == [] and host.data[FULL.id_key] == "id-full"
