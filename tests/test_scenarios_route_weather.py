@@ -106,6 +106,22 @@ def test_a_failed_lookup_is_tried_once_more_then_left(h):
 
 
 @pytest.mark.solo  # counts the account's weather lookups, every car's
+def test_an_unloaded_entry_asks_nothing_more(h):
+    """Review T3: the retry outlived the entry and wrote through its old store."""
+
+    weather = h.coordinator.route_weather = _FakeWeather(failing=1)
+    _drive(h, 5, 10)
+    h.advance_to(40)
+    assert len(weather.calls) == 1
+
+    h._run(h.coordinator.async_flush_trips())  # what unload and HA's stop do
+    h.advance_to(40 + trip_weather.RETRY_S / 60 + 1)
+
+    assert len(weather.calls) == 1
+    assert h.trips()[0].weather is None
+
+
+@pytest.mark.solo  # counts the account's weather lookups, every car's
 def test_an_older_trip_is_filled_in_at_its_zones(h):
     _drive(h, 5, 10)  # Home -> Work, stored while the switch was off
     h.advance_to(90)

@@ -52,6 +52,39 @@ async def test_a_newer_schema_is_left_untouched(hass: HomeAssistant, hass_storag
     assert "newer version" in caplog.text
     assert store.sessions() == []
 
+    # H11: nothing the older release does may overwrite it, not even unload's flush.
+    store.add_session(_session())
+    await store.async_save_now()
+    await hass.async_block_till_done()
+    assert hass_storage[KEY]["data"]["schema"] == SCHEMA_VERSION + 1
+    assert hass_storage[KEY]["data"]["sessions"] == {VIN: [{"bogus": True}]}
+
+
+async def test_a_record_that_cannot_be_read_costs_only_itself(
+    hass: HomeAssistant, hass_storage, caplog
+) -> None:
+    """H12: one malformed record aborted the whole entry's setup."""
+
+    good = _session().to_dict()
+    trip = Trip(vin=VIN, start=START, end=START + timedelta(minutes=20)).to_dict()
+    hass_storage[KEY] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": KEY,
+        "data": {
+            "schema": SCHEMA_VERSION,
+            "sessions": {VIN: [good, "not a record", {**good, "start": 17}], OTHER: "nonsense"},
+            "trips": {VIN: [trip, {**trip, "track": 5}]},
+            "reports": ["not", "a", "mapping"],
+        },
+    }
+    store = HistoryStore(hass, "entry-1")
+    await store.async_load()
+
+    assert [session.start for session in store.sessions()] == [_session().start]
+    assert len(store.trips(VIN)) == 1
+    assert "could not be read" in caplog.text
+
 
 async def test_the_one_time_repairs_change_only_what_they_must(hass: HomeAssistant, caplog) -> None:
     store = HistoryStore(hass, "entry-1", remember_locations=True)

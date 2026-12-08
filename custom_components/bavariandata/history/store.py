@@ -15,13 +15,14 @@ from __future__ import annotations
 import logging
 from datetime import date, datetime, timedelta, UTC
 from typing import Any
+from collections.abc import Callable, Mapping
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
-from ..debug import debug_enabled
+from ..debug import debug_enabled, mask_vin
 from ..readings import parse_time
 from .cardata_history import (
     CostFn,
@@ -111,6 +112,9 @@ class HistoryStore:
         # per VIN, so the repair never offers them again.
         self._kept_trips: dict[str, list[str]] = {}
         self._loaded = False
+        # Set when the file was written by a newer release (a downgrade): it is
+        # then never written, so the upgrade back finds it whole (H11).
+        self._read_only = False
 
     async def async_load(self) -> None:
         """Read the store once at setup. Never raises -- history is not critical."""
@@ -124,6 +128,9 @@ class HistoryStore:
         self._loaded = True
         if not data:
             return
+        if not isinstance(data, dict):
+            _LOGGER.error("Charging history is not a document (%s); starting empty", type(data))
+            return
 
         schema = data.get("schema", 0)
         if schema > SCHEMA_VERSION:
@@ -135,12 +142,16 @@ class HistoryStore:
                 schema,
                 SCHEMA_VERSION,
             )
+            self._read_only = True
             return
 
-        for vin, raw_sessions in (data.get("sessions") or {}).items():
+        for vin, raw_sessions in _mapping(data.get("sessions")).items():
             restored = [
                 session
-                for session in (ChargingSession.from_dict(item) for item in raw_sessions or [])
+                for session in (
+                    _record(ChargingSession.from_dict, item, "charge", vin)
+                    for item in _items(raw_sessions)
+                )
                 if session is not None
             ]
             if restored:
@@ -150,19 +161,19 @@ class HistoryStore:
         # charges were snapshotted; like ``trips``, a plain ``.get`` is the whole
         # migration. Kept additive for the same reason the trip track was: a
         # schema bump makes an older build refuse the entire document.
-        for vin, snapshot in (data.get("open_sessions") or {}).items():
+        for vin, snapshot in _mapping(data.get("open_sessions")).items():
             if isinstance(snapshot, dict):
                 self._open_sessions[vin] = snapshot
 
         # Additive, like ``open_sessions``: absent in every older store.
-        for vin, report in (data.get("reports") or {}).items():
+        for vin, report in _mapping(data.get("reports")).items():
             if isinstance(report, dict):
                 self._reports[vin] = report
 
         # Additive as well. Seeded from the charging sessions' odometer, so a
         # store written before the log existed starts with its charges' readings
         # rather than empty -- a pace needs four weeks of span.
-        for vin, raw_log in (data.get("odometer") or {}).items():
+        for vin, raw_log in _mapping(data.get("odometer")).items():
             if isinstance(raw_log, dict):
                 self._odometer[vin] = {
                     str(day): float(km)
@@ -179,30 +190,32 @@ class HistoryStore:
                 del self._odometer[vin]
 
         # Additive, like ``odometer``: absent in every older store.
-        for vin, raw_fuel in (data.get("fuel") or {}).items():
+        for vin, raw_fuel in _mapping(data.get("fuel")).items():
             if isinstance(raw_fuel, dict):
                 self._fuel[vin] = raw_fuel
 
         # ``trips`` is absent in schema-1 stores; a plain ``.get`` handles the
         # upgrade with no migration step.
-        for vin, raw_trips in (data.get("trips") or {}).items():
+        for vin, raw_trips in _mapping(data.get("trips")).items():
             restored_trips = [
                 trip
-                for trip in (Trip.from_dict(item) for item in raw_trips or [])
+                for trip in (
+                    _record(Trip.from_dict, item, "trip", vin) for item in _items(raw_trips)
+                )
                 if trip is not None
             ]
             if restored_trips:
                 self._trips[vin] = self._prune_trips(restored_trips)
         # Additive, like ``fuel``: absent in every older store.
-        for vin, reading in (data.get("outside") or {}).items():
+        for vin, reading in _mapping(data.get("outside")).items():
             if isinstance(reading, dict):
                 self._outside[vin] = reading
         # Additive, like ``outside``.
-        for vin, stamp in (data.get("plug_ins") or {}).items():
+        for vin, stamp in _mapping(data.get("plug_ins")).items():
             if isinstance(stamp, str) and parse_time(stamp) is not None:
                 self._plug_ins[vin] = stamp
         # Additive, like ``plug_ins``.
-        for vin, kept in (data.get("kept_trips") or {}).items():
+        for vin, kept in _mapping(data.get("kept_trips")).items():
             if isinstance(kept, list):
                 self._kept_trips[vin] = [str(trip_id) for trip_id in kept]
 
@@ -664,6 +677,8 @@ class HistoryStore:
 
     @callback
     def async_schedule_save(self) -> None:
+        if self._read_only:
+            return
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY_S)
 
     @callback
@@ -689,7 +704,7 @@ class HistoryStore:
     async def async_save_now(self) -> None:
         """Flush immediately -- used on unload so a pending debounce isn't lost."""
 
-        if self._loaded:
+        if self._loaded and not self._read_only:
             await self._store.async_save(self._data_to_save())
 
     def forget_vehicle(self, vin: str) -> None:
@@ -724,3 +739,31 @@ class HistoryStore:
         self._plug_ins = {}
         self._kept_trips = {}
         await self._store.async_remove()
+
+
+def _mapping(value: Any) -> Mapping[str, Any]:
+    """A stored section by VIN, or nothing when it isn't one (H12)."""
+
+    return value if isinstance(value, Mapping) else {}
+
+
+def _items(value: Any) -> list[Any]:
+    """A car's stored records, or none when they aren't a list (H12)."""
+
+    return value if isinstance(value, list) else []
+
+
+def _record[T](parse: Callable[[Any], T | None], item: Any, kind: str, vin: str) -> T | None:
+    """One stored record, or ``None`` when it can't be read.
+
+    One malformed record used to abort the whole entry's setup (H12): now it
+    is dropped and logged, and the rest of the history loads.
+    """
+
+    if not isinstance(item, dict):
+        return None
+    try:
+        return parse(item)
+    except Exception:  # noqa: BLE001 - one bad record must not cost the rest
+        _LOGGER.warning("Dropped a stored %s of %s that could not be read", kind, mask_vin(vin))
+        return None
