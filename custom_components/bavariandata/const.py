@@ -239,7 +239,17 @@ LOVELACE_CARD_URL = f"/{DOMAIN}/{LOVELACE_CARD_FILENAME}"
 # Every file the card loads, each served beside it at /<domain>/<name>: the card
 # imports its class's parts (its CARD_PARTS) and the strings of the user's
 # language (its STRING_LANGUAGES) by a URL relative to its own.
-LOVELACE_CARD_PARTS = ("overview", "clusters", "charging", "trips", "map", "stats", "car", "styles")
+LOVELACE_CARD_PARTS = (
+    "overview",
+    "clusters",
+    "charging",
+    "trips",
+    "map",
+    "stats",
+    "car",
+    "signed",
+    "styles",
+)
 LOVELACE_CARD_LANGUAGES = (
     "en",
     "en-GB",

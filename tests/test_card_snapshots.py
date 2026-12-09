@@ -57,6 +57,10 @@ globalThis.Date = FrozenDate;
 globalThis.HTMLElement = class {};
 globalThis.customElements = { define() {}, get() {}, whenDefined() {} };
 globalThis.window = globalThis;
+// Node has no Image: a picture the card preloads "loads" a tick later.
+globalThis.Image = globalThis.Image || class {
+  set src(url) { Promise.resolve().then(() => this.onload && this.onload()); }
+};
 console.info = () => {};
 const src = fs.readFileSync(process.argv[1], "utf8");
 const Card = new Function(src + "\nreturn BavarianDataCard;")();

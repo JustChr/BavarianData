@@ -179,11 +179,15 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       .pop();
 
     if (picks.image) this._heroLoad(picks.image);
-    const spinInfo = picks.image ? this._spinInfo(picks.image, entities) : null;
+    const spinWant = picks.image ? this._spinInfo(picks.image, entities) : null;
+    const spinInfo = spinWant && spinWant.url ? spinWant : null;
     const pano = spinInfo && picks.image ? this._interiorInfo(picks.image) : null;
     const inside = !!pano && this._heroMode === "interior";
     const spin = inside ? null : spinInfo;
     const inset = spinInfo && !inside ? this._heroInset(closures, entities) : "";
+    // After dark the day still would flash before the night scene: hold the
+    // dark room, empty, until the night sprite has loaded.
+    const hold = !!spinWant && spinWant.loading && spinWant.variant === "night";
     const sig = this._signature({
       m: "ov",
       dt: drivetrain,
@@ -192,6 +196,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       charging,
       img: picks.image,
       spin: spinInfo && spinInfo.url,
+      hold,
       inside,
       pano: !!pano,
       inset: inset.length,
@@ -228,12 +233,14 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     this.shadowRoot.innerHTML = `
       ${this._styles()}
       <ha-card>
-        <div class="hero ${imgUrl || spinInfo ? "" : "hero--empty"}${inset ? " hero--inset" : ""}${spin && spin.variant === "night" ? " hero--night" : ""}">
+        <div class="hero ${imgUrl || spinInfo ? "" : "hero--empty"}${inset ? " hero--inset" : ""}${(spin && spin.variant === "night") || hold ? " hero--night" : ""}">
           ${
             inside
               ? this._panoHtml(pano)
               : spin
                 ? this._spinHtml(spin, name)
+                : hold
+                ? ""
                 : imgUrl
                 ? `<img class="hero__img" src="${imgUrl}" alt="${this._esc(name)}" />`
                 : `<ha-icon class="hero__placeholder" icon="${ice || drivetrain === "unknown" ? "mdi:car" : "mdi:car-electric"}"></ha-icon>`
@@ -1044,11 +1051,14 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
   _imageUrl(entityId) {
     const st = this._st(entityId);
     if (!st || !st.attributes) return null;
-    // entity_picture carries a signed, cache-busted access token URL.
+    // HA's own URL for the image entity (/api/image_proxy/...?token=), whose
+    // token HA rotates every few minutes: unlike the signed configurator
+    // pictures (`_signedUrl`), the browser can't keep it across a rotation.
     return st.attributes.entity_picture || null;
   }
 
-  /** The configurator turntable for the hero, or null until it can be shown.
+  /** The configurator turntable the hero wants, or null without one. Its
+   * `url` is null until the sprite has loaded (`loading` meanwhile).
    *
    * Configure -> Vehicle image set to BMW's configurator gives the image entity
    * a `configurator_spin` attribute: the path of one sprite holding every frame
@@ -1056,8 +1066,9 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
    * with the lights on and as the night scene. The hero shows the night scene
    * after sunset at home, the lights-on spin while the car reports its lights
    * on, and the plain one otherwise; all three share their frames, so the angle
-   * survives the swap. Until a path is signed, the entity's own picture shows,
-   * which is a still of the spin. */
+   * survives the swap. Until a sprite has loaded, the entity's own picture
+   * shows, which is a still of the spin -- except after dark, when the hero
+   * holds the empty night room instead. */
   _spinInfo(entityId, entities = []) {
     const st = this._st(entityId);
     const spin = st && st.attributes && st.attributes.configurator_spin;
@@ -1069,15 +1080,10 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     if (spin.night_path && sun && sun.state === "below_horizon") variant = "night";
     else if (spin.lights_path && lightsOn) variant = "lights";
     const path = { day: spin.path, lights: spin.lights_path, night: spin.night_path }[variant];
-    let url = this._signedUrl(path);
-    if (!url && variant !== "day") {
-      // Shown by day until the other sprite is signed, so no night backdrop yet.
-      url = this._signedUrl(spin.path);
-      variant = "day";
-    }
-    if (!url) return null;
+    const url = this._signedUrl(path);
     return {
       url,
+      loading: !url && !!this._signedEntry(path) && !this._signFailed(path),
       variant,
       columns: Number(spin.columns),
       rows: Number(spin.rows) || 1,
@@ -1094,43 +1100,6 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     return url
       ? { url, faces: pano.faces, columns: Number(pano.columns) || 3, rows: Number(pano.rows) || 2 }
       : null;
-  }
-
-  /** A signed URL for one of the integration's picture paths, or null while it
-   * is being signed (an <img> or CSS background can't send HA's login). Kept
-   * until shortly before the signature expires. */
-  _signedUrl(path) {
-    if (!path) return null;
-    const signed = (this._spinSigned || {})[path];
-    if (signed && signed.until >= Date.now()) return signed.url;
-    this._signSpin(path);
-    return null;
-  }
-
-  _signSpin(path) {
-    const hass = this._hass;
-    if (!hass || typeof hass.callWS !== "function") return;
-    this._spinPending = this._spinPending || {};
-    if (this._spinPending[path]) return;
-    this._spinPending[path] = true;
-    const expires = 24 * 3600;
-    hass
-      .callWS({ type: "auth/sign_path", path, expires })
-      .then((res) => {
-        this._spinSigned = this._spinSigned || {};
-        this._spinSigned[path] = {
-          url: hass.hassUrl ? hass.hassUrl(res.path) : res.path,
-          until: Date.now() + (expires - 600) * 1000,
-        };
-        this._sig = null; // repaint with the picture
-        this._render();
-      })
-      .catch(() => {
-        /* the still keeps showing */
-      })
-      .finally(() => {
-        delete this._spinPending[path];
-      });
   }
 
   /** Over the configurator photo, the top-down drawing with whatever is open
