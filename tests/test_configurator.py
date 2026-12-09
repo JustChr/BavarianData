@@ -239,8 +239,12 @@ class _Resp:
 class _FakeBmw:
     """Answers like configure.bmw.de and prod.cosy.bmw.cloud do."""
 
-    def __init__(self, draws: str = "bmwi", key_ok: bool = True, mosaic: str = "") -> None:
+    def __init__(
+        self, draws: str = "bmwi", key_ok: bool = True, mosaic: str = "", lights: bool = True
+    ) -> None:
         self.draws, self.key_ok, self.calls = draws, key_ok, []
+        # Whether the lights-on spin differs; some cars BMW draws the same.
+        self.lights = lights
         # A brand name whose frames come back as BMW's pixelated stand-in.
         self.mosaic = mosaic
 
@@ -269,19 +273,21 @@ class _FakeBmw:
             brand = re.search(r"/brands/([^/]+)/", url).group(1)
             # Both night scenes come back on an opaque studio, not transparent.
             scene = "night" if "nightview=true" in url or "background=night" in url else "img"
+            if scene == "img" and "lightson=true" in url and self.lights:
+                scene = "lights"
             images = [{"viewImage": f"https://cosy.test/{scene}/{brand}/{i}"} for i in range(36)]
             # BMW answers every size at once; only the desktop frames are
             # served here, so a render built from the small ones fails.
             small = [{"viewImage": f"https://cosy.test/small/{brand}/{i}"} for i in range(36)]
             body = {"walkaround-360": {"mobile": {"images": small}, "desktop": {"images": images}}}
             return _Resp(200, json.dumps(body).encode())
-        if "/img/" in url or "/night/" in url:
+        if "/img/" in url or "/night/" in url or "/lights/" in url:
             brand, index = url.rsplit("/", 2)[-2:]
             if brand == self.mosaic:
                 return _Resp(200, _mosaic_frame(int(index)))
             if brand != self.draws:
                 return _Resp(404, b"placeholder png")
-            frame = _frame(200 + int(index))
+            frame = _frame(200 + int(index), (230, 40, 50) if "/lights/" in url else (200, 30, 40))
             if "/night/" in url:
                 frame = _on_studio(frame)
             return _Resp(200, frame)
@@ -540,6 +546,16 @@ def test_the_full_fetch_adds_lights_night_interior_and_names():
     assert [c.rsplit("/", 1)[1] for c in session.name_calls] == ["en", "de"]
     spins = [c for c in session.calls if "/collections/walkaround-360/" in c]
     assert any("lightson=true" in c for c in spins) and any("nightview=true" in c for c in spins)
+
+
+def test_a_lights_spin_drawn_the_same_as_the_plain_one_is_left_out():
+    # BMW ignores lightson for some cars: its first frame, head-on, gives it away,
+    # so the other 35 are never fetched and the car gets no lights spin.
+    session = _FakeBmwFull(lights=False)
+    render = asyncio.run(CONF.async_render(session, {**I5, "countryCode": "AT"}, languages=("en",)))
+    assert render.lights is None and render.night
+    # The plain spin's 36 frames, and one of the lights-on spin.
+    assert sum(c.startswith("https://cosy.test/img/bmwCar/") for c in session.calls) == 37
 
 
 class _NamesOnlyIn:

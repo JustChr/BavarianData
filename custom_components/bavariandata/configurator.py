@@ -886,6 +886,7 @@ async def async_render(
         *extra: tuple[str, str],
         background: str = "TRANSPARENT",
         screen: bool = False,
+        unless: bytes | None = None,
     ) -> list[bytes] | None:
         answer = await links("dynamic-images", _SPIN, brand, ("background", background), *extra)
         urls = frame_urls(answer) if answer else []
@@ -894,6 +895,8 @@ async def async_render(
         if first is None:
             return None
         if screen and await run(is_mosaic, first):
+            return None
+        if first == unless:
             return None
         rest = await asyncio.gather(*(image(u) for u in urls[1:]))
         if any(r is None for r in rest):
@@ -911,8 +914,13 @@ async def async_render(
             return replace(render, brand=brand)
         extras_found: dict[str, Any] = {"brand": brand}
         try:
-            variant = await spin(brand, ("lightson", "true"))
-            if variant:
+            # BMW draws some cars the same with the lights on (a 2019 330i). The
+            # first frame is head-on, lamps in view: when it matches the plain
+            # spin's, the rest would too, and the car gets no lights spin.
+            variant = await spin(brand, ("lightson", "true"), unless=frames[0])
+            if variant is None:
+                _LOGGER.debug("Configurator: no lights spin for %s", spec.model)
+            else:
                 extras_found["lights"] = (
                     await run(build_sprite, variant, SPRITE_COLUMNS, crop)
                 ).sprite
