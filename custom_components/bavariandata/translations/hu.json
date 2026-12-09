@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Autó adatai",
-        "description": "Amit a BMW nem küld a(z) **{vehicle}** járműről. Hagyja üresen azt a mezőt, amelyet nem ismer.",
+        "description": "**{vehicle}** méretei. Javítsa ki, amelyik nem egyezik az autójával, vagy adja meg, amelyiket a BMW nem küldi. Hagyja üresen a mezőt, ha nem tudja.",
         "data": {
           "battery_nominal_kwh": "Akkumulátor mérete újonnan",
           "fuel_tank_l": "Tank mérete"
         },
         "data_description": {
-          "battery_nominal_kwh": "Az autója nem küldi. Az akkumulátor állapota ehhez viszonyít. Ha az autó elkezdi küldeni a sajátját, azt használja.",
+          "battery_nominal_kwh": "Az akkumulátor állapotát ehhez hasonlítjuk. Az autóból töltjük ki, ha küldi; módosítsa, ha nem egyezik a BMW által az akkumulátorhoz megadott hasznos kapacitással.",
           "fuel_tank_l": "Literre váltja az üzemanyagszintet, amíg a BMW saját literadata elavult, így a tankolások és a fogyasztás továbbra is látszanak."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "A BMW konfigurátora nem sorol fel kárpitot a(z) {vehicle} számára, vagy nem válaszolt. Próbálja újra később.",
       "configurator_saved": "Mentve. A BMW konfigurátora most rajzolja az autóit. Hogy az ülései valóságosan jelenjenek meg, nyissa meg újra Az autója menüt, és válassza a Kárpit pontot.",
       "runtime_missing": "Az integráció még nem kész. Próbálja újra, ha a beállítás befejeződött.",
-      "no_vins": "Még nincs ismert jármű. Futtassa előbb a „Járművek felderítése” műveletet, vagy várja meg, amíg az adatfolyam jelent egyet.",
-      "car_details_none": "A(z) {vehicle} mindent elküld, amit ez a képernyő kérdezne, így nincs mit beállítani."
+      "no_vins": "Még nincs ismert jármű. Futtassa előbb a „Járművek felderítése” műveletet, vagy várja meg, amíg az adatfolyam jelent egyet."
     }
   },
   "selector": {

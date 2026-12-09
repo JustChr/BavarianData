@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Car details",
-        "description": "What BMW doesn't send about **{vehicle}**. Leave a field empty if you don't know it.",
+        "description": "Sizes of **{vehicle}**. Correct one that doesn't match your car, or fill in one BMW doesn't send. Leave a field empty if you don't know it.",
         "data": {
           "battery_nominal_kwh": "Battery size when new",
           "fuel_tank_l": "Tank size"
         },
         "data_description": {
-          "battery_nominal_kwh": "Your car doesn't send it. Battery health compares against it. If the car starts sending its own, that one is used.",
+          "battery_nominal_kwh": "Battery health compares against this. Filled in from your car when it sends one; change it if it doesn't match the usable size BMW publishes for your battery.",
           "fuel_tank_l": "Turns the fuel level into liters while BMW's own liters are out of date, so refuels and consumption still show."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "BMW's configurator lists no upholstery for {vehicle}, or didn't answer. Try again later.",
       "configurator_saved": "Saved. BMW's configurator now draws your cars. To show your seats as they are, open Your car again and choose Upholstery.",
       "runtime_missing": "The integration isn't ready yet. Try again once setup has finished.",
-      "no_vins": "No vehicles are known yet. Run \"Discover vehicles\" first, or wait for the stream to report one.",
-      "car_details_none": "{vehicle} sends everything this screen would ask for, so there is nothing to set."
+      "no_vins": "No vehicles are known yet. Run \"Discover vehicles\" first, or wait for the stream to report one."
     }
   },
   "selector": {

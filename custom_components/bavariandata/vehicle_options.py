@@ -309,6 +309,20 @@ def store_car_details(
     return store_values(without, picked, CAR_DETAILS_OPTIONS, vin=vin, per_vehicle=True)
 
 
+def own_battery_size(entered: Any, car_size: float | None) -> float | None:
+    """The battery size worth keeping as the owner's, or ``None`` (#472).
+
+    The Car details field is filled in with the car's own size, so one that
+    still matches it (to the field's 0.1 kWh) is the car's, not the owner's:
+    keeping it would pin today's figure and hide the car's if it changes.
+    """
+
+    size = _positive(entered)
+    if size is not None and car_size is not None and abs(size - car_size) < 0.05:
+        return None
+    return size
+
+
 def abrp_values(options: Mapping[str, Any], vin: str | None) -> dict[str, Any]:
     """The car's own ABRP settings; empty when it has none."""
 

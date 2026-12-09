@@ -1162,13 +1162,14 @@ class CardataCoordinator:
     def battery_nominal_kwh(self, vin: str) -> float | None:
         """As-new HV battery size in kWh, for the battery-health vs-new figure.
 
-        The car's own figure; while it sends 0 or nothing, the size the user
-        entered under Car details (#381).
+        The size the user entered under Car details wins: some cars send a
+        size that isn't their usable one (#472: an i3s 120Ah sends 36.7 kWh,
+        BMW publishes 37.9). Without one, the car's own figure (#381).
         """
 
-        return self.bmw_battery_nominal_kwh(vin) or self.car_details.get(vin, {}).get(
+        return self.car_details.get(vin, {}).get(
             OPTION_BATTERY_NOMINAL_KWH
-        )
+        ) or self.bmw_battery_nominal_kwh(vin)
 
     def bmw_battery_nominal_kwh(self, vin: str) -> float | None:
         """The as-new battery size the car itself sends, or ``None``."""

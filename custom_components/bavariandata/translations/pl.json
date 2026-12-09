@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Dane pojazdu",
-        "description": "Czego BMW nie wysyła o **{vehicle}**. Zostaw pole puste, jeśli nie znasz wartości.",
+        "description": "Pojemności **{vehicle}**. Popraw tę, która nie pasuje do Twojego auta, lub wpisz tę, której BMW nie wysyła. Zostaw pole puste, jeśli jej nie znasz.",
         "data": {
           "battery_nominal_kwh": "Pojemność nowego akumulatora",
           "fuel_tank_l": "Pojemność zbiornika"
         },
         "data_description": {
-          "battery_nominal_kwh": "Samochód jej nie wysyła. Kondycja akumulatora jest z nią porównywana. Jeśli samochód zacznie wysyłać własną, liczy się ta.",
+          "battery_nominal_kwh": "Z tą wartością porównywana jest kondycja akumulatora. Pobrana z auta, jeśli ją wysyła; zmień ją, jeśli nie zgadza się z pojemnością użytkową podaną przez BMW dla Twojego akumulatora.",
           "fuel_tank_l": "Przelicza poziom paliwa na litry, dopóki litry od BMW są nieaktualne, aby tankowania i zużycie nadal były widoczne."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "Konfigurator BMW nie podaje tapicerki dla pojazdu {vehicle} lub nie odpowiedział. Spróbuj później.",
       "configurator_saved": "Zapisano. Konfigurator BMW rysuje teraz Twoje samochody. Aby zobaczyć fotele takie, jakie są, otwórz ponownie Twój samochód i wybierz Tapicerka.",
       "runtime_missing": "Integracja nie jest jeszcze gotowa. Spróbuj ponownie po zakończeniu konfiguracji.",
-      "no_vins": "Nie są jeszcze znane żadne pojazdy. Najpierw uruchom \"Wyszukaj pojazdy\" lub poczekaj, aż strumień zgłosi pojazd.",
-      "car_details_none": "{vehicle} wysyła wszystko, o co pytałby ten ekran, więc nie ma nic do ustawienia."
+      "no_vins": "Nie są jeszcze znane żadne pojazdy. Najpierw uruchom \"Wyszukaj pojazdy\" lub poczekaj, aż strumień zgłosi pojazd."
     }
   },
   "selector": {

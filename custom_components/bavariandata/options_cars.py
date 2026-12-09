@@ -152,6 +152,7 @@ from .vehicle_options import (
     store_bridge,
     store_spritmonitor,
     spritmonitor_values,
+    own_battery_size,
     store_car_details,
     store_mileage,
     store_upholstery,
@@ -1033,10 +1034,12 @@ class PerCarScreens(_FlowBase):
         """The car's battery size when new, and its tank size (#381, #240).
 
         Only what applies to this car: the battery size for a car with a
-        battery that sends 0 or nothing for it (once it sends its own, that
-        wins and the field is gone), the tank size for a car with an engine.
-        Always the car's own setting, even on a single-car account: a car
-        added later must not inherit another's sizes. Applies at once.
+        battery, the tank size for a car with an engine. The battery size is
+        filled in with the one in effect -- the owner's, else the car's own --
+        and is kept only where it differs from the car's, so Submit without a
+        change stores nothing and an emptied field goes back to the car's
+        (#472). Always the car's own setting, even on a single-car account: a
+        car added later must not inherit another's sizes. Applies at once.
         """
 
         screen = self._car_screen()
@@ -1051,14 +1054,14 @@ class PerCarScreens(_FlowBase):
         coordinator = runtime.coordinator
         current = car_details(self._config_entry.options).get(vin, {})
         fields: dict[Any, Any] = {}
-        if (
-            not coordinator.is_combustion_only(vin)
-            and coordinator.bmw_battery_nominal_kwh(vin) is None
-        ):
+        car_size = coordinator.bmw_battery_nominal_kwh(vin)
+        if not coordinator.is_combustion_only(vin):
             fields[
                 vol.Optional(
                     OPTION_BATTERY_NOMINAL_KWH,
-                    description={"suggested_value": current.get(OPTION_BATTERY_NOMINAL_KWH)},
+                    description={
+                        "suggested_value": current.get(OPTION_BATTERY_NOMINAL_KWH) or car_size
+                    },
                 )
             ] = selector.NumberSelector(
                 selector.NumberSelectorConfig(
@@ -1084,10 +1087,6 @@ class PerCarScreens(_FlowBase):
                     mode=selector.NumberSelectorMode.BOX,
                 )
             )
-        if not fields:
-            return self.async_abort(
-                reason="car_details_none", description_placeholders={"vehicle": screen.label}
-            )
         if user_input is None:
             return self._car_form(screen, vol.Schema(fields), step_id="action_car_details")
         # A field not on this screen keeps what the car holds for it.
@@ -1096,6 +1095,9 @@ class PerCarScreens(_FlowBase):
             key: (user_input.get(key) if key in shown else current.get(key))
             for key in CAR_DETAILS_OPTIONS
         }
+        values[OPTION_BATTERY_NOMINAL_KWH] = own_battery_size(
+            values.get(OPTION_BATTERY_NOMINAL_KWH), car_size
+        )
         options = store_car_details(self._config_entry.options, vin, values)
         coordinator.car_details = car_details(options)
         return self.async_create_entry(title="", data=options)

@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Datos del vehículo",
-        "description": "Lo que BMW no envía sobre **{vehicle}**. Deja un campo vacío si no lo sabes.",
+        "description": "Capacidades de **{vehicle}**. Corrige la que no coincida con tu coche o indica la que BMW no envía. Deja un campo vacío si no lo sabes.",
         "data": {
           "battery_nominal_kwh": "Capacidad de la batería nueva",
           "fuel_tank_l": "Capacidad del depósito"
         },
         "data_description": {
-          "battery_nominal_kwh": "Tu coche no la envía. La salud de la batería se compara con ella. Si el coche empieza a enviar la suya, se usa esa.",
+          "battery_nominal_kwh": "La salud de la batería se compara con ella. Se toma de tu coche si la envía; cámbiala si no coincide con la capacidad útil que BMW publica para tu batería.",
           "fuel_tank_l": "Convierte el nivel de combustible en litros mientras los litros de BMW estén desfasados, para que repostajes y consumo sigan apareciendo."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "El configurador de BMW no ofrece tapicería para {vehicle}, o no ha respondido. Inténtalo más tarde.",
       "configurator_saved": "Guardado. El configurador de BMW dibuja ahora tus coches. Para ver tus asientos tal como son, vuelve a abrir Tu coche y elige Tapicería.",
       "runtime_missing": "La integración aún no está lista. Inténtalo de nuevo cuando termine la configuración.",
-      "no_vins": "Todavía no se conoce ningún vehículo. Ejecuta primero \"Buscar vehículos\" o espera a que el stream informe de uno.",
-      "car_details_none": "{vehicle} envía todo lo que esta pantalla preguntaría, así que no hay nada que ajustar."
+      "no_vins": "Todavía no se conoce ningún vehículo. Ejecuta primero \"Buscar vehículos\" o espera a que el stream informe de uno."
     }
   },
   "selector": {
