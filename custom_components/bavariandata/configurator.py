@@ -105,9 +105,11 @@ _NIGHT_SCENE: dict[str, tuple[tuple[tuple[str, str], ...], str]] = {
 }
 _INTERIOR = "interior-mixed"
 _TOP = "roof-and-mirror-caps"
-# The turntable size fetched: BMW's 960x540 frames, scaled down to fit the card.
-_SOURCE_VIEW = "mobile"
-FRAME_SIZE = (640, 360)
+# The turntable size fetched: BMW's 1920x1080 frames, cropped to the car (about
+# 1700 px wide) and scaled down to 1280x720, so the card stays sharp at twice
+# its usual width on high-density screens.
+_SOURCE_VIEW = "desktop"
+FRAME_SIZE = (1280, 720)
 SPRITE_COLUMNS = 6
 # Frames are 10 degrees apart, starting head-on; frame 9 is the side profile the
 # paint is sampled from, frame 4 the front three-quarter view used as the still.
@@ -332,9 +334,21 @@ def option_image_urls(response: Any) -> dict[str, list[str]]:
 
 
 def _save(image: Any, *, alpha: bool = True) -> tuple[bytes, str]:
+    # AVIF with full-resolution colour (4:4:4). Lossy WebP always halves the
+    # colour resolution (4:2:0), which dims thin saturated details such as a
+    # tail light's red line at any quality. A 36-frame spin is about 1.8 MB at
+    # q90, against 2.7 MB as WebP q95.
     out = io.BytesIO()
     try:
-        image.save(out, "WEBP", quality=82, method=4)
+        image.save(out, "AVIF", quality=90, subsampling="4:4:4")
+        return out.getvalue(), "image/avif"
+    except KeyError, OSError:  # a Pillow built without AVIF (wheels have it since 11.3)
+        pass
+    out = io.BytesIO()
+    try:
+        # 95, not WebP's usual 80: lower leaves blotches on large smooth areas
+        # (a white bonnet) and loses the bumpers' panel lines.
+        image.save(out, "WEBP", quality=95, method=4)
         return out.getvalue(), "image/webp"
     except KeyError, OSError:  # a Pillow built without WebP
         out = io.BytesIO()
