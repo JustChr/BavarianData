@@ -951,6 +951,10 @@ class VehicleCharging:
             _LOGGER.exception("Could not fold the charges of one plug-in for %s", mask_vin(vin))
             return
         if kept is None:
+            # Nothing to fold (one run, or runs that can't be summed), but the
+            # plug-in is over all the same: whatever waits for the cable to
+            # come out (Spritmonitor) must hear it now, not at its next retry.
+            async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
             return
         if debug_enabled():
             _LOGGER.debug(

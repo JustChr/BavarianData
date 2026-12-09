@@ -1588,6 +1588,29 @@ def test_an_unplug_inside_the_last_runs_close_folds_once_it_has_closed(h):
     assert len(session.runs) == 2
 
 
+def test_an_unplug_after_one_run_tells_the_history_listeners(h):
+    """The i5, 9 Dec 2026: one charge, then the cable out ten minutes later.
+
+    A record due "once the cable is out" (Spritmonitor) is looked for on
+    ``signal_history``. Only a fold of two runs sent it, so a plain single
+    charge waited for the hourly retry: 44 minutes on the first live one.
+    """
+
+    h.send(0, plug="CONNECTED", step="plugged in")
+    _start_charge(h, 1, soc=63)
+    h.send(127, soc=85, status="CHARGINGENDED", power=0, step="done")
+    h.advance_to(130)
+    history = h.coordinator.signal_history
+    before = len([signal for signal, _ in h.hass.signals if signal == history])
+
+    h.send(137, plug="DISCONNECTED", status="NOCHARGING", step="unplugged")
+
+    after = [args for signal, args in h.hass.signals if signal == history][before:]
+    assert after == [(h.vin,)]
+    assert h.coordinator.history.plugged_at(h.vin) is None
+    assert len(h.sessions()) == 1
+
+
 def test_a_restart_on_the_cable_keeps_the_plug_in(h):
     _kars_night(h)
     h.advance_to(760)
