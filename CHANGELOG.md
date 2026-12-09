@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.4] - 2026-12-09
+
 ### Fixed
 - **The charge estimate follows the car's own level again while the wallbox
   meter drives it.** BMW often sends one moment as two messages, a second
