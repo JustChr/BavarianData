@@ -413,9 +413,36 @@ let shared: Promise<{ demo: Demo; hass: ReturnType<typeof makeHass> }> | null = 
 function sharedHass(host: HTMLElement) {
   shared ??= (async () => {
     const [{ demo, shift }] = await Promise.all([loadDemo(host.dataset.src!), loadCard(host.dataset.card!)]);
-    return { demo, hass: makeHass(demo, shift, (host.dataset.lang as Lang) || "en", host.dataset.image) };
+    const hass = makeHass(demo, shift, (host.dataset.lang as Lang) || "en", host.dataset.image);
+    if (import.meta.env.DEV) await localPictures(hass, host.dataset.src!);
+    return { demo, hass };
   })();
   return shared;
+}
+
+/* Dev only: another car's configurator pictures on the demo car, to work on the
+ * hero without Home Assistant. site/scripts/render_spin.py draws them into
+ * public/demo/local/ (gitignored, as public/demo/ is) and writes spin.json: the
+ * image entity's picture attributes, each `path` naming a file next to it.
+ * They go onto the demo car's image entity, and `auth/sign_path` answers with
+ * that file's URL, whatever its format. Without spin.json the demo is
+ * unchanged. */
+async function localPictures(hass: ReturnType<typeof makeHass>, src: string) {
+  const dir = new URL("local/", new URL(src, location.href));
+  const res = await fetch(new URL("spin.json", dir)).catch(() => null);
+  if (!res || !res.ok) return;
+  const attrs = await res.json().catch(() => null);
+  if (!attrs) return;
+  const image = Object.values(hass.states).find((s) => s.entity_id.startsWith("image."));
+  if (!image) return;
+  const file = (p: string) => new URL(p, dir).href;
+  if (attrs.entity_picture) attrs.entity_picture = file(attrs.entity_picture);
+  image.attributes = { ...image.attributes, ...attrs };
+  const callWS = hass.callWS;
+  hass.callWS = ((msg: { type: string; path?: string }) =>
+    msg.type === "auth/sign_path" && msg.path
+      ? Promise.resolve({ path: file(msg.path) })
+      : callWS()) as typeof hass.callWS;
 }
 
 type CardEl = HTMLElement & { setConfig(c: object): void; hass: unknown };
