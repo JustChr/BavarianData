@@ -17,6 +17,11 @@ const views = [
   { id: "efficiency", label: de ? "Effizienz" : "Efficiency", config: { view: "efficiency" } },
   { id: "health", label: de ? "Batterie" : "Battery", config: { view: "health" } },
   { id: "tires", label: de ? "Reifen" : "Tires", config: { cluster: "tire" } },
+  // Dev only: the demo car has no equipment; public/demo/local/spin.json can
+  // supply some (see site/scripts/render_spin.py).
+  ...(import.meta.env.DEV
+    ? [{ id: "equipment", label: de ? "Ausstattung" : "Equipment", config: { view: "equipment" } }]
+    : []),
 ];
 ---
 <section
