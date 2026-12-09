@@ -177,7 +177,9 @@ def test_sprite_crops_one_box_for_the_whole_spin_and_samples_the_paint():
     assert box[2] - box[0] > width * 0.5
     assert first.getpixel((2, 2))[3] == 0
     assert render.paint == "#c81e28"
-    assert Image.open(io.BytesIO(render.still)).mode == "RGBA"
+    still = Image.open(io.BytesIO(render.still))
+    # The still is a PNG of one frame at the spin's size, not of BMW's source.
+    assert (still.format, still.mode, still.size) == ("PNG", "RGBA", (width, height))
 
 
 def test_the_spin_is_built_from_the_1920_px_frames():

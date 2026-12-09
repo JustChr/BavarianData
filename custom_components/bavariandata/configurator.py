@@ -383,8 +383,11 @@ def build_sprite(
         images.append(frame)
         sprite.paste(frame, ((index % columns) * width, (index // columns) * height))
     data, sprite_type = _save(sprite)
+    # The still is the entity's own picture, shown wherever HA shows it (more-info,
+    # other cards, notifications), so it stays PNG; at the spin's frame size, as
+    # it goes out on every dashboard open (HA's image proxy can't be cached).
     still = io.BytesIO()
-    sources[min(STILL_FRAME, len(sources) - 1)].crop(box).save(still, "PNG")
+    images[min(STILL_FRAME, len(images) - 1)].save(still, "PNG", optimize=True)
     side = images[min(SIDE_FRAME, len(images) - 1)]
     render = Render(
         sprite=data,
