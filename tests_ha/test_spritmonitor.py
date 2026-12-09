@@ -148,19 +148,25 @@ async def test_the_logbooks_first_entry_is_a_first(hass: HomeAssistant, no_bmw) 
     empty.assert_not_awaited()
 
 
-async def test_a_charge_still_plugged_in_waits(hass: HomeAssistant, no_bmw) -> None:
+async def test_a_charge_still_plugged_in_waits(hass: HomeAssistant, no_bmw, caplog) -> None:
     push = await _push(hass, None, _record(0))
     push._coordinator.history.async_set_plugged_at(VIN, START - timedelta(minutes=5))
     add_patch, currencies_patch, empty_patch = _patched()
-    with add_patch as add, currencies_patch, empty_patch:
+    with (
+        add_patch as add,
+        currencies_patch,
+        empty_patch,
+        caplog.at_level(logging.DEBUG, logger="custom_components.bavariandata"),
+    ):
         await push.async_send_all()
         add.assert_not_awaited()
+        assert "nothing due" in caplog.text and "plug_in_open" in caplog.text
         push._coordinator.history.async_set_plugged_at(VIN, None)
         await push.async_send_all()
     add.assert_awaited_once()
 
 
-async def test_nothing_with_the_switch_off(hass: HomeAssistant, no_bmw) -> None:
+async def test_nothing_with_the_switch_off(hass: HomeAssistant, no_bmw, caplog) -> None:
     push = await _push(hass, None, _record(0))
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
@@ -169,8 +175,10 @@ async def test_nothing_with_the_switch_off(hass: HomeAssistant, no_bmw) -> None:
         )
         await push.async_send_all()
         push.async_schedule()
-        await push.async_send_due(VIN)
+        with caplog.at_level(logging.DEBUG, logger="custom_components.bavariandata"):
+            await push.async_send_due(VIN)
     add.assert_not_awaited()
+    assert "not looked at" in caplog.text
 
 
 async def test_unreachable_leaves_it_due(hass: HomeAssistant, no_bmw) -> None:

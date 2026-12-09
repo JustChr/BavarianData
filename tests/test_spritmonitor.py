@@ -209,6 +209,34 @@ def test_a_charge_inside_an_open_plug_in_waits_for_the_unplug():
     assert _due([charge], plugged_at=START + timedelta(hours=5)) == [charge]
 
 
+def test_each_held_back_charge_says_which_rule_held_it():
+    """The log's answer when nothing is due (Dominik, 9 Dec 2026)."""
+
+    sent = spritmonitor.SentLog()
+    old = record(start=SINCE - timedelta(hours=4))
+    done = record(start=START - timedelta(days=1))
+    sent.note(done, 5)
+    plugged = record(start=START + timedelta(days=1))
+
+    reasons = spritmonitor.held_back(
+        [old, done, plugged],
+        since=SINCE,
+        plugged_at=plugged.start - timedelta(minutes=5),
+        sent=sent,
+    )
+
+    assert reasons == [(plugged, "plug_in_open"), (done, "sent"), (old, "before_switched_on")]
+
+
+def test_only_the_newest_are_explained_and_due_ones_left_out():
+    charges = [record(start=START + timedelta(days=day)) for day in range(5)]
+    charges[4].mileage_km = None
+    held = spritmonitor.held_back(
+        charges, since=SINCE, plugged_at=None, sent=spritmonitor.SentLog(), count=2
+    )
+    assert held == [(charges[4], "no_odometer")], "the second newest is due, so not listed"
+
+
 @pytest.mark.parametrize(
     ("fields", "reason"),
     [
