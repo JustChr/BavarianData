@@ -32,7 +32,7 @@ from .conftest import make_entry as _entry
 from .conftest import set_up as _set_up
 
 PNG = bytes((0x89, 0x50, 0x4E, 0x47)) + b"-official"
-WEBP = b"RIFF-spin"
+AVIF = b"\x00\x00\x00\x1cftypavif-spin"
 ODOMETER = "vehicle.vehicle.travelledDistance"
 IMAGES = f"{DOMAIN}_vehicle_images"
 RENDERS = f"{DOMAIN}_configurator_renders"
@@ -48,8 +48,8 @@ def renders_dir(tmp_path):
 
 def _render(**extra) -> Render:
     return Render(
-        sprite=WEBP,
-        sprite_type="image/webp",
+        sprite=AVIF,
+        sprite_type="image/avif",
         columns=6,
         rows=6,
         frame_width=640,
@@ -63,8 +63,8 @@ def _render(**extra) -> Render:
 
 
 FULL = {
-    "lights": WEBP + b"-lights",
-    "night": WEBP + b"-night",
+    "lights": AVIF + b"-lights",
+    "night": AVIF + b"-night",
     "interior": PNG + b"-interior",
     "top": b"other-top",
     "options": PNG + b"-options",
@@ -260,17 +260,17 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     assert VIN not in key
     assert sorted(path.name for path in renders_dir.iterdir()) == sorted(
         [
-            f"{key}.webp",
-            f"{key}_lights.webp",
-            f"{key}_night.webp",
+            f"{key}.avif",
+            f"{key}_lights.avif",
+            f"{key}_night.avif",
             f"{key}_interior.png",
-            f"{key}_top.webp",
+            f"{key}_top.avif",
             f"{key}_options.png",
             f"{key}_still.png",
         ]
     )
     record = hass_storage[RENDERS]["data"][VIN]
-    assert record["schema"] == 3
+    assert record["schema"] == image._RENDER_SCHEMA
     assert record["options"] == {
         "index": {code: n for n, code in enumerate(FULL["option_codes"])},
         "columns": OPTION_COLUMNS,
@@ -297,7 +297,7 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     client = await hass_client()
     served = await client.get(spin["path"])
     assert served.status == 200
-    assert await served.read() == WEBP
+    assert await served.read() == AVIF
     assert (await client.get(f"{image.SPIN_PATH}/{key}_interior/1")).status == 200
     assert (await client.get(f"{image.SPIN_PATH}/not-a-render/1")).status == 404
     assert (await client.get(f"{image.SPIN_PATH}/{'0' * 24}/1")).status == 404
@@ -312,9 +312,9 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
             is None
         )
         await hass.async_block_till_done()
-    assert (renders_dir / f"{key}_night.webp").exists()
+    assert (renders_dir / f"{key}_night.avif").exists()
     record = hass_storage[RENDERS]["data"][VIN]
-    assert record["schema"] == 3
+    assert record["schema"] == image._RENDER_SCHEMA
     assert record["parts"] == ["lights", "night", "interior", "top", "options"]
     attrs = hass.states.get(entity_id).attributes
     assert attrs["configurator_spin"]["night_path"].startswith(f"{image.SPIN_PATH}/{key}_night/")
@@ -415,6 +415,7 @@ async def test_a_car_without_basic_data_or_a_drawing_says_why(hass: HomeAssistan
 
 
 def test_a_file_keeps_the_format_it_was_saved_in() -> None:
+    assert image._ext_of(b"\x00\x00\x00\x1cftypavif", ".png") == ".avif"
     assert image._ext_of(b"RIFFxxxx", ".png") == ".webp"
     assert image._ext_of(PNG, ".webp") == ".png"
     assert image._ext_of(b"GIF8", ".webp") == ".webp"

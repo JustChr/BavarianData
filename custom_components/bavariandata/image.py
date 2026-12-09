@@ -87,8 +87,10 @@ _PARTS = ("lights", "night", "interior", "top", "options")
 _NAME_RE = re.compile(r"[0-9a-f]{24}(?:_(?:lights|night|interior|top|options))?")
 # Bumped when a render gains parts; an older record is refetched once in the
 # background so cars drawn by an earlier build get them too. 3: the night spin
-# is a cut-out (MINIs in their own night scene) on the card's backdrop.
-_RENDER_SCHEMA = 3
+# is a cut-out (MINIs in their own night scene) on the card's backdrop. 4: the
+# spins at 1280x720 and saved as AVIF with full colour, sharp on high-density
+# screens.
+_RENDER_SCHEMA = 4
 
 
 def image_source(entry: ConfigEntry) -> str:
@@ -138,7 +140,7 @@ class _SpinView(HomeAssistantView):
         # ``version`` only busts the browser cache after a refetch.
         if not _NAME_RE.fullmatch(name):
             return web.Response(status=404)
-        for suffix in (".webp", ".png"):
+        for suffix in (".avif", ".webp", ".png"):
             path = self._directory / f"{name}{suffix}"
             if await request.app["hass"].async_add_executor_job(path.is_file):
                 return web.FileResponse(path, headers={"Cache-Control": "private, max-age=604800"})
@@ -194,7 +196,7 @@ async def async_refresh_configurator_render(
 
     key = _render_key(vin)
     directory = _render_dir(hass)
-    ext = ".webp" if render.sprite_type == "image/webp" else ".png"
+    ext = {"image/avif": ".avif", "image/webp": ".webp"}.get(render.sprite_type, ".png")
     files = {key: render.sprite}
     if full:
         files.update(
@@ -276,6 +278,8 @@ def async_schedule_full_render(hass: HomeAssistant, runtime: Any, vin: str) -> N
 
 
 def _ext_of(data: bytes, default: str) -> str:
+    if data[4:12] in (b"ftypavif", b"ftypavis"):
+        return ".avif"
     if data[:4] == b"RIFF":
         return ".webp"
     if data[:4] == bytes((0x89, 0x50, 0x4E, 0x47)):

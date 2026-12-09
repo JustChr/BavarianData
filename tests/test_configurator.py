@@ -15,7 +15,7 @@ import re
 import pytest
 from urllib.parse import parse_qs, urlsplit
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from .conftest import load_module
 
@@ -167,15 +167,52 @@ def test_sprite_crops_one_box_for_the_whole_spin_and_samples_the_paint():
     render = CONF.build_sprite(frames)
     assert (render.columns, render.rows, render.frames) == (6, 6, 36)
     sprite = Image.open(io.BytesIO(render.sprite))
-    assert sprite.size == (6 * 640, 6 * 360)
+    width, height = CONF.FRAME_SIZE
+    assert (render.frame_width, render.frame_height) == (width, height) == (1280, 720)
+    assert sprite.size == (6 * width, 6 * height)
     assert sprite.mode == "RGBA"
     # The car fills the frame once cropped, and the corners stay transparent.
-    first = sprite.crop((0, 0, 640, 360))
+    first = sprite.crop((0, 0, width, height))
     box = first.getchannel("A").getbbox()
-    assert box[2] - box[0] > 640 * 0.5
+    assert box[2] - box[0] > width * 0.5
     assert first.getpixel((2, 2))[3] == 0
     assert render.paint == "#c81e28"
     assert Image.open(io.BytesIO(render.still)).mode == "RGBA"
+
+
+def test_the_spin_is_built_from_the_1920_px_frames():
+    # BMW answers every size at once, smallest first; the 1280 px frames need
+    # the 1920 px source (the car alone is about 1700 px wide there).
+    views = {
+        size: {"images": [{"viewImage": f"{size}/{i}", "displayOrder": i} for i in (1, 0)]}
+        for size in ("mobile", "tablet", "desktop", "desktop_xl")
+    }
+    assert CONF.frame_urls({"walkaround-360": views}) == ["desktop/0", "desktop/1"]
+
+
+def _red_line() -> Image.Image:
+    # A tail light's thin red line on dark trim: the worst case for halved colour.
+    image = Image.new("RGBA", (64, 64), (40, 40, 40, 255))
+    ImageDraw.Draw(image).line((31, 0, 31, 63), fill=(220, 20, 20, 255))
+    return image
+
+
+def test_pictures_keep_full_colour_resolution():
+    # Lossy WebP halves the colour resolution at any quality (the line comes
+    # back near (130, 59, 60)); AVIF 4:4:4 keeps it.
+    data, kind = CONF._save(_red_line())
+    assert kind == "image/avif" and data[4:12] == b"ftypavif"
+    red, green, _blue = Image.open(io.BytesIO(data)).convert("RGB").getpixel((31, 32))
+    assert red > 200 and green < 40
+
+
+def test_pictures_fall_back_to_webp_then_png_without_avif(monkeypatch):
+    monkeypatch.delitem(Image.SAVE, "AVIF")
+    data, kind = CONF._save(_red_line())
+    assert kind == "image/webp" and data[:4] == b"RIFF"
+    monkeypatch.delitem(Image.SAVE, "WEBP")
+    data, kind = CONF._save(_red_line())
+    assert kind == "image/png" and data[:4] == b"\x89PNG"
 
 
 def test_paint_is_none_without_a_car_in_the_frame():
@@ -231,7 +268,10 @@ class _FakeBmw:
             # Both night scenes come back on an opaque studio, not transparent.
             scene = "night" if "nightview=true" in url or "background=night" in url else "img"
             images = [{"viewImage": f"https://cosy.test/{scene}/{brand}/{i}"} for i in range(36)]
-            body = {"walkaround-360": {"mobile": {"images": images}}}
+            # BMW answers every size at once; only the desktop frames are
+            # served here, so a render built from the small ones fails.
+            small = [{"viewImage": f"https://cosy.test/small/{brand}/{i}"} for i in range(36)]
+            body = {"walkaround-360": {"mobile": {"images": small}, "desktop": {"images": images}}}
             return _Resp(200, json.dumps(body).encode())
         if "/img/" in url or "/night/" in url:
             brand, index = url.rsplit("/", 2)[-2:]
@@ -366,7 +406,8 @@ def test_the_top_view_is_cut_out_and_turned_nose_up():
     page.save(out, "PNG")
     top = Image.open(io.BytesIO(CONF.build_top(out.getvalue()))).convert("RGBA")
     assert top.size == (360, 800)  # cropped to the car, turned upright
-    assert top.getpixel((180, 5))[:3] == (200, 0, 0)  # nose at the top
+    red, green, blue = top.getpixel((180, 5))[:3]
+    assert abs(red - 200) < 6 and green < 6 and blue < 6  # nose at the top (lossy)
     assert top.getpixel((180, 400))[3] == 255  # the roof stripe kept
     padded = Image.new("RGBA", (top.width + 2, top.height + 2), (0, 0, 0, 0))
     padded.paste(top, (1, 1))
@@ -683,7 +724,7 @@ def test_the_night_spin_is_cut_out_so_the_card_draws_the_backdrop():
     # BMW's black studio is gone where the plain spin has no car...
     assert night.getpixel((2, 2))[3] == 0
     # ...and the car itself stays, frame for frame.
-    box = day.crop((0, 0, 640, 360)).getchannel("A").getbbox()
+    box = day.crop((0, 0, *CONF.FRAME_SIZE)).getchannel("A").getbbox()
     middle = ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
     assert night.getpixel(middle)[3] == 255
 

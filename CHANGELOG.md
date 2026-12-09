@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **The configurator picture is sharp on high-density screens.** The 360°
+  spin is now double the resolution (1280×720), and saved as AVIF instead of
+  WebP. Your car is redrawn once in the background after the update.  
+  AVIF needs Safari 16 or newer on Apple devices (2022); every other current
+  browser supports it.
+
 ## [0.9.38-beta.4] - 2026-12-09
 
 ### Fixed
