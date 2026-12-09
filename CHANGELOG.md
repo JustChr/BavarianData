@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The charge estimate follows the car's own level again while the wallbox
+  meter drives it.** BMW often sends one moment as two messages, a second
+  apart; the second one's level then looked older than what the meter had
+  already counted and was ignored. Every reading of a home charge could go
+  that way, so the estimate drifted up to two points ahead of the car and
+  stopped at the charge target before the car got there. A reading is now
+  taken unless it is clearly old (more than 10 seconds behind the meter), as a
+  re-sent value after a reconnect is.
+
 ## [0.9.38-beta.3] - 2026-12-09
 
 ### Fixed

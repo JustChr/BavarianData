@@ -12,7 +12,7 @@ owns one instance per VIN and decides what to feed it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, UTC
+from datetime import datetime, timedelta, UTC
 from typing import Any, Protocol
 
 from .history.meter_reading import HOLD, RESET, judge
@@ -40,6 +40,13 @@ METER_RATE_WINDOW_S = 300.0
 # A meter that has not moved for this long is a paused charge, rate zero. Long
 # enough that a wallbox reporting in coarse steps is not mistaken for one.
 METER_IDLE_S = 900.0
+# How far a SoC reading's own stamp may trail what the meter last counted and
+# still be taken. BMW stamps in whole seconds and delivers a reading up to ~3 s
+# later (the i5, 30 days: p99 2.5 s, max 3.1 s), often a moment after another
+# message of the same instant that already advanced the meter. A reading sent
+# again (a reconnect, the REST catch-up) trails by 43 s or more. Anything inside
+# this is the stream's normal lag, worth well under 0.1 points at 22 kW.
+READING_LAG_S = 10.0
 
 
 def is_charging_status(status: Any) -> bool:
@@ -158,11 +165,18 @@ class SocTracking:
             # A restored estimate was extrapolated *from* this reading and is
             # newer; letting the reading win would throw that progress away.
             return
-        if self.meter_model is not None and self.meter_at is not None and ts < self.meter_at:
-            # Taken before what the meter has already counted, and only now
-            # arrived (a late batch, a REST catch-up): anchored on it, the
+        if (
+            self.meter_model is not None
+            and self.meter_at is not None
+            and ts < self.meter_at - timedelta(seconds=READING_LAG_S)
+        ):
+            # Taken well before what the meter has already counted, and only
+            # now arrived (a late batch, a REST catch-up): anchored on it, the
             # estimate fell back by everything the meter counted since -- nine
             # points on the probe (G6). The meter's figure is the newer one.
+            # The stream's own second of lag is not that: a companion message
+            # of the same instant moves ``meter_at`` past the reading's stamp,
+            # and every live reading of a charge was dropped (9 Dec 2026).
             return
         self.estimated_percent = percent
         self.last_estimate_time = ts

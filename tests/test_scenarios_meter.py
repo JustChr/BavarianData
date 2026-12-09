@@ -201,6 +201,26 @@ def test_a_late_reading_does_not_take_back_what_the_meter_counted(h):
     assert h.estimate() >= before
 
 
+def test_a_reading_a_second_behind_its_companion_message_is_taken(h):
+    """The i5, 9 Dec 2026: BMW split one instant into two messages.
+
+    The first (power) arrived a moment before the SoC and let the meter count
+    up to its arrival; the SoC, stamped a second earlier in whole seconds, then
+    counted as older than the meter and was dropped. Every reading of the
+    charge went that way, and the estimate ran 1.5 points ahead to the target.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    for minute in range(11, 61):
+        h.meter(minute, 1000.0 + 7.4 * (minute - 10) / 60)
+    h.advance_to(60.2)
+    h.meter(60.2, 1000.0 + 7.4 * 50.2 / 60)  # moved since the last tick
+    h.send(60.2 + 1 / 60, stamped=60.2, power=3480, step="power, this instant")
+    h.send(60.2 + 2 / 60, stamped=60.2, soc=45, step="SoC, same instant, a second later")
+
+    assert h.estimate() == 45
+
+
 def test_a_meter_reset_is_a_new_baseline_not_a_negative_charge(h):
     _charge(h)
     h.meter(70, 1007.4)
