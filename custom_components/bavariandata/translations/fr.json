@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Détails du véhicule",
-        "description": "Ce que BMW n'envoie pas pour **{vehicle}**. Laissez un champ vide si vous ne le connaissez pas.",
+        "description": "Capacités de **{vehicle}**. Corrigez celle qui ne correspond pas à votre voiture, ou indiquez celle que BMW n'envoie pas. Laissez un champ vide si vous ne la connaissez pas.",
         "data": {
           "battery_nominal_kwh": "Capacité de la batterie neuve",
           "fuel_tank_l": "Capacité du réservoir"
         },
         "data_description": {
-          "battery_nominal_kwh": "Votre voiture ne l'envoie pas. L'état de la batterie s'y compare. Si la voiture envoie un jour la sienne, c'est elle qui compte.",
+          "battery_nominal_kwh": "L'état de la batterie s'y compare. Reprise de votre voiture si elle l'envoie ; modifiez-la si elle ne correspond pas à la capacité utile que BMW publie pour votre batterie.",
           "fuel_tank_l": "Convertit le niveau de carburant en litres tant que les litres de BMW sont périmés, pour que pleins et consommation restent visibles."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "Le configurateur BMW ne propose aucune sellerie pour {vehicle}, ou n'a pas répondu. Réessayez plus tard.",
       "configurator_saved": "Enregistré. Le configurateur BMW dessine maintenant vos voitures. Pour voir vos sièges tels qu'ils sont, rouvrez Votre voiture et choisissez Sellerie.",
       "runtime_missing": "L'intégration n'est pas encore prête. Réessayez une fois la configuration terminée.",
-      "no_vins": "Aucun véhicule n'est encore connu. Exécutez d'abord « Rechercher les véhicules » ou attendez que le flux en signale un.",
-      "car_details_none": "{vehicle} envoie tout ce que cet écran demanderait, il n'y a donc rien à régler."
+      "no_vins": "Aucun véhicule n'est encore connu. Exécutez d'abord « Rechercher les véhicules » ou attendez que le flux en signale un."
     }
   },
   "selector": {

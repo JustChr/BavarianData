@@ -357,3 +357,14 @@ def test_car_details_leave_a_cars_other_settings_alone() -> None:
 def test_a_nonsense_stored_size_is_ignored() -> None:
     options = {"vehicles": {A: {"fuel_tank_l": "sixty", "battery_nominal_kwh": True}}}
     assert OPTIONS.car_details(options) == {}
+
+
+def test_the_battery_size_kept_is_only_one_that_differs_from_the_cars() -> None:
+    """#472: the field is filled in with the car's size; Submit untouched stores nothing."""
+
+    assert OPTIONS.own_battery_size(36.7, 36.7) is None
+    assert OPTIONS.own_battery_size(36.72, 36.7) is None  # the field's 0.1 kWh
+    assert OPTIONS.own_battery_size(37.9, 36.7) == 37.9
+    assert OPTIONS.own_battery_size(81.2, None) == 81.2  # the car sends none
+    assert OPTIONS.own_battery_size(None, 36.7) is None  # emptied: the car's again
+    assert OPTIONS.own_battery_size(0, None) is None

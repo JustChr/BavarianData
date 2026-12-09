@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Fordonsuppgifter",
-        "description": "Det BMW inte skickar om **{vehicle}**. Lämna ett fält tomt om du inte vet.",
+        "description": "Storlekar för **{vehicle}**. Rätta en som inte stämmer med din bil, eller fyll i en som BMW inte skickar. Lämna ett fält tomt om du inte vet.",
         "data": {
           "battery_nominal_kwh": "Batteristorlek som ny",
           "fuel_tank_l": "Tankvolym"
         },
         "data_description": {
-          "battery_nominal_kwh": "Din bil skickar den inte. Batterihälsan jämförs med den. Om bilen börjar skicka sin egen gäller den.",
+          "battery_nominal_kwh": "Batterihälsan jämförs med detta. Hämtas från bilen om den skickar ett värde; ändra det om det inte stämmer med den användbara kapacitet BMW anger för ditt batteri.",
           "fuel_tank_l": "Räknar om bränslenivån till liter så länge BMW:s egna liter är inaktuella, så att tankningar och förbrukning fortfarande syns."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "BMW:s konfigurator anger ingen klädsel för {vehicle}, eller svarade inte. Försök igen senare.",
       "configurator_saved": "Sparat. BMW:s konfigurator ritar nu dina bilar. För att se sätena som de är, öppna Din bil igen och välj Klädsel.",
       "runtime_missing": "Integrationen är inte redo än. Försök igen när installationen är klar.",
-      "no_vins": "Inga fordon är kända än. Kör \"Sök efter fordon\" först, eller vänta tills strömmen rapporterar ett.",
-      "car_details_none": "{vehicle} skickar allt den här skärmen skulle fråga om, så det finns inget att ställa in."
+      "no_vins": "Inga fordon är kända än. Kör \"Sök efter fordon\" först, eller vänta tills strömmen rapporterar ett."
     }
   },
   "selector": {

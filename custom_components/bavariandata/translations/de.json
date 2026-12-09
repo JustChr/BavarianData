@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Fahrzeugdaten",
-        "description": "Was BMW über **{vehicle}** nicht sendet. Lass ein Feld leer, wenn du es nicht weißt.",
+        "description": "Größen von **{vehicle}**. Korrigiere eine, die nicht zu deinem Auto passt, oder trag eine ein, die BMW nicht sendet. Lass ein Feld leer, wenn du es nicht weißt.",
         "data": {
           "battery_nominal_kwh": "Akkugröße im Neuzustand",
           "fuel_tank_l": "Tankgröße"
         },
         "data_description": {
-          "battery_nominal_kwh": "Dein Auto sendet sie nicht. Die Akkugesundheit vergleicht damit. Sendet das Auto später seine eigene, gilt diese.",
+          "battery_nominal_kwh": "Die Akkugesundheit vergleicht damit. Vom Auto übernommen, wenn es eine sendet; ändere sie, wenn sie nicht zur nutzbaren Größe passt, die BMW für deinen Akku angibt.",
           "fuel_tank_l": "Rechnet den Füllstand in Liter um, solange BMWs eigene Liter veraltet sind, damit Tankstopps und Verbrauch weiter erscheinen."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "Der BMW-Konfigurator nennt keine Polsterung für {vehicle} oder hat nicht geantwortet. Versuche es später erneut.",
       "configurator_saved": "Gespeichert. Der BMW-Konfigurator zeichnet jetzt deine Autos. Damit die Sitze so aussehen wie bei dir, öffne Dein Auto erneut und wähle Polsterung.",
       "runtime_missing": "Die Integration ist noch nicht bereit. Versuche es erneut, sobald die Einrichtung abgeschlossen ist.",
-      "no_vins": "Es sind noch keine Fahrzeuge bekannt. Führe zuerst **Fahrzeuge suchen** aus, oder warte, bis der Stream eines meldet.",
-      "car_details_none": "{vehicle} sendet alles, was dieser Schritt fragen würde, es gibt also nichts einzustellen."
+      "no_vins": "Es sind noch keine Fahrzeuge bekannt. Führe zuerst **Fahrzeuge suchen** aus, oder warte, bis der Stream eines meldet."
     }
   },
   "selector": {

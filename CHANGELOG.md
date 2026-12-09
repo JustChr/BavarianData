@@ -10,6 +10,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **Battery health no longer reads over 100 % when the car sends the wrong
+  battery size.** Some cars report a size when new that isn't their usable
+  one: an i3s 120Ah sends 36.7 kWh where BMW publishes 37.9, so a healthy pack
+  read 101 %. *Configure → Your car → Car details* now shows the battery size
+  for every car with a battery, filled in with the car's own figure, and a size
+  you enter there wins. Empty the field to go back to the car's (#472).
 - **The 360° spin no longer downloads again on every dashboard switch.** The
   card signed the picture anew each time, and a new signature is a new address
   the browser had never cached. It now keeps one signature per picture for a

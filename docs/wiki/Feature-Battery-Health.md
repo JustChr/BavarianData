@@ -89,7 +89,9 @@ swing in one session) rather than many small top-ups.
 > which some cars report as `0` (invalid); where that happens the *Battery HV Max
 > size* sensor shows *unknown* rather than 0 kWh, and you can enter the size under
 > [Configure → Your car → Car details](Settings-Reference#car-details). Without
-> it, the percentage stays blank however many samples accumulate.
+> it, the percentage stays blank however many samples accumulate. The same field
+> corrects a size the car sends wrong: a vs-new figure above 100 % usually means
+> the car reports less than its usable size.
 
 ## Viewing it
 

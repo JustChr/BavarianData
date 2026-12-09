@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Údaje o vozidle",
-        "description": "Co BMW o **{vehicle}** neposílá. Pokud hodnotu neznáte, nechte pole prázdné.",
+        "description": "Velikosti vozu **{vehicle}**. Opravte tu, která neodpovídá vašemu autu, nebo doplňte tu, kterou BMW neposílá. Pokud ji neznáte, nechte pole prázdné.",
         "data": {
           "battery_nominal_kwh": "Kapacita nové baterie",
           "fuel_tank_l": "Objem nádrže"
         },
         "data_description": {
-          "battery_nominal_kwh": "Vaše auto ji neposílá. Stav baterie se s ní porovnává. Pokud auto začne posílat vlastní, použije se ta.",
+          "battery_nominal_kwh": "Stav baterie se porovnává s touto hodnotou. Převzato z auta, pokud ji posílá; změňte ji, pokud neodpovídá využitelné kapacitě, kterou BMW uvádí pro vaši baterii.",
           "fuel_tank_l": "Přepočítá stav paliva na litry, dokud jsou litry od BMW zastaralé, aby tankování a spotřeba zůstaly vidět."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "Konfigurátor BMW pro vůz {vehicle} neuvádí žádné čalounění, nebo neodpověděl. Zkuste to později.",
       "configurator_saved": "Uloženo. Konfigurátor BMW nyní kreslí vaše auta. Aby sedadla vypadala jako ve skutečnosti, otevřete znovu Vaše auto a zvolte Čalounění.",
       "runtime_missing": "Integrace ještě není připravena. Zkuste to znovu po dokončení nastavení.",
-      "no_vins": "Zatím nejsou známa žádná vozidla. Nejprve spusťte \"Vyhledat vozidla\", nebo počkejte, až stream nějaké nahlásí.",
-      "car_details_none": "{vehicle} posílá vše, na co by se tato obrazovka ptala, takže není co nastavit."
+      "no_vins": "Zatím nejsou známa žádná vozidla. Nejprve spusťte \"Vyhledat vozidla\", nebo počkejte, až stream nějaké nahlásí."
     }
   },
   "selector": {

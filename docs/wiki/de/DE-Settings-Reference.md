@@ -24,7 +24,7 @@ erscheinen (der Screenshot zeigt die englische).
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
 | **Gestreamte Daten auswählen** | Einrichtung | Öffnet die [Auswahl der Datengruppen](DE-Getting-Started-4-Choose-Data) erneut und schaltet die Felder dann mit dem Ein-Klick-Lesezeichen **Activate BMW data** ein (derselbe Aktivator wie bei der geführten Einrichtung). Nur hinzufügend — fügt die gewählten Datengruppen dem laufenden Stream hinzu, entfernt aber nie bereits gestreamte Felder. |
-| **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und was BMW über das Auto nicht sendet: Akkugröße im Neuzustand und Tankgröße — unten. |
+| **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und die Größen des Autos: Akkugröße im Neuzustand und Tankgröße — unten. |
 | **Ladekosten & Verlauf** | Einstellungen | Preisquelle, Aufbewahrung, Statistiken — unten. |
 | **Solar & Energiequellen** | Einstellungen | Woher die Energie jeder Ladung kam: PV, Hausspeicher, Netz — unten. |
 | **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung, **Spritmonitor (Ladelog)**, um jeden Ladevorgang bei deinem Fahrzeug auf Spritmonitor.de einzutragen — alles unten. |
@@ -137,12 +137,12 @@ Gibt es für ein Auto kein Konfigurator-Bild, zeigt die Karte das offizielle.
 
 <a id="car-details"></a>
 
-Bildschirm: **Konfigurieren → Dein Auto → Fahrzeugdaten**. Was BMW über ein Auto
-nicht sendet, zum Selbst-Eintragen. Es zeigt nur, was für das Auto gilt (bei
-mehreren Autos wählst du zuerst das Auto); ein Auto, das alles sendet, bekommt
-stattdessen einen Hinweis. Jedes Auto behält seine eigenen Daten, auch bei einem
-Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass
-ein Feld leer, wenn du den Wert nicht kennst.
+Bildschirm: **Konfigurieren → Dein Auto → Fahrzeugdaten**. Die Größen des Autos,
+um eine zu korrigieren, die nicht zu deinem Auto passt, oder eine einzutragen, die
+BMW nicht sendet. Es zeigt nur, was für das Auto gilt (bei mehreren Autos wählst
+du zuerst das Auto). Jedes Auto behält seine eigenen Daten, auch bei einem Konto
+mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass ein
+Feld leer, wenn du den Wert nicht kennst.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details-de.png?v=2026-11-29" alt="Fahrzeugdaten für einen 530e: Akkugröße im Neuzustand in kWh und Tankgröße in Litern, beide leer, und ein OK-Knopf" width="460" />
@@ -150,7 +150,7 @@ ein Feld leer, wenn du den Wert nicht kennst.
 
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
-| **Akkugröße im Neuzustand** | kWh | Nur für ein Auto mit Akku, das als Größe im Neuzustand 0 oder nichts sendet (BMWs `batterySizeMax`). Die [Akkugesundheit](DE-Feature-Battery-Health) vergleicht die gelernte Kapazität mit dieser Größe. Sendet das Auto seine eigene, gilt diese, und das Feld verschwindet. |
+| **Akkugröße im Neuzustand** | kWh | Für ein Auto mit Akku. Die [Akkugesundheit](DE-Feature-Battery-Health) vergleicht die gelernte Kapazität mit dieser Größe. Vorausgefüllt mit der Größe, die das Auto sendet (BMWs `batterySizeMax`), falls es eine sendet. Manche Autos senden einen Wert, der nicht ihre nutzbare Größe ist — ein i3s 120Ah sendet 36,7 kWh, BMW gibt 37,9 an —, dann trag die nutzbare Größe aus dem Datenblatt ein. Deine Größe wird nur gespeichert, wenn sie von der des Autos abweicht; leere das Feld, um zu der des Autos zurückzukehren. |
 | **Tankgröße** | Liter | Für ein Auto mit Motor. BMW sendet die Liter im Tank bei manchen Autos nur ab und zu (ein 530e nur mit seinem Teleservice-Anruf), den Füllstand in % dagegen mit jeder Fahrt. Solange BMWs Liter veraltet sind, steht der Füllstand mal dieser Größe für sie, damit die [Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel) Tankvorgänge weiter in Litern findet und den Verbrauch dazwischen zeigt. |
 
 ## Automatische Aktualisierung

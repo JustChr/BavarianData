@@ -394,7 +394,7 @@ def _fields(result: dict) -> list[str]:
     return [str(marker) for marker in result["data_schema"].schema]
 
 
-async def test_car_details_ask_only_what_the_car_does_not_send(hass: HomeAssistant, no_bmw) -> None:
+async def test_car_details_ask_only_what_applies_to_the_car(hass: HomeAssistant, no_bmw) -> None:
     entry = await _account(hass, VIN)
     await _stream(hass, entry, VIN, **{SIZE: 0.0})
     result = await _open(hass, entry, "action_fetch_image", "action_car_details")
@@ -406,25 +406,43 @@ async def test_car_details_ask_only_what_the_car_does_not_send(hass: HomeAssista
     coordinator = entry.runtime_data.coordinator
     assert coordinator.battery_nominal_kwh(VIN) == 81.2
 
-    # It turns out a hybrid, and now sends its size: only the tank is asked,
-    # and the battery size stays as it was.
+    # It turns out a hybrid, and now sends its size: both are asked, and the
+    # owner's battery size still wins over the car's (#472).
     await _stream(hass, entry, VIN, **{SIZE: 19.4, LEVEL: 40})
     result = await _open(hass, entry, "action_fetch_image", "action_car_details")
-    assert _fields(result) == ["fuel_tank_l"]
-    await _send(hass, result, {"fuel_tank_l": 60})
+    assert _fields(result) == ["battery_nominal_kwh", "fuel_tank_l"]
+    await _send(hass, result, {"battery_nominal_kwh": 81.2, "fuel_tank_l": 60})
     assert entry.options["vehicles"][VIN] == {"battery_nominal_kwh": 81.2, "fuel_tank_l": 60.0}
-    assert coordinator.battery_nominal_kwh(VIN) == 19.4
+    assert coordinator.battery_nominal_kwh(VIN) == 81.2
 
 
-async def test_car_details_with_nothing_to_ask_say_so(hass: HomeAssistant, no_bmw) -> None:
+async def test_car_details_fill_in_the_cars_own_size(hass: HomeAssistant, no_bmw) -> None:
+    """#472: the car's size is shown, kept only when changed, and back when emptied."""
+
     entry = await _account(hass, VIN)
     entry.runtime_data.coordinator.apply_basic_data(
-        VIN, {"driveTrain": "BEV", "modelName": "i5 eDrive40", "brand": "BMW"}
+        VIN, {"driveTrain": "BEV", "modelName": "i3s 120", "brand": "BMW"}
     )
-    await _stream(hass, entry, VIN, **{SIZE: 84.3})
+    await _stream(hass, entry, VIN, **{SIZE: 36.7})
+    coordinator = entry.runtime_data.coordinator
     result = await _open(hass, entry, "action_fetch_image", "action_car_details")
-    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "car_details_none")
-    assert result["description_placeholders"] == {"vehicle": "i5 eDrive40"}
+    (marker,) = result["data_schema"].schema
+    assert marker.description == {"suggested_value": 36.7}
+    # Submit untouched: the car's own size, nothing stored.
+    await _send(hass, result, {"battery_nominal_kwh": 36.7})
+    assert "vehicles" not in entry.options
+
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    await _send(hass, result, {"battery_nominal_kwh": 37.9})
+    assert entry.options["vehicles"][VIN] == {"battery_nominal_kwh": 37.9}
+    assert coordinator.battery_nominal_kwh(VIN) == 37.9
+
+    result = await _open(hass, entry, "action_fetch_image", "action_car_details")
+    (marker,) = result["data_schema"].schema
+    assert marker.description == {"suggested_value": 37.9}
+    await _send(hass, result, {})
+    assert "vehicles" not in entry.options
+    assert coordinator.battery_nominal_kwh(VIN) == 36.7
 
 
 async def test_car_details_without_a_car_or_a_running_account(hass: HomeAssistant, no_bmw) -> None:

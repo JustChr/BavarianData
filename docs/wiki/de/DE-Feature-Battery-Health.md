@@ -101,7 +101,9 @@ vieler kleiner Nachladungen.
 > kannst die Größe unter
 > [Konfigurieren → Dein Auto → Fahrzeugdaten](DE-Settings-Reference#fahrzeugdaten)
 > eintragen. Ohne sie bleibt der Prozentwert leer, egal wie viele Proben
-> zusammenkommen.
+> zusammenkommen. Dasselbe Feld korrigiert eine Größe, die das Auto falsch sendet:
+> Ein Wert über 100 % vom Neuwert heißt meist, dass das Auto weniger als seine
+> nutzbare Größe meldet.
 
 ## Ansehen
 

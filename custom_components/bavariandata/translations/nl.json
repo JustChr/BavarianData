@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Voertuiggegevens",
-        "description": "Wat BMW niet stuurt over **{vehicle}**. Laat een veld leeg als je het niet weet.",
+        "description": "Groottes van **{vehicle}**. Corrigeer er een die niet bij je auto past, of vul er een in die BMW niet stuurt. Laat een veld leeg als je het niet weet.",
         "data": {
           "battery_nominal_kwh": "Accucapaciteit nieuw",
           "fuel_tank_l": "Tankinhoud"
         },
         "data_description": {
-          "battery_nominal_kwh": "Je auto stuurt hem niet. De accugezondheid vergelijkt ermee. Stuurt de auto later zijn eigen waarde, dan telt die.",
+          "battery_nominal_kwh": "De accugezondheid vergelijkt ermee. Overgenomen van je auto als die hem stuurt; pas hem aan als hij niet klopt met de bruikbare capaciteit die BMW voor je accu opgeeft.",
           "fuel_tank_l": "Rekent het brandstofniveau om naar liters zolang de liters van BMW verouderd zijn, zodat tankbeurten en verbruik zichtbaar blijven."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "De BMW-configurator noemt geen bekleding voor {vehicle}, of gaf geen antwoord. Probeer het later opnieuw.",
       "configurator_saved": "Opgeslagen. De BMW-configurator tekent nu je auto's. Om je stoelen te zien zoals ze zijn, open je Je auto opnieuw en kies je Bekleding.",
       "runtime_missing": "De integratie is nog niet klaar. Probeer het opnieuw zodra de installatie is afgerond.",
-      "no_vins": "Er zijn nog geen voertuigen bekend. Voer eerst \"Voertuigen zoeken\" uit of wacht tot de stream er een meldt.",
-      "car_details_none": "{vehicle} stuurt alles wat dit scherm zou vragen, dus er is niets in te stellen."
+      "no_vins": "Er zijn nog geen voertuigen bekend. Voer eerst \"Voertuigen zoeken\" uit of wacht tot de stream er een meldt."
     }
   },
   "selector": {

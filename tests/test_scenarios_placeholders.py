@@ -86,7 +86,7 @@ def test_a_battery_without_its_size_has_no_as_new_figure(h):
     assert h.coordinator.battery_nominal_kwh(h.vin) == 84.3
 
 
-def test_the_size_entered_stands_in_until_the_car_sends_its_own(h):
+def test_the_size_entered_stands_in_while_the_car_sends_none(h):
     """#381: a car that sends 0 gets the size its owner entered under Car details."""
 
     h.coordinator.car_details = {h.vin: {"battery_nominal_kwh": 81.2}}
@@ -94,8 +94,17 @@ def test_the_size_entered_stands_in_until_the_car_sends_its_own(h):
     assert h.coordinator.bmw_battery_nominal_kwh(h.vin) is None
     assert h.coordinator.battery_nominal_kwh(h.vin) == 81.2
 
-    h.send(20, extra={BATTERY_SIZE: 84.3}, step="batterySizeMax 84.3")
-    assert h.coordinator.battery_nominal_kwh(h.vin) == 84.3
+
+def test_the_size_entered_wins_over_the_cars_own(h):
+    """#472: an i3s 120Ah sends 36.7 kWh; its owner's 37.9 is what health compares with."""
+
+    h.send(10, extra={BATTERY_SIZE: 36.7}, step="batterySizeMax 36.7")
+    assert h.coordinator.battery_nominal_kwh(h.vin) == 36.7
+
+    h.coordinator.car_details = {h.vin: {"battery_nominal_kwh": 37.9}}
+    h.send(20, extra={BATTERY_SIZE: 36.7}, step="batterySizeMax 36.7 again")
+    assert h.coordinator.bmw_battery_nominal_kwh(h.vin) == 36.7
+    assert h.coordinator.battery_nominal_kwh(h.vin) == 37.9
 
 
 @pytest.mark.parametrize("descriptor", [TRIP_END_SOC, BATTERY_SIZE])

@@ -23,7 +23,7 @@ The menu labels below are exactly as they appear in the UI.
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
 | **Choose streamed data** | setup | Re-open the [cluster picker](Getting-Started-4-Choose-Data), then activate the fields with the one-click **Activate BMW data** bookmarklet (same activator as guided setup). Additive — it adds the chosen clusters to the live stream but never removes fields you already stream. |
-| **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and what BMW doesn't send about the car: its battery size when new and its tank size — below. |
+| **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and the car's sizes: its battery size when new and its tank size — below. |
 | **Charging costs & history** | settings | Price source, retention, statistics — below. |
 | **Solar & energy sources** | settings | Where each charge's energy came from: PV, house battery, grid — below. |
 | **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning, **Spritmonitor (charging log)** to add every charge to your vehicle on Spritmonitor.de — all below. |
@@ -127,11 +127,11 @@ no configurator picture for a car, the card falls back to the official one.
 
 ### Car details
 
-Screen: **Configure → Your car → Car details**. What BMW doesn't send about a car,
-for you to fill in. It shows only what applies to the car (with several cars,
-pick the car first); a car that sends everything gets a note instead. Each car
-keeps its own details, even on an account with one car, so a car added later
-starts empty. Leave a field empty if you don't know the figure.
+Screen: **Configure → Your car → Car details**. The car's sizes, to correct one
+that doesn't match your car or fill in one BMW doesn't send. It shows only what
+applies to the car (with several cars, pick the car first). Each car keeps its own
+details, even on an account with one car, so a car added later starts empty.
+Leave a field empty if you don't know the figure.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details.png?v=2026-11-29" alt="Car details for a 530e: Battery size when new in kWh and Tank size in liters, both empty, and a Submit button" width="460" />
@@ -139,7 +139,7 @@ starts empty. Leave a field empty if you don't know the figure.
 
 | Option | Values | Meaning |
 | --- | --- | --- |
-| **Battery size when new** | kWh | Only for a car with a battery that sends 0 or nothing as its size when new (BMW's `batterySizeMax`). [Battery health](Feature-Battery-Health) compares the capacity it learns with this size. Once the car sends its own size, that one is used and the field is gone. |
+| **Battery size when new** | kWh | For a car with a battery. [Battery health](Feature-Battery-Health) compares the capacity it learns with this size. Filled in with the size the car sends (BMW's `batterySizeMax`), if it sends one. Some cars send a figure that isn't their usable size — an i3s 120Ah sends 36.7 kWh where BMW publishes 37.9 — so change it to the usable size from your car's data sheet. Your size is kept only if it differs from the car's; empty the field to go back to the car's. |
 | **Tank size** | liters | For a car with an engine. BMW sends the liters in the tank on some cars only now and then (a 530e only with its Teleservice call), while the fuel level in % comes with every drive. While BMW's liters are out of date, the fill level times this size stands in for them, so the [Fuel view](The-Dashboard-Card#fuel-view-fuel) still finds refuels in liters and shows the consumption between them. |
 
 ## Automatic data refresh

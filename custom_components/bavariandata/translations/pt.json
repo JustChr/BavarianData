@@ -235,13 +235,13 @@
       },
       "action_car_details": {
         "title": "Dados do veículo",
-        "description": "O que a BMW não envia sobre **{vehicle}**. Deixe um campo vazio se não o souber.",
+        "description": "Capacidades de **{vehicle}**. Corrija a que não corresponda ao seu carro, ou indique a que a BMW não envia. Deixe um campo vazio se não a souber.",
         "data": {
           "battery_nominal_kwh": "Capacidade da bateria nova",
           "fuel_tank_l": "Capacidade do depósito"
         },
         "data_description": {
-          "battery_nominal_kwh": "O seu carro não a envia. O estado da bateria compara-se com ela. Se o carro começar a enviar a sua, é essa que conta.",
+          "battery_nominal_kwh": "O estado da bateria é comparado com este valor. Obtido do seu carro, se o enviar; altere-o se não corresponder à capacidade útil que a BMW publica para a sua bateria.",
           "fuel_tank_l": "Converte o nível de combustível em litros enquanto os litros da BMW estão desatualizados, para que abastecimentos e consumo continuem visíveis."
         }
       },
@@ -680,8 +680,7 @@
       "upholstery_none": "O configurador BMW não indica estofos para {vehicle}, ou não respondeu. Tente mais tarde.",
       "configurator_saved": "Guardado. O configurador BMW desenha agora os seus carros. Para ver os bancos como são, abra novamente O seu carro e escolha Estofos.",
       "runtime_missing": "A integração ainda não está pronta. Tente novamente quando a configuração terminar.",
-      "no_vins": "Ainda não se conhece nenhum veículo. Execute primeiro \"Procurar veículos\" ou aguarde que o stream comunique um.",
-      "car_details_none": "{vehicle} envia tudo o que este ecrã perguntaria, por isso não há nada a definir."
+      "no_vins": "Ainda não se conhece nenhum veículo. Execute primeiro \"Procurar veículos\" ou aguarde que o stream comunique um."
     }
   },
   "selector": {
