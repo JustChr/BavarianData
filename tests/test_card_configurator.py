@@ -54,12 +54,24 @@ _SIGNING = _HARNESS.replace(
     "JSON.stringify({ html: card.shadowRoot.innerHTML, error })), 0);",
 )
 assert _SIGNING != _HARNESS
+# Signing that never answers: the card as it is while the sprite is on its way.
+_PENDING = _SIGNING.replace(
+    "callWS: (msg) => Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+    "callWS: () => new Promise(() => {}),",
+)
+assert _PENDING != _SIGNING
+# Signing that fails, as it does while HA restarts.
+_REFUSED = _SIGNING.replace(
+    "callWS: (msg) => Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+    "callWS: () => Promise.reject(new Error('Connection lost')),",
+)
+assert _REFUSED != _SIGNING
 
 
-def _render_signed(states: dict, config: dict) -> str:
+def _render_signed(states: dict, config: dict, harness: str = _SIGNING) -> str:
     states = {entity_id: {**st, "entity_id": entity_id} for entity_id, st in states.items()}
     result = subprocess.run(
-        [NODE, "-e", _SIGNING, str(_CARD)],
+        [NODE, "-e", harness, str(_CARD)],
         input=json.dumps({"states": states, "config": config}),
         capture_output=True,
         text=True,
@@ -155,6 +167,68 @@ def test_the_spin_follows_the_lights_and_the_night():
     assert "hero--night" not in day and "hero--night" not in lights
 
 
+def test_after_dark_the_hero_waits_for_the_night_scene_instead_of_the_day_still():
+    # Still being signed: the day still would flash before the night car.
+    states = {
+        **I5,
+        "image.car": _image(configurator_spin=SPIN_ALL),
+        "sun.sun": {"state": "below_horizon", "attributes": {}},
+    }
+    hero = _render_signed(states, {}, _PENDING).split('<div class="band">')[0]
+    assert "hero--night" in hero
+    assert 'class="hero__img"' not in hero
+    # By day the still stands in, as before.
+    states["sun.sun"] = {"state": "above_horizon", "attributes": {}}
+    assert 'class="hero__img"' in _render_signed(states, {}, _PENDING)
+
+
+def test_a_night_scene_that_fails_gives_way_to_the_still():
+    # The empty dark room is only for while the sprite is on its way.
+    states = {
+        **I5,
+        "image.car": _image(configurator_spin=SPIN_ALL),
+        "sun.sun": {"state": "below_horizon", "attributes": {}},
+    }
+    hero = _render_signed(states, {}, _REFUSED).split('<div class="band">')[0]
+    assert 'class="hero__img"' in hero
+    assert "hero--night" not in hero
+
+
+def _kept(user: str, url: str) -> dict:
+    return {
+        "bavariandata-signed": json.dumps(
+            {"user": user, "urls": {SPIN["path"]: {"url": url, "until": 4102444800000}}}
+        )
+    }
+
+
+def test_a_kept_signed_url_is_reused_so_the_browser_cache_answers():
+    # Every signature is a new URL; reusing the one kept from an earlier page
+    # is what lets the browser serve the 2 MB sprite from its cache.
+    states = {**I5, "image.car": _image(configurator_spin=SPIN)}
+    kept = _hero_with_local_storage(states, _kept("", f"{SPIN['path']}?authSig=kept"))
+    assert f"url('{SPIN['path']}?authSig=kept')" in kept
+
+
+def test_a_kept_url_that_no_longer_loads_is_signed_again():
+    # A revoked login turns the kept URL into a 401: the card signs afresh.
+    failing = (
+        "globalThis.Image = class { set src(url) { Promise.resolve().then(() => "
+        "(url.includes('authSig=kept') ? this.onerror : this.onload)()); } };\n"
+    )
+    states = {**I5, "image.car": _image(configurator_spin=SPIN)}
+    hero = _hero_with_local_storage(
+        states, _kept("", f"{SPIN['path']}?authSig=kept"), prefix=failing
+    )
+    assert f"url('{SPIN['path']}?authSig=signed')" in hero
+
+
+def test_another_users_kept_url_is_not_used():
+    states = {**I5, "image.car": _image(configurator_spin=SPIN)}
+    hero = _hero_with_local_storage(states, _kept("someone-else", f"{SPIN['path']}?authSig=kept"))
+    assert f"url('{SPIN['path']}?authSig=signed')" in hero
+
+
 def test_an_open_door_and_an_unlocked_car_are_said_and_drawn():
     from .test_card_drivetrain import _sensor
 
@@ -206,9 +280,14 @@ def test_the_interior_switch_appears_with_a_panorama():
 def _hero_with_storage(states: dict, stored: object) -> str:
     """The hero, rendered in a browser whose storage holds ``stored`` for the
     image entity (raw text, so junk can be tested too)."""
-    stub = (
+    return _hero_with_local_storage(states, {"bavariandata-hero:image.car": stored})
+
+
+def _hero_with_local_storage(states: dict, storage: dict, prefix: str = "") -> str:
+    """The hero, rendered in a browser whose storage holds ``storage``."""
+    stub = prefix + (
         "const __stored = "
-        + json.dumps({"bavariandata-hero:image.car": stored})
+        + json.dumps(storage)
         + ";\nObject.defineProperty(globalThis, 'localStorage', { configurable: true, "
         "value: { getItem: (k) => (k in __stored ? __stored[k] : null), setItem() {} } });\n"
     )

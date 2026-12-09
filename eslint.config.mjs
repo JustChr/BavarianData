@@ -40,6 +40,7 @@ export default [
         Blob: "readonly",
         URL: "readonly",
         HTMLElement: "readonly",
+        Image: "readonly",
         customElements: "readonly",
         CustomEvent: "readonly",
         Event: "readonly",
