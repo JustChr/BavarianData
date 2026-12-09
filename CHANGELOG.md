@@ -22,6 +22,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   to an hour later.** Unplugging only prompted the send when the plug-in had
   charged in more than one go; a plain single charge waited for the hourly
   retry. Thanks to @FundF for tracing it with us.
+- **A charge unplugged in the minute its last top-up stopped goes to
+  Spritmonitor whole.** The plug-in was closed at the unplug, before that last
+  part had been added to the charge, so a look in between could file the
+  charge without it, and the rest never followed.
 - **A charge that waits to go to Spritmonitor now says why in the log.** When
   Spritmonitor didn't answer, answered with an error, or its list of
   currencies couldn't be read, the charge waited for the hourly retry without

@@ -192,6 +192,9 @@ class SessionState(_ReadOnlyWhenEmpty):
     # The cable came out while this run was still open (plugged in, unplugged):
     # the plug-in's runs fold into one record once it has closed (#369).
     fold_after: tuple[datetime, datetime] | None = None
+    # That unplug ends the plug-in (not a drive with the cable still reading
+    # in): the plug-in stays on record until the fold, then is cleared.
+    fold_ends_plug_in: bool = False
     # The wallbox meter watched between runs while the cable is in at home: a
     # climb the car never announced becomes a silent run (#369). In memory only.
     silent: SilentDraw | None = None

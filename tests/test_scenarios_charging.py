@@ -1611,6 +1611,43 @@ def test_an_unplug_after_one_run_tells_the_history_listeners(h):
     assert len(h.sessions()) == 1
 
 
+def _unplug_while_the_top_up_closes(h: CoordinatorHarness) -> None:
+    _plug_in_and_wait_for_the_timer(h)
+    h.send(100, status="CHARGINGACTIVE", power=11000, step="charges")
+    h.send(200, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.send(300, soc=80, status="CHARGINGACTIVE", power=3000, step="tops up")
+    h.send(310, soc=80, status="NOCHARGING", power=0, step="stops")
+    h.send(311, plug="DISCONNECTED", step="unplugged")
+
+
+def test_the_plug_in_stays_on_record_until_its_last_run_has_folded(h):
+    """Cleared at the unplug, the first run was due alone while the top-up closed.
+
+    Spritmonitor holds a record back only while a plug-in is on record, and a
+    record it has sent is never sent again: a look in that window filed 48.0
+    of the plug-in's 48.5 kWh, and the fold that followed kept the same id.
+    """
+
+    _unplug_while_the_top_up_closes(h)
+    assert h.coordinator.history.plugged_at(h.vin) == h.at(10), "held until the fold"
+
+    h.advance_to(320)
+
+    assert h.coordinator.history.plugged_at(h.vin) is None
+    (session,) = h.sessions()
+    assert len(session.runs) == 2
+
+
+def test_a_replug_before_the_fold_starts_a_plug_in_of_its_own(h):
+    _unplug_while_the_top_up_closes(h)
+    h.send(311.5, plug="CONNECTED", step="plugged back in")
+    h.advance_to(320)
+
+    assert h.coordinator.history.plugged_at(h.vin) == h.at(311)
+    (session,) = h.sessions()
+    assert len(session.runs) == 2
+
+
 def test_a_restart_on_the_cable_keeps_the_plug_in(h):
     _kars_night(h)
     h.advance_to(760)

@@ -932,13 +932,17 @@ class VehicleCharging:
             return
         # A warm-up the car never announced is one of this plug-in's runs.
         self._stop_silent_draw(vin)
-        if not keep_open:
-            history.async_set_plugged_at(vin, None)
         session = self._host._peek(vin).session
         if session.builder is not None or session.close_timer is not None:
-            # The last run is still open: folded once it has closed.
-            self._host._car(vin).session.fold_after = (plugged_at, at)
+            # The last run is still open: folded once it has closed. The
+            # plug-in stays on record until then, so nothing that waits for
+            # the unplug (Spritmonitor) takes the first runs without the last.
+            car = self._host._car(vin).session
+            car.fold_after = (plugged_at, at)
+            car.fold_ends_plug_in = not keep_open
             return
+        if not keep_open:
+            history.async_set_plugged_at(vin, None)
         self._fold_plug_in(vin, plugged_at, at)
 
     def _fold_plug_in(self, vin: str, plugged_at: datetime, unplugged_at: datetime) -> None:
@@ -1664,9 +1668,17 @@ class VehicleCharging:
             return None
         async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
         self._host._log_battery_health(vin)
-        fold = self._host._peek(vin).session.take("fold_after")
+        state = self._host._peek(vin).session
+        fold = state.take("fold_after")
         if fold is not None:
             # The cable came out while this run was open; it was the last.
+            if state.fold_ends_plug_in:
+                state.fold_ends_plug_in = False
+                self._host.history.async_set_plugged_at(vin, None)
+                if self._plug_state_live(vin) is True:
+                    # Plugged back in meanwhile: a plug-in of its own, from
+                    # no earlier than the unplug.
+                    self._host.history.async_set_plugged_at(vin, fold[1])
             self._fold_plug_in(vin, fold[0], max(fold[1], session.end or fold[1]))
         return session
 
