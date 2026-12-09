@@ -22,7 +22,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   Spritmonitor didn't answer, answered with an error, or its list of
   currencies couldn't be read, the charge waited for the hourly retry without
   a word. The log now says so once per outage, with the reason; it goes out
-  on its own once Spritmonitor answers.
+  on its own once Spritmonitor answers. With debug logging on, each look also
+  says which charges are due, or why the newest ones aren't (cable still in,
+  already sent, before Spritmonitor was switched on, no odometer). Thanks to
+  @FundF for the idea.
 
 ## [0.9.38-beta.3] - 2026-12-09
 

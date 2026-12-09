@@ -31,6 +31,7 @@ from .const import DOMAIN
 from .debug import debug_enabled, mask_vin
 from .history.models import ChargingSession
 from .spritmonitor import (
+    held_back,
     AddResult,
     Result,
     SentLog,
@@ -199,6 +200,12 @@ class SpritmonitorPush:
         """Send every record of this car that is due, oldest first."""
 
         if not self.enabled or not self._loaded or not self._config.sends(vin):
+            _LOGGER.debug(
+                "[spritmonitor] %s: not looked at (switched on: %s, log read: %s)",
+                mask_vin(vin),
+                self._config.sends(vin) and not self._closed,
+                self._loaded,
+            )
             return
         refused_at = self._refused.get(vin)
         if refused_at is not None and self._clock() - refused_at < REFUSED_RETRY_S:
@@ -214,13 +221,21 @@ class SpritmonitorPush:
             if log.target != target:
                 # Another logbook: what went to the old one doesn't count here.
                 log = self._logs[vin] = SentLog(target=target)
-            pending = due(
-                history.sessions(vin),
-                since=car.since,
-                plugged_at=history.plugged_at(vin),
-                sent=log,
-            )
+            sessions = history.sessions(vin)
+            plugged_at = history.plugged_at(vin)
+            pending = due(sessions, since=car.since, plugged_at=plugged_at, sent=log)
             if not pending:
+                _LOGGER.debug(
+                    "[spritmonitor] %s: nothing due; newest charges: %s",
+                    mask_vin(vin),
+                    "; ".join(
+                        f"ending {(record.end or record.start).isoformat()}: {reason}"
+                        for record, reason in held_back(
+                            sessions, since=car.since, plugged_at=plugged_at, sent=log
+                        )
+                    )
+                    or "none stored",
+                )
                 return
             _LOGGER.debug(
                 "[spritmonitor] %s: %s charge(s) due, oldest ending %s",

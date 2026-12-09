@@ -393,6 +393,32 @@ def skip_reason(session: ChargingSession) -> str | None:
     return None
 
 
+def not_due_reason(
+    session: ChargingSession,
+    *,
+    since: datetime,
+    plugged_at: datetime | None,
+    sent: SentLog,
+) -> str | None:
+    """Why a record is not sent now, or ``None`` if it is due.
+
+    ``plugged_at`` is when the car's current plug-in began, ``None`` when no
+    cable is in (or the car never says). A record that ended inside an open
+    plug-in waits: the unplug folds the plug-in's runs into one record.
+    """
+
+    end = session.end
+    if end is None:
+        return "open"
+    if end <= since:
+        return "before_switched_on"
+    if plugged_at is not None and end >= plugged_at:
+        return "plug_in_open"
+    if sent.has(session):
+        return "sent"
+    return skip_reason(session)
+
+
 def due(
     sessions: Iterable[ChargingSession],
     *,
@@ -400,24 +426,36 @@ def due(
     plugged_at: datetime | None,
     sent: SentLog,
 ) -> list[ChargingSession]:
-    """The records to send now, oldest first.
+    """The records to send now, oldest first (:func:`not_due_reason`)."""
 
-    ``plugged_at`` is when the car's current plug-in began, ``None`` when no
-    cable is in (or the car never says). A record that ended inside an open
-    plug-in waits: the unplug folds the plug-in's runs into one record.
+    found = [
+        session
+        for session in sessions
+        if not_due_reason(session, since=since, plugged_at=plugged_at, sent=sent) is None
+    ]
+    found.sort(key=lambda session: session.start)
+    return found
+
+
+def held_back(
+    sessions: Iterable[ChargingSession],
+    *,
+    since: datetime,
+    plugged_at: datetime | None,
+    sent: SentLog,
+    count: int = 3,
+) -> list[tuple[ChargingSession, str]]:
+    """The newest ``count`` records with why each isn't due, newest first.
+
+    For the log when nothing is: says which rule held the last charges back.
     """
 
+    newest = sorted(sessions, key=lambda session: session.end or session.start, reverse=True)
     found = []
-    for session in sessions:
-        end = session.end
-        if end is None or end <= since:
-            continue
-        if plugged_at is not None and end >= plugged_at:
-            continue
-        if sent.has(session) or skip_reason(session) is not None:
-            continue
-        found.append(session)
-    found.sort(key=lambda session: session.start)
+    for session in newest[:count]:
+        reason = not_due_reason(session, since=since, plugged_at=plugged_at, sent=sent)
+        if reason is not None:
+            found.append((session, reason))
     return found
 
 
