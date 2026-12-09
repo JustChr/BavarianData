@@ -15,7 +15,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   the browser had never cached. It now keeps one signature per picture for a
   day, shared by every card and kept across reloads, and swaps the picture in
   only once it has loaded. After dark the day picture no longer flashes before
-  the night scene: the dark backdrop waits on its own.
+  the night scene: the dark backdrop waits on its own. Thanks to
+  @matthijsln (#470).
 
 ## [0.9.38-beta.2] - 2026-12-08
 
