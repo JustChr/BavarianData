@@ -18,6 +18,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   stopped at the charge target before the car got there. A reading is now
   taken unless it is clearly old (more than 10 seconds behind the meter), as a
   re-sent value after a reconnect is.
+- **A charge that waits to go to Spritmonitor now says why in the log.** When
+  Spritmonitor didn't answer, answered with an error, or its list of
+  currencies couldn't be read, the charge waited for the hourly retry without
+  a word. The log now says so once per outage, with the reason; it goes out
+  on its own once Spritmonitor answers.
 
 ## [0.9.38-beta.3] - 2026-12-09
 

@@ -107,6 +107,10 @@ class SpritmonitorPush:
         self._timers: dict[str, Any] = {}
         self._refused: dict[str, float] = {}
         self._said_capacity: set[str] = set()
+        # Cars told about a wait Spritmonitor caused (no answer, a server
+        # error, no currency list), so an outage is said once, not hourly;
+        # cleared by the next entry that goes through.
+        self._said_waiting: set[str] = set()
         self._currencies: dict[str, int] | None = None
         self._lock = asyncio.Lock()
         self._clock = time.monotonic
@@ -155,6 +159,7 @@ class SpritmonitorPush:
         self._config = config
         self._refused.clear()
         self._said_capacity.clear()
+        self._said_waiting.clear()
         self._currencies = None
 
     @callback
@@ -217,11 +222,18 @@ class SpritmonitorPush:
             )
             if not pending:
                 return
+            _LOGGER.debug(
+                "[spritmonitor] %s: %s charge(s) due, oldest ending %s",
+                mask_vin(vin),
+                len(pending),
+                (pending[0].end or pending[0].start).isoformat(),
+            )
             session = async_get_clientsession(self.hass)
             if self._currencies is None:
                 self._currencies = await async_currencies(session, token=car.token)
             if self._currencies is None and any(record.cost for record in pending):
                 # Sent now, the charge would go without its price for good.
+                self._say_waiting(vin, pending[0], "its list of currencies could not be read")
                 return
             # Only a logbook that has been sent nothing yet can start with this.
             first = not log.entries and bool(
@@ -307,6 +319,13 @@ class SpritmonitorPush:
             self._async_save()
             if attempt.failures < SERVER_FAILURES_MAX:
                 # Left due: the next change or the hourly retry sends it.
+                self._say_waiting(
+                    vin,
+                    record,
+                    "it did not answer"
+                    if added.status is None
+                    else f"it answered HTTP {added.status}",
+                )
                 return False
             _LOGGER.warning(
                 "Spritmonitor failed on the charge of %s ending %s %s times; "
@@ -325,6 +344,7 @@ class SpritmonitorPush:
                 "; ".join(added.messages) or "no reason given",
             )
         self._refused.pop(vin, None)
+        self._said_waiting.discard(vin)
         log.note(record, added.entry_id)
         self._async_save()
         if debug_enabled():
@@ -336,6 +356,20 @@ class SpritmonitorPush:
                 added.result.value,
             )
         return True
+
+    def _say_waiting(self, vin: str, record: ChargingSession, why: str) -> None:
+        """Say once per outage that a charge waits on Spritmonitor, and why."""
+
+        args = (mask_vin(vin), (record.end or record.start).isoformat(), why)
+        if vin in self._said_waiting:
+            _LOGGER.debug("[spritmonitor] %s: the charge ending %s still waits: %s", *args)
+            return
+        self._said_waiting.add(vin)
+        _LOGGER.warning(
+            "Spritmonitor did not take the charge of %s ending %s yet (%s); "
+            "trying again within the hour",
+            *args,
+        )
 
     async def _async_add(
         self, session: Any, car: SpritmonitorCar, entry: dict[str, str]

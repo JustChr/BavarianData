@@ -383,7 +383,9 @@ async def test_a_logbook_vehicle_gone_holds_the_charges(
     assert push.sent_log(VIN).entries == {}, "the charge waits"
 
 
-async def test_a_charge_with_a_cost_waits_for_the_currencies(hass: HomeAssistant, no_bmw) -> None:
+async def test_a_charge_with_a_cost_waits_for_the_currencies(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
     priced = _record(0, cost={"amount": 12.4, "currency": "EUR", "source": "tariff"})
     push = await _push(hass, None, priced)
     add_patch, _currencies, empty_patch = _patched()
@@ -393,7 +395,9 @@ async def test_a_charge_with_a_cost_waits_for_the_currencies(hass: HomeAssistant
         empty_patch,
     ):
         await push.async_send_all()
+        await push.async_send_all()
     add.assert_not_awaited()
+    assert caplog.text.count("list of currencies could not be read") == 1, "said, once"
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
         await push.async_send_all()
@@ -426,10 +430,11 @@ async def test_a_charge_the_server_fails_on_is_given_up(
     assert len(clientids) == 1, "every retry under the same key"
     assert add.await_count == SERVER_FAILURES_MAX + 1, "then skipped, and the next one goes"
     assert "failed on the charge" in caplog.text
+    assert caplog.text.count("it answered HTTP 500") == 1
     assert push.sent_log(VIN).entries == {_record(0).id: None, _record(1).id: 7}
 
 
-async def test_silence_is_never_given_up(hass: HomeAssistant, no_bmw) -> None:
+async def test_silence_is_never_given_up(hass: HomeAssistant, no_bmw, caplog) -> None:
     push = await _push(hass, None, _record(0))
     add_patch, currencies_patch, empty_patch = _patched(AddResult(Result.UNREACHABLE))
     with add_patch as add, currencies_patch, empty_patch:
@@ -437,6 +442,20 @@ async def test_silence_is_never_given_up(hass: HomeAssistant, no_bmw) -> None:
             await push.async_send_all()
     assert add.await_count == SERVER_FAILURES_MAX + 2
     assert push.sent_log(VIN).entries == {}
+    assert caplog.text.count("it did not answer") == 1, "an outage is said once, not hourly"
+
+
+async def test_a_wait_is_said_again_after_an_entry_went_through(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
+    push = await _push(hass, None, _record(0), _record(1))
+    silent = AddResult(Result.UNREACHABLE)
+    add_patch, currencies_patch, empty_patch = _patched()
+    with add_patch as add, currencies_patch, empty_patch:
+        add.side_effect = [silent, AddResult(Result.OK, entry_id=1), silent]
+        await push.async_send_all()  # the first waits
+        await push.async_send_all()  # the first goes, the second waits
+    assert caplog.text.count("did not take the charge") == 2
 
 
 async def test_a_lost_reply_to_the_first_entry_resends_it_as_the_first(
