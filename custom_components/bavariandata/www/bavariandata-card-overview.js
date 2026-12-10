@@ -1238,6 +1238,48 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     return spin.urls[sheet] || spin.url;
   }
 
+  /** The spin's sheets as ImageBitmaps, or null until every one is ready (and
+   * where the browser has no createImageBitmap). iOS drops the decoded pixels
+   * of a CSS background it isn't showing, and decoding a 3840x2160 sheet again
+   * takes a moment: swapped in that way, the car vanished while it turned.
+   * Bitmaps stay decoded for as long as the card holds them. Only the spin on
+   * screen is held: switching to the lights or the night frees the other. */
+  _spinBitmaps(spin, onReady) {
+    if (typeof createImageBitmap !== "function" || typeof fetch !== "function") return null;
+    const key = spin.urls.join(" ");
+    let held = this._spinHeld;
+    if (!held || held.key !== key) {
+      if (held && held.bitmaps) for (const b of held.bitmaps) if (b.close) b.close();
+      held = { key, bitmaps: null, onReady: null };
+      this._spinHeld = held;
+      const entry = held;
+      Promise.all(
+        spin.urls.map((url) =>
+          fetch(url)
+            .then((r) => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.blob();
+            })
+            .then((blob) => createImageBitmap(blob))
+        )
+      )
+        .then((bitmaps) => {
+          if (this._spinHeld !== entry) {
+            for (const b of bitmaps) if (b.close) b.close();
+            return;
+          }
+          entry.bitmaps = bitmaps;
+          if (entry.onReady) entry.onReady();
+        })
+        .catch(() => {
+          /* the CSS sheets stay in use */
+        });
+    }
+    if (held.bitmaps) return held.bitmaps;
+    held.onReady = onReady;
+    return null;
+  }
+
   _spinPos(spin, frame) {
     // The option sheet shares this, as one sheet without `perSheet`.
     const slot = spin.perSheet ? frame % spin.perSheet : frame;
@@ -1273,6 +1315,36 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     // to another sheet: setting the same one anew (a tap's few pixels of
     // jitter did) makes Safari decode the whole sheet again, and it flashes.
     let shown = this._spinSheet(spin, this._spinFrameNow(spin));
+    // A spin in sheets turns on a canvas once its bitmaps are ready.
+    let canvas = null;
+    let ctx = null;
+    const draw = (bitmaps) => {
+      const frame = this._spinFrameNow(spin);
+      const sheet = bitmaps[Math.min(Math.floor(frame / spin.perSheet), bitmaps.length - 1)];
+      const w = sheet.width / spin.columns;
+      const h = sheet.height / spin.rows;
+      const slot = frame % spin.perSheet;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(sheet, (slot % spin.columns) * w, Math.floor(slot / spin.columns) * h, w, h, 0, 0, w, h);
+    };
+    const mount = () => {
+      const bitmaps = this._spinHeld && this._spinHeld.bitmaps;
+      if (canvas || !bitmaps || !el.isConnected) return;
+      const c = document.createElement("canvas");
+      const context = c.getContext && c.getContext("2d");
+      if (!context) return;
+      canvas = c;
+      ctx = context;
+      canvas.className = "hero__canvas";
+      draw(bitmaps);
+      el.appendChild(canvas);
+      el.style.backgroundImage = "none";
+    };
+    if (spin.urls.length > 1 && this._spinBitmaps(spin, mount)) mount();
     el.addEventListener("pointerdown", (ev) => {
       startX = ev.clientX;
       startFrame = this._spinFrameNow(spin);
@@ -1283,6 +1355,10 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       // Dragging right turns the car to the right, as on BMW's configurator.
       const frame = startFrame - Math.round((ev.clientX - startX) / step);
       this._spinFrame = ((frame % spin.frames) + spin.frames) % spin.frames;
+      if (canvas) {
+        draw(this._spinHeld.bitmaps);
+        return;
+      }
       const sheet = this._spinSheet(spin, this._spinFrame);
       if (sheet !== shown) {
         shown = sheet;

@@ -41,6 +41,7 @@ export default [
         URL: "readonly",
         HTMLElement: "readonly",
         Image: "readonly",
+        createImageBitmap: "readonly",
         customElements: "readonly",
         CustomEvent: "readonly",
         Event: "readonly",
