@@ -9,6 +9,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A new reading from BMW corrects the estimate only where it disagrees.** BMW
+  rounds down, so a 65 means 65.0 to 65.99: an estimate inside that keeps
+  counting, and one outside moves a quarter point into it (65.75 from above,
+  65.25 from below), never past the charge target. A repeat of the value BMW
+  already sent changes nothing, even one sent long after it stopped being true.
+  Tested against the maintainer's last seven home charges, this predicted BMW's
+  next reading better than taking each reading as it comes.
+- **Preconditioning on the cable no longer counts as charging.** While the car
+  says it is heating or cooling itself, the wallbox meter's energy goes into
+  that, not the battery: the estimated charge level holds (for at most 45
+  minutes). It used to climb almost a point while BMW's own reading fell.
+
 ## [0.9.38-beta.7] - 2026-12-10
 
 ### Fixed
@@ -22,18 +35,9 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   same percentage.** BMW sends the charge level in whole percent and repeats it
   with most messages. Each repeat set the estimate back to that whole number
   (64.17 to 64.0, again and again) and dropped what the wallbox meter had
-  counted, so it ran behind.
-- **A new reading from BMW corrects the estimate only where it disagrees.** BMW
-  rounds down, so a 65 means 65.0 to 65.99: an estimate inside that keeps
-  counting, and one outside moves a quarter point into it (65.75 from above,
-  65.25 from below), never past the charge target. A repeat of the value BMW
-  already sent changes nothing, even one sent long after it stopped being true.
-  Tested against the maintainer's last seven home charges, this predicted BMW's
-  next reading better than taking each reading as it comes.
-- **Preconditioning on the cable no longer counts as charging.** While the car
-  says it is heating or cooling itself, the wallbox meter's energy goes into
-  that, not the battery: the estimated charge level holds (for at most 45
-  minutes). It used to climb almost a point while BMW's own reading fell.
+  counted, so it ran behind. An estimate that already agrees with the reading
+  (64.0 to 64.99 for a 64) now keeps counting; a reading it disagrees with
+  still wins.
 - **A car BMW draws the same with its lights on really gets one spin now.**
   0.9.38-beta.5 meant to leave out the identical lights-on spin, but compared
   the first frames byte for byte, and BMW stamps every picture with the moment
