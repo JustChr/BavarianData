@@ -26,12 +26,20 @@ wo der Ladestand zählt.
   i5 des Maintainers sagte das eine 11-kW-Ladung von 8 auf 80 % auf 0,8 Punkte
   genau voraus.
   [Die Details](DE-Feature-evcc-and-Wallbox-Bridge#it-also-drives-the-state-of-charge-estimate).
-- **Jede echte Meldung gewinnt.** Sendet BMW einen Prozentwert, zu dem die
-  Schätzung nicht passt, übernimmt sie ihn, sie kann also nie lange abdriften.
-  BMW meldet ganze Prozent und wiederholt denselben Wert mit den meisten
-  Nachrichten: Eine Schätzung von 64,6 passt schon zu einer 64 und zählt weiter.
-  Eine Meldung, die BMW nach einem Neuverbinden mit ihrer alten Zeit noch einmal
-  schickt, ist nicht neu und ändert nichts.
+- **Jede neue Meldung, zu der die Schätzung nicht passt, gewinnt.** BMW meldet
+  ganze Prozent, abgerundet: Eine 65 heißt 65,0 bis 65,99. Eine Schätzung darin
+  passt dazu und zählt weiter. Liegt sie außerhalb, rückt sie einen Viertelpunkt
+  hinein, von der Seite, von der sie kam (65,75, wenn sie höher lag, 65,25, wenn
+  niedriger), und nie über das Ladeziel hinaus. Auf dem i5 des Entwicklers sagte
+  das BMWs nächste Meldung am besten voraus. So kann die Schätzung nie lange
+  abdriften.
+- **Eine Wiederholung sagt nichts Neues.** BMW schickt denselben Prozentwert oft
+  noch einmal, manchmal lange nachdem er nicht mehr stimmt. Eine Wiederholung des
+  schon gemeldeten Werts, oder eine Meldung, die nach einem Neuverbinden mit ihrer
+  alten Zeit noch einmal kommt, ändert nichts.
+- **Vorklimatisieren zählt nicht.** Solange das Auto meldet, dass es sich am Kabel
+  heizt oder kühlt, wärmt die Energie Innenraum oder Batterie, statt sie zu laden;
+  die Schätzung hält an, bis es fertig ist (höchstens 45 Minuten).
 
 ## Wo du sie siehst
 

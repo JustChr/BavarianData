@@ -6,8 +6,8 @@
      10.0  target 100               est=     - rate=    - charging=off open=n sessions=0
      10.0  send soc=38,status=CHARGINGACTIVE,power=3480 est= 38.00 rate= 4.64 charging=on  open=y sessions=0 charging_started
     190.0  wait 190                 est= 51.92 rate= 4.64 charging=on  open=y sessions=0
-    190.0  woke, finished           est= 52.00 rate=    - charging=off open=y sessions=0
-    195.0  advance 195              est= 52.00 rate=    - charging=off open=n sessions=1 charging_stopped
+    190.0  woke, finished           est= 52.25 rate=    - charging=off open=y sessions=0
+    195.0  advance 195              est= 52.25 rate=    - charging=off open=n sessions=1 charging_stopped
   '''
 # ---
 # name: test_a_charge_that_ended_during_the_restart_is_filed_where_it_was_last_seen
@@ -17,13 +17,13 @@
      10.0  target 100               est=     - rate=    - charging=off open=n sessions=0
      10.0  send soc=38,status=CHARGINGACTIVE,power=3480 est= 38.00 rate= 4.64 charging=on  open=y sessions=0 charging_started
      20.0  wait 20                  est= 38.77 rate= 4.64 charging=on  open=y sessions=0
-     20.0  send soc=39,status=CHARGINGACTIVE,power=3480 est= 39.00 rate= 4.64 charging=on  open=y sessions=0
-     27.7  advance 27.7             est= 39.58 rate= 4.64 charging=on  open=y sessions=0
-     37.7  restart (descriptors-first) est= 39.58 rate= 4.64 charging=off open=y sessions=0
-     40.0  wait 40                  est= 40.52 rate= 4.64 charging=off open=y sessions=0
-     40.0  catch-up: it ended       est= 40.52 rate=    - charging=off open=y sessions=0
-     41.9  advance 41.9             est= 40.52 rate=    - charging=off open=y sessions=0
-     42.1  advance 42.1             est= 40.52 rate=    - charging=off open=n sessions=1 charging_stopped
+     20.0  send soc=39,status=CHARGINGACTIVE,power=3480 est= 39.25 rate= 4.64 charging=on  open=y sessions=0
+     27.7  advance 27.7             est= 39.83 rate= 4.64 charging=on  open=y sessions=0
+     37.7  restart (descriptors-first) est= 39.83 rate= 4.64 charging=off open=y sessions=0
+     40.0  wait 40                  est= 40.77 rate= 4.64 charging=off open=y sessions=0
+     40.0  catch-up: it ended       est= 40.77 rate=    - charging=off open=y sessions=0
+     41.9  advance 41.9             est= 40.77 rate=    - charging=off open=y sessions=0
+     42.1  advance 42.1             est= 40.77 rate=    - charging=off open=n sessions=1 charging_stopped
   '''
 # ---
 # name: test_a_charge_waiting_for_its_start_time_is_one_charge
@@ -34,12 +34,12 @@
      10.0  target 80                est=     - rate=    - charging=off open=n sessions=0
      10.0  charges on plug-in       est= 15.00 rate=14.67 charging=on  open=y sessions=0 charging_started
      12.0  wait 12                  est= 15.49 rate=14.67 charging=on  open=y sessions=0
-     12.0  waits for its start time est= 16.00 rate=    - charging=off open=y sessions=0 situation
-    400.0  advance 400              est= 16.00 rate=    - charging=off open=y sessions=0 charging_paused
-    400.0  start time               est= 16.00 rate=    - charging=off open=y sessions=0
-    401.0  wait 401                 est= 16.00 rate=    - charging=off open=y sessions=0
-    401.0  charges                  est= 16.00 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
-    641.0  wait 641                 est= 74.67 rate=14.67 charging=on  open=y sessions=0
+     12.0  waits for its start time est= 16.25 rate=    - charging=off open=y sessions=0 situation
+    400.0  advance 400              est= 16.25 rate=    - charging=off open=y sessions=0 charging_paused
+    400.0  start time               est= 16.25 rate=    - charging=off open=y sessions=0
+    401.0  wait 401                 est= 16.25 rate=    - charging=off open=y sessions=0
+    401.0  charges                  est= 16.25 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
+    641.0  wait 641                 est= 74.92 rate=14.67 charging=on  open=y sessions=0
     641.0  done                     est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
   '''
 # ---
@@ -71,43 +71,43 @@
      10.0  wait 10                  est= 40.00 rate=    - charging=off open=n sessions=0
      10.0  plug in 10               est= 40.00 rate=18.78 charging=on  open=y sessions=0 charging_started
      20.0  wait 20                  est= 43.13 rate=18.78 charging=on  open=y sessions=0
-     20.0  charging 20              est= 42.00 rate=18.78 charging=on  open=y sessions=0
-     30.0  wait 30                  est= 45.13 rate=18.78 charging=on  open=y sessions=0
-     30.0  charging 30              est= 44.00 rate=18.78 charging=on  open=y sessions=0
-     40.0  wait 40                  est= 47.13 rate=18.78 charging=on  open=y sessions=0
-     40.0  charging 40              est= 47.13 rate=18.78 charging=on  open=y sessions=0
-     50.0  wait 50                  est= 50.26 rate=18.78 charging=on  open=y sessions=0
-     50.0  charging 50              est= 49.00 rate=18.78 charging=on  open=y sessions=0
-     60.0  wait 60                  est= 52.13 rate=18.78 charging=on  open=y sessions=0
-     60.0  charging 60              est= 51.00 rate=18.78 charging=on  open=y sessions=0
-     70.0  wait 70                  est= 54.13 rate=18.78 charging=on  open=y sessions=0
-     70.0  charging 70              est= 53.00 rate=18.78 charging=on  open=y sessions=0
-     80.0  wait 80                  est= 56.13 rate=18.78 charging=on  open=y sessions=0
-     80.0  charging 80              est= 56.13 rate=18.78 charging=on  open=y sessions=0
-     90.0  wait 90                  est= 59.26 rate=18.78 charging=on  open=y sessions=0
-     90.0  charging 90              est= 58.00 rate=18.78 charging=on  open=y sessions=0
-    100.0  wait 100                 est= 61.13 rate=18.78 charging=on  open=y sessions=0
-    100.0  charging 100             est= 60.00 rate=18.78 charging=on  open=y sessions=0
-    110.0  wait 110                 est= 63.13 rate=18.78 charging=on  open=y sessions=0
-    110.0  charging 110             est= 62.00 rate=18.78 charging=on  open=y sessions=0
-    120.0  wait 120                 est= 65.13 rate=18.78 charging=on  open=y sessions=0
-    120.0  charging 120             est= 64.00 rate=18.78 charging=on  open=y sessions=0
-    130.0  wait 130                 est= 67.13 rate=18.78 charging=on  open=y sessions=0
-    130.0  charging 130             est= 67.13 rate=18.78 charging=on  open=y sessions=0
-    140.0  wait 140                 est= 70.26 rate=18.78 charging=on  open=y sessions=0
-    140.0  charging 140             est= 69.00 rate=18.78 charging=on  open=y sessions=0
-    150.0  wait 150                 est= 72.13 rate=18.78 charging=on  open=y sessions=0
-    150.0  charging 150             est= 71.00 rate=18.78 charging=on  open=y sessions=0
-    160.0  wait 160                 est= 74.13 rate=18.78 charging=on  open=y sessions=0
-    160.0  charging 160             est= 73.00 rate=18.78 charging=on  open=y sessions=0
-    170.0  wait 170                 est= 76.13 rate=18.78 charging=on  open=y sessions=0
-    170.0  charging 170             est= 76.13 rate=18.78 charging=on  open=y sessions=0
-    180.0  wait 180                 est= 79.26 rate=18.78 charging=on  open=y sessions=0
-    180.0  charging 180             est= 78.00 rate=18.78 charging=on  open=y sessions=0
-    190.0  wait 190                 est= 81.13 rate=18.78 charging=on  open=y sessions=0
-    190.0  charge done 190          est= 80.00 rate=    - charging=off open=y sessions=0
-    195.0  advance 195              est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped
-    300.0  wait 300                 est= 80.00 rate=    - charging=off open=n sessions=1
+     20.0  charging 20              est= 42.75 rate=18.78 charging=on  open=y sessions=0
+     30.0  wait 30                  est= 45.88 rate=18.78 charging=on  open=y sessions=0
+     30.0  charging 30              est= 44.75 rate=18.78 charging=on  open=y sessions=0
+     40.0  wait 40                  est= 47.88 rate=18.78 charging=on  open=y sessions=0
+     40.0  charging 40              est= 47.88 rate=18.78 charging=on  open=y sessions=0
+     50.0  wait 50                  est= 51.01 rate=18.78 charging=on  open=y sessions=0
+     50.0  charging 50              est= 49.75 rate=18.78 charging=on  open=y sessions=0
+     60.0  wait 60                  est= 52.88 rate=18.78 charging=on  open=y sessions=0
+     60.0  charging 60              est= 51.75 rate=18.78 charging=on  open=y sessions=0
+     70.0  wait 70                  est= 54.88 rate=18.78 charging=on  open=y sessions=0
+     70.0  charging 70              est= 53.75 rate=18.78 charging=on  open=y sessions=0
+     80.0  wait 80                  est= 56.88 rate=18.78 charging=on  open=y sessions=0
+     80.0  charging 80              est= 56.88 rate=18.78 charging=on  open=y sessions=0
+     90.0  wait 90                  est= 60.01 rate=18.78 charging=on  open=y sessions=0
+     90.0  charging 90              est= 58.75 rate=18.78 charging=on  open=y sessions=0
+    100.0  wait 100                 est= 61.88 rate=18.78 charging=on  open=y sessions=0
+    100.0  charging 100             est= 60.75 rate=18.78 charging=on  open=y sessions=0
+    110.0  wait 110                 est= 63.88 rate=18.78 charging=on  open=y sessions=0
+    110.0  charging 110             est= 62.75 rate=18.78 charging=on  open=y sessions=0
+    120.0  wait 120                 est= 65.88 rate=18.78 charging=on  open=y sessions=0
+    120.0  charging 120             est= 64.75 rate=18.78 charging=on  open=y sessions=0
+    130.0  wait 130                 est= 67.88 rate=18.78 charging=on  open=y sessions=0
+    130.0  charging 130             est= 67.88 rate=18.78 charging=on  open=y sessions=0
+    140.0  wait 140                 est= 71.01 rate=18.78 charging=on  open=y sessions=0
+    140.0  charging 140             est= 69.75 rate=18.78 charging=on  open=y sessions=0
+    150.0  wait 150                 est= 72.88 rate=18.78 charging=on  open=y sessions=0
+    150.0  charging 150             est= 71.75 rate=18.78 charging=on  open=y sessions=0
+    160.0  wait 160                 est= 74.88 rate=18.78 charging=on  open=y sessions=0
+    160.0  charging 160             est= 73.75 rate=18.78 charging=on  open=y sessions=0
+    170.0  wait 170                 est= 76.88 rate=18.78 charging=on  open=y sessions=0
+    170.0  charging 170             est= 76.88 rate=18.78 charging=on  open=y sessions=0
+    180.0  wait 180                 est= 80.01 rate=18.78 charging=on  open=y sessions=0
+    180.0  charging 180             est= 78.75 rate=18.78 charging=on  open=y sessions=0
+    190.0  wait 190                 est= 81.88 rate=18.78 charging=on  open=y sessions=0
+    190.0  charge done 190          est= 80.75 rate=    - charging=off open=y sessions=0
+    195.0  advance 195              est= 80.75 rate=    - charging=off open=n sessions=1 charging_stopped
+    300.0  wait 300                 est= 80.75 rate=    - charging=off open=n sessions=1
     300.0  back from 100 km         est= 25.00 rate=    - charging=off open=n sessions=1
     400.0  wait 400                 est= 25.00 rate=    - charging=off open=n sessions=1 vehicle_report
     400.0  plug in 400              est= 25.00 rate=18.78 charging=on  open=y sessions=1 charging_started
@@ -126,28 +126,28 @@
     470.0  wait 470                 est= 46.91 rate=18.78 charging=on  open=y sessions=1
     470.0  charging 470             est= 46.91 rate=18.78 charging=on  open=y sessions=1
     480.0  wait 480                 est= 50.04 rate=18.78 charging=on  open=y sessions=1
-    480.0  charging 480             est= 49.00 rate=18.78 charging=on  open=y sessions=1
-    490.0  wait 490                 est= 52.13 rate=18.78 charging=on  open=y sessions=1
-    490.0  charging 490             est= 52.13 rate=18.78 charging=on  open=y sessions=1
-    500.0  wait 500                 est= 55.26 rate=18.78 charging=on  open=y sessions=1
-    500.0  charging 500             est= 56.00 rate=18.78 charging=on  open=y sessions=1
-    510.0  wait 510                 est= 59.13 rate=18.78 charging=on  open=y sessions=1
-    510.0  charging 510             est= 59.13 rate=18.78 charging=on  open=y sessions=1
-    520.0  wait 520                 est= 62.26 rate=18.78 charging=on  open=y sessions=1
-    520.0  charging 520             est= 62.26 rate=18.78 charging=on  open=y sessions=1
-    530.0  wait 530                 est= 65.39 rate=18.78 charging=on  open=y sessions=1
-    530.0  charging 530             est= 65.39 rate=18.78 charging=on  open=y sessions=1
-    540.0  wait 540                 est= 68.52 rate=18.78 charging=on  open=y sessions=1
-    540.0  charging 540             est= 68.52 rate=18.78 charging=on  open=y sessions=1
-    550.0  wait 550                 est= 71.65 rate=18.78 charging=on  open=y sessions=1
-    550.0  charging 550             est= 71.65 rate=18.78 charging=on  open=y sessions=1
-    560.0  wait 560                 est= 74.78 rate=18.78 charging=on  open=y sessions=1
-    560.0  charging 560             est= 74.78 rate=18.78 charging=on  open=y sessions=1
-    570.0  wait 570                 est= 77.91 rate=18.78 charging=on  open=y sessions=1
-    570.0  charging 570             est= 77.91 rate=18.78 charging=on  open=y sessions=1
-    580.0  wait 580                 est= 81.04 rate=18.78 charging=on  open=y sessions=1
-    580.0  charge done 580          est= 80.00 rate=    - charging=off open=y sessions=1
-    585.0  advance 585              est= 80.00 rate=    - charging=off open=n sessions=2 charging_stopped
+    480.0  charging 480             est= 49.75 rate=18.78 charging=on  open=y sessions=1
+    490.0  wait 490                 est= 52.88 rate=18.78 charging=on  open=y sessions=1
+    490.0  charging 490             est= 52.88 rate=18.78 charging=on  open=y sessions=1
+    500.0  wait 500                 est= 56.01 rate=18.78 charging=on  open=y sessions=1
+    500.0  charging 500             est= 56.01 rate=18.78 charging=on  open=y sessions=1
+    510.0  wait 510                 est= 59.14 rate=18.78 charging=on  open=y sessions=1
+    510.0  charging 510             est= 59.14 rate=18.78 charging=on  open=y sessions=1
+    520.0  wait 520                 est= 62.27 rate=18.78 charging=on  open=y sessions=1
+    520.0  charging 520             est= 62.27 rate=18.78 charging=on  open=y sessions=1
+    530.0  wait 530                 est= 65.40 rate=18.78 charging=on  open=y sessions=1
+    530.0  charging 530             est= 65.40 rate=18.78 charging=on  open=y sessions=1
+    540.0  wait 540                 est= 68.53 rate=18.78 charging=on  open=y sessions=1
+    540.0  charging 540             est= 68.53 rate=18.78 charging=on  open=y sessions=1
+    550.0  wait 550                 est= 71.66 rate=18.78 charging=on  open=y sessions=1
+    550.0  charging 550             est= 71.66 rate=18.78 charging=on  open=y sessions=1
+    560.0  wait 560                 est= 74.79 rate=18.78 charging=on  open=y sessions=1
+    560.0  charging 560             est= 74.79 rate=18.78 charging=on  open=y sessions=1
+    570.0  wait 570                 est= 77.92 rate=18.78 charging=on  open=y sessions=1
+    570.0  charging 570             est= 77.92 rate=18.78 charging=on  open=y sessions=1
+    580.0  wait 580                 est= 81.05 rate=18.78 charging=on  open=y sessions=1
+    580.0  charge done 580          est= 80.75 rate=    - charging=off open=y sessions=1
+    585.0  advance 585              est= 80.75 rate=    - charging=off open=n sessions=2 charging_stopped
   '''
 # ---
 # name: test_a_real_reading_replaces_the_estimate
@@ -158,7 +158,7 @@
      10.0  send soc=38,status=CHARGINGACTIVE,power=3480 est= 38.00 rate= 4.64 charging=on  open=y sessions=0 charging_started
     142.0  advance 142              est= 48.21 rate= 4.64 charging=on  open=y sessions=0
     142.4  wait 142.4               est= 48.21 rate= 4.64 charging=on  open=y sessions=0
-    142.4  app wakes the car        est= 47.00 rate= 4.69 charging=on  open=y sessions=0
+    142.4  app wakes the car        est= 47.75 rate= 4.69 charging=on  open=y sessions=0
   '''
 # ---
 # name: test_a_restart_mid_charge_keeps_the_estimate_climbing[derived-first]
@@ -194,10 +194,10 @@
      27.7  advance 27.7             est= 39.35 rate= 4.64 charging=on  open=y sessions=0
      29.0  restart (descriptors-first) est= 39.35 rate= 4.64 charging=off open=y sessions=0
      31.0  wait 31                  est= 39.58 rate= 4.64 charging=off open=y sessions=0
-     31.0  catch-up                 est= 39.41 rate= 4.64 charging=on  open=y sessions=0
-    120.0  advance 120              est= 46.25 rate= 4.64 charging=on  open=y sessions=0
-    120.0  unplugged                est= 46.25 rate=    - charging=off open=y sessions=0
-    125.0  advance 125              est= 46.25 rate=    - charging=off open=n sessions=1 charging_stopped
+     31.0  catch-up                 est= 39.62 rate= 4.64 charging=on  open=y sessions=0
+    120.0  advance 120              est= 46.47 rate= 4.64 charging=on  open=y sessions=0
+    120.0  unplugged                est= 46.47 rate=    - charging=off open=y sessions=0
+    125.0  advance 125              est= 46.47 rate=    - charging=off open=n sessions=1 charging_stopped
   '''
 # ---
 # name: test_a_restart_the_stream_never_answers_splits_the_charge
@@ -210,7 +210,7 @@
      29.0  restart (descriptors-first) est= 39.35 rate= 4.64 charging=off open=y sessions=0
     142.0  advance 142              est= 48.17 rate= 4.64 charging=off open=n sessions=1 charging_stopped
     142.4  wait 142.4               est= 48.21 rate= 4.64 charging=off open=n sessions=1
-    142.4  app wakes the car        est= 47.00 rate= 4.69 charging=on  open=y sessions=1 charging_started
+    142.4  app wakes the car        est= 47.75 rate= 4.69 charging=on  open=y sessions=1 charging_started
   '''
 # ---
 # name: test_a_session_without_its_own_soc_cannot_outgrow_the_pack
@@ -335,12 +335,12 @@
      10.0  target 80                est=     - rate=    - charging=off open=n sessions=0
      10.0  charges on plug-in       est= 15.00 rate=14.67 charging=on  open=y sessions=0 charging_started
      12.0  wait 12                  est= 15.49 rate=14.67 charging=on  open=y sessions=0
-     12.0  waits for its start time est= 16.00 rate=    - charging=off open=y sessions=0 situation
-    400.0  wait 400                 est= 16.00 rate=    - charging=off open=y sessions=0 charging_paused
-    400.0  start time               est= 16.00 rate=    - charging=off open=y sessions=0
-    401.0  wait 401                 est= 16.00 rate=    - charging=off open=y sessions=0
-    401.0  charges                  est= 16.00 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
-    641.0  wait 641                 est= 74.67 rate=14.67 charging=on  open=y sessions=0
+     12.0  waits for its start time est= 16.25 rate=    - charging=off open=y sessions=0 situation
+    400.0  wait 400                 est= 16.25 rate=    - charging=off open=y sessions=0 charging_paused
+    400.0  start time               est= 16.25 rate=    - charging=off open=y sessions=0
+    401.0  wait 401                 est= 16.25 rate=    - charging=off open=y sessions=0
+    401.0  charges                  est= 16.25 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
+    641.0  wait 641                 est= 74.92 rate=14.67 charging=on  open=y sessions=0
     641.0  done                     est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
     730.0  wait 730                 est= 80.00 rate=    - charging=off open=n sessions=1
     730.0  preconditioning heating  est= 80.00 rate=    - charging=off open=n sessions=1 preconditioning
@@ -360,8 +360,8 @@
      20.0  live, before the entities restore est= 40.00 rate=    - charging=on  open=y sessions=0 charging_started
      20.0  restart (derived-first)  est= 40.00 rate= 4.64 charging=on  open=y sessions=0
      30.0  wait 30                  est= 40.77 rate= 4.64 charging=on  open=y sessions=0
-     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.00 rate= 4.64 charging=on  open=y sessions=0
-     40.0  advance 40               est= 41.77 rate= 4.64 charging=on  open=y sessions=0
+     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.25 rate= 4.64 charging=on  open=y sessions=0
+     40.0  advance 40               est= 42.02 rate= 4.64 charging=on  open=y sessions=0
   '''
 # ---
 # name: test_what_the_stream_says_before_the_entities_restore_stands[descriptors-first]
@@ -372,8 +372,8 @@
      20.0  live, before the entities restore est= 40.00 rate=    - charging=on  open=y sessions=0 charging_started
      20.0  restart (descriptors-first) est= 40.00 rate= 4.64 charging=on  open=y sessions=0
      30.0  wait 30                  est= 40.77 rate= 4.64 charging=on  open=y sessions=0
-     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.00 rate= 4.64 charging=on  open=y sessions=0
-     40.0  advance 40               est= 41.77 rate= 4.64 charging=on  open=y sessions=0
+     30.0  send soc=41,status=CHARGINGACTIVE,power=3480 est= 41.25 rate= 4.64 charging=on  open=y sessions=0
+     40.0  advance 40               est= 42.02 rate= 4.64 charging=on  open=y sessions=0
   '''
 # ---
 # name: test_without_a_capacity_there_is_no_rate_to_extrapolate

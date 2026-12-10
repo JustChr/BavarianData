@@ -24,12 +24,19 @@ charge level matters.
   itself while charging, are learned from your own last ten home charges. On the
   maintainer's i5, that predicted an 11 kW charge from 8 to 80 % to within 0.8
   points. [The details](Feature-evcc-and-Wallbox-Bridge#it-also-drives-the-state-of-charge-estimate).
-- **Every real reading wins.** When BMW sends a percentage the estimate
-  disagrees with, the estimate takes it over, so it can never drift for long.
-  BMW reports whole percent and repeats the same one with most messages: an
-  estimate of 64.6 already agrees with a 64 and keeps counting. A reading BMW
-  sends again after a reconnect, still with its old time, is not new and
-  changes nothing.
+- **Every new reading the estimate disagrees with wins.** BMW reports whole
+  percent, rounded down: a 65 means 65.0 to 65.99. An estimate inside that
+  agrees with it and keeps counting. One outside it moves a quarter point into
+  it, from the side it came from (65.75 if it was higher, 65.25 if lower), and
+  never past the charge target. On the maintainer's i5 that predicted BMW's
+  next reading best. So the estimate can never drift for long.
+- **A repeat says nothing new.** BMW often sends the same percentage again,
+  sometimes long after it stopped being true. A repeat of the value it already
+  sent, or a reading sent again after a reconnect with its old time, changes
+  nothing.
+- **Preconditioning adds nothing.** While the car says it is heating or cooling
+  itself on the cable, the energy warms the cabin or the battery rather than
+  charging it, so the estimate holds until it is done (at most 45 minutes).
 
 ## Where you see it
 

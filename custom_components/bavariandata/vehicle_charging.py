@@ -97,6 +97,11 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger("custom_components.bavariandata.coordinator")
 
+# How long the car's word that it is heating or cooling itself holds the SoC
+# estimate (``VehicleCharging._conditioning``). BMW runs it for 30 minutes at
+# most; a HEATING never taken back must not freeze the rest of a charge.
+CONDITIONING_FRESH_S = 45 * 60
+
 
 def _snapshot_float(value: Any) -> float | None:
     """A number out of a stored snapshot, or ``None`` if it is not one.
@@ -149,6 +154,7 @@ class ChargingHost(Protocol):
     def _vins_where(self, test: Any) -> list[str]: ...
     def _tracked_cars(self) -> list[tuple[str, SocTracking]]: ...
     def _live_values(self, vin: str, descriptors: Any) -> dict[str, Any]: ...
+    def get_state(self, vin: str, descriptor: str) -> DescriptorState | None: ...
     def _plug_state(self, vin: str) -> bool | None: ...
 
     places: Places
@@ -1969,6 +1975,24 @@ class VehicleCharging:
                 )
             accumulator.add(amount, price)
 
+    def _conditioning(self, vin: str, now: datetime) -> bool:
+        """Whether the car says, freshly, that it is heating or cooling itself.
+
+        BMW runs it for at most 30 minutes; a HEATING older than
+        :data:`CONDITIONING_FRESH_S` the car never took back must not hold the
+        estimate for the rest of a charge.
+        """
+
+        if PRECONDITIONING_DESCRIPTOR not in self._host._live_values(
+            vin, (PRECONDITIONING_DESCRIPTOR,)
+        ):
+            return False
+        state = self._host.get_state(vin, PRECONDITIONING_DESCRIPTOR)
+        if state is None or preconditioning_active(state.value) is not True:
+            return False
+        at = state.at
+        return at is None or (now - at).total_seconds() <= CONDITIONING_FRESH_S
+
     def apply_soc_estimate(
         self, vin: str, tracking: SocTracking, now: datetime, notify: bool = True
     ) -> bool:
@@ -1979,6 +2003,7 @@ class VehicleCharging:
         """
 
         charge = self._host._peek(vin).charge
+        tracking.conditioning = self._conditioning(vin, now)
         learned = self._meter_rate_if_driving(vin)
         tracking.follow_meter(
             None

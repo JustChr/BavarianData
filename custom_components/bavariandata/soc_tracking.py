@@ -45,6 +45,12 @@ METER_STEP_WINDOW_S = 60.0
 # What counts as a step: the power changed by more than this share of the
 # larger of the two readings. A wallbox trimming 8.4 kW to 7.7 kW is not one.
 METER_STEP_SHARE = 0.25
+# Where a charging estimate lands when BMW's reading says it is off: this far
+# inside the reading's whole percent, on the side it came from (65.25 from
+# below a 65, 65.75 from above). BMW rounds down, so a 65 is 65.0-65.99; on the
+# i5's home charges (30 Nov - 10 Dec 2026) landing a quarter inside missed the
+# next reading least, and moving only part of the way missed by more.
+ANCHOR_INSET = 0.25
 # A meter that has not moved for this long is a paused charge, rate zero. Long
 # enough that a wallbox reporting in coarse steps is not mistaken for one.
 METER_IDLE_S = 900.0
@@ -130,6 +136,11 @@ class SocTracking:
     # in one burst on parking is then at zero, not at the whole trip.
     reading_km: float | None = None
     reading_km_pending: bool = False
+    # The car says it is heating or cooling itself (``preConditioning.activity``).
+    # What flows in then warms the cabin or the pack and adds nothing to the
+    # charge: on the i5, 1 Dec 2026, 0.7 kWh on the cable and BMW's reading fell
+    # from 81 to 80. Set by the coordinator before each step (``apply_soc_estimate``).
+    conditioning: bool = False
 
     def update_max_energy(self, value: float | None) -> None:
         if value is None:
@@ -161,6 +172,7 @@ class SocTracking:
             return
         self.last_reading_stamp = timestamp
         self.reading_km_pending = True
+        previous = self.last_soc_percent
         ts = timestamp or datetime.now(UTC)
         # Remember the last reading taken while the car was *not* charging. A
         # session that opens well above it caught only part of a charge already
@@ -191,14 +203,10 @@ class SocTracking:
             # of the same instant moves ``meter_at`` past the reading's stamp,
             # and every live reading of a charge was dropped (9 Dec 2026).
             return
-        if self._agrees(percent, ts):
-            # BMW sends the SoC in whole percent, and sends the same one again
-            # with most batches. An estimate inside that percent (64.0-64.99
-            # for a 64) is what the reading says, only finer: set back to 64.0
-            # each time, it sawtoothed and lost what the meter had counted
-            # (the i5, 10 Dec 2026). Only a reading it disagrees with wins.
+        anchor = self._anchor(percent, previous, ts)
+        if anchor is None:
             return
-        self.estimated_percent = percent
+        self.estimated_percent = anchor
         self.last_estimate_time = ts
         # The estimate starts again from a measurement; the meter's next reading
         # becomes its new baseline, so nothing it counted before is added twice.
@@ -207,13 +215,40 @@ class SocTracking:
         self.meter_dip = None
         self.meter_dip_at = None
 
-    def _agrees(self, percent: float, at: datetime) -> bool:
-        """Whether the estimate, brought up to ``at``, lies inside ``percent``'s whole percent."""
+    def _anchor(self, percent: float, previous: float | None, at: datetime) -> float | None:
+        """Where a reading of ``percent`` puts the estimate; ``None`` leaves it be.
+
+        Outside a charge the reading is the estimate. During one, BMW's whole
+        percent (rounded down: a 65 is 65.0-65.99) is a coarser view of what
+        the estimate already counts:
+
+        * The same value as the reading before it says nothing new. BMW sends
+          one again with many batches, and it can be the value of an hour ago:
+          taken each time, it set the estimate back again and again (the i5,
+          10 Dec 2026).
+        * A new value the estimate lies inside agrees with it, and is left be.
+        * A new value it disagrees with wins, and the estimate lands
+          :data:`ANCHOR_INSET` inside it, on the side it came from -- never past
+          the charge target, which the car stops at.
+        """
 
         if self.estimated_percent is None or not self._extrapolating():
-            return False
+            return percent
+        if percent == previous:
+            return None
         estimate = self.estimate(at)
-        return estimate is not None and percent <= estimate < percent + 1.0
+        if estimate is None:
+            return percent
+        if percent <= estimate < percent + 1.0:
+            return None
+        if estimate < percent:
+            anchor = percent + ANCHOR_INSET
+        else:
+            anchor = percent + 1.0 - ANCHOR_INSET
+        target = self.target_soc_percent
+        if target is not None and percent <= target < anchor:
+            anchor = target
+        return min(anchor, 100.0)
 
     def anchor_reading_km(self, km: float | None) -> None:
         """Note the odometer for the SoC reading taken since the last call.
@@ -318,6 +353,13 @@ class SocTracking:
         self.meter_dip = None
         self.meter_dip_at = None
         delta = meter_kwh - self.meter_kwh
+        if delta != 0 and self.conditioning:
+            # Counted, but not into the pack: the baseline moves on, the
+            # estimate holds, and the rate starts again once it charges.
+            self.meter_kwh = meter_kwh
+            self.meter_at = now
+            self._reset_meter_window(now)
+            return
         if delta != 0:
             hours = max((now - self.meter_at).total_seconds(), 0.0) / 3600.0
             if delta > METER_MAX_KW * hours + METER_SLACK_KWH:
@@ -449,8 +491,9 @@ class SocTracking:
             self.last_estimate_time = self.last_update or now
             return self.estimated_percent
 
-        if self.last_estimate_time is None or self.meter_model is not None:
-            # While the meter drives, only ``follow_meter`` moves the estimate.
+        if self.last_estimate_time is None or self.meter_model is not None or self.conditioning:
+            # While the meter drives, only ``follow_meter`` moves the estimate;
+            # while the car conditions itself, its power isn't charging.
             self.last_estimate_time = now
             return self.estimated_percent
 
