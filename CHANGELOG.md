@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.6] - 2026-12-10
+
 ### Fixed
 - **The configurator picture comes back by itself after a restart.** A
   picture that failed to load once, for example while Home Assistant
