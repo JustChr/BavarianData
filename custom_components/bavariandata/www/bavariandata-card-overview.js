@@ -1269,6 +1269,10 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     const step = 14; // pixels of drag per 10-degree frame
     let startX = null;
     let startFrame = 0;
+    // The sheet on screen. The picture is only set again when the frame moves
+    // to another sheet: setting the same one anew (a tap's few pixels of
+    // jitter did) makes Safari decode the whole sheet again, and it flashes.
+    let shown = this._spinSheet(spin, this._spinFrameNow(spin));
     el.addEventListener("pointerdown", (ev) => {
       startX = ev.clientX;
       startFrame = this._spinFrameNow(spin);
@@ -1280,8 +1284,8 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       const frame = startFrame - Math.round((ev.clientX - startX) / step);
       this._spinFrame = ((frame % spin.frames) + spin.frames) % spin.frames;
       const sheet = this._spinSheet(spin, this._spinFrame);
-      if (sheet !== el._sheet) {
-        el._sheet = sheet;
+      if (sheet !== shown) {
+        shown = sheet;
         el.style.backgroundImage = `url(${JSON.stringify(sheet)})`;
       }
       el.style.backgroundPosition = this._spinPos(spin, this._spinFrame);
