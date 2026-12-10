@@ -633,24 +633,37 @@ def test_currencies_by_code():
         {"currencies.json": (200, [{"id": 0, "name": "EUR"}, {"id": 31, "name": "YEN"}, "x"])}
     )
     found = asyncio.run(spritmonitor.async_currencies(session, token="TOK"))
-    assert found == {"EUR": 0, "YEN": 31}
+    assert found == (spritmonitor.Result.OK, {"EUR": 0, "YEN": 31})
     failed = FakeSession({"currencies.json": (500, None)})
-    assert asyncio.run(spritmonitor.async_currencies(failed, token="TOK")) is None
+    assert asyncio.run(spritmonitor.async_currencies(failed, token="TOK")) == (
+        spritmonitor.Result.UNREACHABLE,
+        None,
+    )
+    # A revoked token is told apart, so the user hears about the token.
+    refused = FakeSession({"currencies.json": (401, None)})
+    assert asyncio.run(spritmonitor.async_currencies(refused, token="TOK")) == (
+        spritmonitor.Result.REJECTED,
+        None,
+    )
+    empty = FakeSession({"currencies.json": (200, [])})
+    assert asyncio.run(spritmonitor.async_currencies(empty, token="TOK"))[1] is None
 
 
 @pytest.mark.parametrize(
     ("answer", "expected"),
     [
-        ((200, []), True),
-        ((200, [{"id": 1}]), False),
-        ((500, None), None),
-        ((200, {"errors": 1}), None),
+        ((200, []), (spritmonitor.Result.OK, True)),
+        ((200, [{"id": 1}]), (spritmonitor.Result.OK, False)),
+        ((500, None), (spritmonitor.Result.UNREACHABLE, None)),
+        ((200, {"errors": 1}), (spritmonitor.Result.UNREACHABLE, None)),
+        ((401, None), (spritmonitor.Result.REJECTED, None)),
+        ((404, None), (spritmonitor.Result.NO_TARGET, None)),
     ],
 )
 def test_tank_empty(answer, expected):
     session = FakeSession({"vehicle/1234/tank/1/fuelings.json": answer})
     found = asyncio.run(spritmonitor.async_tank_empty(session, token="TOK", vehicle=1234, tank=1))
-    assert found is expected
+    assert found == expected
     assert session.calls[0][4] == {"limit": "1"}
 
 

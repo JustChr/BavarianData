@@ -9,6 +9,36 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The configurator picture comes back by itself after a restart.** A
+  picture that failed to load once, for example while Home Assistant
+  restarted, stayed away until the page was reloaded, so a dashboard on a
+  wall tablet lost its spin for good. It is now tried again after a minute.
+- **A charge reaches Spritmonitor when it is over, even if the car went
+  straight back on the cable.** Plugged back in while the last part of a
+  charge was still being closed, the charge counted as part of the new
+  plug-in and waited for the next unplug, which could be days later.
+- **A Spritmonitor token you revoked is reported as the token.** For a charge
+  with a cost, the log blamed Spritmonitor's currency list and tried again
+  every hour. It now says the token was refused, once, and checks again
+  every six hours, as it already did when an entry was refused.
+- **The first charge in an empty Spritmonitor logbook waits until
+  Spritmonitor can say the logbook is empty.** Sent without that answer, it
+  went in as an ordinary entry, which Spritmonitor files as invalid and
+  without its charge level.
+- **A car you remove stays out of the Spritmonitor list.** Removing a car or
+  the integration in the second after a charge was sent could write that
+  car's list of sent charges back.
+- **A data container BMW still serves is no longer rebuilt.** On an account
+  with two cars, BMW refusing one car (CU-105) was taken as a lost container:
+  it was deleted and made again on every fetch, spending requests.
+- **A throttled first lookup no longer leaves the account without cars.**
+  When BMW answered the very first car lookup with "too many requests" (HTTP
+  429), the setup counted it as an account with no cars and never asked
+  again. It now asks again at the next start, as after a server error.
+- A failed sign-in started from *Configure* no longer makes a sign-in Home
+  Assistant opened by itself go unnoticed.
+
 ## [0.9.38-beta.5] - 2026-12-10
 
 ### Changed

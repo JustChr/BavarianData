@@ -53,6 +53,11 @@ Gespeichert im `.storage`-Ordner von Home Assistant, auf deinem Rechner:
   (standardmäßig aus); wieder ausschalten löscht sie.
 - **Wetter** behält Temperaturen und Regen, keine Koordinaten; die Wegpunkte
   werden verworfen, sobald Open-Meteo geantwortet hat.
+- **Spritmonitor** behält, wenn eingeschaltet, eine Liste der schon gesendeten
+  Ladevorgänge (damit keiner doppelt ankommt) und den Spritmonitor-Token in den
+  Einstellungen der Integration. Ein entferntes Auto nimmt seine Liste mit;
+  das Löschen der Integration löscht alles. Die Einträge in deinem
+  Spritmonitor-Fahrtenbuch gehören dir und bleiben dort.
 
 Home Assistant selbst führt außerdem einen Verlauf jeder Entität, auch der
 Position am [Device Tracker](DE-Feature-Entities-and-Devices#device-tracker). Das

@@ -348,8 +348,10 @@ def test_a_container_bmw_no_longer_knows_is_replaced_and_asked_again() -> None:
 
     assert host.containers[FULL.key].calls == ["ensure"], "one new container for both cars"
     assert host.data[FULL.id_key] == "new"
+    # Every car is asked first: only a container that served none is lost.
     assert host.rest.asked(api.async_get_telematic_data) == [
         (CAR_A, "id-full"),
+        (CAR_B, "id-full"),
         (CAR_A, "new"),
         (CAR_B, "new"),
     ]
@@ -360,11 +362,41 @@ def test_a_new_container_bmw_refuses_too_is_not_replaced_again() -> None:
     host = FakeHost(bmw, vins=(CAR_A, CAR_B), data=stored_containers())
     host.containers[FULL.key] = FakeContainer(FULL, created="new")
 
+    account = _account(host)
     with pytest.raises(account_rest.FetchFailed):
-        asyncio.run(_account(host).fetch_telematics([CAR_A, CAR_B], strict=True))
+        asyncio.run(account.fetch_telematics([CAR_A, CAR_B], strict=True))
 
     assert host.containers[FULL.key].calls == ["ensure"]
-    assert len(host.rest.asked(api.async_get_telematic_data)) == 3
+    assert len(host.rest.asked(api.async_get_telematic_data)) == 4
+
+    # Nor in the next run: BMW refuses the cars, and a container per run
+    # would only spend requests. Each car is asked once.
+    with pytest.raises(account_rest.FetchFailed):
+        asyncio.run(account.fetch_telematics([CAR_A, CAR_B], strict=True))
+    assert host.containers[FULL.key].calls == ["ensure"]
+    assert len(host.rest.asked(api.async_get_telematic_data)) == 6
+
+
+@pytest.mark.parametrize(
+    "order", [(CAR_A, CAR_B), (CAR_B, CAR_A)], ids=["served-first", "refused-first"]
+)
+def test_a_container_that_answered_for_one_car_is_kept_when_another_is_refused(order) -> None:
+    """CU-105 for car B while car A is served: B's refusal, not a lost container."""
+
+    def telematics(vin, container_id):
+        return VANISHED if vin == CAR_B else {"telematicData": {"x": {"value": 1}}}
+
+    bmw = FakeBmw({api.async_get_telematic_data: telematics})
+    host = FakeHost(bmw, vins=(CAR_A, CAR_B), data=stored_containers())
+    host.containers[FULL.key] = FakeContainer(FULL, created="new")
+
+    asyncio.run(_account(host).fetch_telematics(list(order)))
+
+    assert host.containers[FULL.key].calls == [] and host.data[FULL.id_key] == "id-full"
+    assert sorted(host.rest.asked(api.async_get_telematic_data)) == [
+        (CAR_A, "id-full"),
+        (CAR_B, "id-full"),
+    ]
 
 
 def test_another_refusal_keeps_the_container() -> None:

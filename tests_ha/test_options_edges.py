@@ -375,6 +375,25 @@ async def test_a_sign_in_bmw_refuses_says_why(hass: HomeAssistant, no_bmw) -> No
     assert not entry.runtime_data.reauth.in_progress
 
 
+async def test_a_failed_sign_in_leaves_the_gates_own_flow_alone(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    # The gate waits on a reauth flow it opened; one the user starts from
+    # Configure that BMW refuses must not make it forget that one.
+    entry = await _account(hass, VIN)
+    gate = entry.runtime_data.reauth
+    gate.flow_id, gate.in_progress = "the-gates-flow", True
+    result = await _open(hass, entry, "connection", "action_reauth")
+    with patch(
+        f"{PACKAGE}.config_flow.request_device_code",
+        AsyncMock(side_effect=CardataAuthError("client unknown")),
+    ):
+        result = await _send(hass, result, {})
+
+    assert result["reason"] == "reauth_device_code_failed"
+    assert gate.flow_id == "the-gates-flow"
+
+
 # --- Your car -> Car details (#381, #240) --------------------------------------
 
 SIZE = "vehicle.drivetrain.batteryManagement.batterySizeMax"

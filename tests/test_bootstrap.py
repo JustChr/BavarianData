@@ -98,9 +98,10 @@ def test_a_failed_mapping_request_is_an_account_without_cars():
     [
         api.CardataApiError("Timed out"),
         api.CardataApiError("HTTP 503", status=503),
+        api.CardataApiError("HTTP 429", status=429),
         rest.CardataQuotaError("quota spent"),
     ],
-    ids=["network", "server", "quota"],
+    ids=["network", "server", "throttled", "quota"],
 )
 def test_a_mapping_request_bmw_never_answered_is_asked_again(error):
     """Review R9: one lost request marked the bootstrap done, and the account's

@@ -45,6 +45,10 @@ Stored in Home Assistant's own `.storage` folder, on your machine:
   (off by default); turning it off again deletes them.
 - **Weather** keeps temperatures and rain, no coordinates; the waypoints are
   dropped once Open-Meteo has answered.
+- **Spritmonitor**, when switched on, keeps a list of the charges already sent
+  (so none goes twice) and the Spritmonitor token in the integration's
+  settings. Removing a car drops its list; deleting the integration deletes
+  it all. The entries in your Spritmonitor logbook are yours and stay there.
 
 Home Assistant itself also keeps a history of every entity, the car's position
 on the [device tracker](Feature-Entities-and-Devices#device-tracker) included.

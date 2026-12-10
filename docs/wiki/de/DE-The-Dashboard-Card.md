@@ -157,6 +157,13 @@ warst und wohin du innen geschaut hast, sodass es nach dem Neuladen so dasteht,
 wie du es verlassen hast. Das liegt in deinem Browser, jedes Gerät hat also
 sein eigenes.
 
+Das Bild ist als AVIF gespeichert; dafür braucht es auf iPhone, iPad oder Mac
+Safari 16 oder neuer (2022), jeder andere aktuelle Browser zeigt es. Auf einem
+älteren zeigt die Karte stattdessen das Standbild. Ein Bild, das kurz nicht
+geladen werden kann (Home Assistant startet neu, kein Empfang), kommt innerhalb
+einer Minute von selbst zurück; ein Dashboard, das dauerhaft auf einem
+Wand-Tablet offen ist, muss also nicht neu geladen werden.
+
 Der Ladestand im Balken ist die Schätzung der Integration. Steht das Auto, ist
 das einfach BMWs letzter Messwert; lädt es, steigt sie mit der Rate weiter, die
 die Ladeleistung ergibt — denn BMW kann mitten im Laden stundenlang schweigen, und

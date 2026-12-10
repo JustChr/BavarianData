@@ -116,3 +116,26 @@ def test_each_charge_goes_out_once_and_whole(plug_in):
 
         final = sorted((s.start, s.end, s.energy_kwh) for s in h.sessions())
         assert sorted(sent) == final
+
+
+def test_a_plug_in_closed_after_the_car_was_plugged_back_in_goes_out_then():
+    """Plugged back in while the last run closed: the earlier plug-in is over.
+
+    The new plug-in was put at the unplug, before the folded record's end (the
+    run's close, a minute or two later), so the record counted as inside the
+    open plug-in and waited for the next unplug, days later on a car left on
+    the cable.
+    """
+
+    with CoordinatorHarness() as h:
+        sent = _watch(h)
+        h.send(10, plug="CONNECTED", step="plugged in")
+        _start_charge(h, 11, soc=63)
+        # The cable comes out before the car says the run stopped.
+        h.send(200, plug="DISCONNECTED", step="unplugged")
+        h.send(203, soc=80, status="NOCHARGING", power=0, step="stops")
+        h.send(204, plug="CONNECTED", step="plugged back in")
+        h.advance_to(260)
+        (record,) = h.sessions()
+        assert [(start, end) for start, end, _ in sent] == [(record.start, record.end)]
+        assert h.coordinator.history.plugged_at(h.vin) == record.end, "a plug-in of its own"

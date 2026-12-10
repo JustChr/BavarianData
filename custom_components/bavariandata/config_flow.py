@@ -557,10 +557,7 @@ class CardataConfigFlow(StreamActivatorFlow, config_entries.ConfigFlow, domain=D
                 entry_id,
                 err,
             )
-            if self._reauth_entry:
-                runtime = getattr(self._reauth_entry, "runtime_data", None)
-                if runtime:
-                    runtime.reauth.abandoned()
+            # The abort tells the gate, with this flow's id (``async_remove``).
             return self.async_abort(
                 reason="reauth_device_code_failed",
                 description_placeholders={"error": str(err)},

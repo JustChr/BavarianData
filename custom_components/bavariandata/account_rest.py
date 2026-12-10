@@ -108,6 +108,9 @@ class AccountRest:
 
     def __init__(self, host: AccountHost) -> None:
         self._host = host
+        # Containers made because BMW said it lost the last one; never
+        # replaced again while Home Assistant runs.
+        self._remade: set[str] = set()
 
     # -- the entry's own records ----------------------------------------------
 
@@ -250,7 +253,8 @@ class AccountRest:
             return None
         except CardataApiError as err:
             _LOGGER.warning("Bootstrap mapping request failed for entry %s: %s", entry_id, err)
-            if err.status is None or err.status >= 500:
+            # 429: BMW throttled the request, which says nothing about cars.
+            if err.status is None or err.status == 429 or err.status >= 500:
                 return None
             return []
 
@@ -287,35 +291,45 @@ class AccountRest:
         failures: list[str] = []
 
         replaced: set[str] = set()
+        # Container ids BMW answered with this run, and the cars refused with
+        # a "no such container" before any had: BMW says CU-105 for a car it
+        # won't serve too, so a container is only taken as lost once it has
+        # served none of the account's cars.
+        served: set[str] = set()
+        set_aside: dict[str, list[str]] = {}
 
         async def container_id(kind: ContainerKind) -> str | None:
             if kind.key not in container_ids:
                 container_ids[kind.key] = await self.container_id(kind)
             return container_ids[kind.key]
 
-        async def replace_vanished(kind: ContainerKind, err: CardataApiError) -> bool:
+        async def replace_vanished(kind: ContainerKind) -> bool:
             """BMW no longer knows the stored container: make a new one, once a run (R6).
 
             Before, only *Reset data container* cured it, and every fetch failed
-            until someone did.
+            until someone did. A container made this way is not replaced again
+            until Home Assistant restarts: if BMW refuses that one too, the
+            refusal is the car's, and another would only spend requests.
             """
 
-            vanished = err.error_id in VANISHED_CONTAINER_ERRORS
-            if not vanished or kind.key in replaced:
+            used = container_ids.get(kind.key)
+            if kind.key in replaced or used in self._remade:
                 return False
             replaced.add(kind.key)
             _LOGGER.warning(
-                "%s: BMW no longer knows entry %s's %s REST container (%s); making a new one",
+                "%s: BMW no longer knows entry %s's %s REST container; making a new one",
                 label,
                 host.entry_id,
                 kind.key,
-                err.error_id or err.status,
             )
             self._update_data(**{kind.id_key: None})
             container_ids.pop(kind.key, None)
-            return bool(await container_id(kind))
+            made = await container_id(kind)
+            if made:
+                self._remade.add(made)
+            return bool(made)
 
-        async def fetch(vin: str) -> bool:
+        async def fetch(vin: str, kinds: tuple[ContainerKind, ...], last_try: bool) -> bool:
             """One car; whether BMW answered (a refusal is an answer too).
 
             A request lost to the network reached nobody, and a fetch of
@@ -323,7 +337,7 @@ class AccountRest:
             """
 
             asked = False
-            for kind in KINDS:
+            for kind in kinds:
                 found = await container_id(kind)
                 if not found:
                     _LOGGER.error(
@@ -332,14 +346,18 @@ class AccountRest:
                     failures.append(f"no {kind.key} REST container")
                     continue
                 try:
-                    try:
-                        payload = await host.rest.call(async_get_telematic_data, vin, found)
-                    except CardataApiError as err:
-                        if not await replace_vanished(kind, err):
-                            raise
-                        found = cast(str, container_ids[kind.key])
-                        payload = await host.rest.call(async_get_telematic_data, vin, found)
+                    payload = await host.rest.call(async_get_telematic_data, vin, found)
+                    served.add(found)
                 except CardataApiError as err:
+                    if (
+                        not last_try
+                        and err.error_id in VANISHED_CONTAINER_ERRORS
+                        and found not in served
+                    ):
+                        # Asked again once every car has had its turn.
+                        set_aside.setdefault(kind.key, []).append(vin)
+                        asked = True
+                        continue
                     # Neither another container nor another car pays for it.
                     _LOGGER.error("%s: request failed for %s: %s", label, mask_vin(vin), err)
                     failures.append(f"{mask_vin(vin)}: {err}")
@@ -359,21 +377,53 @@ class AccountRest:
             return asked
 
         attempted = False
-        for vin in vins:
-            if seed and coordinator.data.get(vin):
-                continue
+
+        async def fetch_or_stop(vin: str, kinds: tuple[ContainerKind, ...], last_try: bool) -> bool:
+            """``fetch``; False when the round has to stop (no quota, no token)."""
+
+            nonlocal attempted
             try:
-                attempted = await fetch(vin) or attempted
+                attempted = await fetch(vin, kinds, last_try) or attempted
             except CardataQuotaError as err:
                 # The remaining cars wait for the next round rather than each
                 # logging the same exhaustion.
                 _LOGGER.warning("%s skipped for %s: %s", label, mask_vin(vin), err)
                 failures.append(str(err))
-                break
+                return False
             except CardataAuthError as err:
                 _LOGGER.error("%s: no valid token for %s: %s", label, mask_vin(vin), err)
                 failures.append("no valid BMW token; reauthorize")
+                return False
+            return True
+
+        going = True
+        for vin in vins:
+            if seed and coordinator.data.get(vin):
+                continue
+            if not (going := await fetch_or_stop(vin, KINDS, False)):
                 break
+        # A round stopped by the quota or the token has said so in ``failures``;
+        # the cars set aside wait for the next round with the rest.
+        for kind in KINDS:
+            refused = set_aside.get(kind.key)
+            if not refused or not going:
+                continue
+            # It served no car: BMW lost it, unless it is one made for that
+            # already. Otherwise BMW refused these cars, and asking again on
+            # the same container won't change that.
+            if container_ids.get(kind.key) in served or not await replace_vanished(kind):
+                for vin in refused:
+                    _LOGGER.error(
+                        "%s: BMW refused %s on the %s REST container",
+                        label,
+                        mask_vin(vin),
+                        kind.key,
+                    )
+                    failures.append(f"{mask_vin(vin)}: refused on the {kind.key} container")
+                continue
+            for vin in refused:
+                if not (going := await fetch_or_stop(vin, (kind,), True)):
+                    break
 
         if attempted:
             coordinator.last_telematic_api_at = datetime.now(UTC)
