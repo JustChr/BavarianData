@@ -226,6 +226,89 @@ def test_after_dark_the_hero_waits_for_the_night_scene_instead_of_the_day_still(
     assert 'class="hero__img"' in _render_signed(states, {}, _PENDING)
 
 
+# Signing that fails once (HA restarting) and works from then on; the card is
+# rendered again `later` milliseconds afterwards, as a dashboard left open is.
+def _recovering(later: int) -> str:
+    harness = (
+        _SIGNING.replace(
+            "static now() { return FIXED; }",
+            "static now() { return FIXED + (globalThis.__later || 0); }",
+        )
+        .replace(
+            "callWS: (msg) => Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+            "callWS: (msg) => globalThis.__later ? Promise.resolve({ path: msg.path + "
+            "'?authSig=signed' }) : Promise.reject(new Error('Connection lost')),",
+        )
+        .replace(
+            "setTimeout(() => process.stdout.write(",
+            f"setTimeout(() => {{ globalThis.__later = {later}; card._sig = null; card._render(); }}, 0);\n"
+            "setTimeout(() => setTimeout(() => process.stdout.write(",
+        )
+        .replace(
+            "JSON.stringify({ html: card.shadowRoot.innerHTML, error })), 0);",
+            "JSON.stringify({ html: card.shadowRoot.innerHTML, error })), 0), 0);",
+        )
+    )
+    assert harness.count("__later") == 3, harness
+    states = {**I5, "image.car": _image(configurator_spin=SPIN)}
+    return _render_signed(states, {}, harness).split('<div class="band">')[0]
+
+
+def test_a_picture_that_failed_to_sign_is_signed_again_a_minute_later():
+    # A wall tablet through an HA restart: the spin comes back by itself.
+    assert f"url('{SPIN['path']}?authSig=signed')" in _recovering(61_000)
+
+
+def _never_loading(steps: int) -> int:
+    """The card rendered `steps` more times, two minutes apart, with a picture
+    that signs but never loads (Safari before 16 and AVIF); how often it signed."""
+
+    never = (
+        "globalThis.Image = class { set src(url) { "
+        "Promise.resolve().then(() => this.onerror()); } };\n"
+    )
+    later = "".join(
+        f"setTimeout(() => {{ globalThis.__later = {120000 * (n + 1)}; "
+        f"card._sig = null; card._render(); }}, {n + 1});\n"
+        for n in range(steps)
+    )
+    harness = (
+        _SIGNING.replace(
+            "static now() { return FIXED; }",
+            "static now() { return FIXED + (globalThis.__later || 0); }",
+        )
+        .replace(
+            "callWS: (msg) => Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+            "callWS: (msg) => { globalThis.__signs = (globalThis.__signs || 0) + 1; "
+            "return Promise.resolve({ path: msg.path + '?authSig=signed' }); },",
+        )
+        .replace(
+            "setTimeout(() => process.stdout.write(",
+            later + "setTimeout(() => setTimeout(() => process.stdout.write(",
+        )
+        .replace(
+            "JSON.stringify({ html: card.shadowRoot.innerHTML, error })), 0);",
+            "JSON.stringify({ html: '<!--signs:' + globalThis.__signs + '-->', error })), 0), "
+            f"{steps + 5});",
+        )
+    )
+    states = {**I5, "image.car": _image(configurator_spin=SPIN)}
+    html = _render_signed(states, {}, never + harness)
+    return int(html.split("<!--signs:")[1].split("-->")[0])
+
+
+def test_a_picture_that_would_not_load_is_tried_again_then_hourly():
+    # HA still starting answers 404: tried again a minute later. A browser
+    # that can't show AVIF: after three tries, no longer every minute.
+    assert _never_loading(1) == 2
+    assert _never_loading(5) == 3
+
+
+def test_a_picture_that_just_failed_is_not_asked_for_again_at_once():
+    hero = _recovering(10_000)
+    assert "hero__spin" not in hero and 'class="hero__img"' in hero
+
+
 def test_a_night_scene_that_fails_gives_way_to_the_still():
     # The empty dark room is only for while the sprite is on its way.
     states = {

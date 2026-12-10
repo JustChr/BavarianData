@@ -12,6 +12,8 @@ import logging
 from datetime import datetime, timedelta, UTC
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -33,6 +35,7 @@ from custom_components.bavariandata.spritmonitor_push import (
     SEND_DEBOUNCE_S,
     SERVER_FAILURES_MAX,
     SpritmonitorPush,
+    async_forget_vehicles,
     store_key,
 )
 
@@ -93,8 +96,8 @@ def _patched(add_result=None, *, empty=False):
     added = AddResult(Result.OK, entry_id=1) if add_result is None else add_result
     return (
         patch(ADD, new_callable=AsyncMock, return_value=added),
-        patch(CURRENCIES, new_callable=AsyncMock, return_value={"EUR": 0}),
-        patch(EMPTY, new_callable=AsyncMock, return_value=empty),
+        patch(CURRENCIES, new_callable=AsyncMock, return_value=(Result.OK, {"EUR": 0})),
+        patch(EMPTY, new_callable=AsyncMock, return_value=(Result.OK, empty)),
     )
 
 
@@ -309,7 +312,7 @@ async def test_shutdown_cancels_what_was_queued(hass: HomeAssistant, no_bmw) -> 
     add_patch, currencies_patch, empty_patch = _patched()
     with add_patch as add, currencies_patch, empty_patch:
         push.async_schedule(VIN)
-        push.async_shutdown()
+        await push.async_shutdown()
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=SEND_DEBOUNCE_S + 1))
         await hass.async_block_till_done()
         await push.async_send_all()
@@ -399,7 +402,7 @@ async def test_a_charge_with_a_cost_waits_for_the_currencies(
     add_patch, _currencies, empty_patch = _patched()
     with (
         add_patch as add,
-        patch(CURRENCIES, new_callable=AsyncMock, return_value=None),
+        patch(CURRENCIES, new_callable=AsyncMock, return_value=(Result.UNREACHABLE, None)),
         empty_patch,
     ):
         await push.async_send_all()
@@ -417,7 +420,7 @@ async def test_a_charge_without_a_cost_needs_no_currencies(hass: HomeAssistant, 
     add_patch, _currencies, empty_patch = _patched()
     with (
         add_patch as add,
-        patch(CURRENCIES, new_callable=AsyncMock, return_value=None),
+        patch(CURRENCIES, new_callable=AsyncMock, return_value=(Result.UNREACHABLE, None)),
         empty_patch,
     ):
         await push.async_send_all()
@@ -481,6 +484,94 @@ async def test_a_lost_reply_to_the_first_entry_resends_it_as_the_first(
         await push.async_send_all()
     again = add.await_args.kwargs["entry"]
     assert (again["type"], again["clientid"]) == ("first", lost["clientid"])
+
+
+async def test_a_token_refused_on_the_currency_list_is_said_as_the_token(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
+    priced = _record(0, cost={"amount": 12.4, "currency": "EUR", "source": "tariff"})
+    push = await _push(hass, None, priced)
+    now = [1000.0]
+    push._clock = lambda: now[0]
+    add_patch, _currencies, empty_patch = _patched()
+    refused = patch(CURRENCIES, new_callable=AsyncMock, return_value=(Result.REJECTED, None))
+    with add_patch as add, refused as currencies, empty_patch:
+        await push.async_send_all()
+        now[0] += RETRY_S
+        await push.async_send_all()
+    add.assert_not_awaited()
+    assert currencies.await_count == 1, "left alone for hours, like a refused entry"
+    assert caplog.text.count("Spritmonitor refused the token") == 1
+    assert "list of currencies could not be read" not in caplog.text
+
+
+async def test_the_first_charge_waits_until_the_logbook_is_known_empty(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
+    push = await _push(hass, None, _record(0))
+    add_patch, currencies_patch, _empty = _patched()
+    with (
+        add_patch as add,
+        currencies_patch,
+        patch(EMPTY, new_callable=AsyncMock, return_value=(Result.UNREACHABLE, None)),
+    ):
+        await push.async_send_all()
+    add.assert_not_awaited()
+    assert "could not say whether the logbook is empty" in caplog.text
+    add_patch, currencies_patch, empty_patch = _patched(empty=True)
+    with add_patch as add, currencies_patch, empty_patch:
+        await push.async_send_all()
+    assert add.await_args.kwargs["entry"]["type"] == "first"
+
+
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [
+        (Result.REJECTED, "Spritmonitor refused the token"),
+        (Result.NO_TARGET, "Pick it again in Configure"),
+    ],
+)
+async def test_a_refusal_on_the_empty_logbook_check_is_said_as_such(
+    hass: HomeAssistant, no_bmw, caplog, answer, said
+) -> None:
+    # A token revoked, or the Spritmonitor vehicle deleted, before anything
+    # was sent: said for what it is, not as a wait.
+    push = await _push(hass, None, _record(0))
+    add_patch, currencies_patch, _empty = _patched()
+    with (
+        add_patch as add,
+        currencies_patch,
+        patch(EMPTY, new_callable=AsyncMock, return_value=(answer, None)),
+    ):
+        await push.async_send_all()
+    add.assert_not_awaited()
+    assert said in caplog.text
+    assert "could not say whether the logbook is empty" not in caplog.text
+
+
+async def test_unloading_shuts_the_push_down(hass: HomeAssistant, no_bmw) -> None:
+    entry = await _account(hass, VIN)
+    push = entry.runtime_data.spritmonitor
+    assert push is not None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert push._closed
+
+
+async def test_a_removed_car_stays_removed_from_the_log(
+    hass: HomeAssistant, no_bmw, hass_storage
+) -> None:
+    # Sent, then the car is removed within the second the log waits to be
+    # written: the late write must not bring the car back.
+    push = await _push(hass, None, _record(0))
+    add_patch, currencies_patch, empty_patch = _patched()
+    with add_patch, currencies_patch, empty_patch:
+        await push.async_send_all()
+    await push.async_shutdown()
+    await async_forget_vehicles(hass, push._coordinator.entry_id, [VIN])
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    key = store_key(push._coordinator.entry_id)
+    assert VIN not in hass_storage[key]["data"]["vehicles"]
 
 
 # --------------------------------------------------------------------------

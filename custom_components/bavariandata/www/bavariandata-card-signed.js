@@ -16,17 +16,29 @@
  * signature runs out, and HA makes up a new signing key each time it starts,
  * so a restart (or a logout) turns every kept URL into a 401.
  *
- * A picture that fails to sign or load (HA restarting, no reception) stays
- * failed until the page reloads; the card shows what it shows without it.
- * Nothing hangs meanwhile: HA's websocket rejects a call when the connection
+ * A picture that fails to sign (HA restarting, no reception) stays failed for
+ * a minute, and the card shows what it shows without it; the next repaint
+ * after that tries again, so a dashboard left open (a wall tablet) gets its
+ * pictures back once HA is up. One that signed but would not load is tried
+ * again after a minute too (HA still starting answers 404), but after three
+ * such failures in a row only hourly: a browser that can't show AVIF (Safari
+ * before 16) would otherwise download the whole spin every minute. Nothing
+ * hangs meanwhile: HA's websocket rejects a call when the connection
  * drops, and the browser ends a stalled picture with an error.
  */
 
-/* By path: { url, until, ready, failed, promise }. */
+/* By path: { url, until, ready, failed, retryAt, promise }. */
 const SIGNED = new Map();
 const SIGN_SECONDS = 24 * 3600;
 // A signature is used until this long before it expires, never right up to it.
 const SIGN_MARGIN_MS = 10 * 60 * 1000;
+// A path that failed to sign, and one that signed but would not load, are
+// asked for again no sooner than this.
+const SIGN_RETRY_MS = 60 * 1000;
+const LOAD_RETRY_MS = 3600 * 1000;
+const LOAD_FAILS_BEFORE_BACKOFF = 3;
+/* By path: the loads that failed in a row after signing, reset by one that works. */
+const LOAD_FAILS = new Map();
 const SIGNED_KEY = "bavariandata-signed";
 
 /** The signed URLs this browser kept for `user`, path -> { url, until }. */
@@ -76,7 +88,7 @@ export default (Base) => class SignedPart extends Base {
     return null;
   }
 
-  /** True once signing or loading `path` has failed (until a reload). */
+  /** True once signing or loading `path` has failed, until it is retried. */
   _signFailed(path) {
     const entry = path ? SIGNED.get(path) : null;
     return !!entry && entry.failed;
@@ -89,6 +101,7 @@ export default (Base) => class SignedPart extends Base {
     const now = Date.now();
     let entry = SIGNED.get(path);
     if (entry && entry.ready && entry.until < now) entry = null; // signature ran out
+    if (entry && entry.failed && now >= entry.retryAt) entry = null; // try again
     if (entry) return entry;
     const hass = this._hass;
     const user = (hass && hass.user && hass.user.id) || "";
@@ -96,7 +109,8 @@ export default (Base) => class SignedPart extends Base {
     const kept = stored && typeof stored.url === "string" && stored.until >= now ? stored : null;
     const canSign = !!hass && typeof hass.callWS === "function";
     if (!kept && !canSign) return null;
-    entry = { url: null, until: 0, ready: false, failed: false };
+    entry = { url: null, until: 0, ready: false, failed: false, retryAt: 0 };
+    let retryMs = SIGN_RETRY_MS;
     entry.promise = (async () => {
       // A URL kept from earlier is tried first. While the browser still caches
       // the picture, it loads from there even after an HA restart or a logout
@@ -110,13 +124,19 @@ export default (Base) => class SignedPart extends Base {
       const res = await hass.callWS({ type: "auth/sign_path", path, expires: SIGN_SECONDS });
       const url = hass.hassUrl ? hass.hassUrl(res.path) : res.path;
       const until = Date.now() + SIGN_SECONDS * 1000 - SIGN_MARGIN_MS;
-      if (!(await _preload(url))) throw new Error("not loaded");
+      if (!(await _preload(url))) {
+        const fails = (LOAD_FAILS.get(path) || 0) + 1;
+        LOAD_FAILS.set(path, fails);
+        if (fails >= LOAD_FAILS_BEFORE_BACKOFF) retryMs = LOAD_RETRY_MS;
+        throw new Error("not loaded");
+      }
+      LOAD_FAILS.delete(path);
       Object.assign(entry, { url, until, ready: true });
       _keepSigned(user, path, url, until);
     })().catch(() => {
-      // Until a reload: the entity's still in the hero, the drawn car, no
+      // Until the retry: the entity's still in the hero, the drawn car, no
       // option pictures.
-      entry.failed = true;
+      Object.assign(entry, { failed: true, retryAt: Date.now() + retryMs });
     });
     SIGNED.set(path, entry);
     return entry;

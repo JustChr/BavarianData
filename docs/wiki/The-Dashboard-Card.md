@@ -149,6 +149,12 @@ The card remembers the angle you turned the car to, whether you were inside or
 out, and where you were looking inside, so a reload shows the car as you left
 it. That is kept in your browser, so each device has its own.
 
+The picture is saved as AVIF, which needs Safari 16 or newer on an iPhone, iPad
+or Mac (2022); every other current browser shows it. On an older one the card
+shows the still picture instead. A picture that can't be loaded for a moment
+(Home Assistant restarting, no reception) comes back by itself within a minute,
+so a dashboard left open on a wall tablet needs no reload.
+
 The charge in the bar is the integration's own estimate. While the car
 is parked that is simply BMW's last reading; while it charges it keeps climbing at
 the rate the charging power implies, because BMW can go silent for hours

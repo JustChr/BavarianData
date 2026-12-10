@@ -18,6 +18,7 @@ import logging
 import re
 import secrets
 import time
+from collections.abc import Sequence
 from datetime import timedelta
 from typing import Any
 
@@ -116,6 +117,8 @@ class SpritmonitorPush:
         self._lock = asyncio.Lock()
         self._clock = time.monotonic
         self._closed = False
+        # A save is waiting in the store's delay (``_async_save``).
+        self._dirty = False
 
     @property
     def config(self) -> SpritmonitorConfig:
@@ -143,15 +146,20 @@ class SpritmonitorPush:
         self._salt = salt or secrets.token_hex(16)
         self._loaded = True
 
+    def _data(self) -> dict[str, Any]:
+        return {
+            "salt": self._salt,
+            "vehicles": {vin: log.as_dict() for vin, log in self._logs.items()},
+        }
+
+    def _data_to_save(self) -> dict[str, Any]:
+        self._dirty = False
+        return self._data()
+
     @callback
     def _async_save(self) -> None:
-        self._store.async_delay_save(
-            lambda: {
-                "salt": self._salt,
-                "vehicles": {vin: log.as_dict() for vin, log in self._logs.items()},
-            },
-            1,
-        )
+        self._dirty = True
+        self._store.async_delay_save(self._data_to_save, 1)
 
     @callback
     def apply_config(self, config: SpritmonitorConfig) -> None:
@@ -181,12 +189,26 @@ class SpritmonitorPush:
 
             self._timers[target] = async_call_later(self.hass, SEND_DEBOUNCE_S, _fire)
 
-    @callback
-    def async_shutdown(self) -> None:
+    async def async_shutdown(self) -> None:
+        """Stop, and write the log now rather than in a second.
+
+        Removing a car or the entry runs once this has returned, on a store of
+        its own: a delayed write still pending here would land after it and
+        bring the removed log back. So a send still under way finishes first
+        (its entry is in the user's logbook and must be remembered), then the
+        log is written at once, which also drops the pending write. Awaited by
+        ``async_unload_entry`` itself, never left to an unload callback that
+        Home Assistant stops waiting for. A second call does nothing.
+        """
+
         self._closed = True
         for cancel in self._timers.values():
             cancel()
         self._timers.clear()
+        async with self._lock:
+            if self._dirty:
+                self._dirty = False
+                await self._store.async_save(self._data())
 
     async def async_send_all(self) -> None:
         """The hourly retry."""
@@ -216,6 +238,9 @@ class SpritmonitorPush:
         car = self._config.car(vin)
         assert car.since is not None and car.vehicle is not None and car.tank is not None
         async with self._lock:
+            if self._closed:
+                # Shut down while this waited for the lock: the log is written.
+                return
             log = self.sent_log(vin)
             target = f"{car.vehicle}:{car.tank}"
             if log.target != target:
@@ -245,20 +270,35 @@ class SpritmonitorPush:
             )
             session = async_get_clientsession(self.hass)
             if self._currencies is None:
-                self._currencies = await async_currencies(session, token=car.token)
+                result, self._currencies = await async_currencies(session, token=car.token)
+                if result in (Result.REJECTED, Result.APP_REFUSED):
+                    self._refuse(vin, result, ())
+                    return
             if self._currencies is None and any(record.cost for record in pending):
                 # Sent now, the charge would go without its price for good.
                 self._say_waiting(vin, pending[0], "its list of currencies could not be read")
                 return
-            # Only a logbook that has been sent nothing yet can start with this.
-            first = not log.entries and bool(
-                await async_tank_empty(
+            # Only a logbook that has been sent nothing yet can start with this,
+            # and it has to: a first charge sent as an ordinary one is filed
+            # as invalid, without its charge level. So it waits until
+            # Spritmonitor says whether the logbook is empty.
+            first = False
+            if not log.entries:
+                result, empty = await async_tank_empty(
                     session,
                     token=car.token,
                     vehicle=car.vehicle,
                     tank=car.tank,
                 )
-            )
+                if result in (Result.REJECTED, Result.APP_REFUSED, Result.NO_TARGET):
+                    self._refuse(vin, result, ("not found",) if result is Result.NO_TARGET else ())
+                    return
+                if empty is None:
+                    self._say_waiting(
+                        vin, pending[0], "it could not say whether the logbook is empty"
+                    )
+                    return
+                first = empty
             for record in pending:
                 if not await self._async_send_one(session, vin, car, log, record, first=first):
                     return
@@ -304,28 +344,7 @@ class SpritmonitorPush:
             entry = {key: value for key, value in entry.items() if key != "percent"}
             added = await self._async_add(session, car, entry)
         if added.result in (Result.REJECTED, Result.APP_REFUSED, Result.NO_TARGET):
-            if self._refused.get(vin) is None:
-                if added.result is Result.REJECTED:
-                    _LOGGER.warning(
-                        "Spritmonitor refused the token, so no charges reach "
-                        "Spritmonitor. Check it in Configure > Share live data > "
-                        "Spritmonitor."
-                    )
-                elif added.result is Result.APP_REFUSED:
-                    _LOGGER.warning(
-                        "Spritmonitor no longer accepts this version of BavarianData, "
-                        "so no charges reach Spritmonitor. Update BavarianData; the "
-                        "charges wait until then."
-                    )
-                else:
-                    _LOGGER.warning(
-                        "Spritmonitor takes no entries for %s's Spritmonitor vehicle (%s). "
-                        "Pick it again in Configure > Share live data > Spritmonitor; "
-                        "the charges wait until then.",
-                        mask_vin(vin),
-                        "; ".join(added.messages) or "no reason given",
-                    )
-            self._refused[vin] = self._clock()
+            self._refuse(vin, added.result, added.messages)
             return False
         if added.result is Result.UNREACHABLE:
             attempt = log.note_attempt(
@@ -371,6 +390,32 @@ class SpritmonitorPush:
                 added.result.value,
             )
         return True
+
+    def _refuse(self, vin: str, result: Result, messages: Sequence[str]) -> None:
+        """Spritmonitor refused this car's token, app or vehicle: said once, retried in hours."""
+
+        if self._refused.get(vin) is None:
+            if result is Result.REJECTED:
+                _LOGGER.warning(
+                    "Spritmonitor refused the token, so no charges reach "
+                    "Spritmonitor. Check it in Configure > Share live data > "
+                    "Spritmonitor."
+                )
+            elif result is Result.APP_REFUSED:
+                _LOGGER.warning(
+                    "Spritmonitor no longer accepts this version of BavarianData, "
+                    "so no charges reach Spritmonitor. Update BavarianData; the "
+                    "charges wait until then."
+                )
+            else:
+                _LOGGER.warning(
+                    "Spritmonitor takes no entries for %s's Spritmonitor vehicle (%s). "
+                    "Pick it again in Configure > Share live data > Spritmonitor; "
+                    "the charges wait until then.",
+                    mask_vin(vin),
+                    "; ".join(messages) or "no reason given",
+                )
+        self._refused[vin] = self._clock()
 
     def _say_waiting(self, vin: str, record: ChargingSession, why: str) -> None:
         """Say once per outage that a charge waits on Spritmonitor, and why."""

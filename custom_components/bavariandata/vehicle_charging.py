@@ -1668,18 +1668,22 @@ class VehicleCharging:
             return None
         async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
         self._host._log_battery_health(vin)
-        state = self._host._peek(vin).session
+        state = self._host._car(vin).session
         fold = state.take("fold_after")
         if fold is not None:
             # The cable came out while this run was open; it was the last.
+            fold_end = max(fold[1], session.end or fold[1])
             if state.fold_ends_plug_in:
                 state.fold_ends_plug_in = False
                 self._host.history.async_set_plugged_at(vin, None)
                 if self._plug_state_live(vin) is True:
-                    # Plugged back in meanwhile: a plug-in of its own, from
-                    # no earlier than the unplug.
-                    self._host.history.async_set_plugged_at(vin, fold[1])
-            self._fold_plug_in(vin, fold[0], max(fold[1], session.end or fold[1]))
+                    # Plugged back in meanwhile: a plug-in of its own, begun
+                    # where the folded record ends. Put at the unplug, before
+                    # a run that closed after it, it held that record back as
+                    # inside an open plug-in until the next unplug
+                    # (``spritmonitor.not_due_reason``).
+                    self._host.history.async_set_plugged_at(vin, fold_end)
+            self._fold_plug_in(vin, fold[0], fold_end)
         return session
 
     def _clear_charge_progress(self, vin: str) -> None:

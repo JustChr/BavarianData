@@ -404,7 +404,8 @@ def not_due_reason(
 
     ``plugged_at`` is when the car's current plug-in began, ``None`` when no
     cable is in (or the car never says). A record that ended inside an open
-    plug-in waits: the unplug folds the plug-in's runs into one record.
+    plug-in waits: the unplug folds the plug-in's runs into one record. One
+    that ends right where the plug-in begins belongs to the plug-in before.
     """
 
     end = session.end
@@ -412,7 +413,7 @@ def not_due_reason(
         return "open"
     if end <= since:
         return "before_switched_on"
-    if plugged_at is not None and end >= plugged_at:
+    if plugged_at is not None and end > plugged_at:
         return "plug_in_open"
     if sent.has(session):
         return "sent"
@@ -713,8 +714,12 @@ async def _last_fuelsort(
 
 async def async_tank_empty(
     session: aiohttp.ClientSession, *, token: str, vehicle: int, tank: int
-) -> bool | None:
-    """Whether the logbook tank has no entry yet; ``None`` when that can't be told."""
+) -> tuple[Result, bool | None]:
+    """Whether the logbook tank has no entry yet; ``None`` when that can't be told.
+
+    With the result: a refused token or app, and a vehicle or tank that is
+    gone (404, ``NO_TARGET``), need the user, not another try.
+    """
 
     result, entries = await _call(
         session,
@@ -722,17 +727,29 @@ async def async_tank_empty(
         token=token,
         params={"limit": "1"},
     )
-    if result is not Result.OK or not isinstance(entries, list):
-        return None
-    return not entries
+    if result is Result.UNREACHABLE and entries == 404:
+        return Result.NO_TARGET, None
+    if result is not Result.OK:
+        return result, None
+    if not isinstance(entries, list):
+        return Result.UNREACHABLE, None
+    return Result.OK, not entries
 
 
-async def async_currencies(session: aiohttp.ClientSession, *, token: str) -> dict[str, int] | None:
-    """Spritmonitor's currency ids by code (``{"EUR": 0, ...}``), or ``None``."""
+async def async_currencies(
+    session: aiohttp.ClientSession, *, token: str
+) -> tuple[Result, dict[str, int] | None]:
+    """Spritmonitor's currency ids by code (``{"EUR": 0, ...}``), or ``None``.
+
+    With the result, so a refused token is told from a list that could not be
+    read: the one needs the user, the other only another try.
+    """
 
     result, body = await _call(session, "currencies.json", token=token)
-    if result is not Result.OK or not isinstance(body, list):
-        return None
+    if result is not Result.OK:
+        return result, None
+    if not isinstance(body, list):
+        return Result.UNREACHABLE, None
     found: dict[str, int] = {}
     for item in body:
         if not isinstance(item, Mapping):
@@ -741,7 +758,7 @@ async def async_currencies(session: aiohttp.ClientSession, *, token: str) -> dic
         number = item.get("id")
         if code and isinstance(number, int) and not isinstance(number, bool):
             found[code] = number
-    return found or None
+    return (Result.OK, found) if found else (Result.UNREACHABLE, None)
 
 
 @dataclass

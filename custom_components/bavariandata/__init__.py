@@ -648,7 +648,6 @@ async def _async_wire_spritmonitor(
 
     entry.async_on_unload(async_track_time_interval(hass, _spritmonitor_retry, SPRITMONITOR_RETRY))
     entry.async_on_unload(async_at_started(hass, _spritmonitor_retry))
-    entry.async_on_unload(push.async_shutdown)
     return push
 
 
@@ -750,6 +749,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> 
     # Likewise commit a charge whose debounced close was still pending, so a
     # reload during the flap grace window doesn't drop the session.
     data.coordinator.async_flush_charging()
+    if data.spritmonitor is not None:
+        # Awaited here, not left to the unload callbacks, which Home Assistant
+        # gives up on after 10 s: removing a car or the entry runs once this
+        # returns, and a send still under way must be written down before.
+        await data.spritmonitor.async_shutdown()
     await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     data.refresh_task.cancel()
     with suppress(asyncio.CancelledError):
