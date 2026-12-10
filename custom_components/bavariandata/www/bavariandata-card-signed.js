@@ -5,8 +5,8 @@
  * (see CARD_PARTS there) and mixes it into BavarianDataCard; what it takes from
  * the card's own scope arrives in SHARED.
  *
- * The configurator's pictures (the spin sprites, the interior, the top view,
- * the option sheet) are served behind HA's login, which an <img> or a CSS
+ * The configurator's pictures (the spin's tars of frames, the interior, the top
+ * view, the option sheet) are served behind HA's login, which an <img> or a CSS
  * background can't send, so the card asks HA to sign each path. HA signs with
  * a fresh token every time, and the browser caches by the whole URL: a card
  * that signed again on every dashboard switch or reload downloaded the picture
@@ -25,6 +25,12 @@
  * before 16) would otherwise download the whole spin every minute. Nothing
  * hangs meanwhile: HA's websocket rejects a call when the connection
  * drops, and the browser ends a stalled picture with an error.
+ *
+ * The spin is a tar, which no <img> can load: the card fetches and reads it
+ * itself (the tar and spin parts). So a path asked for with `{ fetched: true }` is ready
+ * as soon as it is signed, and the caller says through `_signedRefused` when
+ * the fetch failed; a kept URL is then dropped and signed anew, as a picture's
+ * would be.
  */
 
 /* By path: { url, until, ready, failed, retryAt, promise }. */
@@ -52,13 +58,14 @@ function _storedSigned(user) {
   }
 }
 
+/** Keep `url` for `path` in the browser; a null `url` forgets the path. */
 function _keepSigned(user, path, url, until) {
   const now = Date.now();
   const urls = {};
   for (const [p, v] of Object.entries(_storedSigned(user))) {
-    if (v && typeof v.url === "string" && v.until >= now) urls[p] = v;
+    if (p !== path && v && typeof v.url === "string" && v.until >= now) urls[p] = v;
   }
-  urls[path] = { url, until };
+  if (url) urls[path] = { url, until };
   try {
     window.localStorage.setItem(SIGNED_KEY, JSON.stringify({ user, urls }));
   } catch (e) {
@@ -77,11 +84,19 @@ function _preload(url) {
   });
 }
 
+/** Count a signed path that would not load; how long until it is tried again. */
+function _loadFailed(path) {
+  const fails = (LOAD_FAILS.get(path) || 0) + 1;
+  LOAD_FAILS.set(path, fails);
+  return fails >= LOAD_FAILS_BEFORE_BACKOFF ? LOAD_RETRY_MS : SIGN_RETRY_MS;
+}
+
 export default (Base) => class SignedPart extends Base {
   /** A signed URL for one of the integration's picture paths, or null until
-   * the picture behind it has loaded; the card repaints then. */
-  _signedUrl(path) {
-    const entry = this._signedEntry(path);
+   * the picture behind it has loaded (with `fetched`, until it is signed); the
+   * card repaints then. */
+  _signedUrl(path, opts) {
+    const entry = this._signedEntry(path, opts);
     if (!entry) return null;
     if (entry.ready) return entry.url;
     if (!entry.failed) this._awaitSigned(path, entry.promise);
@@ -94,9 +109,31 @@ export default (Base) => class SignedPart extends Base {
     return !!entry && entry.failed;
   }
 
+  /** The caller's own fetch of `path`'s signed URL failed. A kept URL is
+   * forgotten, here and in the browser, so the next ask signs anew (HA has
+   * restarted since, or the user logged out); a fresh signature that won't
+   * load is retried as a picture's would be. */
+  _signedRefused(path) {
+    const entry = path ? SIGNED.get(path) : null;
+    if (!entry) return;
+    if (!entry.kept) {
+      Object.assign(entry, { failed: true, retryAt: Date.now() + _loadFailed(path) });
+      return;
+    }
+    SIGNED.delete(path);
+    const hass = this._hass;
+    _keepSigned((hass && hass.user && hass.user.id) || "", path, null, 0);
+  }
+
+  /** The caller's own fetch of `path`'s signed URL worked. */
+  _signedFetched(path) {
+    LOAD_FAILS.delete(path);
+  }
+
   /** The shared entry for `path`, started on first ask; null when there is
-   * nothing to sign with and nothing kept. */
-  _signedEntry(path) {
+   * nothing to sign with and nothing kept. `fetched`: the caller loads the
+   * file itself (a tar), so signing is all there is to wait for. */
+  _signedEntry(path, { fetched = false } = {}) {
     if (!path) return null;
     const now = Date.now();
     let entry = SIGNED.get(path);
@@ -109,28 +146,26 @@ export default (Base) => class SignedPart extends Base {
     const kept = stored && typeof stored.url === "string" && stored.until >= now ? stored : null;
     const canSign = !!hass && typeof hass.callWS === "function";
     if (!kept && !canSign) return null;
-    entry = { url: null, until: 0, ready: false, failed: false, retryAt: 0 };
+    entry = { url: null, until: 0, ready: false, failed: false, retryAt: 0, kept: false };
     let retryMs = SIGN_RETRY_MS;
     entry.promise = (async () => {
       // A URL kept from earlier is tried first. While the browser still caches
       // the picture, it loads from there even after an HA restart or a logout
       // voided the signature; once HA is asked again, that fails here (one
       // quick 401) and we sign anew.
-      if (kept && (await _preload(kept.url))) {
-        Object.assign(entry, { url: kept.url, until: kept.until, ready: true });
+      if (kept && (fetched || (await _preload(kept.url)))) {
+        Object.assign(entry, { url: kept.url, until: kept.until, ready: true, kept: true });
         return;
       }
       if (!canSign) throw new Error("cannot sign");
       const res = await hass.callWS({ type: "auth/sign_path", path, expires: SIGN_SECONDS });
       const url = hass.hassUrl ? hass.hassUrl(res.path) : res.path;
       const until = Date.now() + SIGN_SECONDS * 1000 - SIGN_MARGIN_MS;
-      if (!(await _preload(url))) {
-        const fails = (LOAD_FAILS.get(path) || 0) + 1;
-        LOAD_FAILS.set(path, fails);
-        if (fails >= LOAD_FAILS_BEFORE_BACKOFF) retryMs = LOAD_RETRY_MS;
+      if (!fetched && !(await _preload(url))) {
+        retryMs = _loadFailed(path);
         throw new Error("not loaded");
       }
-      LOAD_FAILS.delete(path);
+      if (!fetched) LOAD_FAILS.delete(path);
       Object.assign(entry, { url, until, ready: true });
       _keepSigned(user, path, url, until);
     })().catch(() => {

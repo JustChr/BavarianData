@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **The configurator spin takes far less memory in the browser.** The card
+  now decodes only the frame on screen (4 MB) instead of holding the whole
+  spin decoded (130 MB), and shows it about as quickly; on a phone that
+  matters. Home Assistant draws the spin one frame at a time and keeps its 36
+  frames in one file, which takes a little less memory than the sprite sheets
+  did. The car no longer shows the still picture first and then jumps to the
+  angle you left it at: it fades in once it is ready. Your car is redrawn once
+  in the background after the update. Thanks to @matthijsln.
+
 ### Fixed
 - **Charges imported from BMW's history land in the hours the car charged**
   (#484, thanks @frostfuzz). A price-optimised or scheduled charge plugged in

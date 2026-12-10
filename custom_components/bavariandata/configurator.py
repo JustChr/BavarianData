@@ -65,6 +65,7 @@ import io
 import json
 import logging
 import re
+import tarfile
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -110,13 +111,6 @@ _TOP = "roof-and-mirror-caps"
 # its usual width on high-density screens.
 _SOURCE_VIEW = "desktop"
 FRAME_SIZE = (1280, 720)
-# The spin is stored as a few sheets of 3 x 3 frames, not one grid: each sheet
-# is 3840x2160, as the whole spin was at 640x360. Encoding one 7680x4320 grid
-# took about 1.2 GB inside Home Assistant's process (the encoder's memory grows
-# with the picture's pixels), a sheet takes about a quarter of that; and the
-# browser decodes no single picture bigger than before.
-SHEET_COLUMNS = 3
-SHEET_FRAMES = 9
 # Frames are 10 degrees apart, starting head-on; frame 9 is the side profile the
 # paint is sampled from, frame 4 the front three-quarter view used as the still.
 SIDE_FRAME = 9
@@ -199,22 +193,18 @@ class CarSpec:
 class Render:
     """Everything fetched for one car. Only the plain turntable is required."""
 
-    # The spin's sheets in frame order, each ``columns`` x ``rows`` frames of
-    # ``sheet_frames`` (the last one may hold fewer).
-    sheets: tuple[bytes, ...]
-    sprite_type: str
-    columns: int
-    rows: int
-    sheet_frames: int
+    # The turntable: a tar of the frames, as ``build_spin`` writes it.
+    spin: bytes
+    frame_type: str
     frame_width: int
     frame_height: int
     frames: int
     still: bytes
     paint: str | None
     brand: str
-    # The lights-on and night spins, sheet for sheet as ``sheets``.
-    lights: tuple[bytes, ...] | None = None
-    night: tuple[bytes, ...] | None = None
+    # The same turntable with the lights on, and as the night scene (tars too).
+    lights: bytes | None = None
+    night: bytes | None = None
     interior: bytes | None = None
     top: bytes | None = None
     equipment: tuple[dict[str, Any], ...] = field(default_factory=tuple)
@@ -366,25 +356,54 @@ def _save(image: Any, *, alpha: bool = True) -> tuple[bytes, str]:
         return out.getvalue(), "image/png"
 
 
-def _decode(data: bytes) -> Any:
-    from PIL import Image  # noqa: PLC0415
+def frame_box(data: bytes) -> tuple[tuple[int, int], tuple[int, int, int, int] | None]:
+    """The canvas size of one of BMW's frames and the car's outline on it."""
 
-    return Image.open(io.BytesIO(data)).convert("RGBA")
+    from PIL import Image  # noqa: PLC0415 - Pillow is only needed once a picture is made
+
+    with Image.open(io.BytesIO(data)) as image:
+        return image.size, image.convert("RGBA").getchannel("A").getbbox()
 
 
-def build_sprite(
+_FRAME_EXT = {"image/avif": ".avif", "image/webp": ".webp", "image/png": ".png"}
+_FRAME_NAME = re.compile(r"(\d{2})\.(?:avif|webp|png)")
+
+
+def spin_frames(spin: bytes) -> dict[int, bytes]:
+    """The encoded frames of a turntable ``build_spin`` wrote, by frame index."""
+
+    frames: dict[int, bytes] = {}
+    with tarfile.open(fileobj=io.BytesIO(spin), mode="r:") as tar:
+        for member in tar.getmembers():
+            match = _FRAME_NAME.fullmatch(member.name)
+            data = tar.extractfile(member) if match and member.isfile() else None
+            if match and data is not None:
+                frames[int(match.group(1))] = data.read()
+    return frames
+
+
+def build_spin(
     frames: Sequence[bytes],
     crop: tuple[int, int, int, int] | None = None,
+    outlines: Sequence[tuple[tuple[int, int], tuple[int, int, int, int] | None]] | None = None,
+    stencil: bytes | None = None,
 ) -> Render:
-    """Scale the frames to ``FRAME_SIZE`` and lay them out in sheets of frames.
+    """Crop and scale every frame to ``FRAME_SIZE`` and pack them in one tar.
 
-    A sheet holds ``SHEET_FRAMES`` frames, so the card signs and loads a few
-    URLs for the whole spin, and no picture is too big to encode or decode.
+    One frame is decoded, scaled and encoded at a time, so drawing a spin takes
+    about one frame's memory, not the whole turntable's (an 8K sprite peaked at
+    1.3 GB on a Raspberry Pi 4). The tar holds ``NN.avif`` per frame (``.webp``
+    or ``.png`` without AVIF), in frame order: one file and one signed URL for
+    the card. It is written the same way every time (ustar, no dates or
+    owners), so equal frames give equal bytes.
+
     ``crop`` reuses another spin's box, so the lights-on and night spins line up
     frame for frame with the plain one (their backgrounds aren't transparent).
-
-    One source frame is decoded at a time and one sheet held at a time: 36
-    decoded 1920x1080 frames alone are about 300 MB.
+    Without it, the box is worked out from ``outlines`` (``frame_box`` of every
+    frame, done while they download) or, missing those, from the frames here.
+    ``stencil`` is the plain spin: each frame takes the transparency of the
+    plain frame at its angle (``cut_out``), which turns the night scene's
+    opaque studio into a cut-out the card draws its own backdrop behind.
     """
 
     from PIL import Image  # noqa: PLC0415 - Pillow is only needed once a picture is made
@@ -392,46 +411,51 @@ def build_sprite(
     if not frames:
         raise ConfiguratorError("no_render", "no frames")
     width, height = FRAME_SIZE
-    per_sheet = min(SHEET_FRAMES, len(frames))
-    columns = min(SHEET_COLUMNS, per_sheet)
-    rows = -(-per_sheet // columns)
-    box = crop or _spin_box(frames, width / height)
-    still_at = min(STILL_FRAME, len(frames) - 1)
-    side_at = min(SIDE_FRAME, len(frames) - 1)
-    kept: dict[int, Any] = {}
-    sheets: list[bytes] = []
-    sprite_type = ""
-    for first in range(0, len(frames), per_sheet):
-        sheet = Image.new("RGBA", (width * columns, height * rows), (0, 0, 0, 0))
-        for slot, source in enumerate(frames[first : first + per_sheet]):
-            frame = _decode(source).crop(box).resize(FRAME_SIZE, Image.Resampling.LANCZOS)
-            if first + slot in (still_at, side_at):
-                kept[first + slot] = frame
-            sheet.paste(frame, ((slot % columns) * width, (slot // columns) * height))
-        encoded, sprite_type = _save(sheet)
-        sheets.append(encoded)
-        del sheet
-    side = kept[side_at]
-    # The still is the entity's own picture, shown wherever HA shows it (more-info,
-    # other cards, notifications), so it stays PNG; at the spin's frame size, as
-    # it goes out on every dashboard open (HA's image proxy can't be cached).
-    still = io.BytesIO()
-    kept[still_at].save(still, "PNG", optimize=True)
-    render = Render(
-        sheets=tuple(sheets),
-        sprite_type=sprite_type,
-        columns=columns,
-        rows=rows,
-        sheet_frames=per_sheet,
+    if crop is None:
+        found = outlines if outlines is not None else [frame_box(data) for data in frames]
+        box = _spin_box([outline for _size, outline in found], found[0][0], width / height)
+    else:
+        box = crop
+    stencils = spin_frames(stencil) if stencil is not None else {}
+    still_index = min(STILL_FRAME, len(frames) - 1)
+    side_index = min(SIDE_FRAME, len(frames) - 1)
+    still = b""
+    paint = None
+    frame_type = "image/png"
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for index in range(len(frames)):
+            with Image.open(io.BytesIO(frames[index])) as source:
+                frame = (
+                    source.convert("RGBA").crop(box).resize(FRAME_SIZE, Image.Resampling.LANCZOS)
+                )
+            if index in stencils:
+                frame = cut_out(frame, stencils[index])
+            data, frame_type = _save(frame)
+            info = tarfile.TarInfo(f"{index:02d}{_FRAME_EXT[frame_type]}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+            if index == still_index:
+                # The still is the entity's own picture, shown wherever HA shows
+                # it (more-info, other cards, notifications), so it stays PNG;
+                # at the spin's frame size, as it goes out on every dashboard
+                # open (HA's image proxy can't be cached).
+                buffer = io.BytesIO()
+                frame.save(buffer, "PNG", optimize=True)
+                still = buffer.getvalue()
+            if index == side_index:
+                paint = paint_color(frame)
+    return Render(
+        spin=out.getvalue(),
+        frame_type=frame_type,
         frame_width=width,
         frame_height=height,
         frames=len(frames),
-        still=still.getvalue(),
-        paint=paint_color(side),
+        still=still,
+        paint=paint,
         brand="",
         crop=box,
     )
-    return render
 
 
 def same_picture(first: bytes, second: bytes) -> bool:
@@ -487,26 +511,24 @@ def is_mosaic(frame: bytes) -> bool:
     return car.getcolors(_MOSAIC_MIN_COLOURS) is None
 
 
-def cut_out(sprite: bytes, stencil: bytes) -> bytes:
-    """One sheet of a spin with the transparency of ``stencil``, the plain spin's.
+def cut_out(frame: Any, stencil: bytes) -> Any:
+    """``frame`` with the transparency of ``stencil``, the plain spin's frame.
 
     The night scenes are drawn on an opaque studio (BMW's with stepped rings
     of floor light), but they share their frames and crop with the plain spin,
     whose car is already cut out. Taking its alpha leaves the night car alone.
     A stencil without any transparency (a car BMW draws on white) would blank
-    nothing useful, so the sprite is returned as it was.
+    nothing useful, so the frame is returned as it was.
     """
 
     from PIL import Image  # noqa: PLC0415 - Pillow is only needed once a picture is made
 
-    mask = Image.open(io.BytesIO(stencil)).convert("RGBA").getchannel("A")
-    if mask.getextrema()[0] == 255:
-        return sprite
-    image = Image.open(io.BytesIO(sprite)).convert("RGBA")
-    if image.size != mask.size:
-        return sprite
-    image.putalpha(mask)
-    return _save(image)[0]
+    with Image.open(io.BytesIO(stencil)) as image:
+        mask = image.convert("RGBA").getchannel("A")
+    if mask.getextrema()[0] == 255 or mask.size != frame.size:
+        return frame
+    frame.putalpha(mask)
+    return frame
 
 
 def build_interior(faces: Sequence[bytes]) -> bytes:
@@ -683,7 +705,9 @@ def paint_color(side_view: Any) -> str | None:
     return "#{:02x}{:02x}{:02x}".format(*channels)
 
 
-def _spin_box(frames: Sequence[bytes], aspect: float) -> tuple[int, int, int, int]:
+def _spin_box(
+    outlines: Sequence[tuple[int, int, int, int] | None], canvas: tuple[int, int], aspect: float
+) -> tuple[int, int, int, int]:
     """One crop for every frame: the area the car covers anywhere in the spin.
 
     BMW's frames leave the car small in a wide empty canvas. A shared box (not
@@ -691,14 +715,8 @@ def _spin_box(frames: Sequence[bytes], aspect: float) -> tuple[int, int, int, in
     little, widened or heightened to ``aspect`` and kept inside the canvas.
     """
 
-    canvas_w, canvas_h = 0, 0
-    boxes = []
-    for data in frames:
-        image = _decode(data)
-        if not canvas_w:
-            canvas_w, canvas_h = image.size
-        boxes.append(image.getchannel("A").getbbox())
-    boxes = [b for b in boxes if b]
+    canvas_w, canvas_h = canvas
+    boxes = [b for b in outlines if b]
     if not boxes:
         return (0, 0, canvas_w, canvas_h)
     left = min(b[0] for b in boxes)
@@ -884,6 +902,9 @@ async def async_render(
     found = settings or await async_fetch_settings(session, spec.site)
     cosy = found["cosy"]
     semaphore = asyncio.Semaphore(_CONCURRENCY)
+    # Outlining a frame decodes it (about 8 MB): two at a time keeps that small
+    # while it overlaps the rest of the download.
+    outlining = asyncio.Semaphore(2)
 
     async def run(func: Callable[..., Any], *args: Any) -> Any:
         try:
@@ -938,6 +959,7 @@ async def async_render(
         background: str = "TRANSPARENT",
         screen: bool = False,
         unless: bytes | None = None,
+        outlines: list[Any] | None = None,
     ) -> list[bytes] | None:
         answer = await links("dynamic-images", _SPIN, brand, ("background", background), *extra)
         urls = frame_urls(answer) if answer else []
@@ -949,17 +971,31 @@ async def async_render(
             return None
         if unless is not None and await run(same_picture, first, unless):
             return None
-        rest = await asyncio.gather(*(image(u) for u in urls[1:]))
-        if any(r is None for r in rest):
+
+        async def fetch(url: str, data: bytes | None = None) -> tuple[bytes | None, Any]:
+            # With ``outlines``, each frame's outline (for the spin's crop box)
+            # is found as soon as it arrives, while the others still download.
+            if data is None:
+                data = await image(url)
+            if data is None or outlines is None:
+                return data, None
+            async with outlining:
+                return data, await run(frame_box, data)
+
+        got = await asyncio.gather(fetch(urls[0], first), *(fetch(u) for u in urls[1:]))
+        if any(data is None for data, _outline in got):
             raise ConfiguratorError("no_render", "some frames are missing")
-        return [first, *[r for r in rest if r is not None]]
+        if outlines is not None:
+            outlines.extend(outline for _data, outline in got)
+        return [data for data, _outline in got if data is not None]
 
     for brand in spec.brands:
-        frames = await spin(brand, screen=True)
+        outlines: list[Any] = []
+        frames = await spin(brand, screen=True, outlines=outlines)
         if frames is None:
             _LOGGER.debug("Configurator: %s/%s draws only placeholders", brand, spec.model)
             continue
-        render: Render = await run(build_sprite, frames)
+        render: Render = await run(build_spin, frames, None, outlines)
         crop = render.crop
         if not extras:
             return replace(render, brand=brand)
@@ -972,25 +1008,15 @@ async def async_render(
             if variant is None:
                 _LOGGER.debug("Configurator: no lights spin for %s", spec.model)
             else:
-                extras_found["lights"] = (await run(build_sprite, variant, crop)).sheets
+                extras_found["lights"] = (await run(build_spin, variant, crop)).spin
         except ConfiguratorError as err:
             _LOGGER.debug("Configurator: no lights spin for %s: %s", spec.model, err)
         try:
             switches, background = _NIGHT_SCENE[spec.site]
             variant = await spin(brand, *switches, background=background)
             if variant:
-                night = await run(build_sprite, variant, crop)
-                # Cut out sheet by sheet; a night spin BMW drew with other frames
-                # than the plain one keeps its studio, as cut_out does.
-                sheets = night.sheets
-                if len(sheets) == len(render.sheets):
-                    sheets = tuple(
-                        [
-                            await run(cut_out, sheet, stencil)
-                            for sheet, stencil in zip(sheets, render.sheets, strict=True)
-                        ]
-                    )
-                extras_found["night"] = sheets
+                night = await run(build_spin, variant, crop, None, render.spin)
+                extras_found["night"] = night.spin
         except ConfiguratorError as err:
             _LOGGER.debug("Configurator: no night spin for %s: %s", spec.model, err)
         extras_found.update(await _optional_extras(spec, brand, links, image, run))

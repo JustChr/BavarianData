@@ -1,4 +1,4 @@
-"""Pictures from BMW's configurator: the request, the fallbacks, the sprite.
+"""Pictures from BMW's configurator: the request, the fallbacks, the spin.
 
 No network: a tiny fake session answers the configurator page, its settings
 file, the image service and the frames the way BMW's servers do, including the
@@ -11,6 +11,7 @@ import asyncio
 import io
 import json
 import re
+import tarfile
 
 import pytest
 from urllib.parse import parse_qs, urlsplit
@@ -174,33 +175,63 @@ def test_bmws_pixelated_stand_in_is_told_from_a_car():
     assert not CONF.is_mosaic(empty.getvalue())
 
 
-def test_sprite_crops_one_box_for_the_whole_spin_and_samples_the_paint():
+def _ext(render) -> str:
+    return {"image/avif": "avif", "image/webp": "webp", "image/png": "png"}[render.frame_type]
+
+
+def test_the_spin_is_a_tar_of_frames_cropped_alike_with_the_paint_and_the_still():
     frames = [_frame(200 + 4 * i) for i in range(36)]
-    render = CONF.build_sprite(frames)
-    assert (render.columns, render.rows, render.frames) == (3, 3, 36)
-    # Four sheets of nine frames, none bigger than the whole spin was at
-    # 640x360: one 7680x4320 grid took ~1.2 GB to encode inside HA's process.
-    assert (len(render.sheets), render.sheet_frames) == (4, 9)
-    sheets = [Image.open(io.BytesIO(data)) for data in render.sheets]
-    sprite = sheets[0]
+    render = CONF.build_spin(frames)
     width, height = CONF.FRAME_SIZE
+    assert render.frames == 36
     assert (render.frame_width, render.frame_height) == (width, height) == (1280, 720)
-    assert {s.size for s in sheets} == {(3 * width, 3 * height)} == {(3840, 2160)}
-    assert sprite.mode == "RGBA"
-    # The frames run on from sheet to sheet: the car moves right frame by frame,
-    # so the next sheet's first frame has it further right than this one's last.
-    last = sheets[0].crop((2 * width, 2 * height, 3 * width, 3 * height))
-    following = sheets[1].crop((0, 0, width, height))
-    assert following.getchannel("A").getbbox()[0] > last.getchannel("A").getbbox()[0]
+    with tarfile.open(fileobj=io.BytesIO(render.spin)) as tar:
+        members = tar.getmembers()
+    ext = _ext(render)
+    assert [m.name for m in members] == [f"{i:02d}.{ext}" for i in range(36)]
+    spin = CONF.spin_frames(render.spin)
+    first, last = (Image.open(io.BytesIO(spin[i])) for i in (0, 35))
+    assert first.size == last.size == (width, height)
+    assert first.mode == "RGBA"
     # The car fills the frame once cropped, and the corners stay transparent.
-    first = sprite.crop((0, 0, width, height))
     box = first.getchannel("A").getbbox()
     assert box[2] - box[0] > width * 0.5
     assert first.getpixel((2, 2))[3] == 0
+    # One box for the whole spin: the car moves across it as BMW drew it.
+    assert last.getchannel("A").getbbox()[0] > box[0]
     assert render.paint == "#c81e28"
     still = Image.open(io.BytesIO(render.still))
     # The still is a PNG of one frame at the spin's size, not of BMW's source.
     assert (still.format, still.mode, still.size) == ("PNG", "RGBA", (width, height))
+
+
+def test_the_spin_tar_is_the_same_bytes_for_the_same_frames():
+    frames = [_frame(200 + 4 * i) for i in range(12)]
+    first, again = CONF.build_spin(frames), CONF.build_spin(frames)
+    assert first.spin == again.spin
+    with tarfile.open(fileobj=io.BytesIO(first.spin)) as tar:
+        members = tar.getmembers()
+    # Plain ustar, no dates or owners: nothing a card's small reader trips on.
+    assert all(
+        (m.mtime, m.uid, m.gid, m.uname, m.mode) == (0, 0, 0, "", 0o644) and m.isfile()
+        for m in members
+    )
+    assert first.spin[257:262] == b"ustar"
+
+
+def test_a_spin_is_drawn_one_frame_at_a_time(monkeypatch):
+    # The whole turntable as one 7680x4320 image peaked at 1.3 GB on a Pi 4,
+    # most of it in the encoder: nothing larger than a frame is ever encoded.
+    sizes = []
+    save = CONF._save
+
+    def spy(image, **kwargs):
+        sizes.append(image.size)
+        return save(image, **kwargs)
+
+    monkeypatch.setattr(CONF, "_save", spy)
+    CONF.build_spin([_frame(200 + 4 * i) for i in range(36)])
+    assert sizes == [CONF.FRAME_SIZE] * 36
 
 
 def test_the_spin_is_built_from_the_1920_px_frames():
@@ -769,14 +800,15 @@ def test_the_picked_upholstery_reaches_every_picture_and_the_equipment():
 
 def test_the_night_spin_is_cut_out_so_the_card_draws_the_backdrop():
     render = asyncio.run(CONF.async_render(_FakeBmwFull(), I5))
-    assert len(render.night) == len(render.sheets) == 4
-    night = Image.open(io.BytesIO(render.night[0])).convert("RGBA")
-    day = Image.open(io.BytesIO(render.sheets[0])).convert("RGBA")
+    nights, days = CONF.spin_frames(render.night), CONF.spin_frames(render.spin)
+    assert sorted(nights) == sorted(days) == list(range(36))
+    night = Image.open(io.BytesIO(nights[0])).convert("RGBA")
+    day = Image.open(io.BytesIO(days[0])).convert("RGBA")
     assert night.size == day.size
     # BMW's black studio is gone where the plain spin has no car...
     assert night.getpixel((2, 2))[3] == 0
     # ...and the car itself stays, frame for frame.
-    box = day.crop((0, 0, *CONF.FRAME_SIZE)).getchannel("A").getbbox()
+    box = day.getchannel("A").getbbox()
     middle = ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
     assert night.getpixel(middle)[3] == 255
 
@@ -800,13 +832,11 @@ def test_a_mini_is_asked_for_its_own_night_scene():
 
 
 def test_a_stencil_without_transparency_leaves_the_night_spin_alone():
-    def sprite(rgba):
-        out = io.BytesIO()
-        Image.new("RGBA", (64, 36), rgba).save(out, "PNG")
-        return out.getvalue()
-
-    night = sprite((16, 16, 16, 255))
-    assert CONF.cut_out(night, sprite((255, 255, 255, 255))) == night
+    white = io.BytesIO()
+    Image.new("RGBA", (64, 36), (255, 255, 255, 255)).save(white, "PNG")
+    night = Image.new("RGBA", (64, 36), (16, 16, 16, 255))
+    assert CONF.cut_out(night, white.getvalue()) is night
+    assert night.getchannel("A").getextrema() == (255, 255)
 
 
 def test_the_full_fetch_keeps_only_real_option_pictures():
@@ -909,9 +939,9 @@ def test_the_quick_fetch_stops_after_the_plain_spin():
 
 def test_variant_spins_reuse_the_plain_spins_crop():
     frames = [_frame(200 + 4 * i) for i in range(36)]
-    plain = CONF.build_sprite(frames)
+    plain = CONF.build_spin(frames)
     dark = [_frame(200 + 4 * i, color=(10, 10, 10)) for i in range(36)]
-    assert CONF.build_sprite(dark, crop=plain.crop).crop == plain.crop
+    assert CONF.build_spin(dark, crop=plain.crop).crop == plain.crop
 
 
 # --- What BMW answers when something is off ------------------------------------
@@ -1030,4 +1060,7 @@ def test_the_pictures_are_made_off_the_event_loop_when_asked():
         CONF.async_render(_FakeBmw(draws="bmwCar"), I5, run_sync=run_sync, extras=False)
     )
     assert render.frames == 36
-    assert "build_sprite" in ran
+    assert "build_spin" in ran
+    # Each frame's outline is found as it downloads, all before the spin is built.
+    outlined = [i for i, name in enumerate(ran) if name == "frame_box"]
+    assert len(outlined) == 36 and max(outlined) < ran.index("build_spin")

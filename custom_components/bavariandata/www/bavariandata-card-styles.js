@@ -57,15 +57,14 @@ export default (Base) => class StylesPart extends Base {
       }
       .hero__spin {
         position: absolute; inset: 0;
-        background-repeat: no-repeat;
         cursor: grab;
         touch-action: pan-y;
         user-select: none;
       }
       .hero__spin:active { cursor: grabbing; }
-      /* The spin's frames drawn from decoded sheets (_spinBitmaps), the box
-         the CSS background filled. */
-      .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      /* The frame's own pixels, scaled and placed as the still is. */
+      @keyframes hero-fade { from { opacity: 0; } }
+      .hero__canvas { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center 60%; }
       /* The night spin is a cut-out: a dark room with a pool of light under the
          car, the same in light and dark themes, as the night is. */
       .hero--night {
