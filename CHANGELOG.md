@@ -12,9 +12,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ### Changed
 - **The configurator picture is sharp on high-density screens.** The 360°
   spin is now double the resolution (1280×720), and saved as AVIF instead of
-  WebP. Your car is redrawn once in the background after the update.  
+  WebP, which keeps thin coloured lines such as the tail lights at full
+  strength. Drawing it takes no more memory than before: the spin is kept in
+  four sheets of nine frames, each the size the whole spin used to be. A car
+  BMW draws the same with its lights on no longer gets a second, identical
+  spin. Your car is redrawn once in the background after the update.  
   AVIF needs Safari 16 or newer on Apple devices (2022); every other current
-  browser supports it.
+  browser supports it. Thanks to @matthijsln.
 
 ## [0.9.38-beta.4] - 2026-12-09
 

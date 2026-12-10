@@ -165,12 +165,21 @@ def test_bmws_pixelated_stand_in_is_told_from_a_car():
 def test_sprite_crops_one_box_for_the_whole_spin_and_samples_the_paint():
     frames = [_frame(200 + 4 * i) for i in range(36)]
     render = CONF.build_sprite(frames)
-    assert (render.columns, render.rows, render.frames) == (6, 6, 36)
-    sprite = Image.open(io.BytesIO(render.sprite))
+    assert (render.columns, render.rows, render.frames) == (3, 3, 36)
+    # Four sheets of nine frames, none bigger than the whole spin was at
+    # 640x360: one 7680x4320 grid took ~1.2 GB to encode inside HA's process.
+    assert (len(render.sheets), render.sheet_frames) == (4, 9)
+    sheets = [Image.open(io.BytesIO(data)) for data in render.sheets]
+    sprite = sheets[0]
     width, height = CONF.FRAME_SIZE
     assert (render.frame_width, render.frame_height) == (width, height) == (1280, 720)
-    assert sprite.size == (6 * width, 6 * height)
+    assert {s.size for s in sheets} == {(3 * width, 3 * height)} == {(3840, 2160)}
     assert sprite.mode == "RGBA"
+    # The frames run on from sheet to sheet: the car moves right frame by frame,
+    # so the next sheet's first frame has it further right than this one's last.
+    last = sheets[0].crop((2 * width, 2 * height, 3 * width, 3 * height))
+    following = sheets[1].crop((0, 0, width, height))
+    assert following.getchannel("A").getbbox()[0] > last.getchannel("A").getbbox()[0]
     # The car fills the frame once cropped, and the corners stay transparent.
     first = sprite.crop((0, 0, width, height))
     box = first.getchannel("A").getbbox()
@@ -736,8 +745,9 @@ def test_the_picked_upholstery_reaches_every_picture_and_the_equipment():
 
 def test_the_night_spin_is_cut_out_so_the_card_draws_the_backdrop():
     render = asyncio.run(CONF.async_render(_FakeBmwFull(), I5))
-    night = Image.open(io.BytesIO(render.night)).convert("RGBA")
-    day = Image.open(io.BytesIO(render.sprite)).convert("RGBA")
+    assert len(render.night) == len(render.sheets) == 4
+    night = Image.open(io.BytesIO(render.night[0])).convert("RGBA")
+    day = Image.open(io.BytesIO(render.sheets[0])).convert("RGBA")
     assert night.size == day.size
     # BMW's black studio is gone where the plain spin has no car...
     assert night.getpixel((2, 2))[3] == 0

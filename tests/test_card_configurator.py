@@ -1,8 +1,8 @@
 """The card with Configure -> Vehicle image set to BMW's configurator.
 
-The image entity then carries ``configurator_spin`` (a sprite of the whole
-turntable behind HA's login) and ``paint_color``. The card signs the sprite's
-path once and shows it as a drag-to-turn hero, and colours the top-down car in
+The image entity then carries ``configurator_spin`` (the turntable in one or a
+few sheets of frames behind HA's login) and ``paint_color``. The card signs each
+sheet's path once and shows them as a drag-to-turn hero, and colours the top-down car in
 the tyre and closures views with the paint. Without those attributes nothing
 changes: the golden renders in test_card_snapshots.py pin that.
 
@@ -92,6 +92,50 @@ def test_the_hero_turns_the_configurator_spin_once_signed():
     # Frame 4, BMW's front three-quarter view: column 4 of 6, first row.
     assert "background-position:80% 0%" in html
     assert 'class="hero__img"' not in html
+
+
+_SHEETS = [
+    f"/api/bavariandata/spin/0123456789abcdef01234567{s}/20261014"
+    for s in ("", "_s1", "_s2", "_s3")
+]
+SPIN_SHEETS = {
+    **SPIN,
+    "path": _SHEETS[0],
+    "paths": _SHEETS,
+    "sheet_frames": 9,
+    "columns": 3,
+    "rows": 3,
+    "frame_width": 1280,
+    "frame_height": 720,
+}
+
+
+def test_a_spin_in_sheets_shows_each_frame_from_its_own_sheet():
+    states = {**I5, "image.car": _image(configurator_spin=SPIN_SHEETS)}
+    hero = _hero_with_storage(states, json.dumps({"frame": 4}))
+    # Frame 4: the first sheet's middle frame.
+    assert f"url('{_SHEETS[0]}?authSig=signed')" in hero
+    assert "background-size:300% 300%" in hero
+    assert "background-position:50% 50%" in hero
+    # Frame 31: the fourth sheet's fifth frame, again in the middle.
+    hero = _hero_with_storage(states, json.dumps({"frame": 31}))
+    assert f"url('{_SHEETS[3]}?authSig=signed')" in hero
+    assert "background-position:50% 50%" in hero
+
+
+def test_a_spin_in_sheets_waits_for_every_sheet():
+    # One sheet that can't be signed: the hero keeps the entity's picture
+    # rather than turn into a gap.
+    sheets = [*_SHEETS[:3], "/api/bavariandata/spin/never/1"]
+    harness = _SIGNING.replace(
+        "callWS: (msg) => Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+        "callWS: (msg) => msg.path.includes('never') ? new Promise(() => {}) "
+        ": Promise.resolve({ path: msg.path + '?authSig=signed' }),",
+    )
+    spin = {**SPIN_SHEETS, "paths": sheets}
+    html = _render_signed({**I5, "image.car": _image(configurator_spin=spin)}, {}, harness)
+    assert "hero__spin" not in html
+    assert 'class="hero__img"' in html
 
 
 def test_until_signed_the_hero_shows_the_entity_picture():
