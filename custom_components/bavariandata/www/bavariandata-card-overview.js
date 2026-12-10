@@ -1,5 +1,6 @@
 /*
- * BavarianData Card: the overview: hero render, 360° spin, interior panorama, tiles.
+ * BavarianData Card: the overview: hero render, interior panorama, tiles (the
+ * 360° spin is the spin part).
  *
  * One part of the card class. bavariandata-card.js loads it from beside itself
  * (see CARD_PARTS there) and mixes it into BavarianDataCard; what it takes from
@@ -180,14 +181,13 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
 
     if (picks.image) this._heroLoad(picks.image);
     const spinWant = picks.image ? this._spinInfo(picks.image, entities) : null;
-    const spinInfo = spinWant && spinWant.url ? spinWant : null;
+    if (!spinWant) this._spinRelease();
+    const spinInfo = spinWant && spinWant.ready ? spinWant : null;
     const pano = spinInfo && picks.image ? this._interiorInfo(picks.image) : null;
     const inside = !!pano && this._heroMode === "interior";
     const spin = inside ? null : spinInfo;
     const inset = spinInfo && !inside ? this._heroInset(closures, entities) : "";
-    // After dark the day still would flash before the night scene: hold the
-    // dark room, empty, until the night sprite has loaded.
-    const hold = !!spinWant && spinWant.loading && spinWant.variant === "night";
+    const hold = this._spinHold(spinWant);
     const sig = this._signature({
       m: "ov",
       dt: drivetrain,
@@ -195,7 +195,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       name,
       charging,
       img: picks.image,
-      spin: spinInfo && spinInfo.url,
+      spin: spinInfo && spinInfo.path,
       hold,
       inside,
       pano: !!pano,
@@ -233,7 +233,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     this.shadowRoot.innerHTML = `
       ${this._styles()}
       <ha-card>
-        <div class="hero ${imgUrl || spinInfo ? "" : "hero--empty"}${inset ? " hero--inset" : ""}${(spin && spin.variant === "night") || hold ? " hero--night" : ""}">
+        <div class="hero ${imgUrl || spinInfo ? "" : "hero--empty"}${inset ? " hero--inset" : ""}${(spin && spin.variant === "night") || (hold && spinWant.variant === "night") ? " hero--night" : ""}">
           ${
             inside
               ? this._panoHtml(pano)
@@ -331,7 +331,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       </ha-card>
     `;
     this._wireTaps();
-    if (spin) this._wireSpin(spin);
+    if (spin) this._wireSpin();
     if (inside) this._wirePano();
     const mode = pano ? this.shadowRoot.querySelector("[data-hero-mode]") : null;
     if (mode) {
@@ -1057,50 +1057,6 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     return st.attributes.entity_picture || null;
   }
 
-  /** The configurator turntable the hero wants, or null without one. Its
-   * `url` is null until the sprite has loaded (`loading` meanwhile).
-   *
-   * Configure -> Vehicle image set to BMW's configurator gives the image entity
-   * a `configurator_spin` attribute: the paths of the sheets holding every frame
-   * in grids (`paths`, `sheet_frames` frames each; a spin in one sheet has only
-   * `path`), served by the integration behind HA's login, plus the same spin
-   * with the lights on and as the night scene. The hero shows the night scene
-   * after sunset at home, the lights-on spin while the car reports its lights
-   * on, and the plain one otherwise; all three share their frames, so the angle
-   * survives the swap. Until a sprite has loaded, the entity's own picture
-   * shows, which is a still of the spin -- except after dark, when the hero
-   * holds the empty night room instead. */
-  _spinInfo(entityId, entities = []) {
-    const st = this._st(entityId);
-    const spin = st && st.attributes && st.attributes.configurator_spin;
-    if (!spin || !spin.path || !(spin.frames > 1) || !(spin.columns > 0)) return null;
-    const sun = this._st("sun.sun");
-    const lights = this._byDescriptor(entities, "vehicle.body.lights.isRunningOn");
-    const lightsOn = !!lights && /^(on|true)$/i.test(String(lights.state));
-    let variant = "day";
-    if (spin.night_path && sun && sun.state === "below_horizon") variant = "night";
-    else if (spin.lights_path && lightsOn) variant = "lights";
-    const key = { day: "", lights: "lights_", night: "night_" }[variant];
-    const many = spin[`${key}paths`];
-    const paths = Array.isArray(many) && many.length ? many : [spin[`${key}path`]];
-    const frames = Number(spin.frames);
-    // Every sheet is signed and loaded before the spin shows, so turning the
-    // car never waits on one.
-    const urls = paths.map((p) => this._signedUrl(p));
-    const ready = urls.every(Boolean);
-    return {
-      url: ready ? urls[0] : null,
-      urls,
-      loading:
-        !ready && paths.every((p) => !!this._signedEntry(p) && !this._signFailed(p)),
-      variant,
-      columns: Number(spin.columns),
-      rows: Number(spin.rows) || 1,
-      frames,
-      perSheet: paths.length > 1 ? Number(spin.sheet_frames) || frames : frames,
-    };
-  }
-
   /** The interior panorama (six cube faces in one image), once signed. */
   _interiorInfo(entityId) {
     const st = this._st(entityId);
@@ -1226,152 +1182,14 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     }
   }
 
-  // Frame 4 is BMW's front three-quarter view, the still the entity shows.
-  _spinFrameNow(spin) {
-    const f = Number.isInteger(this._spinFrame) ? this._spinFrame : 4;
-    return ((f % spin.frames) + spin.frames) % spin.frames;
-  }
-
-  /** The sheet `frame` is on, and its picture. */
-  _spinSheet(spin, frame) {
-    const sheet = Math.min(Math.floor(frame / spin.perSheet), spin.urls.length - 1);
-    return spin.urls[sheet] || spin.url;
-  }
-
-  /** The spin's sheets as ImageBitmaps, or null until every one is ready (and
-   * where the browser has no createImageBitmap). iOS drops the decoded pixels
-   * of a CSS background it isn't showing, and decoding a 3840x2160 sheet again
-   * takes a moment: swapped in that way, the car vanished while it turned.
-   * Bitmaps stay decoded for as long as the card holds them. Only the spin on
-   * screen is held: switching to the lights or the night frees the other. */
-  _spinBitmaps(spin, onReady) {
-    if (typeof createImageBitmap !== "function" || typeof fetch !== "function") return null;
-    const key = spin.urls.join(" ");
-    let held = this._spinHeld;
-    if (!held || held.key !== key) {
-      if (held && held.bitmaps) for (const b of held.bitmaps) if (b.close) b.close();
-      held = { key, bitmaps: null, onReady: null };
-      this._spinHeld = held;
-      const entry = held;
-      Promise.all(
-        spin.urls.map((url) =>
-          fetch(url)
-            .then((r) => {
-              if (!r.ok) throw new Error(`HTTP ${r.status}`);
-              return r.blob();
-            })
-            .then((blob) => createImageBitmap(blob))
-        )
-      )
-        .then((bitmaps) => {
-          if (this._spinHeld !== entry) {
-            for (const b of bitmaps) if (b.close) b.close();
-            return;
-          }
-          entry.bitmaps = bitmaps;
-          if (entry.onReady) entry.onReady();
-        })
-        .catch(() => {
-          /* the CSS sheets stay in use */
-        });
-    }
-    if (held.bitmaps) return held.bitmaps;
-    held.onReady = onReady;
-    return null;
-  }
-
+  /** Where cell `frame` of a grid sheet sits, as a CSS background-position
+   * (the equipment's option pictures). */
   _spinPos(spin, frame) {
-    // The option sheet shares this, as one sheet without `perSheet`.
-    const slot = spin.perSheet ? frame % spin.perSheet : frame;
-    const col = slot % spin.columns;
-    const row = Math.floor(slot / spin.columns);
+    const col = frame % spin.columns;
+    const row = Math.floor(frame / spin.columns);
     const x = spin.columns > 1 ? (col / (spin.columns - 1)) * 100 : 0;
     const y = spin.rows > 1 ? (row / (spin.rows - 1)) * 100 : 0;
     return `${x}% ${y}%`;
-  }
-
-  _spinHtml(spin, name) {
-    const frame = this._spinFrameNow(spin);
-    const style = [
-      `background-image:url('${this._esc(this._spinSheet(spin, frame))}')`,
-      `background-size:${spin.columns * 100}% ${spin.rows * 100}%`,
-      `background-position:${this._spinPos(spin, frame)}`,
-    ].join(";");
-    return `<div class="hero__spin" role="img" aria-label="${this._esc(name)}" title="${this._esc(
-      this._t("spin_hint")
-    )}" style="${style}"></div>
-          <ha-icon class="hero__spin-icon" icon="mdi:rotate-3d-variant"></ha-icon>`;
-  }
-
-  /** Drag (mouse or finger) across the hero to turn the car. The frame lives
-   * on the card, not in the DOM, so a repaint keeps the angle. */
-  _wireSpin(spin) {
-    const el = this.shadowRoot.querySelector(".hero__spin");
-    if (!el) return;
-    const step = 14; // pixels of drag per 10-degree frame
-    let startX = null;
-    let startFrame = 0;
-    // The sheet on screen. The picture is only set again when the frame moves
-    // to another sheet: setting the same one anew (a tap's few pixels of
-    // jitter did) makes Safari decode the whole sheet again, and it flashes.
-    let shown = this._spinSheet(spin, this._spinFrameNow(spin));
-    // A spin in sheets turns on a canvas once its bitmaps are ready.
-    let canvas = null;
-    let ctx = null;
-    const draw = (bitmaps) => {
-      const frame = this._spinFrameNow(spin);
-      const sheet = bitmaps[Math.min(Math.floor(frame / spin.perSheet), bitmaps.length - 1)];
-      const w = sheet.width / spin.columns;
-      const h = sheet.height / spin.rows;
-      const slot = frame % spin.perSheet;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(sheet, (slot % spin.columns) * w, Math.floor(slot / spin.columns) * h, w, h, 0, 0, w, h);
-    };
-    const mount = () => {
-      const bitmaps = this._spinHeld && this._spinHeld.bitmaps;
-      if (canvas || !bitmaps || !el.isConnected) return;
-      const c = document.createElement("canvas");
-      const context = c.getContext && c.getContext("2d");
-      if (!context) return;
-      canvas = c;
-      ctx = context;
-      canvas.className = "hero__canvas";
-      draw(bitmaps);
-      el.appendChild(canvas);
-      el.style.backgroundImage = "none";
-    };
-    if (spin.urls.length > 1 && this._spinBitmaps(spin, mount)) mount();
-    el.addEventListener("pointerdown", (ev) => {
-      startX = ev.clientX;
-      startFrame = this._spinFrameNow(spin);
-      if (el.setPointerCapture) el.setPointerCapture(ev.pointerId);
-    });
-    el.addEventListener("pointermove", (ev) => {
-      if (startX === null) return;
-      // Dragging right turns the car to the right, as on BMW's configurator.
-      const frame = startFrame - Math.round((ev.clientX - startX) / step);
-      this._spinFrame = ((frame % spin.frames) + spin.frames) % spin.frames;
-      if (canvas) {
-        draw(this._spinHeld.bitmaps);
-        return;
-      }
-      const sheet = this._spinSheet(spin, this._spinFrame);
-      if (sheet !== shown) {
-        shown = sheet;
-        el.style.backgroundImage = `url(${JSON.stringify(sheet)})`;
-      }
-      el.style.backgroundPosition = this._spinPos(spin, this._spinFrame);
-    });
-    const end = () => {
-      if (startX !== null) this._heroSave();
-      startX = null;
-    };
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
   }
 
   /** The car's real paint as `#rrggbb`, when the configurator picture is on. */

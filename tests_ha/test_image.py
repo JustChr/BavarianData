@@ -7,10 +7,10 @@ served to the card through a view behind HA's login.
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 import asyncio
 import base64
+import io
+import tarfile
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -35,6 +35,20 @@ from .conftest import set_up as _set_up
 
 PNG = bytes((0x89, 0x50, 0x4E, 0x47)) + b"-official"
 AVIF = b"\x00\x00\x00\x1cftypavif-spin"
+
+
+def _spin(tag: bytes = b"") -> bytes:
+    """A spin as ``build_spin`` writes it: a ustar tar of frames (one, here)."""
+
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        info = tarfile.TarInfo("04.avif")
+        info.size = len(AVIF + tag)
+        tar.addfile(info, io.BytesIO(AVIF + tag))
+    return out.getvalue()
+
+
+SPIN = _spin()
 ODOMETER = "vehicle.vehicle.travelledDistance"
 IMAGES = f"{DOMAIN}_vehicle_images"
 RENDERS = f"{DOMAIN}_configurator_renders"
@@ -50,11 +64,8 @@ def renders_dir(tmp_path):
 
 def _render(**extra) -> Render:
     return Render(
-        sheets=(AVIF, AVIF + b"-s1"),
-        sprite_type="image/avif",
-        columns=3,
-        rows=6,
-        sheet_frames=18,
+        spin=SPIN,
+        frame_type="image/avif",
         frame_width=1280,
         frame_height=720,
         frames=36,
@@ -66,8 +77,8 @@ def _render(**extra) -> Render:
 
 
 FULL = {
-    "lights": (AVIF + b"-lights", AVIF + b"-lights-s1"),
-    "night": (AVIF + b"-night", AVIF + b"-night-s1"),
+    "lights": _spin(b"-lights"),
+    "night": _spin(b"-night"),
     "interior": PNG + b"-interior",
     "top": b"other-top",
     "options": PNG + b"-options",
@@ -251,6 +262,9 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
             "vehicles": {VIN: {"configurator_upholstery": "FMAMU"}},
         },
     )
+    # An earlier build's sprites and sheets, which the full fetch replaces.
+    for old in ("", "_lights", "_night", "_s1", "_night_s1"):
+        (renders_dir / f"{image._render_key(VIN)}{old}.avif").write_bytes(AVIF)
     with patch(f"{PACKAGE}.image.async_render", AsyncMock(return_value=_render(**FULL))) as draw:
         await _set_up(hass, entry)
         entry.runtime_data.coordinator.device_metadata[VIN] = {"raw_data": {"vin": VIN}}
@@ -263,14 +277,11 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     assert VIN not in key
     assert sorted(path.name for path in renders_dir.iterdir()) == sorted(
         [
-            f"{key}.avif",
-            f"{key}_s1.avif",
-            f"{key}_lights.avif",
-            f"{key}_lights_s1.avif",
-            f"{key}_night.avif",
-            f"{key}_night_s1.avif",
+            f"{key}.tar",
+            f"{key}_lights.tar",
+            f"{key}_night.tar",
             f"{key}_interior.png",
-            f"{key}_top.avif",
+            f"{key}_top.png",
             f"{key}_options.png",
             f"{key}_still.png",
         ]
@@ -285,15 +296,12 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
 
     attrs = hass.states.get(entity_id).attributes
     spin = attrs["configurator_spin"]
-    assert spin["frames"] == 36
+    assert (spin["frames"], spin["frame_width"], spin["frame_height"]) == (36, 1280, 720)
+    # A tar of frames, not a grid: nothing says where a frame sits in a sprite.
+    assert "columns" not in spin and "rows" not in spin
     assert spin["path"].startswith(f"{image.SPIN_PATH}/{key}/")
     assert spin["lights_path"].startswith(f"{image.SPIN_PATH}/{key}_lights/")
     assert spin["night_path"].startswith(f"{image.SPIN_PATH}/{key}_night/")
-    # The spin in two sheets: the first is ``path``, the card turns through both.
-    assert spin["sheet_frames"] == 18
-    assert [p.split("/")[-2] for p in spin["paths"]] == [key, f"{key}_s1"]
-    assert [p.split("/")[-2] for p in spin["lights_paths"]] == [f"{key}_lights", f"{key}_lights_s1"]
-    assert [p.split("/")[-2] for p in spin["night_paths"]] == [f"{key}_night", f"{key}_night_s1"]
     assert attrs["configurator_interior"]["columns"] == 3
     assert attrs["configurator_top"]["path"].startswith(f"{image.SPIN_PATH}/{key}_top/")
     assert attrs["configurator_options"]["rows"] == 2
@@ -308,9 +316,8 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     client = await hass_client()
     served = await client.get(spin["path"])
     assert served.status == 200
-    assert await served.read() == AVIF
-    served = await client.get(spin["night_paths"][1])
-    assert (served.status, await served.read()) == (200, AVIF + b"-night-s1")
+    assert served.content_type == "application/x-tar"
+    assert await served.read() == SPIN
     assert (await client.get(f"{image.SPIN_PATH}/{key}_interior/1")).status == 200
     assert (await client.get(f"{image.SPIN_PATH}/not-a-render/1")).status == 404
     assert (await client.get(f"{image.SPIN_PATH}/{'0' * 24}/1")).status == 404
@@ -319,16 +326,15 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
 
     # The settings screen's quick fetch replaces the plain spin only and keeps the schema.
     # The other pictures stay shown until the full fetch behind it replaces them.
-    # Its spin is one sheet here: the plain spin's old second sheet goes.
-    quick = replace(_render(), sheets=(AVIF,), sheet_frames=36)
-    with patch(f"{PACKAGE}.image.async_render", AsyncMock(return_value=quick)):
+    # A plain spin kept in sheets goes with all its sheets.
+    (renders_dir / f"{key}_s1.avif").write_bytes(AVIF)
+    with patch(f"{PACKAGE}.image.async_render", AsyncMock(return_value=_render())):
         assert (
             await image.async_refresh_configurator_render(hass, entry.runtime_data, VIN, full=False)
             is None
         )
         await hass.async_block_till_done()
-    assert (renders_dir / f"{key}_night.avif").exists()
-    assert (renders_dir / f"{key}_night_s1.avif").exists()
+    assert (renders_dir / f"{key}_night.tar").exists()
     assert not (renders_dir / f"{key}_s1.avif").exists()
     record = hass_storage[RENDERS]["data"][VIN]
     assert record["schema"] == image._RENDER_SCHEMA
@@ -344,26 +350,6 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     await image.async_forget_vehicles(hass, [VIN])
     assert list(renders_dir.iterdir()) == []
     assert hass_storage[RENDERS]["data"] == {}
-
-
-async def test_a_lights_spin_in_other_sheets_than_the_plain_one_is_left_out(
-    hass: HomeAssistant, no_bmw, hass_storage, renders_dir
-) -> None:
-    # The card keeps the angle across the spins by sheet and slot: a lights-on
-    # spin BMW drew with other frames would turn out of step.
-    entry = _entry()
-    entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(entry, options={"image_source": "configurator"})
-    drawn = _render(lights=(AVIF + b"-lights",), night=FULL["night"])
-    with patch(f"{PACKAGE}.image.async_render", AsyncMock(return_value=drawn)):
-        await _set_up(hass, entry)
-        entry.runtime_data.coordinator.device_metadata[VIN] = {"raw_data": {"vin": VIN}}
-        entity_id = await _car(hass, entry)
-    key = image._render_key(VIN)
-    assert not list(renders_dir.glob(f"{key}_lights*"))
-    assert hass_storage[RENDERS]["data"][VIN]["parts"] == ["night"]
-    spin = hass.states.get(entity_id).attributes["configurator_spin"]
-    assert "lights_path" not in spin and len(spin["night_paths"]) == 2
 
 
 async def test_a_car_the_configurator_cannot_draw_gets_the_official_picture(
@@ -452,6 +438,7 @@ async def test_a_car_without_basic_data_or_a_drawing_says_why(hass: HomeAssistan
 
 
 def test_a_file_keeps_the_format_it_was_saved_in() -> None:
+    assert image._ext_of(SPIN, ".png") == ".tar"
     assert image._ext_of(b"\x00\x00\x00\x1cftypavif", ".png") == ".avif"
     assert image._ext_of(b"RIFFxxxx", ".png") == ".webp"
     assert image._ext_of(PNG, ".webp") == ".png"

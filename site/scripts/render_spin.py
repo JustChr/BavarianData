@@ -90,6 +90,8 @@ def _configurator() -> Any:
 
 
 def _ext(data: bytes) -> str:
+    if data[257:262] == b"ustar":
+        return ".tar"
     if data[4:12] in (b"ftypavif", b"ftypavis"):
         return ".avif"
     if data[:4] == b"RIFF":
@@ -168,21 +170,10 @@ async def main() -> None:
     name = args.name
     stems = {name, f"{name}_still", *(f"{name}_{p}" for p in PARTS)}
     for old in args.out.iterdir():
-        stem = old.stem.rsplit("_s", 1)[0] if old.stem[-3:-1] == "_s" else old.stem
-        if stem in stems and old.suffix in (".avif", ".webp", ".png"):
+        if old.stem in stems and old.suffix in (".tar", ".avif", ".webp", ".png"):
             old.unlink()
-
-    def sheets(stem: str, data: tuple[bytes, ...]) -> dict[str, bytes]:
-        # As image.py names them: the first sheet bare, then _s1, _s2...
-        return {stem if n == 0 else f"{stem}_s{n}": sheet for n, sheet in enumerate(data)}
-
-    files = sheets(name, render.sheets)
-    for p in PARTS:
-        value = getattr(render, p)
-        if value:
-            files.update(
-                sheets(f"{name}_{p}", value) if isinstance(value, tuple) else {f"{name}_{p}": value}
-            )
+    files = {name: render.spin}
+    files.update({f"{name}_{p}": getattr(render, p) for p in PARTS if getattr(render, p)})
     written = {}
     for stem, data in files.items():
         path = args.out / f"{stem}{_ext(data)}"
@@ -194,25 +185,13 @@ async def main() -> None:
     # them (keep the two in step), each path a file here.
     spin = {
         "path": written[name],
-        "columns": render.columns,
-        "rows": render.rows,
         "frames": render.frames,
         "frame_width": render.frame_width,
         "frame_height": render.frame_height,
     }
-    count = len(render.sheets)
-
-    def paths(stem: str) -> list[str]:
-        return [written[stem], *(written[f"{stem}_s{n}"] for n in range(1, count))]
-
-    if count > 1:
-        spin["paths"] = paths(name)
-        spin["sheet_frames"] = render.sheet_frames
     for part in ("lights", "night"):
         if f"{name}_{part}" in written:
             spin[f"{part}_path"] = written[f"{name}_{part}"]
-            if count > 1 and f"{name}_{part}_s{count - 1}" in written:
-                spin[f"{part}_paths"] = paths(f"{name}_{part}")
     attrs: dict[str, Any] = {"entity_picture": f"{name}_still.png", "configurator_spin": spin}
     if f"{name}_interior" in written:
         attrs["configurator_interior"] = {
@@ -239,8 +218,7 @@ async def main() -> None:
 
     print(
         f"{render.brand}: {render.frames} frames of {render.frame_width}x{render.frame_height}"
-        f" in {len(render.sheets)} sheets of {render.columns}x{render.rows},"
-        f" {render.sprite_type}, {took:.1f} s"
+        f", {render.frame_type}, {took:.1f} s"
     )
     for file in written.values():
         print(f"  {file:28} {(args.out / file).stat().st_size // 1024:6} KB")

@@ -382,8 +382,8 @@ def test_brand_assets_ship_with_the_integration() -> None:
 # Raised from 512 for the card redesign (v0.9.29): new views and their strings in
 # ten languages. The strings went into one file per language at the same time,
 # so a browser downloads the card, its parts and one language (~330 KB), not all.
-# Raised from 640 for the 1280x720 configurator spin (#471): its sheets, and the
-# canvas that keeps them decoded on iOS.
+# Raised from 640 for the 1280x720 configurator spin (#471): the tar reader and the
+# spin part.
 MAX_WWW_KB = 672
 # Raised from 4096 for the Fuel view (v0.9.21): ten translated service blocks,
 # the card's fuel strings and two history modules took it 2 KB over. The bulk

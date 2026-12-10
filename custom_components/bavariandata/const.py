@@ -248,6 +248,8 @@ LOVELACE_CARD_PARTS = (
     "stats",
     "car",
     "signed",
+    "tar",
+    "spin",
     "styles",
 )
 LOVELACE_CARD_LANGUAGES = (

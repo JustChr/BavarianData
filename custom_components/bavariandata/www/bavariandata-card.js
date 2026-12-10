@@ -288,7 +288,7 @@ function _ensureStrings(lang) {
 // the card's own helpers through SHARED rather than a static import: a static
 // import would drop the ?v= this file was loaded with, and a browser could run a
 // new card against an old part after an update.
-const CARD_PARTS = ["overview", "clusters", "charging", "trips", "map", "stats", "car", "signed", "styles"];
+const CARD_PARTS = ["overview", "clusters", "charging", "trips", "map", "stats", "car", "signed", "tar", "spin", "styles"];
 // parts-import-start (tests/card_source.py swaps this block for the parts themselves)
 const PART_FACTORIES = await Promise.all(
   CARD_PARTS.map((part) =>
@@ -666,9 +666,11 @@ class BavarianDataCard extends CardParts {
    * and `ha-map`'s disconnectedCallback destroys its Leaflet map (building a
    * fresh one on reconnect). Our route/cluster layers ride the old instance, so
    * re-draw them here -- the paint guards would otherwise see nothing changed
-   * and leave the new map bare. */
+   * and leave the new map bare. The hero's spin, released on detach, loads
+   * again. */
   connectedCallback() {
     this._reassertMapOverlays();
+    this._spinResume();
   }
 
   getCardSize() {
