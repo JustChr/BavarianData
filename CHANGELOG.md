@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.8] - 2026-12-11
+
 ### Fixed
 - **A new reading from BMW corrects the estimate only where it disagrees.** BMW
   rounds down, so a 65 means 65.0 to 65.99: an estimate inside that keeps
