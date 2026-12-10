@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.7] - 2026-12-10
+
 ### Fixed
 - **The time to the charge target follows a change in charging power within a
   minute.** At home it is worked out from the wallbox meter's rate over five
