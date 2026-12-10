@@ -24,9 +24,12 @@ charge level matters.
   itself while charging, are learned from your own last ten home charges. On the
   maintainer's i5, that predicted an 11 kW charge from 8 to 80 % to within 0.8
   points. [The details](Feature-evcc-and-Wallbox-Bridge#it-also-drives-the-state-of-charge-estimate).
-- **Every real reading wins.** When BMW sends a new percentage, the estimate
-  takes it over, so it can never drift for long. A reading BMW sends again
-  after a reconnect, still with its old time, is not new and changes nothing.
+- **Every real reading wins.** When BMW sends a percentage the estimate
+  disagrees with, the estimate takes it over, so it can never drift for long.
+  BMW reports whole percent and repeats the same one with most messages: an
+  estimate of 64.6 already agrees with a 64 and keeps counting. A reading BMW
+  sends again after a reconnect, still with its old time, is not new and
+  changes nothing.
 
 ## Where you see it
 
@@ -34,7 +37,7 @@ charge level matters.
 | --- | --- |
 | **State Of Charge (Predicted on Integration side)** | The estimate. The card's ring, the [evcc and MQTT bridge](Feature-evcc-and-Wallbox-Bridge), [ABRP](Feature-ABRP), [smart charging](Feature-Smart-Charging) and [Assist](Feature-Assist-and-AI) all use this one. |
 | **Predicted charge speed** | How fast the estimate is climbing, in % per hour. |
-| **Predicted time to charge target** | Minutes until a **home** charge reaches the target, from the wallbox meter. Away from home, the card shows BMW's own figure instead. |
+| **Predicted time to charge target** | Minutes until a **home** charge reaches the target, from the wallbox meter's rate over the last five minutes. When the charging power steps (one phase to three, a new wallbox current), it follows within about a minute. Away from home, the card shows BMW's own figure instead. |
 | **Battery HV State Of Charge** | BMW's measured reading, as streamed. It stands still while BMW is quiet. |
 
 Use the estimate for automations, such as "notify me at 80 %" or "stop the

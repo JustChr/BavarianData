@@ -97,6 +97,59 @@ def test_the_charging_rate_follows_the_meter(h):
     assert h.rate() == pytest.approx(7.4 * PER_KWH, abs=0.1)
 
 
+def test_the_rate_follows_a_power_step_within_a_minute(h):
+    """The i5, 10 Dec 2026: one phase at 3.4 kW, then three at 8.4 kW.
+
+    The meter's rate is pooled over five minutes, so for five more minutes the
+    time to the target was the one-phase answer: about 300 minutes, when 130
+    was right. A step in the car's power starts a fresh pool, and one minute
+    at the new power is enough to publish it.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000, BMW 3.48 kW
+    meter = 1000.0
+    for minute in range(11, 21):
+        meter += 3.48 / 60
+        h.meter(minute, meter)
+    h.advance_to(20.5)
+    assert h.rate() == pytest.approx(3.48 * PER_KWH, abs=0.1)
+
+    h.send(21, power=8400, status="CHARGINGACTIVE", step="three phases")
+    for minute in range(22, 24):
+        meter += 8.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(23.5)
+
+    assert h.rate() == pytest.approx(8.4 * PER_KWH, abs=0.1)
+    left = 100 - h.estimate()
+    assert h.coordinator.get_charge_eta(h.vin) == pytest.approx(left / (8.4 * PER_KWH) * 60, abs=1)
+
+
+def test_a_small_power_change_keeps_pooling(h):
+    """The wallbox trimming 8.4 kW to 7.7 kW is no step: the five-minute pool stays.
+
+    Taken for one, the next minute at 7.7 kW would be published at once.
+    """
+
+    _charge(h, soc=38)
+    h.send(10.5, power=8400, status="CHARGINGACTIVE", step="three phases")
+    meter = 1000.0
+    for minute in range(11, 14):
+        meter += 8.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(13.2)
+    settled = h.rate()
+    assert settled == pytest.approx(8.4 * PER_KWH, abs=0.1)
+
+    h.send(13.5, power=7700, status="CHARGINGACTIVE", step="trimmed to 12 A")
+    for minute in range(14, 16):
+        meter += 7.7 / 60
+        h.meter(minute, meter)
+    h.advance_to(15.5)
+
+    assert h.rate() == settled
+
+
 def test_a_meter_reporting_once_an_hour_gives_its_hourly_rate(h):
     """Not one hour's energy packed into the few minutes after it arrived."""
 
@@ -183,6 +236,37 @@ def test_a_real_reading_restarts_the_count_from_the_meter(h):
     assert h.estimate() == pytest.approx(55 + 2.0 * PER_KWH, abs=0.01)
 
 
+def test_the_same_whole_percent_again_keeps_the_count(h):
+    """The i5, 10 Dec 2026: BMW resent 64 % with almost every batch.
+
+    Each resend set the estimate back to 64.0 and dropped what the meter had
+    counted since, so it sawtoothed and was half a point behind when BMW
+    finally said 65. A reading the estimate already agrees with (64.0-64.99
+    for a 64) changes nothing; one it disagrees with still wins.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    meter = 1000.0
+    for minute in range(11, 16):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(15.5)
+    counted = 38 + (meter - 1000.0) * PER_KWH
+    assert 38 < h.estimate() < 39
+
+    h.send(16, soc=38, power=3480, status="CHARGINGACTIVE", step="38 % again")
+    assert h.estimate() == pytest.approx(counted, abs=0.01)
+
+    for minute in range(17, 21):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(20.5)
+    assert h.estimate() == pytest.approx(38 + (meter - 1000.0) * PER_KWH, abs=0.01)
+
+    h.send(21, soc=40, step="BMW is ahead")
+    assert h.estimate() == 40
+
+
 def test_a_late_reading_does_not_take_back_what_the_meter_counted(h):
     """Review G6: a reading taken an hour ago, arriving now, rewound the estimate.
 
@@ -216,9 +300,11 @@ def test_a_reading_a_second_behind_its_companion_message_is_taken(h):
     h.advance_to(60.2)
     h.meter(60.2, 1000.0 + 7.4 * 50.2 / 60)  # moved since the last tick
     h.send(60.2 + 1 / 60, stamped=60.2, power=3480, step="power, this instant")
-    h.send(60.2 + 2 / 60, stamped=60.2, soc=45, step="SoC, same instant, a second later")
+    # 44, not 45: the meter has the estimate at 45.7, which a 45 agrees with
+    # and so leaves alone; a 44 says the estimate ran ahead, and must be taken.
+    h.send(60.2 + 2 / 60, stamped=60.2, soc=44, step="SoC, same instant, a second later")
 
-    assert h.estimate() == 45
+    assert h.estimate() == 44
 
 
 def test_a_meter_reset_is_a_new_baseline_not_a_negative_charge(h):

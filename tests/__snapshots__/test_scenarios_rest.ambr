@@ -41,7 +41,7 @@
      10.0  target 100               est=     - rate=    - charging=off open=n sessions=0
      10.0  send soc=38,status=CHARGINGACTIVE,power=3480 est= 38.00 rate= 4.64 charging=on  open=y sessions=0 charging_started
      25.0  wait 25                  est= 39.16 rate= 4.64 charging=on  open=y sessions=0
-     25.0  stream: SoC 39           est= 39.00 rate= 4.64 charging=on  open=y sessions=0
+     25.0  stream: SoC 39           est= 39.16 rate= 4.64 charging=on  open=y sessions=0
      26.3  restart (descriptors-first) est= 39.00 rate= 4.64 charging=off open=y sessions=0
      28.0  wait 28                  est= 39.22 rate= 4.64 charging=off open=y sessions=0
      28.0  catch-up: replay         est= 39.23 rate= 4.64 charging=on  open=y sessions=0

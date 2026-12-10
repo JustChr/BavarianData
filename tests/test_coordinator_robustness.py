@@ -54,7 +54,8 @@ def test_a_malformed_value_neither_raises_nor_breaks_the_estimate(values):
         h.advance_to(40)
         h.send(40, soc=52, status="CHARGINGACTIVE", power=3480, step="healthy again")
 
-        assert h.estimate() == 52  # the next real reading still lands
+        # The next real reading still lands: the estimate is inside its percent.
+        assert 52 <= h.estimate() < 53
 
 
 @pytest.mark.parametrize(
