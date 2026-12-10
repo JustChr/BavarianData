@@ -434,6 +434,23 @@ def build_sprite(
     return render
 
 
+def same_picture(first: bytes, second: bytes) -> bool:
+    """Whether two of BMW's frames show the same pixels.
+
+    Not the same bytes: BMW writes the moment it drew a frame into the PNG's
+    comment, so the same picture fetched twice never matches byte for byte.
+    """
+
+    from PIL import Image  # noqa: PLC0415 - Pillow is only needed once a picture is made
+
+    if first == second:
+        return True
+    with Image.open(io.BytesIO(first)) as a, Image.open(io.BytesIO(second)) as b:
+        if a.size != b.size:
+            return False
+        return a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes()
+
+
 def is_mosaic(frame: bytes) -> bool:
     """Whether a turntable frame is BMW's pixelated stand-in instead of a car.
 
@@ -930,7 +947,7 @@ async def async_render(
             return None
         if screen and await run(is_mosaic, first):
             return None
-        if first == unless:
+        if unless is not None and await run(same_picture, first, unless):
             return None
         rest = await asyncio.gather(*(image(u) for u in urls[1:]))
         if any(r is None for r in rest):

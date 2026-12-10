@@ -106,6 +106,18 @@ def _frame(x: int, color=(200, 30, 40)) -> bytes:
     return out.getvalue()
 
 
+def _stamped(frame: bytes, comment: str) -> bytes:
+    """``frame`` saved again with a PNG comment, as BMW dates each picture it draws."""
+
+    from PIL.PngImagePlugin import PngInfo
+
+    info = PngInfo()
+    info.add_text("Comment", comment)
+    out = io.BytesIO()
+    Image.open(io.BytesIO(frame)).save(out, "PNG", pnginfo=info)
+    return out.getvalue()
+
+
 def _on_studio(frame: bytes, studio=(16, 16, 16)) -> bytes:
     """``frame`` flattened onto BMW's opaque night studio."""
 
@@ -282,7 +294,7 @@ class _FakeBmw:
             brand = re.search(r"/brands/([^/]+)/", url).group(1)
             # Both night scenes come back on an opaque studio, not transparent.
             scene = "night" if "nightview=true" in url or "background=night" in url else "img"
-            if scene == "img" and "lightson=true" in url and self.lights:
+            if scene == "img" and "lightson=true" in url:
                 scene = "lights"
             images = [{"viewImage": f"https://cosy.test/{scene}/{brand}/{i}"} for i in range(36)]
             # BMW answers every size at once; only the desktop frames are
@@ -296,7 +308,11 @@ class _FakeBmw:
                 return _Resp(200, _mosaic_frame(int(index)))
             if brand != self.draws:
                 return _Resp(404, b"placeholder png")
-            frame = _frame(200 + int(index), (230, 40, 50) if "/lights/" in url else (200, 30, 40))
+            lit = "/lights/" in url and self.lights
+            frame = _frame(200 + int(index), (230, 40, 50) if lit else (200, 30, 40))
+            if "/lights/" in url:
+                # BMW stamps every PNG with the moment it drew it.
+                frame = _stamped(frame, "CREATED:06.12.2026 22:36:35")
             if "/night/" in url:
                 frame = _on_studio(frame)
             return _Resp(200, frame)
@@ -558,13 +574,21 @@ def test_the_full_fetch_adds_lights_night_interior_and_names():
 
 
 def test_a_lights_spin_drawn_the_same_as_the_plain_one_is_left_out():
-    # BMW ignores lightson for some cars: its first frame, head-on, gives it away,
-    # so the other 35 are never fetched and the car gets no lights spin.
+    # BMW ignores lightson for some cars: its first frame, head-on, gives it away
+    # (the same pixels, though never the same bytes), so the other 35 are never
+    # fetched and the car gets no lights spin.
     session = _FakeBmwFull(lights=False)
     render = asyncio.run(CONF.async_render(session, {**I5, "countryCode": "AT"}, languages=("en",)))
     assert render.lights is None and render.night
-    # The plain spin's 36 frames, and one of the lights-on spin.
-    assert sum(c.startswith("https://cosy.test/img/bmwCar/") for c in session.calls) == 37
+    assert sum(c.startswith("https://cosy.test/img/bmwCar/") for c in session.calls) == 36
+    assert sum(c.startswith("https://cosy.test/lights/bmwCar/") for c in session.calls) == 1
+
+
+def test_frames_are_compared_by_their_pixels_not_their_bytes():
+    frame = _frame(200)
+    assert CONF.same_picture(frame, _stamped(frame, "CREATED:06.12.2026 22:35:55"))
+    assert not CONF.same_picture(frame, _frame(201))
+    assert not CONF.same_picture(frame, _tile())
 
 
 class _NamesOnlyIn:
