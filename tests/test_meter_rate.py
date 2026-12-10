@@ -280,7 +280,7 @@ def test_a_real_reading_drops_the_baseline():
     tracking.update_actual_soc(47.0, T0 + timedelta(hours=1))
     assert tracking.meter_kwh is None
     tracking.follow_meter(1008.0, RATIO, T0 + timedelta(hours=1))  # new baseline
-    assert tracking.estimated_percent == 47.0
+    assert tracking.estimated_percent == 47.25  # a quarter inside the 47, from below
 
 
 def test_a_restored_reading_carries_the_downtime():

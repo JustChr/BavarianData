@@ -17,9 +17,9 @@
      40.0  wait 40                  est= 40.32 rate= 4.64 charging=on  open=y sessions=0
      40.0  REST: power null         est= 40.32 rate= 4.64 charging=on  open=y sessions=0
      70.0  wait 70                  est= 42.64 rate= 4.64 charging=on  open=y sessions=0
-     70.0  stream: SoC 46           est= 46.00 rate= 4.64 charging=on  open=y sessions=0
-    100.0  wait 100                 est= 48.32 rate= 4.64 charging=on  open=y sessions=0
-    100.0  stream: SoC 50           est= 50.00 rate= 4.64 charging=on  open=y sessions=0
+     70.0  stream: SoC 46           est= 46.25 rate= 4.64 charging=on  open=y sessions=0
+    100.0  wait 100                 est= 48.57 rate= 4.64 charging=on  open=y sessions=0
+    100.0  stream: SoC 50           est= 50.25 rate= 4.64 charging=on  open=y sessions=0
   '''
 # ---
 # name: test_an_older_rest_answer_does_not_end_a_running_charge

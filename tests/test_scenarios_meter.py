@@ -229,11 +229,83 @@ def test_a_real_reading_restarts_the_count_from_the_meter(h):
     h.meter(130, 1014.8)
     h.advance_to(130.5)
     h.send(131, soc=55, status="CHARGINGACTIVE", step="app wakes the car")
-    assert h.estimate() == 55
+    # The meter had it at 56.5: BMW's 55 (55.0-55.99) wins, landing a quarter
+    # inside it on the side the estimate came from.
+    assert h.estimate() == 55.75
 
     h.meter(160, 1016.8)
     h.advance_to(161)
-    assert h.estimate() == pytest.approx(55 + 2.0 * PER_KWH, abs=0.01)
+    assert h.estimate() == pytest.approx(55.75 + 2.0 * PER_KWH, abs=0.01)
+
+
+PRECON = "vehicle.vehicle.preConditioning.activity"
+
+
+def test_a_stale_value_sent_again_does_not_pull_the_estimate_back(h):
+    """BMW can repeat the value of an hour ago with a fresh stamp.
+
+    On 4 Dec 2026 the i5's reading said 68 from 18:29 to 19:47 while it charged
+    to 77. A repeat of the value already taken says nothing new, even when the
+    estimate has moved out of its percent: taken, it set the estimate back to
+    68 for as long as BMW kept repeating it.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    meter = 1000.0
+    for minute in range(11, 41):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(40.5)
+    before = h.estimate()
+    assert before > 42  # well past the 38 BMW last said
+
+    h.send(41, soc=38, power=3480, status="CHARGINGACTIVE", step="38 % again, fresh stamp")
+    assert h.estimate() == pytest.approx(before, abs=0.01)
+
+
+def test_preconditioning_on_the_cable_adds_nothing(h):
+    """The i5, 1 Dec 2026 06:23-06:31: heating the cabin on the cable at 5.4 kW.
+
+    The meter counted 0.7 kWh and BMW's reading fell from 81 to 80; counted
+    as charge, the estimate climbed almost a point past it. While the car says
+    it is heating or cooling, the meter's energy goes into that, not the pack.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    meter = 1000.0
+    for minute in range(11, 16):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(15.5)
+    h.send(16, extra={PRECON: "HEATING"}, step="heating on the cable")
+    held = h.estimate()
+    for minute in range(17, 25):
+        meter += 5.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(25.5)
+    assert h.estimate() == pytest.approx(held, abs=0.01)
+
+    h.send(26, extra={PRECON: "INACTIVE"}, step="heating done")
+    gained_from = meter
+    for minute in range(27, 31):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(31.5)
+    assert h.estimate() == pytest.approx(held + (meter - gained_from) * PER_KWH, abs=0.05)
+
+
+def test_a_heating_the_car_never_took_back_stops_holding(h):
+    """A HEATING older than BMW's longest run (30 min) no longer holds the estimate."""
+
+    _charge(h)
+    h.send(11, extra={PRECON: "HEATING"}, step="heating, never taken back")
+    meter = 1000.0
+    for minute in range(12, 70):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(70.5)
+    # Held for the first 45 minutes, counting after: the last ~14 minutes.
+    assert h.estimate() > 38 + 10 * 7.4 / 60 * PER_KWH
 
 
 def test_the_same_whole_percent_again_keeps_the_count(h):
@@ -264,7 +336,7 @@ def test_the_same_whole_percent_again_keeps_the_count(h):
     assert h.estimate() == pytest.approx(38 + (meter - 1000.0) * PER_KWH, abs=0.01)
 
     h.send(21, soc=40, step="BMW is ahead")
-    assert h.estimate() == 40
+    assert h.estimate() == 40.25  # a quarter inside the 40, from below
 
 
 def test_a_late_reading_does_not_take_back_what_the_meter_counted(h):
@@ -304,7 +376,7 @@ def test_a_reading_a_second_behind_its_companion_message_is_taken(h):
     # and so leaves alone; a 44 says the estimate ran ahead, and must be taken.
     h.send(60.2 + 2 / 60, stamped=60.2, soc=44, step="SoC, same instant, a second later")
 
-    assert h.estimate() == 44
+    assert h.estimate() == 44.75  # taken: a quarter inside the 44, from above
 
 
 def test_a_meter_reset_is_a_new_baseline_not_a_negative_charge(h):
@@ -503,7 +575,7 @@ def test_an_old_reading_sent_again_mid_charge_keeps_the_meters_count(h):
 
     # A newer reading still wins, as it always has.
     h.send(80, soc=48, status="CHARGINGACTIVE")
-    assert h.estimate() == 48
+    assert h.estimate() == 48.25  # a quarter inside the 48, from below
 
 
 def test_a_restored_charge_the_meter_keeps_counting_is_not_filed(h):

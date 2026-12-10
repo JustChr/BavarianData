@@ -140,3 +140,27 @@ def test_an_impossible_reading_is_not_a_state_of_charge() -> None:
     assert tracking.last_soc_percent == 50.0
     tracking.update_actual_soc(0.0, READING_AT + timedelta(minutes=2))
     assert tracking.estimated_percent == 0.0  # the boundaries themselves are real
+
+
+def _charging_at(estimate: float, target: float | None) -> SocTracking:
+    tracking = SocTracking()
+    tracking.update_actual_soc(60.0, READING_AT)
+    tracking.update_status("CHARGINGACTIVE")
+    tracking.estimated_percent = estimate
+    tracking.last_estimate_time = READING_AT
+    tracking.target_soc_percent = target
+    return tracking
+
+
+def test_a_reading_the_estimate_ran_past_lands_a_quarter_inside_it():
+    tracking = _charging_at(66.4, None)
+    tracking.update_actual_soc(65.0, READING_AT + timedelta(minutes=1))
+    assert tracking.estimated_percent == 65.75
+
+
+def test_a_reading_at_the_target_lands_on_the_target_not_past_it():
+    """The car stops at its target, so a quarter inside the reading would overshoot."""
+
+    tracking = _charging_at(81.3, 80.0)
+    tracking.update_actual_soc(80.0, READING_AT + timedelta(minutes=1))
+    assert tracking.estimated_percent == 80.0

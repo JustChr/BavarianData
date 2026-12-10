@@ -55,7 +55,8 @@ def test_a_real_reading_replaces_the_estimate(h, snapshot):
     h.advance_to(142)
     h.send(142.4, soc=47, status="CHARGINGACTIVE", power=3520, step="app wakes the car")
 
-    assert h.estimate() == 47
+    # The power had it at 48.x: BMW's 47 wins, a quarter inside from above.
+    assert h.estimate() == 47.75
     assert h.render() == snapshot
 
 
