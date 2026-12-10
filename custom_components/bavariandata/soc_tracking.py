@@ -37,6 +37,14 @@ METER_MAX_KW = 22.0
 METER_SLACK_KWH = 0.5
 # The least time the meter's charging rate is measured over (``_note_meter_rate``).
 METER_RATE_WINDOW_S = 300.0
+# After a step in the car's charging power (one phase to three, a wallbox
+# current change) the pool starts again, and this much at the new power is
+# enough to publish it: five minutes of the old rate showed a time to target
+# 2.5 hours long (the i5, 10 Dec 2026).
+METER_STEP_WINDOW_S = 60.0
+# What counts as a step: the power changed by more than this share of the
+# larger of the two readings. A wallbox trimming 8.4 kW to 7.7 kW is not one.
+METER_STEP_SHARE = 0.25
 # A meter that has not moved for this long is a paused charge, rate zero. Long
 # enough that a wallbox reporting in coarse steps is not mistaken for one.
 METER_IDLE_S = 900.0
@@ -110,6 +118,11 @@ class SocTracking:
     meter_rate_per_hour: float | None = None
     meter_window_points: float = 0.0
     meter_window_hours: float = 0.0
+    # The pool started at a power step: publish after ``METER_STEP_WINDOW_S``.
+    meter_window_quick: bool = False
+    # The meter's first step after a power step reaches back before it (its
+    # time runs from the last reading that moved), so it is kept out of the pool.
+    meter_window_skip: bool = False
     # The odometer when the SoC reading last taken was measured, so anyone can
     # ask how far the car has gone on that one reading (``driven_since_reading``).
     # Set from the end of the batch that brought the reading, by the coordinator
@@ -178,6 +191,13 @@ class SocTracking:
             # of the same instant moves ``meter_at`` past the reading's stamp,
             # and every live reading of a charge was dropped (9 Dec 2026).
             return
+        if self._agrees(percent, ts):
+            # BMW sends the SoC in whole percent, and sends the same one again
+            # with most batches. An estimate inside that percent (64.0-64.99
+            # for a 64) is what the reading says, only finer: set back to 64.0
+            # each time, it sawtoothed and lost what the meter had counted
+            # (the i5, 10 Dec 2026). Only a reading it disagrees with wins.
+            return
         self.estimated_percent = percent
         self.last_estimate_time = ts
         # The estimate starts again from a measurement; the meter's next reading
@@ -186,6 +206,14 @@ class SocTracking:
         self.meter_at = None
         self.meter_dip = None
         self.meter_dip_at = None
+
+    def _agrees(self, percent: float, at: datetime) -> bool:
+        """Whether the estimate, brought up to ``at``, lies inside ``percent``'s whole percent."""
+
+        if self.estimated_percent is None or not self._extrapolating():
+            return False
+        estimate = self.estimate(at)
+        return estimate is not None and percent <= estimate < percent + 1.0
 
     def anchor_reading_km(self, km: float | None) -> None:
         """Note the odometer for the SoC reading taken since the last call.
@@ -319,6 +347,8 @@ class SocTracking:
     def _reset_meter_window(self, now: datetime | None) -> None:
         self.meter_window_points = 0.0
         self.meter_window_hours = 0.0
+        self.meter_window_quick = False
+        self.meter_window_skip = False
         if now is None:
             self.meter_rate_per_hour = None
 
@@ -329,16 +359,32 @@ class SocTracking:
         change, so a wallbox that reports once an hour gives its hourly rate,
         not one step's worth packed into a few minutes. Steps are pooled until
         :data:`METER_RATE_WINDOW_S` is covered, so a wallbox reporting every few
-        seconds does not make the rate jump on every tick.
+        seconds does not make the rate jump on every tick; after a power step
+        (``update_power``) :data:`METER_STEP_WINDOW_S` is enough.
         """
 
+        if self.meter_window_skip:
+            self.meter_window_skip = False
+            return
         self.meter_window_points += gained
         self.meter_window_hours += hours
-        if self.meter_window_hours * 3600.0 < METER_RATE_WINDOW_S:
+        needed = METER_STEP_WINDOW_S if self.meter_window_quick else METER_RATE_WINDOW_S
+        if self.meter_window_hours * 3600.0 < needed:
             return
         self.meter_rate_per_hour = self.meter_window_points / self.meter_window_hours
         self.meter_window_points = 0.0
         self.meter_window_hours = 0.0
+        self.meter_window_quick = False
+
+    def _power_stepped(self, power_w: float) -> bool:
+        """Whether ``power_w`` is a step from the last power, not a trim."""
+
+        if power_w <= 0:
+            return False
+        previous = self.last_power_w
+        if previous is None or previous <= 0:
+            return True
+        return abs(power_w - previous) > METER_STEP_SHARE * max(power_w, previous)
 
     def update_power(self, power_w: float | None, timestamp: datetime | None) -> None:
         if power_w is None:
@@ -348,6 +394,11 @@ class SocTracking:
         # so the previous charging rate is accounted for before we swap in the
         # new value.
         self.estimate(target_time)
+        if self.meter_model is not None and self._power_stepped(power_w):
+            # What the pool holds is the old power's: start again at the new.
+            self._reset_meter_window(target_time)
+            self.meter_window_quick = True
+            self.meter_window_skip = True
         self.last_power_w = power_w
         self.last_power_time = target_time
         self._recalculate_rate()

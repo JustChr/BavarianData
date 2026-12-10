@@ -26,10 +26,12 @@ wo der Ladestand zählt.
   i5 des Maintainers sagte das eine 11-kW-Ladung von 8 auf 80 % auf 0,8 Punkte
   genau voraus.
   [Die Details](DE-Feature-evcc-and-Wallbox-Bridge#it-also-drives-the-state-of-charge-estimate).
-- **Jede echte Meldung gewinnt.** Sendet BMW einen neuen Prozentwert, übernimmt
-  die Schätzung ihn, sie kann also nie lange abdriften. Eine Meldung, die BMW
-  nach einem Neuverbinden mit ihrer alten Zeit noch einmal schickt, ist nicht
-  neu und ändert nichts.
+- **Jede echte Meldung gewinnt.** Sendet BMW einen Prozentwert, zu dem die
+  Schätzung nicht passt, übernimmt sie ihn, sie kann also nie lange abdriften.
+  BMW meldet ganze Prozent und wiederholt denselben Wert mit den meisten
+  Nachrichten: Eine Schätzung von 64,6 passt schon zu einer 64 und zählt weiter.
+  Eine Meldung, die BMW nach einem Neuverbinden mit ihrer alten Zeit noch einmal
+  schickt, ist nicht neu und ändert nichts.
 
 ## Wo du sie siehst
 
@@ -37,7 +39,7 @@ wo der Ladestand zählt.
 | --- | --- |
 | **Ladezustand (integrationsseitig vorhergesagt)** | Die Schätzung. Der Ring der Karte, die [evcc- und MQTT-Brücke](DE-Feature-evcc-and-Wallbox-Bridge), [ABRP](DE-Feature-ABRP), [intelligentes Laden](DE-Feature-Smart-Charging) und [Assist](DE-Feature-Assist-and-AI) nutzen alle diese. |
 | **Vorhergesagte Ladegeschwindigkeit** | Wie schnell die Schätzung steigt, in % pro Stunde. |
-| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus dem Wallbox-Zähler. Unterwegs zeigt die Karte stattdessen BMWs eigenen Wert. |
+| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus der Rate des Wallbox-Zählers über die letzten fünf Minuten. Springt die Ladeleistung (von einer Phase auf drei, ein neuer Wallbox-Strom), folgt sie innerhalb von etwa einer Minute. Unterwegs zeigt die Karte stattdessen BMWs eigenen Wert. |
 | **Battery HV State Of Charge** | BMWs gemessener Wert, wie gestreamt. Er bleibt stehen, solange BMW schweigt. |
 
 Nimm die Schätzung für Automationen wie „Benachrichtige mich bei 80 %“ oder

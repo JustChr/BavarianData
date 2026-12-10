@@ -10,6 +10,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **The time to the charge target follows a change in charging power within a
+  minute.** At home it is worked out from the wallbox meter's rate over five
+  minutes, so after the car switched from one phase to three it kept the old
+  answer for five more minutes: about 300 minutes, when 130 was right. A step
+  in the charging power now starts the measurement again, and one minute at the
+  new power is enough.
+- **The estimated charge level no longer falls back each time BMW repeats the
+  same percentage.** BMW sends the charge level in whole percent and repeats it
+  with most messages. Each repeat set the estimate back to that whole number
+  (64.17 to 64.0, again and again) and dropped what the wallbox meter had
+  counted, so it ran behind. An estimate that already agrees with the reading
+  (64.0 to 64.99 for a 64) now keeps counting; a reading it disagrees with
+  still wins.
 - **A car BMW draws the same with its lights on really gets one spin now.**
   0.9.38-beta.5 meant to leave out the identical lights-on spin, but compared
   the first frames byte for byte, and BMW stamps every picture with the moment
