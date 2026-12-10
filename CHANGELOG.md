@@ -9,13 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
-## [0.9.38-beta.6] - 2026-12-10
-
 ### Fixed
 - **A car BMW draws the same with its lights on really gets one spin now.**
   0.9.38-beta.5 meant to leave out the identical lights-on spin, but compared
   the first frames byte for byte, and BMW stamps every picture with the moment
   it drew it, so they never matched. The frames' pixels are compared instead.
+  Thanks to @matthijsln (#482).
+
+## [0.9.38-beta.6] - 2026-12-10
+
+### Fixed
 - **The configurator picture comes back by itself after a restart.** A
   picture that failed to load once, for example while Home Assistant
   restarted, stayed away until the page was reloaded, so a dashboard on a
