@@ -12,7 +12,7 @@ on every boot; the picture is only (re)fetched when it is missing or when the
 
 With Configure -> Vehicle image set to the configurator, the picture is instead
 BMW's online configurator drawing the exact car (see ``configurator.py``): a
-36-frame turntable kept as one sprite file under ``.storage`` and served to the
+36-frame turntable kept as a few sheets of frames under ``.storage`` and served to the
 card through an authenticated view, a still frame as this entity's image, and
 the sampled paint colour for the card's top-down car. The official picture
 stays cached as the fallback.
@@ -75,21 +75,23 @@ _FAILED_KEY = "_vehicle_image_failed"
 _RETRY_AFTER = timedelta(hours=6)
 
 # The configurator renders: metadata in a Store, the images as files next to it
-# (a sprite is ~0.5-1 MB, too big to keep base64 in a JSON store).
+# (a spin is ~1-2 MB, too big to keep base64 in a JSON store).
 _RENDER_STORE_KEY = f"{DOMAIN}_configurator_renders"
 _RENDER_CACHE_KEY = "_configurator_render_cache"
 _RENDER_STORE_HANDLE_KEY = "_configurator_render_store"
 _RENDER_VIEW_KEY = "_configurator_render_view"
 _RENDER_DIR = f"{DOMAIN}_renders"
 SPIN_PATH = f"/api/{DOMAIN}/spin"
-# A served file: the plain spin is the bare key, the rest carry a suffix.
+# A served file: the plain spin is the bare key, the rest carry a suffix. A
+# spin's first sheet has the bare name, the others ``_s1``, ``_s2``...
 _PARTS = ("lights", "night", "interior", "top", "options")
-_NAME_RE = re.compile(r"[0-9a-f]{24}(?:_(?:lights|night|interior|top|options))?")
+_SPIN_PARTS = ("lights", "night")
+_NAME_RE = re.compile(r"[0-9a-f]{24}(?:_(?:lights|night|interior|top|options))?(?:_s[1-9])?")
 # Bumped when a render gains parts; an older record is refetched once in the
 # background so cars drawn by an earlier build get them too. 3: the night spin
 # is a cut-out (MINIs in their own night scene) on the card's backdrop. 4: the
 # spins at 1280x720 and saved as AVIF with full colour, sharp on high-density
-# screens.
+# screens, in sheets of nine frames.
 _RENDER_SCHEMA = 4
 
 
@@ -197,16 +199,28 @@ async def async_refresh_configurator_render(
     key = _render_key(vin)
     directory = _render_dir(hass)
     ext = {"image/avif": ".avif", "image/webp": ".webp"}.get(render.sprite_type, ".png")
-    files = {key: render.sprite}
+    files = _sheet_files(key, render.sheets)
     if full:
-        files.update(
-            {f"{key}_{part}": getattr(render, part) for part in _PARTS if getattr(render, part)}
-        )
+        for part in _PARTS:
+            value = getattr(render, part)
+            if not value:
+                continue
+            if part not in _SPIN_PARTS:
+                files[f"{key}_{part}"] = value
+            elif len(value) == len(render.sheets):
+                files.update(_sheet_files(f"{key}_{part}", value))
+            else:
+                # The card keeps the angle across the spins by sheet and slot.
+                _LOGGER.debug("Configurator: %s spin has other frames, left out", part)
 
     def _write() -> None:
         directory.mkdir(parents=True, exist_ok=True)
         # A full fetch replaces everything; a quick one only the plain spin.
-        stale = directory.glob(f"{key}*") if full else directory.glob(f"{key}.*")
+        stale = (
+            list(directory.glob(f"{key}*"))
+            if full
+            else [*directory.glob(f"{key}.*"), *directory.glob(f"{key}_s[0-9].*")]
+        )
         for path in stale:
             if not path.name.endswith("_still.png"):
                 path.unlink()
@@ -229,6 +243,8 @@ async def async_refresh_configurator_render(
         "columns": render.columns,
         "rows": render.rows,
         "frames": render.frames,
+        "sheets": len(render.sheets),
+        "sheet_frames": render.sheet_frames,
         "frame_width": render.frame_width,
         "frame_height": render.frame_height,
         "paint": render.paint,
@@ -258,7 +274,7 @@ async def async_refresh_configurator_render(
         mask_vin(vin),
         render.brand,
         render.frames,
-        len(render.sprite) // 1024,
+        sum(len(sheet) for sheet in render.sheets) // 1024,
         f"; also {', '.join(parts) or 'nothing else'}, {len(render.equipment)} options"
         f" named, {len(render.option_codes)} pictured"
         if full
@@ -266,6 +282,12 @@ async def async_refresh_configurator_render(
     )
     async_dispatcher_send(hass, SIGNAL_VEHICLE_IMAGE, vin)
     return None
+
+
+def _sheet_files(name: str, sheets: tuple[bytes, ...]) -> dict[str, bytes]:
+    """A spin's sheets by file name: the first under ``name``, then ``_s1``..."""
+
+    return {name if n == 0 else f"{name}_s{n}": data for n, data in enumerate(sheets)}
 
 
 def async_schedule_full_render(hass: HomeAssistant, runtime: Any, vin: str) -> None:
@@ -666,7 +688,15 @@ class CardataVehicleImage(CardataEntity, ImageEntity):
             def path(part: str | None = None) -> str:
                 return f"{SPIN_PATH}/{key}{'_' + part if part else ''}/{version}"
 
-            spin = {
+            # A render from before the sheets (schema < 4) is one sheet.
+            sheets = int(render.get("sheets") or 1)
+
+            def paths(part: str | None = None) -> list[str]:
+                return [path(part)] + [
+                    path(f"{part}_s{n}" if part else f"s{n}") for n in range(1, sheets)
+                ]
+
+            spin: dict[str, Any] = {
                 "path": path(),
                 "columns": render["columns"],
                 "rows": render["rows"],
@@ -674,11 +704,17 @@ class CardataVehicleImage(CardataEntity, ImageEntity):
                 "frame_width": render["frame_width"],
                 "frame_height": render["frame_height"],
             }
-            # Same frames, lights on / the night scene: the card swaps the sprite
+            if sheets > 1:
+                # The first sheet is ``path``; frame n is on sheet n // sheet_frames.
+                spin["paths"] = paths()
+                spin["sheet_frames"] = render["sheet_frames"]
+            # Same frames, lights on / the night scene: the card swaps the sheets
             # and keeps the angle.
-            for part in ("lights", "night"):
+            for part in _SPIN_PARTS:
                 if part in parts:
                     spin[f"{part}_path"] = path(part)
+                    if sheets > 1:
+                        spin[f"{part}_paths"] = paths(part)
             attrs["configurator_spin"] = spin
             if "interior" in parts:
                 # Six cube faces, 3 x 2, in BMW's display order.

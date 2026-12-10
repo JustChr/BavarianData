@@ -110,7 +110,13 @@ _TOP = "roof-and-mirror-caps"
 # its usual width on high-density screens.
 _SOURCE_VIEW = "desktop"
 FRAME_SIZE = (1280, 720)
-SPRITE_COLUMNS = 6
+# The spin is stored as a few sheets of 3 x 3 frames, not one grid: each sheet
+# is 3840x2160, as the whole spin was at 640x360. Encoding one 7680x4320 grid
+# took about 1.2 GB inside Home Assistant's process (the encoder's memory grows
+# with the picture's pixels), a sheet takes about a quarter of that; and the
+# browser decodes no single picture bigger than before.
+SHEET_COLUMNS = 3
+SHEET_FRAMES = 9
 # Frames are 10 degrees apart, starting head-on; frame 9 is the side profile the
 # paint is sampled from, frame 4 the front three-quarter view used as the still.
 SIDE_FRAME = 9
@@ -193,18 +199,22 @@ class CarSpec:
 class Render:
     """Everything fetched for one car. Only the plain turntable is required."""
 
-    sprite: bytes
+    # The spin's sheets in frame order, each ``columns`` x ``rows`` frames of
+    # ``sheet_frames`` (the last one may hold fewer).
+    sheets: tuple[bytes, ...]
     sprite_type: str
     columns: int
     rows: int
+    sheet_frames: int
     frame_width: int
     frame_height: int
     frames: int
     still: bytes
     paint: str | None
     brand: str
-    lights: bytes | None = None
-    night: bytes | None = None
+    # The lights-on and night spins, sheet for sheet as ``sheets``.
+    lights: tuple[bytes, ...] | None = None
+    night: tuple[bytes, ...] | None = None
     interior: bytes | None = None
     top: bytes | None = None
     equipment: tuple[dict[str, Any], ...] = field(default_factory=tuple)
@@ -356,16 +366,25 @@ def _save(image: Any, *, alpha: bool = True) -> tuple[bytes, str]:
         return out.getvalue(), "image/png"
 
 
+def _decode(data: bytes) -> Any:
+    from PIL import Image  # noqa: PLC0415
+
+    return Image.open(io.BytesIO(data)).convert("RGBA")
+
+
 def build_sprite(
     frames: Sequence[bytes],
-    columns: int = SPRITE_COLUMNS,
     crop: tuple[int, int, int, int] | None = None,
 ) -> Render:
-    """Scale the frames to ``FRAME_SIZE`` and lay them out in one grid image.
+    """Scale the frames to ``FRAME_SIZE`` and lay them out in sheets of frames.
 
-    One image means the card signs and loads a single URL for the whole spin.
+    A sheet holds ``SHEET_FRAMES`` frames, so the card signs and loads a few
+    URLs for the whole spin, and no picture is too big to encode or decode.
     ``crop`` reuses another spin's box, so the lights-on and night spins line up
     frame for frame with the plain one (their backgrounds aren't transparent).
+
+    One source frame is decoded at a time and one sheet held at a time: 36
+    decoded 1920x1080 frames alone are about 300 MB.
     """
 
     from PIL import Image  # noqa: PLC0415 - Pillow is only needed once a picture is made
@@ -373,27 +392,37 @@ def build_sprite(
     if not frames:
         raise ConfiguratorError("no_render", "no frames")
     width, height = FRAME_SIZE
-    rows = -(-len(frames) // columns)
-    sources = [Image.open(io.BytesIO(data)).convert("RGBA") for data in frames]
-    box = crop or _spin_box(sources, width / height)
-    sprite = Image.new("RGBA", (width * columns, height * rows), (0, 0, 0, 0))
-    images = []
-    for index, source in enumerate(sources):
-        frame = source.crop(box).resize(FRAME_SIZE, Image.Resampling.LANCZOS)
-        images.append(frame)
-        sprite.paste(frame, ((index % columns) * width, (index // columns) * height))
-    data, sprite_type = _save(sprite)
+    per_sheet = min(SHEET_FRAMES, len(frames))
+    columns = min(SHEET_COLUMNS, per_sheet)
+    rows = -(-per_sheet // columns)
+    box = crop or _spin_box(frames, width / height)
+    still_at = min(STILL_FRAME, len(frames) - 1)
+    side_at = min(SIDE_FRAME, len(frames) - 1)
+    kept: dict[int, Any] = {}
+    sheets: list[bytes] = []
+    sprite_type = ""
+    for first in range(0, len(frames), per_sheet):
+        sheet = Image.new("RGBA", (width * columns, height * rows), (0, 0, 0, 0))
+        for slot, source in enumerate(frames[first : first + per_sheet]):
+            frame = _decode(source).crop(box).resize(FRAME_SIZE, Image.Resampling.LANCZOS)
+            if first + slot in (still_at, side_at):
+                kept[first + slot] = frame
+            sheet.paste(frame, ((slot % columns) * width, (slot // columns) * height))
+        encoded, sprite_type = _save(sheet)
+        sheets.append(encoded)
+        del sheet
+    side = kept[side_at]
     # The still is the entity's own picture, shown wherever HA shows it (more-info,
     # other cards, notifications), so it stays PNG; at the spin's frame size, as
     # it goes out on every dashboard open (HA's image proxy can't be cached).
     still = io.BytesIO()
-    images[min(STILL_FRAME, len(images) - 1)].save(still, "PNG", optimize=True)
-    side = images[min(SIDE_FRAME, len(images) - 1)]
+    kept[still_at].save(still, "PNG", optimize=True)
     render = Render(
-        sprite=data,
+        sheets=tuple(sheets),
         sprite_type=sprite_type,
         columns=columns,
         rows=rows,
+        sheet_frames=per_sheet,
         frame_width=width,
         frame_height=height,
         frames=len(frames),
@@ -442,7 +471,7 @@ def is_mosaic(frame: bytes) -> bool:
 
 
 def cut_out(sprite: bytes, stencil: bytes) -> bytes:
-    """``sprite`` with the transparency of ``stencil``, the plain spin's sprite.
+    """One sheet of a spin with the transparency of ``stencil``, the plain spin's.
 
     The night scenes are drawn on an opaque studio (BMW's with stepped rings
     of floor light), but they share their frames and crop with the plain spin,
@@ -637,7 +666,7 @@ def paint_color(side_view: Any) -> str | None:
     return "#{:02x}{:02x}{:02x}".format(*channels)
 
 
-def _spin_box(frames: Sequence[Any], aspect: float) -> tuple[int, int, int, int]:
+def _spin_box(frames: Sequence[bytes], aspect: float) -> tuple[int, int, int, int]:
     """One crop for every frame: the area the car covers anywhere in the spin.
 
     BMW's frames leave the car small in a wide empty canvas. A shared box (not
@@ -645,8 +674,13 @@ def _spin_box(frames: Sequence[Any], aspect: float) -> tuple[int, int, int, int]
     little, widened or heightened to ``aspect`` and kept inside the canvas.
     """
 
-    canvas_w, canvas_h = frames[0].size
-    boxes = [f.getchannel("A").getbbox() for f in frames]
+    canvas_w, canvas_h = 0, 0
+    boxes = []
+    for data in frames:
+        image = _decode(data)
+        if not canvas_w:
+            canvas_w, canvas_h = image.size
+        boxes.append(image.getchannel("A").getbbox())
     boxes = [b for b in boxes if b]
     if not boxes:
         return (0, 0, canvas_w, canvas_h)
@@ -921,17 +955,25 @@ async def async_render(
             if variant is None:
                 _LOGGER.debug("Configurator: no lights spin for %s", spec.model)
             else:
-                extras_found["lights"] = (
-                    await run(build_sprite, variant, SPRITE_COLUMNS, crop)
-                ).sprite
+                extras_found["lights"] = (await run(build_sprite, variant, crop)).sheets
         except ConfiguratorError as err:
             _LOGGER.debug("Configurator: no lights spin for %s: %s", spec.model, err)
         try:
             switches, background = _NIGHT_SCENE[spec.site]
             variant = await spin(brand, *switches, background=background)
             if variant:
-                night = await run(build_sprite, variant, SPRITE_COLUMNS, crop)
-                extras_found["night"] = await run(cut_out, night.sprite, render.sprite)
+                night = await run(build_sprite, variant, crop)
+                # Cut out sheet by sheet; a night spin BMW drew with other frames
+                # than the plain one keeps its studio, as cut_out does.
+                sheets = night.sheets
+                if len(sheets) == len(render.sheets):
+                    sheets = tuple(
+                        [
+                            await run(cut_out, sheet, stencil)
+                            for sheet, stencil in zip(sheets, render.sheets, strict=True)
+                        ]
+                    )
+                extras_found["night"] = sheets
         except ConfiguratorError as err:
             _LOGGER.debug("Configurator: no night spin for %s: %s", spec.model, err)
         extras_found.update(await _optional_extras(spec, brand, links, image, run))

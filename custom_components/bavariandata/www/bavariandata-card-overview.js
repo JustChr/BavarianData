@@ -1061,8 +1061,9 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
    * `url` is null until the sprite has loaded (`loading` meanwhile).
    *
    * Configure -> Vehicle image set to BMW's configurator gives the image entity
-   * a `configurator_spin` attribute: the path of one sprite holding every frame
-   * in a grid, served by the integration behind HA's login, plus the same spin
+   * a `configurator_spin` attribute: the paths of the sheets holding every frame
+   * in grids (`paths`, `sheet_frames` frames each; a spin in one sheet has only
+   * `path`), served by the integration behind HA's login, plus the same spin
    * with the lights on and as the night scene. The hero shows the night scene
    * after sunset at home, the lights-on spin while the car reports its lights
    * on, and the plain one otherwise; all three share their frames, so the angle
@@ -1079,15 +1080,24 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     let variant = "day";
     if (spin.night_path && sun && sun.state === "below_horizon") variant = "night";
     else if (spin.lights_path && lightsOn) variant = "lights";
-    const path = { day: spin.path, lights: spin.lights_path, night: spin.night_path }[variant];
-    const url = this._signedUrl(path);
+    const key = { day: "", lights: "lights_", night: "night_" }[variant];
+    const many = spin[`${key}paths`];
+    const paths = Array.isArray(many) && many.length ? many : [spin[`${key}path`]];
+    const frames = Number(spin.frames);
+    // Every sheet is signed and loaded before the spin shows, so turning the
+    // car never waits on one.
+    const urls = paths.map((p) => this._signedUrl(p));
+    const ready = urls.every(Boolean);
     return {
-      url,
-      loading: !url && !!this._signedEntry(path) && !this._signFailed(path),
+      url: ready ? urls[0] : null,
+      urls,
+      loading:
+        !ready && paths.every((p) => !!this._signedEntry(p) && !this._signFailed(p)),
       variant,
       columns: Number(spin.columns),
       rows: Number(spin.rows) || 1,
-      frames: Number(spin.frames),
+      frames,
+      perSheet: paths.length > 1 ? Number(spin.sheet_frames) || frames : frames,
     };
   }
 
@@ -1222,9 +1232,17 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     return ((f % spin.frames) + spin.frames) % spin.frames;
   }
 
+  /** The sheet `frame` is on, and its picture. */
+  _spinSheet(spin, frame) {
+    const sheet = Math.min(Math.floor(frame / spin.perSheet), spin.urls.length - 1);
+    return spin.urls[sheet] || spin.url;
+  }
+
   _spinPos(spin, frame) {
-    const col = frame % spin.columns;
-    const row = Math.floor(frame / spin.columns);
+    // The option sheet shares this, as one sheet without `perSheet`.
+    const slot = spin.perSheet ? frame % spin.perSheet : frame;
+    const col = slot % spin.columns;
+    const row = Math.floor(slot / spin.columns);
     const x = spin.columns > 1 ? (col / (spin.columns - 1)) * 100 : 0;
     const y = spin.rows > 1 ? (row / (spin.rows - 1)) * 100 : 0;
     return `${x}% ${y}%`;
@@ -1233,7 +1251,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
   _spinHtml(spin, name) {
     const frame = this._spinFrameNow(spin);
     const style = [
-      `background-image:url('${this._esc(spin.url)}')`,
+      `background-image:url('${this._esc(this._spinSheet(spin, frame))}')`,
       `background-size:${spin.columns * 100}% ${spin.rows * 100}%`,
       `background-position:${this._spinPos(spin, frame)}`,
     ].join(";");
@@ -1261,6 +1279,11 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
       // Dragging right turns the car to the right, as on BMW's configurator.
       const frame = startFrame - Math.round((ev.clientX - startX) / step);
       this._spinFrame = ((frame % spin.frames) + spin.frames) % spin.frames;
+      const sheet = this._spinSheet(spin, this._spinFrame);
+      if (sheet !== el._sheet) {
+        el._sheet = sheet;
+        el.style.backgroundImage = `url(${JSON.stringify(sheet)})`;
+      }
       el.style.backgroundPosition = this._spinPos(spin, this._spinFrame);
     });
     const end = () => {
