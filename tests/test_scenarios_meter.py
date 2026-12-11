@@ -1233,9 +1233,9 @@ def test_what_the_meter_counted_across_a_restart_is_not_priced_at_the_new_tariff
         assert session.grid_kwh == pytest.approx(7.0 * 110 / 60, abs=0.01)
         assert session.cost["partial"] is True
         assert session.cost["unpriced_kwh"] == pytest.approx(7.0, abs=0.01)
-        # 5.83 kWh at 0.10, plus the first tick after the restart, billed from
-        # the car's power while the meter's new baseline is set (4.13 before).
-        assert session.cost["amount"] == pytest.approx(7.0 * 50 / 60 * 0.10, abs=0.05)
+        # 5.83 kWh at 0.10 (4.13 before G7); the first tick after the restart
+        # is the gap's, not billed again at 0.50 (G14).
+        assert session.cost["amount"] == pytest.approx(7.0 * 50 / 60 * 0.10, abs=0.005)
     finally:
         h.close()
 
@@ -1303,17 +1303,16 @@ def test_what_the_meter_counted_across_a_restart_is_in_the_mix_as_unknown():
         assert mix["unknown"] == pytest.approx(session.cost["unpriced_kwh"], abs=0.01)
         # The downtime, to the first reading after it (minute 121).
         assert mix["unknown"] == pytest.approx(7.0 * 61 / 60, abs=0.01)
-        # Within one tick: the first after the restart is billed from the car's
-        # power before the meter's new baseline (as the G7 test's cost notes).
-        assert sum(mix.values()) == pytest.approx(session.grid_kwh, abs=0.07)
+        # The first tick after the restart is the gap's, not billed again (G14).
+        assert sum(mix.values()) == pytest.approx(session.grid_kwh, abs=0.01)
     finally:
         h.close()
 
 
-@pytest.mark.xfail(strict=True, reason="first tick after a restart billed on top of the meter")
 def test_the_first_tick_after_a_restart_is_not_counted_twice():
-    """The mix and cost bill the first tick after a restart from the car's power,
-    and the meter's gap covers the same seconds: ~0.06 kWh twice at 7 kW."""
+    """The meter's gap runs to the first reading after the restart, so the first
+    tick is the gap's: billed from the car's power too, it was ~0.06 kWh twice
+    at 7 kW (review G14)."""
 
     home = (48.1, 11.5)
     h = CoordinatorHarness(

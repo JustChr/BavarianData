@@ -633,6 +633,10 @@ class VehicleCharging:
                 self._host._car(vin).session.grid_meter_gap_from = None
                 if judge(gap_from, None, meter_now) == ADVANCE:
                     self._count_unpriced_gap(vin, meter_now - gap_from)
+                    # The gap runs to this very reading, so it covers this
+                    # step's seconds too: billed from the car's power as
+                    # well, they were counted twice (review G14).
+                    return 0.0
             return None
         verdict = judge(previous, dip, meter_now)
         if verdict == HOLD:
