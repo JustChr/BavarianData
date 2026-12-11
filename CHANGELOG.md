@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **No charging speed or time to target while the car heats itself on the
+  cable.** The estimated charge level holds then, and the speed and time to
+  target used to hold with it: 97 minutes for twelve minutes of charging on the
+  maintainer's i5. Both now show as unknown while the car heats or cools, so
+  the card falls back to BMW's own figure, and the time to target comes back
+  about five minutes after, from a freshly measured rate.
+
 ## [0.9.38-beta.9] - 2026-12-11
 
 ### Changed

@@ -355,10 +355,13 @@ class SocTracking:
         delta = meter_kwh - self.meter_kwh
         if delta != 0 and self.conditioning:
             # Counted, but not into the pack: the baseline moves on, the
-            # estimate holds, and the rate starts again once it charges.
+            # estimate holds, and the rate starts again once it charges --
+            # measured afresh, not the one from before the heating. The first
+            # step after it spans the heating's last stretch: not pooled.
             self.meter_kwh = meter_kwh
             self.meter_at = now
-            self._reset_meter_window(now)
+            self._reset_meter_window(None)
+            self.meter_window_skip = True
             return
         if delta != 0:
             hours = max((now - self.meter_at).total_seconds(), 0.0) / 3600.0
@@ -527,7 +530,10 @@ class SocTracking:
         return self.estimated_percent
 
     def current_rate_per_hour(self) -> float | None:
-        if not self._extrapolating():
+        # While the car heats or cools itself the estimate holds, and how fast
+        # the pack fills is unknown: the i5 on 11 Dec 2026 showed its rate and
+        # a 97-minute time to target unchanged for twelve minutes of charging.
+        if not self._extrapolating() or self.conditioning:
             return None
         if self.meter_model is not None and self.meter_rate_per_hour is not None:
             # The rate the estimate is actually climbing at, not BMW's power.
@@ -544,9 +550,12 @@ class SocTracking:
         Away from home the only rate is BMW's power, and a DC charge tapers
         hard as the pack fills -- a straight line from the current rate would
         promise far too early -- so there BMW's own figure is the better one.
-        A paused (solar) charge has no rate and so no answer either.
+        A paused (solar) charge has no rate and so no answer either, nor does
+        one the car is heating or cooling itself through.
         """
 
+        if self.conditioning:
+            return None
         rate = self.meter_rate_per_hour
         if self.meter_model is None or rate is None or rate <= 0:
             return None

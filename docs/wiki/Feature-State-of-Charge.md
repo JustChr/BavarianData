@@ -43,8 +43,8 @@ charge level matters.
 | Entity | What it is |
 | --- | --- |
 | **State Of Charge (Predicted on Integration side)** | The estimate. The card's ring, the [evcc and MQTT bridge](Feature-evcc-and-Wallbox-Bridge), [ABRP](Feature-ABRP), [smart charging](Feature-Smart-Charging) and [Assist](Feature-Assist-and-AI) all use this one. |
-| **Predicted charge speed** | How fast the estimate is climbing, in % per hour. |
-| **Predicted time to charge target** | Minutes until a **home** charge reaches the target, from the wallbox meter's rate over the last five minutes. When the charging power steps (one phase to three, a new wallbox current), it follows within about a minute. Away from home, the card shows BMW's own figure instead. |
+| **Predicted charge speed** | How fast the estimate is climbing, in % per hour. Unknown while the car heats or cools itself on the cable. |
+| **Predicted time to charge target** | Minutes until a **home** charge reaches the target, from the wallbox meter's rate over the last five minutes. When the charging power steps (one phase to three, a new wallbox current), it follows within about a minute. While the car heats or cools itself on the cable it is unknown, and comes back about five minutes after. Away from home, or while it is unknown, the card shows BMW's own figure instead. |
 | **Battery HV State Of Charge** | BMW's measured reading, as streamed. It stands still while BMW is quiet. |
 
 Use the estimate for automations, such as "notify me at 80 %" or "stop the

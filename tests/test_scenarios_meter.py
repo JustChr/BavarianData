@@ -294,6 +294,64 @@ def test_preconditioning_on_the_cable_adds_nothing(h):
     assert h.estimate() == pytest.approx(held + (meter - gained_from) * PER_KWH, abs=0.05)
 
 
+def test_heating_on_the_cable_shows_no_rate_and_no_time_to_target(h):
+    """The i5, 11 Dec 2026 16:54-17:06: heating while it charged at 8-10 kW.
+
+    The estimate held, as it should, but the rate and the time to the target
+    held with it: 97 minutes for twelve minutes of charging, moving only when
+    BMW's next reading came in. While the car heats, neither is known; the card
+    falls back to BMW's own figure. After it, the meter measures its rate
+    afresh rather than show the one from before.
+    """
+
+    _charge(h)  # minute 10, SoC 38, meter 1000
+    meter = 1000.0
+    for minute in range(11, 21):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(20.5)
+    assert h.rate() == pytest.approx(7.4 * PER_KWH, abs=0.1)
+    assert h.coordinator.get_charge_eta(h.vin) is not None
+
+    h.send(21, extra={PRECON: "HEATING"}, step="heating while charging")
+    for minute in range(22, 30):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(30.5)
+    assert h.rate() is None
+    assert h.coordinator.get_charge_eta(h.vin) is None
+
+    h.send(31, extra={PRECON: "INACTIVE"}, step="heating done")
+    meter += 7.4 / 60
+    h.meter(32, meter)
+    h.advance_to(32.5)
+    # Not the meter's rate from before the heating: BMW's power, as at the
+    # start of any charge, and no time to target until the meter has a rate.
+    assert h.rate() == pytest.approx(STREAM_RATE, abs=0.01)
+    assert h.coordinator.get_charge_eta(h.vin) is None
+    for minute in range(33, 39):
+        meter += 7.4 / 60
+        h.meter(minute, meter)
+    h.advance_to(39.5)
+    assert h.rate() == pytest.approx(7.4 * PER_KWH, abs=0.1)
+    assert h.coordinator.get_charge_eta(h.vin) is not None
+
+
+def test_heating_on_the_cable_without_a_meter_shows_no_rate():
+    """The stream's rate is BMW's power, and while the car heats that isn't charging."""
+
+    with CoordinatorHarness() as plain:
+        plain.send(10, target=100, soc=38, status="CHARGINGACTIVE", power=7400)
+        plain.advance_to(11)
+        assert plain.rate() is not None
+        plain.send(12, extra={PRECON: "HEATING"}, step="heating while charging")
+        plain.advance_to(13)
+        assert plain.rate() is None
+        plain.send(14, extra={PRECON: "INACTIVE"}, step="heating done")
+        plain.advance_to(15)
+        assert plain.rate() is not None
+
+
 def test_a_heating_the_car_never_took_back_stops_holding(h):
     """A HEATING older than BMW's longest run (30 min) no longer holds the estimate."""
 
