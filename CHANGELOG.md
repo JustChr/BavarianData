@@ -20,6 +20,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   charge level.** When Spritmonitor refused the first charge sent to an empty
   logbook, the next charge went out as an ordinary entry, which Spritmonitor
   files without its charge level. The next charge now starts the logbook.
+- **Sensors update on Home Assistant's main loop.** About twenty of the
+  integration's own sensors (the charge estimate, time to target, the month
+  totals, Real Range, the mileage allowance, the tires and others) were updated
+  on a worker thread at each reading, heartbeat or midnight, reading the
+  integration's state while it changed. Nothing you would have seen in
+  practice; now they all update where Home Assistant expects them to.
 
 ## [0.9.38] - 2026-12-11
 
