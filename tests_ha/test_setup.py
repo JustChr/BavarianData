@@ -58,6 +58,27 @@ async def test_an_entry_sets_up_streams_and_unloads(hass: HomeAssistant, no_bmw)
     no_bmw["shutdown"].assert_awaited()
 
 
+async def test_unload_stops_the_stream_before_it_saves(hass: HomeAssistant, no_bmw) -> None:
+    """A message heard after the trips and charges were flushed and saved
+    could open them again, with nothing left to save it (review R7)."""
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    coordinator = entry.runtime_data.coordinator
+    order: list[str] = []
+    no_bmw["shutdown"].side_effect = lambda *_args, **_kwargs: order.append("stream")
+    flush_trips = coordinator.async_flush_trips
+
+    async def _flush_trips() -> None:
+        order.append("trips")
+        await flush_trips()
+
+    with patch.object(coordinator, "async_flush_trips", _flush_trips):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert order[:2] == ["stream", "trips"]
+
+
 async def test_a_refused_login_makes_the_cars_unavailable_until_it_works(
     hass: HomeAssistant, no_bmw, caplog: pytest.LogCaptureFixture
 ) -> None:
