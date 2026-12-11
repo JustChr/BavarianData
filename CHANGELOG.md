@@ -9,13 +9,125 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38] - 2026-12-11
+
+This release adds a Spritmonitor.de charging log, makes the estimated charge
+level and time to target follow a home charge much more closely, and draws the
+configurator's 360° spin sharper while using far less memory in the browser.
+Charges imported from BMW's history now land in the hours the car actually
+charged.
+
+### Added
+- **Spritmonitor charging log.** *Configure → Share live data → Spritmonitor
+  (charging log)* adds each charge to your vehicle on Spritmonitor.de seconds
+  after the cable comes out: one entry per plug-in with the date, odometer,
+  energy (the wallbox meter's or BMW's figure when there is one, marked as
+  such, otherwise the battery-side figure), the charge level at the end, AC or
+  DC, power, duration and cost. Off by default, per car, with an API token from
+  Spritmonitor and the Spritmonitor vehicle picked from your account. Only
+  charges that end after switching on are sent, each once; a charge that was
+  only the car warming itself up is left out, and one seen only in part goes
+  without its charge level, so it gets no consumption of its own. When
+  Spritmonitor can't take a charge, the log says why once and the charge goes
+  out on its own later; a revoked token is reported as such. Free, and no API
+  quota. See
+  [Spritmonitor](https://github.com/JustChr/BavarianData/wiki/Feature-Spritmonitor).
+  Thanks to @FundF, the makers of Spritmonitor (#462).
+
+### Changed
+- **A car added later is not published to your MQTT broker until you say so.**
+  On an account with one car, *Publish this car for evcc* and *Share this car's
+  whole stream* applied to the whole account, so a second car added to your BMW
+  account later went straight onto the broker, VIN in the topic. Both switches
+  now belong to each car, as ABRP's already do. The cars you have keep exactly
+  what they had: the switches are moved onto them once, on the first start.
+- **Removing the price source removes the cost sensors.** *Charging cost (this
+  month)*, *(last session)* and *per 100 km* are only made once a price source
+  is set, but they stayed behind, at their last value, when it was removed.
+  They now go with it, and come back when you set a price again (after a
+  restart).
+- **The configurator's 360° spin is sharper and much lighter on the browser.**
+  It is drawn at double the resolution (1280×720) and saved as AVIF instead of
+  WebP, which keeps thin colored lines such as the tail lights at full
+  strength. The card decodes only the frame on screen (4 MB) instead of the
+  whole spin (130 MB), which matters on a phone, and fades the car in once it
+  is ready instead of jumping from the still picture to the angle you left it
+  at. A car BMW draws the same with its lights on gets one spin, not two
+  identical ones. Your car is redrawn once in the background after the update.
+  AVIF needs Safari 16 or newer on Apple devices (2022); every other current
+  browser supports it. Thanks to @matthijsln (#482, #487).
+- **Preconditioning on the cable no longer counts as charging.** While the car
+  says it is heating or cooling itself, the estimated charge level holds (for
+  at most 45 minutes), and the charging speed and time to target show as
+  unknown, so the card shows BMW's own figure. The estimate used to climb
+  almost a point while BMW's own reading fell.
+
 ### Fixed
-- **No charging speed or time to target while the car heats itself on the
-  cable.** The estimated charge level holds then, and the speed and time to
-  target used to hold with it: 97 minutes for twelve minutes of charging on the
-  maintainer's i5. Both now show as unknown while the car heats or cools, so
-  the card falls back to BMW's own figure, and the time to target comes back
-  about five minutes after, from a freshly measured rate.
+- **The estimated charge level follows BMW's readings closely during a home
+  charge.** With a wallbox meter it used to drift: a reading BMW sent a second
+  after the meter's count was ignored, so the estimate ran up to two points
+  ahead and stopped at the target before the car did; and each repeat of the
+  same whole percent set it back and dropped what the meter had counted. BMW
+  rounds down, so a 65 means 65.0 to 65.99: an estimate inside that now keeps
+  counting, one outside moves a quarter point into it, never past the charge
+  target, and a repeat of the value BMW already sent changes nothing. Tested
+  against the maintainer's last seven home charges.
+- **The time to the charge target follows a change in charging power within a
+  minute.** At home it is worked out from the wallbox meter's rate over five
+  minutes, so after the car switched from one phase to three it kept the old
+  answer for five more minutes: about 300 minutes, when 130 was right.
+- **Charges imported from BMW's history land in the hours the car charged**
+  (#484, thanks @frostfuzz). A price-optimised or scheduled charge plugged in
+  at 15:00 that charged from midnight was spread over every hour the cable was
+  in, so the Energy dashboard showed the car drawing more on some days than the
+  whole house did. BMW's charging blocks now become the charge's runs: the kWh
+  go into the hours it charged, the wait counts as paused, and the power curve
+  drops to zero across it. Charges imported before this heal the next time
+  **Fetch charging history** covers them.
+- **Battery health no longer reads over 100 % when the car sends the wrong
+  battery size.** Some cars report a size when new that isn't their usable one:
+  an i3s 120Ah sends 36.7 kWh where BMW publishes 37.9, so a healthy pack read
+  101 %. *Configure → Your car → Car details* now shows the battery size for
+  every car with a battery, filled in with the car's own figure, and a size you
+  enter there wins. Empty the field to go back to the car's. Thanks to
+  @BTCDACH21 for the report (#472).
+- **The 360° spin no longer downloads again on every dashboard switch.** The
+  card signed the picture anew each time, and a new signature is a new address
+  the browser had never cached. It now keeps one signature per picture for a
+  day, shared by every card and kept across reloads, and swaps the picture in
+  only once it has loaded. After dark the day picture no longer flashes before
+  the night scene. A picture that failed to load, for example while Home
+  Assistant restarted, is tried again after a minute instead of staying away
+  until the page is reloaded. Thanks to @matthijsln (#470).
+- **A charge that ran through a restart shows all its energy in the solar/grid
+  mix.** What the wallbox counted while Home Assistant was down reached the
+  charge's total and its cost (as unpriced), but not the mix, which then came
+  up short. It now counts there as *unknown*, since nothing watched the house
+  meanwhile.
+- **Closing the sign-in request no longer silences the next one.** When BMW
+  refused the login and you closed Home Assistant's *Reauthenticate* dialog
+  without signing in, the integration kept waiting for that dialog. If BMW
+  refused the login again, no new request appeared until Home Assistant
+  restarted, and the cars stayed unavailable without saying why.
+- **A data container BMW forgot is made again.** When BMW no longer knew the
+  container the integration reads from (`CU-105`), every fetch failed until you
+  ran *Reset data container*. The integration now makes a new one by itself.
+- **First setup looks for your cars again after a lost request.** If the
+  request for the account's cars got lost to the network, a BMW server error,
+  BMW asking to slow down or a spent quota, the integration treated the
+  account as having no cars and never asked again. It now asks again on the
+  next start.
+- **One damaged record no longer stops the integration from starting.** If a
+  single stored trip or charge couldn't be read, the whole account failed to
+  set up. That record is now left out and logged, and the rest of the history
+  loads.
+- **Going back to an older version no longer wipes the history a newer one
+  wrote.** The older version read nothing from it, as intended, but then saved
+  its own empty history over it. It now leaves the file alone, so updating
+  again finds everything.
+- **Weather along a trip is no longer written after the integration
+  stopped.** A lookup's retry could still run after a reload or restart and
+  write to the history the integration had already closed.
 
 ## [0.9.38-beta.9] - 2026-12-11
 
