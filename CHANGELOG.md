@@ -26,6 +26,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   on a worker thread at each reading, heartbeat or midnight, reading the
   integration's state while it changed. Nothing you would have seen in
   practice; now they all update where Home Assistant expects them to.
+- **A charge Home Assistant restarted through no longer bills its first half
+  minute twice.** With a wallbox meter, what the meter counted during the
+  restart is booked as energy of unknown price; the first moment after it was
+  billed again from the car's power, about 0.06 kWh at 7 kW, in the cost and
+  the energy mix.
+- **The service calendar no longer fails for a car that hardly moves.** A
+  service item given only as a distance is projected from your driving; at a
+  pace of a kilometre in three months, a long distance landed past the year
+  9999 and the calendar raised an error. Such an item gets no event, as one
+  without any pace.
+- **Reloading the integration stops the BMW stream before it saves.** A
+  message that arrived while the trips and charges were being saved could open
+  them again, with nothing left to save it.
 
 ## [0.9.38] - 2026-12-11
 
