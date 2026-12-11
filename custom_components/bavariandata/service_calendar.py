@@ -430,7 +430,12 @@ def service_events(
                     )
                 )
         elif distance is not None and km_per_day:
-            start = today + timedelta(days=int(distance / km_per_day))
+            days = int(distance / km_per_day)
+            if days > (date.max - today).days - 1:
+                # A car that hardly moves: past the last day a date can hold
+                # (and its event's end, a day later). No event, as without a pace.
+                continue
+            start = today + timedelta(days=days)
             estimated = True
             lines.append(
                 strings["estimate"].format(
