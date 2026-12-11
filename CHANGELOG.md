@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.38-beta.9] - 2026-12-11
+
 ### Changed
 - **The configurator spin takes far less memory in the browser.** The card
   now decodes only the frame on screen (4 MB) instead of holding the whole
