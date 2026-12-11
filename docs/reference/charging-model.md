@@ -29,7 +29,7 @@ rule depend on it). The record becomes per plug-in afterwards (2026-11-29, #369)
 | Car stream: charging power | Energy, by integration | Bursty, can be absent for a whole charge (a MINI's DC charge, D#180). |
 | Car stream: SoC | Bounds on energy (floor and ceiling) | Whole percent, can be an hour stale. |
 | Car stream: plug state | The plug-in's start and end | Missing on some cars; the next drive then ends the plug-in. |
-| Car stream: `preConditioning.activity` | Heating/cooling on the cable | Labels a run, never opens one. |
+| Car stream: `preConditioning.activity` | Heating/cooling on the cable | Labels a run, never opens one. While charging, freezes the SoC estimate (see *Preconditioning*). |
 | Car stream: charge method | AC or DC (`dcStatus`, or `charging.method` `AC_…`/`DC_…`) | Read once per run, as soon as the car says. |
 | Car stream: position | Which zone the charge is in | Many cars send none (MINI F56). |
 | **Wallbox meter** (`grid_energy_entity`) | Grid kWh, measured | Best energy figure there is, but only for charges at home. |
@@ -100,6 +100,11 @@ A known position decides. Without one, the rule depends on the charge method:
   - The month shows "of which preconditioning" (`summarise` → `preconditioning_kwh`; the card's month tile).
 
   Before, it counted everywhere. On the i5 that was 0.3 % (30 days to 2 Dec 2026). With a daily warm-up it is about +4 kWh/100 km, and real range read 15–20 % low.
+- **While a charge runs** (decided 2026-12-11, PR #490; `VehicleCharging._conditioning`, `SocTracking.conditioning`): when the car says, freshly, that it is heating or cooling, what flows in warms the cabin or the pack and adds nothing to the charge (the i5, 1 Dec 2026: 0.7 kWh on the cable while BMW's SoC fell 81 → 80).
+  - **Fresh** means read live since the start (a restored value doesn't count) and stamped at most `CONDITIONING_FRESH_S` = 45 min ago: BMW runs it for 30 min at most, so a HEATING never taken back can't freeze the rest of the charge.
+  - **The estimate holds.** Neither the power nor the meter moves it; the meter's baseline moves on, so what it counted meanwhile is never added later. The meter's rate starts again afterwards, and its first step after the heating (which reaches back into it) is left out.
+  - **Predicted charging speed and time to target are unknown** meanwhile: the card falls back to BMW's own figure. The ETA comes back with the first rate measured after the heating (about 5 min).
+  - **Not built:** a heater share (counting part of the meter's kWh into the pack). One sample so far (11 Dec 2026: 1.50 kWh metered, BMW 67 → 68 while heating): the freeze read ≥ 0.44 points low, counting it all ≥ 0.28 high. Revisit with more samples.
 
 ## The plug-in fold
 
