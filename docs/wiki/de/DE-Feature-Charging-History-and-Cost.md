@@ -452,6 +452,14 @@ Beispiel), werden auf dieselbe Weise ein Ladevorgang, wenn BMWs Verlauf ankommt.
 BMWs Kennzeichen *vorkonditioniert* beschreibt dann diesen ganzen Ladevorgang, so
 wie BMW es meint.
 
+BMWs Eintrag sagt auch, **wann** das Auto innerhalb des Einsteckens geladen hat.
+Ein zeit- oder preisgesteuerter Ladevorgang, um 15:00 eingesteckt und ab
+Mitternacht geladen, behält diese Stunden als seine Abschnitte: das
+[Energie-Dashboard](DE-Feature-Energy-and-Statistics) legt seine kWh in die
+Nacht, die Wartezeit zählt als Pause statt als Laden, und seine Leistungskurve
+fällt während des Wartens auf null. Ladevorgänge, die vor v0.9.38 importiert
+wurden, bekommen das beim nächsten Abruf, der sie abdeckt.
+
 <a id="repairing-charges-from-before-v096"></a>
 
 ### Ladungen von vor v0.9.6 reparieren

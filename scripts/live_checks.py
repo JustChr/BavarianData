@@ -119,7 +119,10 @@ def check_sessions(report: Report, sessions: list[dict[str, Any]], since: dateti
         ]
         for row in recent:
             where = f"{label(vin)} {_stamp(row)}"
-            if len(row.get("runs") or []) == 1:
+            # BMW's history gives a charge it never streamed its runs (#484):
+            # one is enough, and it has no energy mix to keep.
+            imported = row.get("grid_source") == "bmw" and row.get("energy_kwh") is None
+            if len(row.get("runs") or []) == 1 and not imported:
                 single_run.append(where)
             end = _when(row.get("end"))
             if end is not None and (end < _when(row["start"]) or (row.get("paused_s") or 0) < 0):  # type: ignore[operator]
@@ -136,7 +139,13 @@ def check_sessions(report: Report, sessions: list[dict[str, Any]], since: dateti
             ):
                 no_energy.append(f"{where} ({soc_start:.0f}->{soc_end:.0f} %)")
             zone = (row.get("location") or {}).get("zone")
-            if home_mixed and zone and len(row.get("runs") or []) > 1 and not row.get("energy_mix"):
+            if (
+                home_mixed
+                and zone
+                and not imported
+                and len(row.get("runs") or []) > 1
+                and not row.get("energy_mix")
+            ):
                 mixless.append(where)
 
     _verdict(report, "sessions: no two of one car overlap", overlaps, "FAIL")

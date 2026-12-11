@@ -829,3 +829,152 @@ def test_a_folded_plug_in_says_what_it_could_not_price_or_attribute():
     assert whole.energy_mix == {"grid": 1.2, "unknown": 30.0, "solar_percent": 0.0}
     assert len(whole.power_curve) <= 120
     assert whole.grid_kwh == 31.2
+
+
+# --- a charge that waited with the cable in (#484) ---------------------------
+
+stats = load_module("history.stats")
+
+# frostfuzz's iX1, price-optimised: plugged in 14:43:39 UTC, a short handshake,
+# then nothing until 23:00:47, four hours at 8.45 kW, unplugged at 10:07:16.
+PLUG_IN = int(datetime(2026, 11, 25, 14, 43, 39, tzinfo=UTC).timestamp())
+NIGHT = PLUG_IN + 29828
+UNPLUG = int(datetime(2026, 11, 26, 10, 7, 16, tzinfo=UTC).timestamp())
+
+
+def _waited(**overrides) -> dict:
+    return _raw(
+        startTime=PLUG_IN,
+        endTime=UNPLUG,
+        energyConsumedFromPowerGridKwh=30.21,
+        chargingBlocks=[
+            {"startTime": PLUG_IN + 36, "endTime": PLUG_IN + 96, "averagePowerGridKw": 8.5},
+            {"startTime": NIGHT, "endTime": NIGHT + 1800, "averagePowerGridKw": 8.45},
+            {"startTime": NIGHT + 1800, "endTime": NIGHT + 12780, "averagePowerGridKw": 8.45},
+        ],
+        **overrides,
+    )
+
+
+def test_an_imported_charge_lands_in_the_hours_it_charged():
+    """#484: the energy went to every hour the cable was in, at 1.56 kWh each."""
+
+    session = session_from_cardata("WBY1", _waited())
+
+    hours = stats.hourly_energy([session])
+
+    assert sum(hours.values()) == pytest.approx(30.21, abs=0.01)
+    waiting = [
+        value
+        for hour, value in hours.items()
+        if datetime(2026, 11, 25, 15, tzinfo=UTC) <= hour < datetime(2026, 11, 25, 23, tzinfo=UTC)
+    ]
+    assert not waiting
+    assert hours[datetime(2026, 11, 26, 0, tzinfo=UTC)] == pytest.approx(8.45, abs=0.1)
+    assert not any(
+        value for hour, value in hours.items() if hour >= datetime(2026, 11, 26, 4, tzinfo=UTC)
+    )
+
+
+def test_its_runs_wait_and_curve_say_when_it_charged():
+    session = session_from_cardata("WBY1", _waited())
+
+    assert [(run.start, run.end) for run in session.runs] == [
+        (_at(PLUG_IN + 36), _at(PLUG_IN + 96)),
+        (_at(NIGHT), _at(NIGHT + 12780)),
+    ]
+    assert sum(run.grid_kwh for run in session.runs) == pytest.approx(30.21, abs=0.002)
+    assert session.paused_s == UNPLUG - PLUG_IN - 60 - 12780
+    assert session.duration_s == 60 + 12780
+    # Zero across the wait, as a folded plug-in's curve is.
+    assert [96.0, 0.0] in session.power_curve
+    assert session.power_curve[-1] == [float(NIGHT + 1800 - PLUG_IN), 8.45]
+
+
+def test_a_charge_that_used_its_whole_window_keeps_no_runs():
+    blocks = [
+        {
+            "startTime": START_EPOCH + 60 * i,
+            "endTime": START_EPOCH + 60 * (i + 1),
+            "averagePowerGridKw": 11.0,
+        }
+        for i in range(60)
+    ]
+    session = session_from_cardata("WBY1", _raw(chargingBlocks=blocks))
+
+    assert (session.runs, session.paused_s) == ([], 0)
+    assert all(power for _at_s, power in session.power_curve)
+
+
+def test_a_reimport_gives_a_stored_charge_its_runs():
+    """The charges imported before the fix heal on the next import, once."""
+
+    stored = session_from_cardata("WBY1", _waited())
+    stored.runs, stored.paused_s = [], 0
+    stored.power_curve = [[36.0, 8.5], [29828.0, 8.45]]
+
+    result, added, updated = merge_cardata_sessions(
+        [stored], [session_from_cardata("WBY1", _waited())]
+    )
+
+    assert (added, updated, len(result)) == (0, 1, 1)
+    assert len(stored.runs) == 2 and stored.paused_s == UNPLUG - PLUG_IN - 60 - 12780
+    assert [96.0, 0.0] in stored.power_curve
+    again = merge_cardata_sessions(result, [session_from_cardata("WBY1", _waited())])
+    assert again[1:] == (0, 0)
+
+
+def test_a_live_record_of_the_night_charge_keeps_its_own_window():
+    """Live, the stream recorded only the stretch that charged: it needs no runs."""
+
+    live = ChargingSession(
+        vin="WBY1",
+        start=_at(NIGHT),
+        end=_at(NIGHT + 12780),
+        soc_start=40,
+        soc_end=80,
+        energy_kwh=28.5,
+        power_curve=[[0, 8.4]],
+    )
+
+    result, _added, _updated = merge_cardata_sessions(
+        [live], [session_from_cardata("WBY1", _waited())]
+    )
+
+    assert result == [live]
+    assert (live.start, live.end, live.runs, live.paused_s) == (
+        _at(NIGHT),
+        _at(NIGHT + 12780),
+        [],
+        0,
+    )
+    assert live.power_curve == [[0, 8.4]]
+
+
+def _at(epoch: int) -> datetime:
+    return datetime.fromtimestamp(epoch, tz=UTC)
+
+
+def test_the_handshake_and_the_night_recorded_live_become_bmws_runs():
+    """Two live records of one plug-in, widened into one: BMW's runs say when it charged."""
+
+    handshake = ChargingSession(
+        vin="WBY1", start=_at(PLUG_IN + 40), end=_at(PLUG_IN + 100), energy_kwh=0.1
+    )
+    night = ChargingSession(
+        vin="WBY1", start=_at(NIGHT + 20), end=_at(NIGHT + 12780), energy_kwh=28.5
+    )
+
+    result, _added, _updated = merge_cardata_sessions(
+        [night, handshake], [session_from_cardata("WBY1", _waited())]
+    )
+
+    (whole,) = result
+    assert len(whole.runs) == 2
+    assert whole.paused_s == int((whole.end - whole.start).total_seconds()) - 60 - 12780
+    hours = stats.hourly_energy([whole])
+    assert not any(
+        value
+        for hour, value in hours.items()
+        if datetime(2026, 11, 25, 15, tzinfo=UTC) <= hour < datetime(2026, 11, 25, 23, tzinfo=UTC)
+    )
