@@ -739,6 +739,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> 
     # An unloaded entry no longer gets a say in the debug level.
     forget_entry_debug(entry.entry_id)
     await data.coordinator.async_stop_watchdog()
+    # Before anything is flushed and saved: a message heard after that could
+    # open a trip or a charge again, with nothing left to save it (review R7).
+    # Whatever the stream already handed over is read while it closes.
+    await data.stream.async_shutdown()
     data.coordinator.stop_watching_phone_routes()
     # Drop the stream-health repairs this entry raised, so a reconfigure or
     # removal doesn't leave a stale "no data" / "unauthorized" warning behind.
@@ -789,7 +793,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> 
         # before a reload would otherwise be lost.
         with suppress(Exception):
             await data.tyre.async_save_now()
-    await data.stream.async_shutdown()
     if not domain_data.get("_entries"):
         hass.data.pop(DOMAIN, None)
     return True
