@@ -14,7 +14,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers import entity_registry as er
@@ -62,6 +62,7 @@ class CardataBinarySensor(CardataEntity, BinarySensorEntity):
         )
         self._handle_update(self.vin, self.descriptor)
 
+    @callback
     def _handle_update(self, vin: str, descriptor: str) -> None:
         state = self._coordinator.get_state(vin, descriptor)
         if not state or not isinstance(state.value, bool):
@@ -123,12 +124,14 @@ class CardataTripInProgressBinarySensor(CardataEntity, BinarySensorEntity):
         self._written_on = self.is_on
         self._last_write = time.monotonic()
 
+    @callback
     def _handle_trip_edge(self, vin: str) -> None:
         """A trip opened or closed: write immediately, never throttled."""
 
         if vin == self.vin:
             self._write()
 
+    @callback
     def _handle_stream(self, vin: str, descriptor: str) -> None:
         """Refresh the in-progress figures, at most once per interval."""
 
@@ -188,6 +191,7 @@ class CardataChargingCableBinarySensor(CardataEntity, BinarySensorEntity):
             self._coordinator.router.subscribe(self.vin, PLUG_DESCRIPTORS, self._handle_update)
         )
 
+    @callback
     def _handle_update(self, _vin: str, _descriptor: str) -> None:
         self._heard = True
         self.async_write_ha_state()

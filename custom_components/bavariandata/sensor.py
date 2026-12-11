@@ -14,7 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
@@ -253,6 +253,7 @@ class CardataSensor(CardataRestoreSensor):
         )
         self._handle_update(self.vin, self.descriptor)
 
+    @callback
     def _handle_update(self, vin: str, descriptor: str) -> None:
         state = self._coordinator.get_state(vin, descriptor)
         if not state:
@@ -357,6 +358,7 @@ class CardataDiagnosticsSensor(SensorEntity, RestoreEntity):
         )
         self._handle_update()
 
+    @callback
     def _handle_update(self) -> None:
         if self._sensor_type == "last_message":
             value = self._coordinator.last_message_at
@@ -424,6 +426,7 @@ class CardataQuotaSensor(SensorEntity):
             )
         )
 
+    @callback
     def _handle_update(self) -> None:
         self.schedule_update_ha_state()
 
@@ -482,6 +485,7 @@ class CardataSocEstimateSensor(CardataRestoreSensor):
         attrs.update(self._coordinator.soc_estimate_attributes(self.vin))
         return attrs
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -532,6 +536,7 @@ class CardataSocRateSensor(CardataRestoreSensor):
             self._attr_native_value = existing
             self.schedule_update_ha_state()
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -566,6 +571,7 @@ class CardataChargeEtaSensor(CardataEntity, SensorEntity):
         )
         self._attr_native_value = self._coordinator.get_charge_eta(self.vin)
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -613,6 +619,7 @@ class CardataChargedEnergySensor(CardataRestoreSensor):
             )
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -671,6 +678,7 @@ class CardataSessionEnergySensor(CardataRestoreSensor):
             )
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -723,10 +731,12 @@ class CardataChargingSummarySensor(CardataEntity, SensorEntity):
             async_track_time_change(self.hass, self._handle_rollover, hour=0, minute=0, second=10)
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()
 
+    @callback
     def _handle_rollover(self, _now: datetime) -> None:
         self.schedule_update_ha_state()
 
@@ -805,6 +815,7 @@ class CardataChargingCostSessionSensor(CardataEntity, SensorEntity):
             )
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()
@@ -915,6 +926,7 @@ class CardataBatteryHealthSensor(CardataEntity, SensorEntity):
             )
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()
@@ -1033,16 +1045,19 @@ class CardataRealRangeSensor(CardataEntity, SensorEntity):
             )
         )
 
+    @callback
     def _handle_descriptor(self, vin: str, _descriptor: str) -> None:
         # Only the two readings the profile reads live (the router's filter):
         # recomputing it walks every stored session.
         self._handle_update(vin)
 
+    @callback
     def _handle_heartbeat(self) -> None:
         if self._cached is not None and self._live_inputs() == self._inputs:
             return
         self._handle_update(self.vin)
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin != self.vin:
             return
@@ -1109,10 +1124,12 @@ class CardataDrivingDistanceMonthSensor(_MonthTotal, CardataEntity, SensorEntity
             async_track_time_change(self.hass, self._handle_rollover, hour=0, minute=0, second=10)
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()
 
+    @callback
     def _handle_rollover(self, _now: datetime) -> None:
         self.schedule_update_ha_state()
 
@@ -1145,6 +1162,7 @@ class CardataLastVehicleReportSensor(CardataEntity, SensorEntity):
             self._coordinator.router.subscribe(self.vin, DESC_ODOMETER, self._handle_update)
         )
 
+    @callback
     def _handle_update(self, _vin: str, _descriptor: str) -> None:
         self.schedule_update_ha_state()
 
@@ -1194,13 +1212,16 @@ class CardataMileageAllowanceSensor(CardataEntity, SensorEntity):
         ):
             self.async_on_remove(unsubscribe)
 
+    @callback
     def _handle_update(self, _vin: str, _descriptor: str) -> None:
         self.schedule_update_ha_state()
 
+    @callback
     def _handle_allowance(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()
 
+    @callback
     def _handle_rollover(self, _now: datetime) -> None:
         # The plan to date grows every day even while the car stands still.
         self.schedule_update_ha_state()
@@ -1235,6 +1256,7 @@ class CardataTyreEntity(CardataEntity, SensorEntity):
             async_dispatcher_connect(self.hass, self._coordinator.signal_tyre, self._handle_update)
         )
 
+    @callback
     def _handle_update(self, vin: str) -> None:
         if vin == self.vin:
             self.schedule_update_ha_state()

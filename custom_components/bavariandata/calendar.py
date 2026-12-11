@@ -12,7 +12,7 @@ from datetime import date, datetime
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -136,9 +136,11 @@ class CardataServiceCalendar(CardataEntity, CalendarEntity):
             )
         )
 
+    @callback
     def _handle_update(self, _vin: str, _descriptor: str) -> None:
         self.schedule_update_ha_state()
 
+    @callback
     def _handle_mileage(self, vin: str) -> None:
         if vin == self._vin:
             self.schedule_update_ha_state()
