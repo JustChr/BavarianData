@@ -9,6 +9,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Spritmonitor: a vehicle removed on Spritmonitor no longer holds every
+  charge back.** When the Spritmonitor vehicle picked under *Configure → Share
+  live data → Spritmonitor* was deleted, each charge was retried hourly for good
+  and the log said Spritmonitor would take it within the hour. It now says to
+  pick the vehicle again, as it already did when the vehicle was gone before the
+  first charge, and the charges wait until you do.
+- **Spritmonitor: a refused first charge no longer costs the next one its
+  charge level.** When Spritmonitor refused the first charge sent to an empty
+  logbook, the next charge went out as an ordinary entry, which Spritmonitor
+  files without its charge level. The next charge now starts the logbook.
+
 ## [0.9.38] - 2026-12-11
 
 This release adds a Spritmonitor.de charging log, makes the estimated charge

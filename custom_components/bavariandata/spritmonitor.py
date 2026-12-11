@@ -266,6 +266,17 @@ class SentLog:
     # since, so a reply lost on the way can't become a second entry.
     attempts: list[Attempt] = field(default_factory=list)
 
+    @property
+    def landed(self) -> bool:
+        """Whether an entry of ours is known to be in the logbook.
+
+        A refused or given-up charge is in :attr:`entries` without an id: it
+        never reached the logbook, which may still be empty. An answer without
+        an id leaves it unknown, and asking the logbook again settles that.
+        """
+
+        return any(entry_id is not None for entry_id in self.entries.values())
+
     def has(self, session: ChargingSession) -> bool:
         if any(session_id in self.entries for session_id in session.ids):
             return True
@@ -804,6 +815,10 @@ async def async_add(
     result, body = await _call(
         session, f"vehicle/{vehicle}/tank/{tank}/fueling.json", token=token, data=entry
     )
+    if result is Result.UNREACHABLE and body == 404:
+        # The vehicle or tank is gone, as ``async_tank_empty`` tells it: a
+        # setting to fix, not silence to wait out with every charge behind it.
+        return AddResult(Result.NO_TARGET, messages=("not found",))
     if result is not Result.OK:
         status = body if isinstance(body, int) and not isinstance(body, bool) else None
         return AddResult(result, status=status)

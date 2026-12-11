@@ -278,12 +278,14 @@ class SpritmonitorPush:
                 # Sent now, the charge would go without its price for good.
                 self._say_waiting(vin, pending[0], "its list of currencies could not be read")
                 return
-            # Only a logbook that has been sent nothing yet can start with this,
+            # Only a logbook that holds nothing of ours yet can start with this,
             # and it has to: a first charge sent as an ordinary one is filed
             # as invalid, without its charge level. So it waits until
-            # Spritmonitor says whether the logbook is empty.
+            # Spritmonitor says whether the logbook is empty. A charge it
+            # refused is in the log but not in the logbook, so only an entry
+            # that landed (it has an id) settles it.
             first = False
-            if not log.entries:
+            if not log.landed:
                 result, empty = await async_tank_empty(
                     session,
                     token=car.token,
@@ -300,9 +302,12 @@ class SpritmonitorPush:
                     return
                 first = empty
             for record in pending:
-                if not await self._async_send_one(session, vin, car, log, record, first=first):
+                sent = await self._async_send_one(session, vin, car, log, record, first=first)
+                if sent is None:
                     return
-                first = False
+                # A refused or given-up charge never reached the logbook: the
+                # next one is still its first.
+                first = first and not sent
 
     async def _async_send_one(
         self,
@@ -313,8 +318,8 @@ class SpritmonitorPush:
         record: ChargingSession,
         *,
         first: bool,
-    ) -> bool:
-        """File one record; whether to go on with the next one."""
+    ) -> bool | None:
+        """File one record: whether it reached the logbook, ``None`` to stop here."""
 
         unanswered = log.attempt(record)
         if unanswered is not None and unanswered.first:
@@ -345,7 +350,7 @@ class SpritmonitorPush:
             added = await self._async_add(session, car, entry)
         if added.result in (Result.REJECTED, Result.APP_REFUSED, Result.NO_TARGET):
             self._refuse(vin, added.result, added.messages)
-            return False
+            return None
         if added.result is Result.UNREACHABLE:
             attempt = log.note_attempt(
                 record, entry["clientid"], failed=added.status == 500, first=first
@@ -360,7 +365,7 @@ class SpritmonitorPush:
                     if added.status is None
                     else f"it answered HTTP {added.status}",
                 )
-                return False
+                return None
             _LOGGER.warning(
                 "Spritmonitor failed on the charge of %s ending %s %s times; "
                 "skipping it so the charges after it can go",
@@ -389,7 +394,7 @@ class SpritmonitorPush:
                 sorted(entry),
                 added.result.value,
             )
-        return True
+        return added.result is Result.OK
 
     def _refuse(self, vin: str, result: Result, messages: Sequence[str]) -> None:
         """Spritmonitor refused this car's token, app or vehicle: said once, retried in hours."""
