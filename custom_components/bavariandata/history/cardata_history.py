@@ -25,7 +25,7 @@ from typing import Any
 from collections.abc import Callable
 
 from ..readings import as_float
-from .models import ChargingSession
+from .models import ChargeRun, ChargingSession
 from .plug_in import MAX_CURVE_POINTS, fold_runs
 from .plug_in import metered as _metered
 from .pricing import entered_cost, is_entered
@@ -41,6 +41,11 @@ DEFAULT_MATCH_TOLERANCE_S = 30 * 60
 # a fragment to absorb) rather than a distinct charge; kept far tighter than the
 # match tolerance so a genuine back-to-back charge is never swallowed.
 FRAGMENT_PAD_S = 5 * 60
+# BMW cuts a charge into blocks of steady power. Blocks further apart than this
+# are separate stretches of charging, and the time between them the car waited
+# with the cable in: a price-optimised or scheduled charge plugged in at 15:00
+# that charges from midnight (#484).
+RUN_GAP_S = 10 * 60
 # How far BMW's displayed SoC must have risen before a flat arc on our record is
 # taken for a frozen reading rather than a small top-up the two sides rounded
 # differently. Before v0.9.6 the SoC never reached the stream, so every charge
@@ -161,11 +166,80 @@ def _location_rank(location: Any) -> int:
     return 0
 
 
+def _blocks(blocks: Any) -> list[tuple[int, int, float | None]]:
+    """BMW's charging blocks as (start, end, kW), in order; unreadable ones left out."""
+
+    if not isinstance(blocks, list):
+        return []
+    found: list[tuple[int, int, float | None]] = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        try:
+            start, end = int(block["startTime"]), int(block["endTime"])
+        except KeyError, TypeError, ValueError:
+            continue
+        if end > start:
+            found.append((start, end, as_float(block.get("averagePowerGridKw"))))
+    return sorted(found)
+
+
+def _stretches(blocks: Any) -> list[tuple[int, int, float | None]]:
+    """The blocks joined into stretches of charging: (start, end, kWh or None)."""
+
+    stretches: list[tuple[int, int, float | None]] = []
+    for start, end, kw in _blocks(blocks):
+        kwh = None if kw is None else kw * (end - start) / 3600
+        if stretches and start - stretches[-1][1] <= RUN_GAP_S:
+            last_start, last_end, last_kwh = stretches[-1]
+            joined = None if last_kwh is None or kwh is None else last_kwh + kwh
+            stretches[-1] = (last_start, max(last_end, end), joined)
+        else:
+            stretches.append((start, end, kwh))
+    return stretches
+
+
+def _runs(
+    blocks: Any, start_epoch: int, end_epoch: int, grid_kwh: float | None
+) -> tuple[list[ChargeRun], int]:
+    """The stretches BMW charged in, and the seconds it waited between them (#484).
+
+    BMW's record runs from plug-in to unplug. A car on a schedule or a price
+    charges a few hours of it; without its runs the record's energy would be
+    spread over every hour the cable was in. Each run gets its share of BMW's
+    grid figure by the power BMW measured in it. A charge that used its whole
+    window keeps no runs, as a live record of one stretch keeps none.
+    """
+
+    stretches = [
+        (max(start, start_epoch), min(end, end_epoch), kwh)
+        for start, end, kwh in _stretches(blocks)
+        if end > start_epoch and start < end_epoch
+    ]
+    charging = sum(end - start for start, end, _kwh in stretches)
+    if not stretches or end_epoch - start_epoch - charging <= RUN_GAP_S:
+        return [], 0
+    shares = [kwh for _start, _end, kwh in stretches]
+    whole = sum(kwh or 0.0 for kwh in shares)
+    known = grid_kwh is not None and whole > 0 and all(kwh is not None for kwh in shares)
+    runs = [
+        ChargeRun(
+            start=datetime.fromtimestamp(start, tz=UTC),
+            end=datetime.fromtimestamp(end, tz=UTC),
+            grid_kwh=round(float(grid_kwh or 0.0) * (kwh or 0.0) / whole, 3) if known else None,
+        )
+        for start, end, kwh in stretches
+    ]
+    return runs, end_epoch - start_epoch - charging
+
+
 def _power_curve(blocks: Any, start_epoch: int) -> tuple[list[list[float]], float | None]:
     """[[seconds_since_start, kw], ...] downsampled, plus the peak kW.
 
     The peak is taken across every block before downsampling, so thinning the
-    curve for storage never lowers the reported peak power.
+    curve for storage never lowers the reported peak power. Where the car
+    waited between two stretches of charging, the curve drops to zero at the
+    first one's end, as a folded plug-in's does.
     """
 
     if not isinstance(blocks, list):
@@ -189,9 +263,16 @@ def _power_curve(blocks: Any, start_epoch: int) -> tuple[list[list[float]], floa
         if offset < 0:
             continue
         points.append([float(offset), round(kw, 3)])
+    stretches = _stretches(blocks)
+    for (_start, end, _kwh), _after in zip(stretches, stretches[1:], strict=False):
+        if end >= start_epoch:
+            points.append([float(end - start_epoch), 0.0])
+    points.sort(key=lambda point: point[0])
     if len(points) > MAX_CURVE_POINTS:
         stride = (len(points) + MAX_CURVE_POINTS - 1) // MAX_CURVE_POINTS
-        points = points[::stride]
+        points = [
+            point for index, point in enumerate(points) if index % stride == 0 or point[1] == 0.0
+        ]
     return points, (round(peak, 3) if peak is not None else None)
 
 
@@ -224,6 +305,7 @@ def session_from_cardata(
 
     grid_kwh = as_float(raw.get("energyConsumedFromPowerGridKwh"))
     curve, peak = _power_curve(raw.get("chargingBlocks"), int(start_epoch))
+    runs, paused = _runs(raw.get("chargingBlocks"), int(start_epoch), int(end_epoch), grid_kwh)
     location = _location(raw.get("chargingLocation"), zone_fn, keep_coordinates=keep_coordinates)
     provider = _provider(raw.get("publicChargingPoint"))
     if provider and location is not None and not location.get("zone"):
@@ -247,6 +329,8 @@ def session_from_cardata(
         mileage_km=_mileage_km(raw.get("mileage"), raw.get("mileageUnits")),
         enriched=True,
         preconditioned=preconditioned if isinstance(preconditioned, bool) else None,
+        runs=runs,
+        paused_s=paused,
     )
 
 
@@ -357,6 +441,7 @@ def _absorb_fragments(
         keep.grid_kwh = inc.grid_kwh
         keep.grid_source = inc.grid_source or "bmw"
 
+    _adopt_runs(keep, inc, pad)
     for victim in victims:
         result.remove(victim)
     return len(victims)
@@ -383,6 +468,31 @@ def _soc_arc_was_frozen(target: ChargingSession, incoming: ChargingSession, pad:
     if incoming.soc_end - incoming.soc_start < MIN_CONTRADICTING_SOC_RISE:
         return False
     return _contained(target, incoming, pad)
+
+
+def _adopt_runs(
+    target: ChargingSession,
+    incoming: ChargingSession,
+    pad: timedelta = timedelta(seconds=FRAGMENT_PAD_S),
+) -> None:
+    """Give ``target`` BMW's runs when it spans BMW's whole plug-in and has none.
+
+    A record imported before BMW's blocks became runs (#484), or a live
+    fragment widened to BMW's window, would otherwise spread its energy over
+    the hours the car only waited. A live record of one stretch of charging is
+    narrower than BMW's window and keeps no runs: it already is the stretch.
+    """
+
+    if target.runs or not incoming.runs or incoming.end is None or target.end is None:
+        return
+    if target.start > incoming.start + pad or target.end < incoming.end - pad:
+        return
+    target.runs = list(incoming.runs)
+    charging = sum((run.end - run.start).total_seconds() for run in target.runs)
+    target.paused_s = max(0, int((target.end - target.start).total_seconds() - charging))
+    # BMW's curve, with its zeros across the waits, when it is on the same clock.
+    if incoming.power_curve and target.start == incoming.start:
+        target.power_curve = incoming.power_curve
 
 
 def _enrich_in_place(
@@ -457,6 +567,7 @@ def _enrich_in_place(
         target.peak_power_kw = incoming.peak_power_kw
     if target.end is None and incoming.end is not None:
         target.end = incoming.end
+    _adopt_runs(target, incoming, pad)
     # BMW's own billed cost (source "bmw") outranks a tariff estimate; otherwise
     # adopt the backfilled tariff cost so an imported session isn't left blank.
     if incoming.cost and (

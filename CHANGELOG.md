@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Charges imported from BMW's history land in the hours the car charged**
+  (#484, thanks @frostfuzz). A price-optimised or scheduled charge plugged in
+  at 15:00 that charged from midnight was spread over every hour the cable was
+  in, so the Energy dashboard showed the car drawing more on some days than the
+  whole house did. BMW's charging blocks now become the charge's runs: the kWh
+  go into the hours it charged, the wait counts as paused, and the power curve
+  drops to zero across it. Charges imported before this heal the next time
+  **Fetch charging history** covers them.
+
 ## [0.9.38-beta.8] - 2026-12-11
 
 ### Fixed

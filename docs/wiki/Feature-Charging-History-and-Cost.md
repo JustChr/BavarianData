@@ -398,6 +398,13 @@ still separate (because your car doesn't report the cable, say) become one
 session when BMW's history arrives, in the same way. BMW's *preconditioned* flag
 then describes that whole session, as BMW means it.
 
+BMW's record also says **when** inside the plug-in the car charged. A scheduled
+or price-optimised charge plugged in at 15:00 that charges from midnight keeps
+those hours as its runs: the [Energy dashboard](Feature-Energy-and-Statistics)
+puts its kWh into the night, the time it waited counts as paused rather than
+charging, and its power curve drops to zero across the wait. Charges imported
+before v0.9.38 get this the next time a fetch covers them.
+
 ### Repairing charges from before v0.9.6
 
 Until v0.9.6 the state of charge never reached the stream, so every charge from
