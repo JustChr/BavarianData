@@ -696,6 +696,9 @@ def test_a_refused_entry_says_why():
         ((401, None), spritmonitor.Result.REJECTED),
         ((403, None), spritmonitor.Result.APP_REFUSED),
         ((502, None), spritmonitor.Result.UNREACHABLE),
+        # The vehicle or tank is gone: a setting to fix, as the empty-logbook
+        # check says too, never a charge to retry hourly forever (review N1).
+        ((404, None), spritmonitor.Result.NO_TARGET),
         ((200, ["not", "an", "object"]), spritmonitor.Result.UNREACHABLE),
         (aiohttp.ClientError(), spritmonitor.Result.UNREACHABLE),
     ],

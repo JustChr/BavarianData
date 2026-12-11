@@ -486,6 +486,41 @@ async def test_a_lost_reply_to_the_first_entry_resends_it_as_the_first(
     assert (again["type"], again["clientid"]) == ("first", lost["clientid"])
 
 
+async def test_a_refused_first_entry_leaves_the_logbook_empty(hass: HomeAssistant, no_bmw) -> None:
+    # The logbook's first charge refused: nothing landed, so the next charge
+    # is the first -- in the same look and in a later one (review N3).
+    push = await _push(hass, None, _record(0), _record(1), _record(2))
+    refused = AddResult(Result.INVALID, messages=["quantity: too big"])
+    add_patch, currencies_patch, empty_patch = _patched(empty=True)
+    with add_patch as add, currencies_patch, empty_patch:
+        add.side_effect = [
+            refused,
+            AddResult(Result.OK, entry_id=1),
+            AddResult(Result.OK, entry_id=2),
+        ]
+        await push.async_send_all()
+    types = [call.kwargs["entry"]["type"] for call in add.await_args_list]
+    assert types == ["first", "first", "notfull"]
+
+
+async def test_after_a_refused_first_entry_the_next_charge_asks_again(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    # The refused one was the only charge due; the next comes days later and
+    # must still go as the logbook's first, so the tank is asked about again.
+    push = await _push(hass, None, _record(0))
+    refused = AddResult(Result.INVALID, messages=["quantity: too big"])
+    add_patch, currencies_patch, empty_patch = _patched(refused, empty=True)
+    with add_patch, currencies_patch, empty_patch:
+        await push.async_send_due(VIN)
+    push._coordinator.history.add_session(_record(1))
+    add_patch, currencies_patch, empty_patch = _patched(empty=True)
+    with add_patch as add, currencies_patch, empty_patch as empty:
+        await push.async_send_due(VIN)
+    empty.assert_awaited_once()
+    assert add.await_args.kwargs["entry"]["type"] == "first"
+
+
 async def test_a_token_refused_on_the_currency_list_is_said_as_the_token(
     hass: HomeAssistant, no_bmw, caplog
 ) -> None:
