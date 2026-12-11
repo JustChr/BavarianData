@@ -92,6 +92,13 @@ def test_no_pace_means_no_event_rather_than_a_guess():
     assert _events([OIL], km_per_day=0.0) == []
 
 
+def test_a_car_that_hardly_moves_gets_no_event_past_the_calendars_end():
+    # 1 km in 90 days is the slowest pace there is; 35,000 km at it lands
+    # after the year 9999 a date can hold (review H6: OverflowError).
+    item = {**OIL, "unitOfLengthRemaining": "35000"}
+    assert _events([item], km_per_day=1 / 90) == []
+
+
 def test_an_item_with_date_and_distance_keeps_bmws_date():
     item = {**OIL, "date": "2027-03"}
     (event,) = _events([item], km_per_day=50.0)
