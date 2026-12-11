@@ -19,6 +19,8 @@ import io
 import json
 import subprocess
 import tarfile
+import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -27,6 +29,29 @@ from .test_card_shape import CAR as MINI_WITH_TYRES
 from .test_card_snapshots import _CARD, _HARNESS, NODE, _render
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+
+
+# Node runs each harness from a file: inlined, the card's parts make it longer
+# than a Windows command line may be (32,767 characters). The loader takes the
+# file off ``argv``, so the harness still finds the card at ``argv[1]``.
+_LOADER = "const f = process.argv.splice(1, 1)[0]; eval(require('fs').readFileSync(f, 'utf8'));"
+
+
+def _node(script: str, stdin: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "harness.js"
+        path.write_text(script, encoding="utf-8")
+        result = subprocess.run(
+            [NODE, "-e", _LOADER, str(path), str(_CARD)],
+            input=stdin,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+            timeout=60,
+        )
+    return result.stdout
+
 
 SPIN = {
     "path": "/api/bavariandata/spin/0123456789abcdef01234567/20261014",
@@ -124,16 +149,8 @@ assert _REFUSED != _SIGNING
 
 def _run(states: dict, config: dict, harness: str) -> str:
     states = {entity_id: {**st, "entity_id": entity_id} for entity_id, st in states.items()}
-    result = subprocess.run(
-        [NODE, "-e", harness, str(_CARD)],
-        input=json.dumps({"states": states, "config": config}),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=True,
-        timeout=60,
-    )
-    payload = json.loads(result.stdout)
+    stdout = _node(harness, json.dumps({"states": states, "config": config}))
+    payload = json.loads(stdout)
     assert payload["error"] is None, payload["error"]
     return payload["html"]
 
@@ -266,17 +283,9 @@ Object.create(Card.prototype)._tarFrames("/t", input.frames).then(async (blobs) 
 
 
 def _tar_frames(tar: bytes, frames: int) -> list:
-    result = subprocess.run(
-        [NODE, "-e", _TAR_ONLY, str(_CARD)],
-        input=json.dumps({"tar": base64.b64encode(tar).decode(), "frames": frames}),
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=60,
-    )
+    stdout = _node(_TAR_ONLY, json.dumps({"tar": base64.b64encode(tar).decode(), "frames": frames}))
     return [
-        f and {"type": f["type"], "bytes": base64.b64decode(f["bytes"])}
-        for f in json.loads(result.stdout)
+        f and {"type": f["type"], "bytes": base64.b64decode(f["bytes"])} for f in json.loads(stdout)
     ]
 
 
@@ -815,16 +824,8 @@ process.stdout.write(JSON.stringify({ fields, stored }));
 
 
 def _editor(config: dict, change: dict | None = None) -> dict:
-    result = subprocess.run(
-        [NODE, "-e", _EDITOR, str(_CARD)],
-        input=json.dumps({"config": config, "change": change}),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=True,
-        timeout=60,
-    )
-    return json.loads(result.stdout)
+    stdout = _node(_EDITOR, json.dumps({"config": config, "change": change}))
+    return json.loads(stdout)
 
 
 def test_the_editor_offers_the_pictures_switch_on_the_equipment_view_only():
