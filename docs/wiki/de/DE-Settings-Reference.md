@@ -145,7 +145,7 @@ mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass ein
 Feld leer, wenn du den Wert nicht kennst.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details-de.png?v=2026-11-29" alt="Fahrzeugdaten für einen 530e: Akkugröße im Neuzustand in kWh und Tankgröße in Litern, beide leer, und ein OK-Knopf" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details-de.png?v=2026-12-11" alt="Fahrzeugdaten für einen 530e: Akkugröße im Neuzustand in kWh und Tankgröße in Litern, beide leer, und ein OK-Knopf" width="460" />
 </p>
 
 | Option | Werte | Bedeutung |

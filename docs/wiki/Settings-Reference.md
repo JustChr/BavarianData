@@ -134,7 +134,7 @@ details, even on an account with one car, so a car added later starts empty.
 Leave a field empty if you don't know the figure.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details.png?v=2026-11-29" alt="Car details for a 530e: Battery size when new in kWh and Tank size in liters, both empty, and a Submit button" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details.png?v=2026-12-11" alt="Car details for a 530e: Battery size when new in kWh and Tank size in liters, both empty, and a Submit button" width="460" />
 </p>
 
 | Option | Values | Meaning |
