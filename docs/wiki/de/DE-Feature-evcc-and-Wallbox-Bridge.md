@@ -435,8 +435,9 @@ Maintainers lag eine 11-kW-Ladung auf 80 % jedes Mal 1–3 Minuten daneben, BMWs
 eigene *Restladedauer* dagegen 7–26 Minuten zu lang, und sie änderte sich nur etwa
 alle 40 Minuten. Einen Wert gibt es nur, solange der Zähler treibt, also nur zu
 Hause; `0`, wenn das Auto nicht lädt, und unbekannt in den ersten fünf Minuten
-einer Ladung oder während eine PV-Ladung pausiert (wann sie endet, hängt an der
-Sonne). Unterwegs ist BMWs Wert der bessere: Eine DC-Schnellladung wird zum Ende
+einer Ladung, während eine PV-Ladung pausiert (wann sie endet, hängt an der
+Sonne) oder während das Auto am Kabel heizt oder kühlt, und etwa fünf Minuten
+danach. Unterwegs ist BMWs Wert der bessere: Eine DC-Schnellladung wird zum Ende
 hin stark langsamer, was BMW weiß und eine gerade Linie aus der aktuellen Rate
 nicht. Die Dashboard-Karte zeigt diesen Wert, wenn es einen gibt, sonst BMWs.
 Auch AC-Laden wird kurz vor 100 % langsamer, dort kommt er also etwas zu früh.

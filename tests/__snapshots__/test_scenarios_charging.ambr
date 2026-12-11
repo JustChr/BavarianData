@@ -290,10 +290,10 @@
     114.0  wait 114                 est=100.00 rate=    - charging=off open=n sessions=1
     114.0  preconditioning heating  est=100.00 rate=    - charging=off open=n sessions=1 preconditioning
     115.0  wait 115                 est=100.00 rate=    - charging=off open=n sessions=1
-    115.0  car says charging        est=100.00 rate=13.97 charging=on  open=y sessions=1 charging_started
-    119.0  wait 119                 est=100.00 rate=13.97 charging=on  open=y sessions=1
-    119.0  send soc=100,power=8380  est=100.00 rate=11.17 charging=on  open=y sessions=1
-    123.0  wait 123                 est=100.00 rate=11.17 charging=on  open=y sessions=1
+    115.0  car says charging        est=100.00 rate=    - charging=on  open=y sessions=1 charging_started
+    119.0  wait 119                 est=100.00 rate=    - charging=on  open=y sessions=1
+    119.0  send soc=100,power=8380  est=100.00 rate=    - charging=on  open=y sessions=1
+    123.0  wait 123                 est=100.00 rate=    - charging=on  open=y sessions=1
     123.0  heating done             est=100.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
   '''
 # ---
@@ -345,8 +345,8 @@
     730.0  wait 730                 est= 80.00 rate=    - charging=off open=n sessions=1
     730.0  preconditioning heating  est= 80.00 rate=    - charging=off open=n sessions=1 preconditioning
     731.0  wait 731                 est= 80.00 rate=    - charging=off open=n sessions=1
-    731.0  car says charging        est= 80.00 rate=13.97 charging=on  open=y sessions=1 charging_started
-    739.0  wait 739                 est= 80.00 rate=13.97 charging=on  open=y sessions=1
+    731.0  car says charging        est= 80.00 rate=    - charging=on  open=y sessions=1 charging_started
+    739.0  wait 739                 est= 80.00 rate=    - charging=on  open=y sessions=1
     739.0  heating done             est= 80.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
     800.0  wait 800                 est= 80.00 rate=    - charging=off open=n sessions=2
     800.0  unplugged, drives off    est= 80.00 rate=    - charging=off open=n sessions=1

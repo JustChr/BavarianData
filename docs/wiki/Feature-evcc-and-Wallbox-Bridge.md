@@ -408,7 +408,9 @@ maintainer's i5, an 11 kW charge to 80 % came in within 1–3 minutes of it ever
 time, where BMW's own *time to full* ran 7–26 minutes long and changed only about
 every 40 minutes. It shows a figure only while the meter drives, so only at
 home; `0` when the car isn't charging, and unknown in a charge's first five
-minutes or while a solar charge is paused (when it ends depends on the sun).
+minutes, while a solar charge is paused (when it ends depends on the sun) or
+while the car heats or cools itself on the cable, and for about five minutes
+after.
 Away from home, BMW's figure is the better one: a DC fast charge slows down
 sharply as the battery fills, which BMW knows and a straight line from the
 current rate doesn't. The dashboard card shows this figure when there is one and

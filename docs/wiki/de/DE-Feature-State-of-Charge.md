@@ -46,8 +46,8 @@ wo der Ladestand zählt.
 | Entität | Was sie ist |
 | --- | --- |
 | **Ladezustand (integrationsseitig vorhergesagt)** | Die Schätzung. Der Ring der Karte, die [evcc- und MQTT-Brücke](DE-Feature-evcc-and-Wallbox-Bridge), [ABRP](DE-Feature-ABRP), [intelligentes Laden](DE-Feature-Smart-Charging) und [Assist](DE-Feature-Assist-and-AI) nutzen alle diese. |
-| **Vorhergesagte Ladegeschwindigkeit** | Wie schnell die Schätzung steigt, in % pro Stunde. |
-| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus der Rate des Wallbox-Zählers über die letzten fünf Minuten. Springt die Ladeleistung (von einer Phase auf drei, ein neuer Wallbox-Strom), folgt sie innerhalb von etwa einer Minute. Unterwegs zeigt die Karte stattdessen BMWs eigenen Wert. |
+| **Vorhergesagte Ladegeschwindigkeit** | Wie schnell die Schätzung steigt, in % pro Stunde. Unbekannt, während das Auto am Kabel heizt oder kühlt. |
+| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus der Rate des Wallbox-Zählers über die letzten fünf Minuten. Springt die Ladeleistung (von einer Phase auf drei, ein neuer Wallbox-Strom), folgt sie innerhalb von etwa einer Minute. Während das Auto am Kabel heizt oder kühlt, ist sie unbekannt und kommt etwa fünf Minuten danach zurück. Unterwegs oder solange sie unbekannt ist, zeigt die Karte stattdessen BMWs eigenen Wert. |
 | **Battery HV State Of Charge** | BMWs gemessener Wert, wie gestreamt. Er bleibt stehen, solange BMW schweigt. |
 
 Nimm die Schätzung für Automationen wie „Benachrichtige mich bei 80 %“ oder
