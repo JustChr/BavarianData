@@ -94,7 +94,7 @@ from .descriptor_metadata import DESCRIPTOR_META
 from .device_flow import CardataAuthError
 from .distance import apply_sensor_unit, async_apply_sensor_units
 from .evcc import BridgeConfig
-from .frontend import async_register_frontend_card
+from .frontend import async_register_frontend_card, async_remove_frontend_card
 from .history.backfill import StatisticsPublisher
 from .history.store import HistoryStore
 from .reauth import refresh_loop
@@ -304,7 +304,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CardataConfigEntry) -> b
     manager.set_message_callback(handle_message)
     manager.set_status_callback(coordinator.async_handle_connection_event)
     tokens = TokenKeeper(partial(async_renew_tokens, entry, session, manager), lambda: entry.data)
-    rest = RestGateway(session, tokens, quota_manager.async_claim)
+    rest = RestGateway(session, tokens, quota_manager.async_claim, spent=quota_manager.async_spent)
     containers = {
         kind.key: CardataContainerManager(
             rest=rest,
@@ -806,6 +806,18 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     record of where and when the car charged behind in .storage.
     """
 
+    others = [
+        other
+        for other in hass.config_entries.async_entries(DOMAIN)
+        if other.entry_id != entry.entry_id
+    ]
+    if not others:
+        await async_remove_frontend_card(hass)
+    # Every repair this account raised: each id names the entry. Deleting a car
+    # took its own; the account's went nowhere (review R11).
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN and entry.entry_id in issue_id:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
     store = HistoryStore(hass, entry.entry_id)
     with suppress(Exception):
         # Load first: the published statistic ids are derived from the VINs in

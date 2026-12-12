@@ -118,19 +118,23 @@ def _load_register_card() -> dict:
     """
 
     tree = ast.parse(_FRONTEND.read_text(encoding="utf-8"), filename=str(_FRONTEND))
+    flags = {"_FRONTEND_REGISTERED", "_CARD_PUBLISHED", "_MODULE_URL"}
+    functions = {"async_register_frontend_card", "_async_serve"}
+
+    def _assigns(node: ast.stmt) -> set[str]:
+        if isinstance(node, ast.Assign):
+            return {target.id for target in node.targets if isinstance(target, ast.Name)}
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            return {node.target.id}
+        return set()
+
     wanted = [
         node
         for node in tree.body
-        if (
-            isinstance(node, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "_FRONTEND_REGISTERED"
-                for target in node.targets
-            )
-        )
-        or (isinstance(node, ast.AsyncFunctionDef) and node.name == "async_register_frontend_card")
+        if _assigns(node) & flags
+        or (isinstance(node, ast.AsyncFunctionDef) and node.name in functions)
     ]
-    assert len(wanted) == 2, "_FRONTEND_REGISTERED or async_register_frontend_card moved"
+    assert len(wanted) == len(flags) + len(functions), "a flag or the registration moved"
 
     code = compile(
         ast.Module(body=wanted, type_ignores=[]),
@@ -153,7 +157,9 @@ def _load_register_card() -> dict:
         "_integration_version": lambda: "0.0.0",
         # Publishing the Lovelace resource waits for HA to have started; the race
         # is over by then, so the tests only record that it was scheduled.
-        "async_at_started": lambda hass, target: None,
+        "async_at_started": lambda hass, target: hass.data.setdefault("published", []).append(
+            target
+        ),
         "_async_register_lovelace_resource": _no_lovelace_resource,
         "_async_add_frontend_module": lambda hass, url: None,
     }
@@ -176,6 +182,8 @@ def test_concurrent_entry_setups_register_the_card_route_once(ha_http):
     asyncio.run(two_entries_starting_together())
 
     assert len(_card_routes(hass)) == 1
+    # ...and published to the dashboards once, not once per account.
+    assert len(hass.data["published"]) == 1
 
 
 def test_the_card_its_strings_and_its_parts_are_served_side_by_side(ha_http):

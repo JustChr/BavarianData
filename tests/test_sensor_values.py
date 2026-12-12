@@ -6,6 +6,8 @@ so each set is pinned here by name.
 
 from __future__ import annotations
 
+import pytest
+
 from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -20,6 +22,16 @@ health_module = load_module("history.health")
 # The live i5's last trip, as BMW sends it: Unix seconds.
 LAST_TRIP = 1796296721
 LAST_TRIP_AT = datetime.fromtimestamp(LAST_TRIP, UTC)
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [("INVALID", None), ("-", None), ("NULL", None), ("12.5", "12.5"), (12.5, 12.5), (None, None)],
+)
+def test_a_number_sensor_shows_text_that_is_no_number_as_unknown(value, shown) -> None:
+    """Review C11: Home Assistant refused it, logged an error and kept the old value."""
+
+    assert values.numeric_state(value) == shown
 
 
 def test_the_last_trip_time_is_a_date_not_unix_seconds() -> None:

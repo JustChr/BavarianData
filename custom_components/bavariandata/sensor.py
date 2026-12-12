@@ -274,6 +274,11 @@ class CardataSensor(CardataRestoreSensor):
             self._attr_native_unit_of_measurement = entity_unit(
                 getattr(self, "_attr_device_class", None), state.unit
             )
+        if not self._is_enum and (
+            getattr(self, "_attr_native_unit_of_measurement", None) is not None
+            or getattr(self, "_attr_state_class", None) is not None
+        ):
+            self._attr_native_value = sensor_values.numeric_state(self._attr_native_value)
 
         self.schedule_update_ha_state()
 

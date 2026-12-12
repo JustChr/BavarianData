@@ -60,6 +60,24 @@ def enum_state(value: Any, options: list[str]) -> tuple[Any, list[str]]:
     return value, options
 
 
+def numeric_state(value: Any) -> Any:
+    """A number sensor's state: the value, or ``None`` for text that is no number.
+
+    Home Assistant refuses text on a sensor with a unit or a state class: it
+    logs an error and the entity keeps its last value. BMW's word for "no
+    reading" on a number field (``INVALID``, ``-``, ``NULL``) is unknown here,
+    not an error (review C11). A number sent as text (``"12.5"``) stays.
+    """
+
+    if not isinstance(value, str):
+        return value
+    try:
+        float(value)
+    except ValueError:
+        return None
+    return value
+
+
 def timestamp_state(value: Any) -> datetime | None:
     """Return a timestamp sensor's state: an aware datetime, or ``None``.
 

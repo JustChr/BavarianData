@@ -192,6 +192,59 @@ def test_a_full_batch_schedules_the_next_one_and_a_switched_off_one_none() -> No
     assert not [t for t in host.hass.timers if not t.cancelled]
 
 
+class _FailsFor(_Client):
+    """Open-Meteo answering nothing for some trips, by their start."""
+
+    def __init__(self, failing) -> None:
+        super().__init__()
+        self.failing = set(failing)
+
+    async def lookup(self, points, start, *, source, now):
+        if start in self.failing:
+            self.calls.append(("failed", len(points)))
+            return None
+        return await super().lookup(points, start, source=source, now=now)
+
+
+def test_trips_asked_about_in_vain_give_the_ones_behind_them_their_turn() -> None:
+    """Review T4: the backfill asked the same failing trips first, every pass.
+
+    A batch that got no answer scheduled no next pass, and the next start asked
+    the same ten again, so every older trip waited behind them for good.
+    """
+
+    stored = [_trip(3 + i) for i in range(tw.BACKFILL_BATCH + 3)]
+    failing = [trip.start for trip in stored[: tw.BACKFILL_BATCH]]
+    host = _Host(_History(stored), _FailsFor(failing), home=(48.0, 11.0))
+    weather = tw.TripWeather(host)
+
+    assert asyncio.run(weather.async_backfill()) == 0
+    assert asyncio.run(weather.async_backfill()) == 3
+    assert all(trip.weather is not None for trip in stored[tw.BACKFILL_BATCH :])
+
+
+def test_a_trip_asked_about_in_vain_is_asked_again_a_day_later(monkeypatch) -> None:
+    trip = _trip(3)
+    host = _Host(_History([trip]), _FailsFor([trip.start]), home=(48.0, 11.0))
+    weather = tw.TripWeather(host)
+    asyncio.run(weather.async_backfill())
+    assert weather._waiting(NOW) == []
+
+    later = NOW + tw.BACKFILL_FAILED_WAIT
+    host.route_weather.failing.clear()
+    assert weather._waiting(later) == [trip]
+
+
+def test_a_new_trip_takes_the_backfill_up_again() -> None:
+    """A pass that stopped on a failing service waits for the next trip."""
+
+    trip = _trip(1)
+    host = _Host(_History([trip]), _Client())
+    tw.TripWeather(host).trip_stored("VIN", trip, None, None)
+
+    assert len([t for t in host.hass.timers if not t.cancelled]) == 1
+
+
 def test_without_a_history_nothing_waits() -> None:
     assert tw.TripWeather(_Host(None, _Client()))._waiting(NOW) == []
 

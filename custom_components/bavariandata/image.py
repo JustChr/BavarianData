@@ -25,6 +25,7 @@ import base64
 import hashlib
 import logging
 import re
+from contextlib import AsyncExitStack
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -36,6 +37,7 @@ from homeassistant.components.image import ImageEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.storage import Store
@@ -79,6 +81,12 @@ _RETRY_AFTER = timedelta(hours=6)
 _RENDER_STORE_KEY = f"{DOMAIN}_configurator_renders"
 _RENDER_CACHE_KEY = "_configurator_render_cache"
 _RENDER_STORE_HANDLE_KEY = "_configurator_render_store"
+# Per car: a lock around writing its configurator files and record, and how
+# often it was forgotten. Two renders of one car wrote and deleted the same
+# files at once, and one running when the car was removed brought its files
+# back (review E7).
+_RENDER_LOCKS_KEY = "_configurator_render_locks"
+_RENDER_FORGOTTEN_KEY = "_configurator_render_forgotten"
 _RENDER_VIEW_KEY = "_configurator_render_view"
 _RENDER_DIR = f"{DOMAIN}_renders"
 SPIN_PATH = f"/api/{DOMAIN}/spin"
@@ -182,6 +190,7 @@ async def async_refresh_configurator_render(
     if options is None:
         entry = hass.config_entries.async_get_entry(runtime.coordinator.entry_id)
         options = entry.options if entry is not None else {}
+    forgotten = _forgotten(hass).get(vin, 0)
     try:
         render = await async_render(
             runtime.session,
@@ -203,59 +212,64 @@ async def async_refresh_configurator_render(
             {f"{key}_{part}": getattr(render, part) for part in _PARTS if getattr(render, part)}
         )
 
-    def _write() -> None:
-        directory.mkdir(parents=True, exist_ok=True)
-        # A full fetch replaces everything; a quick one only the plain spin.
-        # A spin kept as sheets (schema 4) also had ``_s1``, ``_s2``... files.
-        stale = (
-            list(directory.glob(f"{key}*"))
-            if full
-            else [*directory.glob(f"{key}.*"), *directory.glob(f"{key}_s[0-9].*")]
-        )
-        for path in stale:
-            if not path.name.endswith("_still.png"):
-                path.unlink()
-        for name, data in files.items():
-            # The spins are tars; the top view and interior whatever _save chose.
-            (directory / f"{name}{_ext_of(data, '.png')}").write_bytes(data)
-        (directory / f"{key}_still.png").write_bytes(render.still)
+    async with _render_lock(hass, vin):
+        if _forgotten(hass).get(vin, 0) != forgotten:
+            _LOGGER.debug("Configurator: %s was removed while it was drawn", mask_vin(vin))
+            return None
 
-    await hass.async_add_executor_job(_write)
-    renders = await _async_load_renders(hass)
-    previous = renders.get(vin) or {}
-    if full:
-        parts = [part for part in _PARTS if f"{key}_{part}" in files]
-    else:
-        # A quick fetch leaves the other files alone, so the car keeps showing
-        # them until the full fetch behind it replaces them.
-        parts = list(previous.get("parts") or ()) if previous.get("key") == key else []
-    record: dict[str, Any] = {
-        "key": key,
-        "frames": render.frames,
-        "frame_width": render.frame_width,
-        "frame_height": render.frame_height,
-        "paint": render.paint,
-        "brand": render.brand,
-        "updated": dt_util.utcnow().isoformat(),
-        "schema": _RENDER_SCHEMA if full else previous.get("schema", 1),
-        "parts": parts,
-    }
-    if full:
-        record["equipment"] = list(render.equipment)
-        record["equipment_language"] = render.equipment_language
-        if render.options:
-            # Where each option's picture sits in the sheet, by option code.
-            record["options"] = {
-                "index": {code: n for n, code in enumerate(render.option_codes)},
-                "columns": OPTION_COLUMNS,
-                "rows": -(-len(render.option_codes) // OPTION_COLUMNS),
-            }
-    elif parts:
-        for field in ("equipment", "equipment_language", "options"):
-            if field in previous:
-                record[field] = previous[field]
-    renders[vin] = record
-    await _domain_data(hass)[_RENDER_STORE_HANDLE_KEY].async_save(renders)
+        def _write() -> None:
+            directory.mkdir(parents=True, exist_ok=True)
+            # A full fetch replaces everything; a quick one only the plain spin.
+            # A spin kept as sheets (schema 4) also had ``_s1``, ``_s2``... files.
+            stale = (
+                list(directory.glob(f"{key}*"))
+                if full
+                else [*directory.glob(f"{key}.*"), *directory.glob(f"{key}_s[0-9].*")]
+            )
+            for path in stale:
+                if not path.name.endswith("_still.png"):
+                    path.unlink(missing_ok=True)
+            for name, data in files.items():
+                # The spins are tars; the top view and interior whatever _save chose.
+                (directory / f"{name}{_ext_of(data, '.png')}").write_bytes(data)
+            (directory / f"{key}_still.png").write_bytes(render.still)
+
+        await hass.async_add_executor_job(_write)
+        renders = await _async_load_renders(hass)
+        previous = renders.get(vin) or {}
+        if full:
+            parts = [part for part in _PARTS if f"{key}_{part}" in files]
+        else:
+            # A quick fetch leaves the other files alone, so the car keeps showing
+            # them until the full fetch behind it replaces them.
+            parts = list(previous.get("parts") or ()) if previous.get("key") == key else []
+        record: dict[str, Any] = {
+            "key": key,
+            "frames": render.frames,
+            "frame_width": render.frame_width,
+            "frame_height": render.frame_height,
+            "paint": render.paint,
+            "brand": render.brand,
+            "updated": dt_util.utcnow().isoformat(),
+            "schema": _RENDER_SCHEMA if full else previous.get("schema", 1),
+            "parts": parts,
+        }
+        if full:
+            record["equipment"] = list(render.equipment)
+            record["equipment_language"] = render.equipment_language
+            if render.options:
+                # Where each option's picture sits in the sheet, by option code.
+                record["options"] = {
+                    "index": {code: n for n, code in enumerate(render.option_codes)},
+                    "columns": OPTION_COLUMNS,
+                    "rows": -(-len(render.option_codes) // OPTION_COLUMNS),
+                }
+        elif parts:
+            for field in ("equipment", "equipment_language", "options"):
+                if field in previous:
+                    record[field] = previous[field]
+        renders[vin] = record
+        await _domain_data(hass)[_RENDER_STORE_HANDLE_KEY].async_save(renders)
     _LOGGER.info(
         "Configurator: drew %s as %s (%s frames, %s KB%s)",
         mask_vin(vin),
@@ -269,6 +283,15 @@ async def async_refresh_configurator_render(
     )
     async_dispatcher_send(hass, SIGNAL_VEHICLE_IMAGE, vin)
     return None
+
+
+def _render_lock(hass: HomeAssistant, vin: str) -> asyncio.Lock:
+    locks: dict[str, asyncio.Lock] = _domain_data(hass).setdefault(_RENDER_LOCKS_KEY, {})
+    return locks.setdefault(vin, asyncio.Lock())
+
+
+def _forgotten(hass: HomeAssistant) -> dict[str, int]:
+    return cast(dict[str, int], _domain_data(hass).setdefault(_RENDER_FORGOTTEN_KEY, {}))
 
 
 def async_schedule_full_render(hass: HomeAssistant, runtime: Any, vin: str) -> None:
@@ -302,6 +325,18 @@ async def async_forget_vehicles(hass: HomeAssistant, vins: list[str]) -> None:
 
     if not vins:
         return
+    # Before anything awaits: a render under way drops what it drew.
+    forgotten = _forgotten(hass)
+    for vin in vins:
+        forgotten[vin] = forgotten.get(vin, 0) + 1
+    async with AsyncExitStack() as stack:
+        # And a render writing right now finishes first, then is deleted.
+        for vin in sorted(set(vins)):
+            await stack.enter_async_context(_render_lock(hass, vin))
+        await _async_forget_now(hass, vins)
+
+
+async def _async_forget_now(hass: HomeAssistant, vins: list[str]) -> None:
     cache = await _async_load_cache(hass)
     renders = await _async_load_renders(hass)
     # Every VIN popped first: ``any`` over the pops would stop at the first.
@@ -510,6 +545,19 @@ async def async_setup_entry(
         entity = CardataVehicleImage(hass, coordinator, entry, runtime, vin, cache, renders)
         entities[vin] = entity
         async_add_entities([entity])
+
+    # The pictures the registry knows, as the tracker and calendar do (review
+    # E6): a car that hasn't streamed since the restart would otherwise have no
+    # picture until it does, though the picture is cached and needs nothing.
+    suffix = "_vehicle_image"
+    registry = er.async_get(hass)
+    for entity_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            entity_entry.disabled_by is None
+            and entity_entry.domain == "image"
+            and entity_entry.unique_id.endswith(suffix)
+        ):
+            ensure_entity(entity_entry.unique_id[: -len(suffix)])
 
     for vin in coordinator.data.keys():
         ensure_entity(vin)

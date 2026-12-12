@@ -597,7 +597,9 @@ class HistoryStore:
         if not incoming:
             return (0, 0)
 
-        merged, added, updated = merge_cardata_sessions(self._sessions.get(vin, []), incoming)
+        merged, added, updated = merge_cardata_sessions(
+            self._sessions.get(vin, []), incoming, home_zone=home_zone
+        )
         if not (added or updated):
             return (0, 0)
         self._sessions[vin] = prune_sessions(

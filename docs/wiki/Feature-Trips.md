@@ -291,7 +291,8 @@ trip gets the weather the car actually drove through, from
   along their recorded route if they have one, else at their two ends where those
   are zones, else at your home location. Each record says which (`source`:
   `route`, `track`, `ends` or `home`).
-- A failed lookup is tried once more 15 minutes later.
+- A failed lookup is tried once more 15 minutes later. An older trip Open-Meteo
+  had no answer for is asked again a day later, and the trips behind it go first.
 - **Once a day**, it also asks for the day's lowest and highest temperature where
   each car is parked (at home, for a car that never sent a position), so the
   efficiency card can mark today's band on its chart by temperature. Only the date

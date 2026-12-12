@@ -139,6 +139,28 @@ def test_the_gateway_sends_the_request_with_a_token_and_a_slot():
     assert quota.claims == 1
 
 
+def test_each_page_of_a_paginated_answer_is_counted():
+    """Review R10: one slot was claimed for up to 50 pages, each a request to BMW."""
+
+    account, quota, spent = _Account(), _Quota(5), []
+
+    async def history(session, token, vin):
+        return {"data": [1, 2, 3], "pages": 3}
+
+    async def one_page(session, token, vin):
+        return {"data": [1], "pages": 1}
+
+    async def note(count: int) -> None:
+        spent.append(count)
+
+    gateway = rest.RestGateway(None, account.keeper(), quota.claim, spent=note)
+    asyncio.run(gateway.call(history, "VIN1"))
+    asyncio.run(gateway.call(one_page, "VIN1"))
+
+    assert quota.claims == 2
+    assert spent == [2]
+
+
 def test_no_token_spends_no_quota():
     account = _Account(fail=device_flow.CardataAuthError("invalid_grant", status=400))
     account.now = 2 * HOUR

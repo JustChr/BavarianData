@@ -499,6 +499,7 @@ def _enrich_in_place(
     target: ChargingSession,
     incoming: ChargingSession,
     pad: timedelta = timedelta(seconds=FRAGMENT_PAD_S),
+    home_zone: str | None = None,
 ) -> None:
     """Fold BMW's measured figures into an existing session, keeping its id.
 
@@ -510,6 +511,7 @@ def _enrich_in_place(
     """
 
     metered = target.grid_source == "meter" and target.grid_kwh is not None
+    assumed = target.location_assumed
     # An amount the user entered is what was paid and stays. The rules below
     # update the figure it replaced instead, so clearing it later brings back
     # what BMW or the tariff would have said by then (#324).
@@ -549,6 +551,20 @@ def _enrich_in_place(
         or _location_rank(incoming.location) > _location_rank(target.location)
     ):
         target.location = incoming.location
+        if assumed:
+            target.location_assumed = False
+            if not house_supplies_this_session(target.location, home_zone):
+                # *Home, assumed* turned out to be somewhere else (review G8).
+                # A known elsewhere gets no meter, no house mix and no home
+                # tariff, as a charge placed there live never had them; the
+                # grid figure is BMW's, and a cost is BMW's or the user's.
+                if metered:
+                    target.grid_kwh = incoming.grid_kwh
+                    target.grid_source = None if incoming.grid_kwh is None else "bmw"
+                    metered = False
+                target.energy_mix = None
+                if target.cost and target.cost.get("source") == "tariff":
+                    target.cost = None
     elif isinstance(target.location, dict) and isinstance(incoming.location, dict):
         # Same rank, so the target keeps its place -- but BMW may know more
         # about it: the operator, or the point when locations are remembered.
@@ -586,8 +602,12 @@ def merge_cardata_sessions(
     incoming: list[ChargingSession],
     *,
     tolerance_s: int = DEFAULT_MATCH_TOLERANCE_S,
+    home_zone: str | None = None,
 ) -> tuple[list[ChargingSession], int, int]:
     """Enrich overlapping sessions in place, add the rest; newest first.
+
+    ``home_zone`` is what Home is called, to tell whether BMW's location for a
+    charge first taken to be at home is Home after all.
 
     Returns the merged list plus counts of (added, updated). Idempotent: a
     second import of the same data matches the sessions it created last time,
@@ -611,7 +631,7 @@ def merge_cardata_sessions(
         enriched = [session for session in overlaps if session.enriched]
         target = min(enriched or overlaps, key=lambda session: abs(session.start - inc.start))
         before = target.to_dict()
-        _enrich_in_place(target, inc, pad)
+        _enrich_in_place(target, inc, pad, home_zone)
         absorbed = _absorb_fragments(result, inc, target, pad)
         if absorbed or target.to_dict() != before:
             updated += 1

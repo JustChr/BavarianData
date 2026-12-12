@@ -35,8 +35,10 @@ from .history.pricing import (
 )
 from .evcc import PLUG_DESCRIPTORS, BridgeSnapshot, plug_state
 from .history.sessions import (
+    LOCATION_UNKNOWN,
     house_supplies_this_session,
 )
+from .history.stations import CHARGE_METHOD_DESCRIPTORS, KIND_DC, streamed_charge_method
 from .history.trips import Trip
 from .car_profile import REST, STREAM, CarProfile
 from .car_signals import (
@@ -1298,6 +1300,16 @@ class CardataCoordinator:
         # place, else the current fix. See ``BridgeSnapshot.away``.
         builder = self._peek(vin).session.builder
         location = builder.location if builder is not None else self.places.charging_location(vin)
+        if (
+            builder is None
+            and location is None
+            and charging is True
+            and streamed_charge_method(self._live_values(vin, CHARGE_METHOD_DESCRIPTORS)) == KIND_DC
+        ):
+            # No session open (the history is off): the ledger's rule all the
+            # same, a fast charge the car placed nowhere is not at the house
+            # (review G10; ``VehicleCharging._note_charge_method``).
+            location = LOCATION_UNKNOWN
         power_kw: float | None = None
         if charging is True:
             power_w = self._peek(vin).charge.charging_power_w

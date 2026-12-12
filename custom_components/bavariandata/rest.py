@@ -169,11 +169,14 @@ class RestGateway:
         tokens: TokenKeeper,
         claim: Callable[[], Awaitable[None]] | None = None,
         *,
+        spent: Callable[[int], Awaitable[None]] | None = None,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.session = session
         self.tokens = tokens
         self._claim = claim
+        # Counts the further pages of a paginated answer (``QuotaManager.async_spent``).
+        self._spent = spent
         self.outcomes = RestOutcomes(clock)
 
     async def claim(self) -> None:
@@ -217,4 +220,8 @@ class RestGateway:
             self.outcomes.failure(what or _request_name(request), err)
             raise
         self.outcomes.success()
+        pages = result.get("pages") if isinstance(result, dict) else None
+        if self._spent is not None and isinstance(pages, int) and pages > 1:
+            # One slot was claimed for the first page; BMW counted each.
+            await self._spent(pages - 1)
         return result

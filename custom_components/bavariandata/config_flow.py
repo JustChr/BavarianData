@@ -24,6 +24,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DEFAULT_SCOPE, DOMAIN, OPTION_STREAM_SECTIONS
+from .descriptor_metadata import SECTIONS
 from .descriptors import default_sections, descriptors_for_sections, section_labels
 from .device_flow import (
     CardataAuthError,
@@ -403,8 +404,11 @@ class CardataConfigFlow(StreamActivatorFlow, config_entries.ConfigFlow, domain=D
             merged.update(entry_data)
             if self._guided:
                 # Re-added through the guided path: the portal stream was just
-                # re-activated for these clusters, so record them.
-                merged[OPTION_STREAM_SECTIONS] = self._guided_sections
+                # re-activated for the default clusters. Activating only ever
+                # adds, so the ones chosen before stay chosen too (review F5:
+                # the defaults replaced them).
+                chosen = {*(merged.get(OPTION_STREAM_SECTIONS) or ()), *self._guided_sections}
+                merged[OPTION_STREAM_SECTIONS] = [slug for slug in SECTIONS if slug in chosen]
                 if self._onboarding and self._onboarding.mapped_vehicle_id:
                     merged["mapped_vehicle_id"] = self._onboarding.mapped_vehicle_id
             merged.pop("reauth_pending", None)

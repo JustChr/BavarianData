@@ -74,6 +74,11 @@ class _Resources:
     async def async_update_item(self, item_id, data):
         self.updated.append((item_id, data))
 
+    async def async_delete_item(self, item_id):
+        if self.fail:
+            raise RuntimeError("storage is read-only")
+        self.items = [item for item in self.items if item["id"] != item_id]
+
 
 async def test_the_card_resource_is_created_refreshed_or_left_alone(hass: HomeAssistant) -> None:
     url = f"{LOVELACE_CARD_URL}?v=2"
@@ -111,12 +116,61 @@ async def test_without_a_resource_store_the_card_loads_as_a_frontend_module(
     hass: HomeAssistant, monkeypatch
 ) -> None:
     monkeypatch.setattr(frontend, "_FRONTEND_REGISTERED", False)
+    monkeypatch.setattr(frontend, "_CARD_PUBLISHED", False)
+    monkeypatch.setattr(frontend, "_MODULE_URL", None)
     monkeypatch.setattr(hass, "http", SimpleNamespace(async_register_static_paths=AsyncMock()))
     with patch("homeassistant.components.frontend.add_extra_js_url") as added:
         await integration.async_register_frontend_card(hass)
         await hass.async_block_till_done()
     added.assert_called_once()
-    assert added.call_args.args[1].startswith(f"{LOVELACE_CARD_URL}?v=")
+    url = added.call_args.args[1]
+    assert url.startswith(f"{LOVELACE_CARD_URL}?v=")
+
+    # Removed with the last account, and published again when one comes back.
+    with patch("homeassistant.components.frontend.remove_extra_js_url") as removed:
+        await frontend.async_remove_frontend_card(hass)
+    removed.assert_called_once_with(hass, url)
+    with patch("homeassistant.components.frontend.add_extra_js_url") as added:
+        await integration.async_register_frontend_card(hass)
+        await hass.async_block_till_done()
+    added.assert_called_once()
+
+
+async def test_the_card_resource_goes_with_the_last_account(
+    hass: HomeAssistant, no_bmw, monkeypatch
+) -> None:
+    """Review F10: it stayed, pointing at a file the next restart stops serving."""
+
+    monkeypatch.setattr(frontend, "_MODULE_URL", None)
+    resources = _Resources(
+        [{"id": "x", "url": "/local/other.js"}, {"id": "card", "url": f"{LOVELACE_CARD_URL}?v=1"}]
+    )
+    first = _entry(**{VEHICLE_METADATA: {VIN: {"vin": VIN}}})
+    await _set_up(hass, first)
+    # After the setup, which sets Lovelace up with its own collection.
+    hass.data["lovelace"] = SimpleNamespace(resources=resources, resource_mode="storage")
+    second = _entry(entry_id="account-2", **{VEHICLE_METADATA: {OTHER: {"vin": OTHER}}})
+    second.add_to_hass(hass)
+    hass.config_entries.async_update_entry(second, unique_id="client-2")
+
+    await hass.config_entries.async_remove(first.entry_id)
+    await hass.async_block_till_done()
+    assert [item["id"] for item in resources.items] == ["x", "card"]
+
+    await hass.config_entries.async_remove(second.entry_id)
+    await hass.async_block_till_done()
+    assert [item["id"] for item in resources.items] == ["x"]
+
+
+async def test_a_resource_that_cannot_be_removed_does_not_stop_the_removal(
+    hass: HomeAssistant, monkeypatch, caplog
+) -> None:
+    monkeypatch.setattr(frontend, "_MODULE_URL", None)
+    await frontend.async_remove_frontend_card(hass)  # no Lovelace: nothing to do
+    broken = _Resources([{"id": "card", "url": LOVELACE_CARD_URL}], fail=True)
+    hass.data["lovelace"] = SimpleNamespace(resources=broken, resource_mode="storage")
+    await frontend.async_remove_frontend_card(hass)
+    assert "could not remove the Lovelace resource" in caplog.text
 
 
 async def test_a_missing_card_file_is_reported_and_retried_next_time(
@@ -324,6 +378,36 @@ async def test_removing_the_account_clears_what_the_bridge_published(
         await hass.config_entries.async_remove(entry.entry_id)
         await hass.async_block_till_done()
     assert sorted(cleared.await_args.kwargs["vins"]) == [VIN, OTHER]
+
+
+async def test_removing_the_account_takes_its_repairs_along(hass: HomeAssistant, no_bmw) -> None:
+    """Review R11: deleting a car took its repairs, removing the account didn't."""
+
+    from custom_components.bavariandata.coverage import coverage_issue_id
+    from custom_components.bavariandata.vehicles import left_account_issue_id
+
+    entry = _entry(**{VEHICLE_METADATA: {VIN: {"vin": VIN}}})
+    await _set_up(hass, entry)
+    ours = [
+        coverage_issue_id(entry.entry_id, VIN),
+        left_account_issue_id(entry.entry_id, VIN),
+        f"api_quota_exhausted_{entry.entry_id}",
+    ]
+    for issue_id in [*ours, "api_quota_exhausted_another-account"]:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="api_quota_exhausted",
+        )
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+
+    left = {issue_id for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
+    assert left == {"api_quota_exhausted_another-account"}
 
 
 async def test_removing_the_account_clears_the_shared_stream(hass: HomeAssistant, no_bmw) -> None:

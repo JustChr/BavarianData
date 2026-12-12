@@ -245,6 +245,8 @@ class PerCarScreens(_FlowBase):
 
         def _get_runtime(self) -> CardataRuntimeData | None: ...
 
+        def _collect_vins(self) -> list[str]: ...
+
     # --- which car ----------------------------------------------------------
 
     def _vehicles(self) -> list[tuple[str, str]]:
@@ -261,7 +263,9 @@ class PerCarScreens(_FlowBase):
                 or coordinator.names.get(vin)
                 or vin,
             )
-            for vin in coordinator.data
+            # Every car of the account, not only those heard from since the
+            # restart (review F7): a car that hasn't streamed yet is still one.
+            for vin in self._collect_vins()
         )
 
     def _car_screen(self) -> CarScreen:
@@ -631,7 +635,7 @@ class PerCarScreens(_FlowBase):
             if before.any_enabled and not after.any_enabled:
                 await bridge.async_clear_all()
             else:
-                for known in runtime.coordinator.data:
+                for known in self._collect_vins():
                     if before.publishes(known) and not after.publishes(known):
                         await bridge.async_clear_vehicle(known)
             # Applied in place rather than by reloading the entry: BMW allows
@@ -640,7 +644,7 @@ class PerCarScreens(_FlowBase):
             # What the shared stream leaves behind is found by asking the
             # broker, which takes a few seconds: in the background, so the
             # dialog closes at once.
-            for sweep in sweeps(before, after, runtime.coordinator.data):
+            for sweep in sweeps(before, after, self._collect_vins()):
                 self.hass.async_create_task(
                     async_clear_shared(
                         self.hass,
@@ -696,7 +700,7 @@ class PerCarScreens(_FlowBase):
             return "(the bridge is switched off -- nothing is published)"
         coordinator = runtime.coordinator
         blocks = []
-        for vin in coordinator.data:
+        for vin in self._collect_vins():
             if not config.publishes(vin):
                 continue
             metadata = coordinator.device_metadata.get(vin, {})

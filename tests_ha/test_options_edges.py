@@ -619,3 +619,32 @@ async def test_a_car_added_later_is_not_published(hass: HomeAssistant, no_bmw) -
     assert "bridge_enabled" not in entry.options, "moved onto the car"
     assert config.publishes(VIN)
     assert not config.publishes("WBANEWCAR00000001")
+
+
+async def test_a_car_that_has_not_streamed_since_the_restart_is_still_offered(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review F7: Configure counted only the cars heard from since the restart.
+
+    With the second car silent, a two-car account looked like a one-car one:
+    no picker, and its settings written to the account-wide keys.
+    """
+
+    entry = make_entry(
+        vehicle_metadata={
+            VIN: {"modelName": "i5 eDrive40", "brand": "BMW"},
+            VIN_B: {"modelName": "iX1 xDrive30", "brand": "BMW"},
+        }
+    )
+    from .conftest import set_up
+
+    await set_up(hass, entry)
+    assert VIN_B not in entry.runtime_data.coordinator.data
+
+    result = await _open(hass, entry, "action_charging_costs")
+
+    assert result["type"] is FlowResultType.FORM
+    (field,) = result["data_schema"].schema
+    assert str(field) == "vehicle"
+    options = result["data_schema"].schema[field].config["options"]
+    assert {option["value"] for option in options} == {VIN, VIN_B}

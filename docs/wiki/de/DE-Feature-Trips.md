@@ -321,7 +321,9 @@ und jede Fahrt bekommt das Wetter, durch das das Auto tatsächlich gefahren ist,
   aufgezeichneten Route, wenn es eine gibt, sonst an ihren beiden Enden, wenn das
   Zonen sind, sonst an deinem Zuhause. Jeder Datensatz sagt, woher (`source`: `route`,
   `track`, `ends` oder `home`).
-- Eine fehlgeschlagene Abfrage wird 15 Minuten später noch einmal versucht.
+- Eine fehlgeschlagene Abfrage wird 15 Minuten später noch einmal versucht. Eine
+  ältere Fahrt, für die Open-Meteo keine Antwort hatte, wird einen Tag später
+  erneut abgefragt; die Fahrten dahinter kommen vorher dran.
 - **Einmal am Tag** fragt es außerdem die tiefste und höchste Temperatur des Tages
   dort ab, wo jedes Auto steht (zu Hause, bei einem Auto, das nie eine Position
   gesendet hat), damit die Effizienz-Karte das heutige Band in ihrem Diagramm nach
