@@ -94,6 +94,22 @@ def _state_time(state: DescriptorState | None) -> datetime | None:
 # status is how a restart picks a charge back up.
 _REPLAYED = frozenset(container_descriptors(HV_BATTERY_DESCRIPTORS))
 
+_SOC_HEADER = "vehicle.drivetrain.batteryManagement.header"
+_CHARGING_STATUS = "vehicle.drivetrain.electricEngine.charging.status"
+
+# Restored values stored as a number; one that isn't is not restored at all.
+# The charge target is not among them: it is stored as restored, and a garbled
+# one clears the tracker's target instead (``_restore_charge_reading``).
+_RESTORED_AS_NUMBER = frozenset(
+    (
+        _SOC_HEADER,
+        "vehicle.drivetrain.batteryManagement.maxEnergy",
+        "vehicle.powertrain.electric.battery.charging.power",
+        "vehicle.drivetrain.electricEngine.charging.acVoltage",
+        "vehicle.drivetrain.electricEngine.charging.acAmpere",
+    )
+)
+
 # What a trip starts from: restored, they are the parked car's readings.
 _PARKED_READINGS = frozenset(
     (
@@ -1322,27 +1338,13 @@ class CardataCoordinator(CarReports):
         if is_placeholder(descriptor, value):
             value = None
         if value is None:
-            if descriptor == "vehicle.powertrain.electric.battery.stateOfCharge.target":
-                tracking = self._car(vin).charge.tracker()
-                tracking.update_target_soc(None, parsed_ts)
-            elif descriptor == "vehicle.powertrain.electric.battery.charging.power":
-                self.charging.set_direct_power(vin, None, parsed_ts)
-            elif descriptor == "vehicle.drivetrain.electricEngine.charging.acVoltage":
-                self.charging.set_ac_voltage(vin, None, parsed_ts)
-            elif descriptor == "vehicle.drivetrain.electricEngine.charging.acAmpere":
-                self.charging.set_ac_current(vin, None, parsed_ts)
-            elif descriptor == "vehicle.drivetrain.electricEngine.charging.phaseNumber":
-                self.charging.set_ac_phase(vin, None, parsed_ts)
+            reading = _CHARGE_READINGS.get(descriptor)
+            if reading is not None and reading.clears:
+                reading.apply(self, vin, self._car(vin).charge.tracker(), None, parsed_ts)
             return
         vehicle_state = self.data.setdefault(vin, {})
         stored_value: Any = value
-        if descriptor in {
-            "vehicle.drivetrain.batteryManagement.header",
-            "vehicle.drivetrain.batteryManagement.maxEnergy",
-            "vehicle.powertrain.electric.battery.charging.power",
-            "vehicle.drivetrain.electricEngine.charging.acVoltage",
-            "vehicle.drivetrain.electricEngine.charging.acAmpere",
-        }:
+        if descriptor in _RESTORED_AS_NUMBER:
             try:
                 stored_value = float(value)
             except TypeError, ValueError:
@@ -1362,85 +1364,70 @@ class CardataCoordinator(CarReports):
             # figures stop short of the car's reading until it next drives.
             self._note_odometer_day(vin, parsed_ts or datetime.now(UTC))
         tracking = self._car(vin).charge.tracker()
-
-        updated = False
-        if descriptor == "vehicle.drivetrain.batteryManagement.header":
-            try:
-                percent = float(value)
-            except TypeError, ValueError:
-                return
-            tracking.update_actual_soc(percent, parsed_ts, restored=True)
-            updated = True
-        elif descriptor == "vehicle.drivetrain.batteryManagement.maxEnergy":
-            try:
-                max_energy = float(value)
-            except TypeError, ValueError:
-                return
-            tracking.update_max_energy(max_energy)
-            updated = True
-        elif descriptor == "vehicle.powertrain.electric.battery.charging.power":
-            try:
-                power_w = float(value)
-            except TypeError, ValueError:
-                self.charging.set_direct_power(vin, None, parsed_ts)
-            else:
-                self.charging.set_direct_power(vin, power_w, parsed_ts)
-            updated = True
-        elif descriptor == "vehicle.drivetrain.electricEngine.charging.status":
-            if isinstance(value, str):
-                # A restored status may be hours old, so it only keeps the SoC
-                # estimate climbing, and only while a restored charge agrees the
-                # car was charging. Without this the estimate froze at its
-                # restored value until BMW next woke up -- two hours, on the i5.
-                builder = self._peek(vin).session.builder
-                since = (
-                    builder.start
-                    if builder is not None and self._peek(vin).session.restored_at is not None
-                    else None
-                )
-                tracking.restore_status(value, since)
-                updated = True
-        elif descriptor == "vehicle.powertrain.electric.battery.stateOfCharge.target":
-            try:
-                target = float(value)
-            except TypeError, ValueError:
-                tracking.update_target_soc(None, parsed_ts)
-                updated = True
-            else:
-                tracking.update_target_soc(target, parsed_ts)
-                updated = True
-        elif descriptor == "vehicle.drivetrain.electricEngine.charging.acVoltage":
-            try:
-                voltage_v = float(value)
-            except TypeError, ValueError:
-                self.charging.set_ac_voltage(vin, None, parsed_ts)
-            else:
-                self.charging.set_ac_voltage(vin, voltage_v, parsed_ts)
-            updated = True
-        elif descriptor == "vehicle.drivetrain.electricEngine.charging.acAmpere":
-            try:
-                current_a = float(value)
-            except TypeError, ValueError:
-                self.charging.set_ac_current(vin, None, parsed_ts)
-            else:
-                self.charging.set_ac_current(vin, current_a, parsed_ts)
-            updated = True
-        elif descriptor == "vehicle.drivetrain.electricEngine.charging.phaseNumber":
-            self.charging.set_ac_phase(vin, value, parsed_ts)
-            updated = True
-
+        updated = self._restore_charge_reading(vin, descriptor, stored_value, parsed_ts, tracking)
         if descriptor in _PARKED_READINGS:
             self.trips.seed_parked_from_restore(vin)
-        if not updated:
-            return
+        if updated:
+            self._cache_soc(vin, tracking)
+
+    def _restore_charge_reading(
+        self,
+        vin: str,
+        descriptor: str,
+        value: Any,
+        parsed_ts: datetime | None,
+        tracking: SocTracking,
+    ) -> bool:
+        """Seed the SoC tracker and the charging engine from one restored value.
+
+        The same table the stream reads through (``_CHARGE_READINGS``), with
+        two differences: the SoC is marked as restored, and the charging status
+        is taken back here -- the stream reads it with the batch. Returns
+        whether the reading fed either.
+        """
+
+        if descriptor == _CHARGING_STATUS:
+            if not isinstance(value, str):
+                return False
+            # A restored status may be hours old, so it only keeps the SoC
+            # estimate climbing, and only while a restored charge agrees the
+            # car was charging. Without this the estimate froze at its
+            # restored value until BMW next woke up -- two hours, on the i5.
+            session = self._peek(vin).session
+            builder = session.builder
+            since = (
+                builder.start if builder is not None and session.restored_at is not None else None
+            )
+            tracking.restore_status(value, since)
+            return True
+        reading = _CHARGE_READINGS.get(descriptor)
+        if reading is None:
+            return False
+        if descriptor == _SOC_HEADER:
+            # Already a number: ``_RESTORED_AS_NUMBER`` turned it into one.
+            tracking.update_actual_soc(value, parsed_ts, restored=True)
+            return True
+        if reading.numeric:
+            # The target is kept as it was restored, so it may still not be one.
+            try:
+                value = float(value)
+            except TypeError, ValueError:
+                value = None
+        reading.apply(self, vin, tracking, value, parsed_ts)
+        return True
+
+    def _cache_soc(self, vin: str, tracking: SocTracking) -> None:
+        """Copy the tracker's estimate and rate onto the car, for its sensors."""
+
+        charge = self._car(vin).charge
         if tracking.estimated_percent is not None:
-            self._car(vin).charge.soc_estimate = round(tracking.estimated_percent, 2)
+            charge.soc_estimate = round(tracking.estimated_percent, 2)
         elif tracking.last_soc_percent is not None:
-            self._car(vin).charge.soc_estimate = round(tracking.last_soc_percent, 2)
+            charge.soc_estimate = round(tracking.last_soc_percent, 2)
         if tracking.rate_per_hour not in (None, 0):
-            self._car(vin).charge.soc_rate = round(tracking.rate_per_hour, 3)
+            charge.soc_rate = round(tracking.rate_per_hour, 3)
         else:
-            self._car(vin).charge.soc_rate = None
+            charge.soc_rate = None
 
     def restore_soc_cache(
         self,
