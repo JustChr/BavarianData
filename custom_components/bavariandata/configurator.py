@@ -515,44 +515,81 @@ async def async_render(
 
     spec = spec_from_basic_data(raw_basic_data, upholstery)
     found = settings or await async_fetch_settings(session, spec.site)
-    cosy = found["cosy"]
-    semaphore = asyncio.Semaphore(_CONCURRENCY)
-    # Outlining a frame decodes it (about 8 MB): two at a time keeps that small
-    # while it overlaps the rest of the download.
-    outlining = asyncio.Semaphore(2)
+    fetch = _Fetch(session, spec, found["cosy"], run_sync)
+    for brand in spec.brands:
+        outlines: list[Any] = []
+        frames = await fetch.spin(brand, screen=True, outlines=outlines)
+        if frames is None:
+            _LOGGER.debug("Configurator: %s/%s draws only placeholders", brand, spec.model)
+            continue
+        render: Render = await fetch.run(build_spin, frames, None, outlines)
+        if not extras:
+            return replace(render, brand=brand)
+        country = raw_basic_data.get("countryCode")
+        found_extras = await _render_extras(fetch, brand, render, frames[0], country)
+        found_extras.update(await _named_equipment(fetch, found.get("names"), country, languages))
+        return replace(render, **found_extras)
+    raise ConfiguratorError("no_render", f"no picture for model {spec.model}")
 
-    async def run(func: Callable[..., Any], *args: Any) -> Any:
+
+class _Fetch:
+    """One render's requests to the image service, and the limits they share."""
+
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        spec: CarSpec,
+        cosy: Mapping[str, Any],
+        run_sync: Callable[..., Awaitable[Any]] | None,
+    ) -> None:
+        self.session = session
+        self.spec = spec
+        self.cosy = cosy
+        self._run_sync = run_sync
+        self._downloads = asyncio.Semaphore(_CONCURRENCY)
+        # Outlining a frame decodes it (about 8 MB): two at a time keeps that small
+        # while it overlaps the rest of the download.
+        self._outlining = asyncio.Semaphore(2)
+
+    async def run(self, func: Callable[..., Any], *args: Any) -> Any:
+        """Run image work off the event loop when Home Assistant gave a way to."""
+
         try:
-            if run_sync is not None:
-                return await run_sync(func, *args)
+            if self._run_sync is not None:
+                return await self._run_sync(func, *args)
             return func(*args)
         except (OSError, ValueError) as err:  # an image Pillow cannot read
             raise ConfiguratorError("no_render", f"unreadable image: {err}") from err
 
-    async def image(url: str) -> bytes | None:
-        async with semaphore:
-            status, body = await _get(session, url)
+    async def image(self, url: str) -> bytes | None:
+        """One picture, or ``None`` when BMW has none there."""
+
+        async with self._downloads:
+            status, body = await _get(self.session, url)
         return body if status == 200 else None
 
-    def query(*extra: tuple[str, str]) -> str:
+    def _query(self, *extra: tuple[str, str]) -> str:
         return urlencode(
             [
-                ("options", spec.sorted_options),
-                ("effectdate", spec.effect_date),
-                ("hub", cosy["hub"]),
+                ("options", self.spec.sorted_options),
+                ("effectdate", self.spec.effect_date),
+                ("hub", self.cosy["hub"]),
                 ("imagetype", "PNG"),
                 *extra,
             ]
         )
 
     async def links(
-        endpoint: str, collection: str, brand: str, *extra: tuple[str, str]
+        self, endpoint: str, collection: str, brand: str, *extra: tuple[str, str]
     ) -> Any | None:
+        """The image service's links for one collection, or ``None`` if it has none."""
+
+        cosy, spec = self.cosy, self.spec
         url = (
             f"{cosy['base_url']}/image-urls/{endpoint}/mandators/{cosy['mandator']}"
-            f"/collections/{collection}/brands/{brand}/models/{spec.model}?{query(*extra)}"
+            f"/collections/{collection}/brands/{brand}/models/{spec.model}?{self._query(*extra)}"
         )
-        status, body = await _get(session, url, headers=cosy["headers"])
+        status, body = await _get(self.session, url, headers=cosy["headers"])
         if status in (401, 403):
             raise ConfiguratorError("unavailable", f"image service refused the key ({status})")
         if status == 400:
@@ -569,6 +606,7 @@ async def async_render(
             raise ConfiguratorError("unavailable", "image service answer is not JSON") from err
 
     async def spin(
+        self,
         brand: str,
         *extra: tuple[str, str],
         background: str = "TRANSPARENT",
@@ -576,81 +614,100 @@ async def async_render(
         unless: bytes | None = None,
         outlines: list[Any] | None = None,
     ) -> list[bytes] | None:
-        answer = await links("dynamic-images", _SPIN, brand, ("background", background), *extra)
+        """Every frame of one turntable, or ``None`` when BMW draws none for it.
+
+        ``screen`` refuses a mosaic placeholder, ``unless`` a spin whose first
+        frame is that picture. With ``outlines``, each frame's outline is added
+        to it, in frame order.
+        """
+
+        answer = await self.links(
+            "dynamic-images", _SPIN, brand, ("background", background), *extra
+        )
         urls = frame_urls(answer) if answer else []
         # The placeholder brand returns links that all 404: one probe decides it.
-        first = await image(urls[0]) if urls else None
+        first = await self.image(urls[0]) if urls else None
         if first is None:
             return None
-        if screen and await run(is_mosaic, first):
+        if screen and await self.run(is_mosaic, first):
             return None
-        if unless is not None and await run(same_picture, first, unless):
+        if unless is not None and await self.run(same_picture, first, unless):
             return None
-
-        async def fetch(url: str, data: bytes | None = None) -> tuple[bytes | None, Any]:
-            # With ``outlines``, each frame's outline (for the spin's crop box)
-            # is found as soon as it arrives, while the others still download.
-            if data is None:
-                data = await image(url)
-            if data is None or outlines is None:
-                return data, None
-            async with outlining:
-                return data, await run(frame_box, data)
-
-        got = await asyncio.gather(fetch(urls[0], first), *(fetch(u) for u in urls[1:]))
+        outline = outlines is not None
+        got = await asyncio.gather(
+            self._frame(urls[0], first, outline), *(self._frame(u, None, outline) for u in urls[1:])
+        )
         if any(data is None for data, _outline in got):
             raise ConfiguratorError("no_render", "some frames are missing")
         if outlines is not None:
-            outlines.extend(outline for _data, outline in got)
+            outlines.extend(found for _data, found in got)
         return [data for data, _outline in got if data is not None]
 
-    for brand in spec.brands:
-        outlines: list[Any] = []
-        frames = await spin(brand, screen=True, outlines=outlines)
-        if frames is None:
-            _LOGGER.debug("Configurator: %s/%s draws only placeholders", brand, spec.model)
-            continue
-        render: Render = await run(build_spin, frames, None, outlines)
-        crop = render.crop
-        if not extras:
-            return replace(render, brand=brand)
-        extras_found: dict[str, Any] = {"brand": brand}
-        try:
-            # BMW draws some cars the same with the lights on (a 2019 330i). The
-            # first frame is head-on, lamps in view: when it matches the plain
-            # spin's, the rest would too, and the car gets no lights spin.
-            variant = await spin(brand, ("lightson", "true"), unless=frames[0])
-            if variant is None:
-                _LOGGER.debug("Configurator: no lights spin for %s", spec.model)
-            else:
-                extras_found["lights"] = (await run(build_spin, variant, crop)).spin
-        except ConfiguratorError as err:
-            _LOGGER.debug("Configurator: no lights spin for %s: %s", spec.model, err)
-        try:
-            switches, background = _NIGHT_SCENE[spec.site]
-            variant = await spin(brand, *switches, background=background)
-            if variant:
-                night = await run(build_spin, variant, crop, None, render.spin)
-                extras_found["night"] = night.spin
-        except ConfiguratorError as err:
-            _LOGGER.debug("Configurator: no night spin for %s: %s", spec.model, err)
-        extras_found.update(await _optional_extras(spec, brand, links, image, run))
-        extras_found.update(
-            await _option_pictures(
-                session, cosy, spec, brand, raw_basic_data.get("countryCode"), image, run
-            )
+    async def _frame(self, url: str, data: bytes | None, outline: bool) -> tuple[bytes | None, Any]:
+        """One frame, and with ``outline`` its outline for the spin's crop box.
+
+        The outline is found as soon as the frame arrives, while the others
+        still download.
+        """
+
+        if data is None:
+            data = await self.image(url)
+        if data is None or not outline:
+            return data, None
+        async with self._outlining:
+            return data, await self.run(frame_box, data)
+
+
+async def _render_extras(
+    fetch: _Fetch, brand: str, render: Render, head_on: bytes, country: Any
+) -> dict[str, Any]:
+    """The lights and night spins, interior, top view and option pictures."""
+
+    spec = fetch.spec
+    found: dict[str, Any] = {"brand": brand}
+    try:
+        # BMW draws some cars the same with the lights on (a 2019 330i). The
+        # first frame is head-on, lamps in view: when it matches the plain
+        # spin's, the rest would too, and the car gets no lights spin.
+        variant = await fetch.spin(brand, ("lightson", "true"), unless=head_on)
+        if variant is None:
+            _LOGGER.debug("Configurator: no lights spin for %s", spec.model)
+        else:
+            found["lights"] = (await fetch.run(build_spin, variant, render.crop)).spin
+    except ConfiguratorError as err:
+        _LOGGER.debug("Configurator: no lights spin for %s: %s", spec.model, err)
+    try:
+        switches, background = _NIGHT_SCENE[spec.site]
+        variant = await fetch.spin(brand, *switches, background=background)
+        if variant:
+            night = await fetch.run(build_spin, variant, render.crop, None, render.spin)
+            found["night"] = night.spin
+    except ConfiguratorError as err:
+        _LOGGER.debug("Configurator: no night spin for %s: %s", spec.model, err)
+    found.update(await _optional_extras(spec, brand, fetch.links, fetch.image, fetch.run))
+    found.update(
+        await _option_pictures(
+            fetch.session, fetch.cosy, spec, brand, country, fetch.image, fetch.run
         )
-        names = found.get("names")
-        if names:
-            try:
-                equipment, language = await async_fetch_equipment(
-                    session, spec, names, raw_basic_data.get("countryCode"), languages
-                )
-                extras_found.update(equipment=tuple(equipment), equipment_language=language)
-            except ConfiguratorError as err:
-                _LOGGER.debug("Configurator: no equipment names for %s: %s", spec.model, err)
-        return replace(render, **extras_found)
-    raise ConfiguratorError("no_render", f"no picture for model {spec.model}")
+    )
+    return found
+
+
+async def _named_equipment(
+    fetch: _Fetch, names: Any, country: Any, languages: Sequence[str]
+) -> dict[str, Any]:
+    """The equipment's names, when the configurator's settings carry the way to them."""
+
+    if not names:
+        return {}
+    try:
+        equipment, language = await async_fetch_equipment(
+            fetch.session, fetch.spec, names, country, languages
+        )
+    except ConfiguratorError as err:
+        _LOGGER.debug("Configurator: no equipment names for %s: %s", fetch.spec.model, err)
+        return {}
+    return {"equipment": tuple(equipment), "equipment_language": language}
 
 
 async def _optional_extras(

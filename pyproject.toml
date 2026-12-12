@@ -24,11 +24,19 @@ select = [
     "PIE",  # flake8-pie: small correctness/idiom fixes
     "LOG",  # flake8-logging: logging misuse
     "UP",   # pyupgrade: 3.14 syntax (X | None, dict[...], datetime.UTC, PEP 695 generics)
+    "C90",  # mccabe: a ceiling on how branchy one function may get (below)
 ]
+
+[tool.ruff.lint.mccabe]
+# A ratchet: the most complex function in the shipped code sits at this value.
+# Lower it whenever a split brings the worst one down; never raise it -- split
+# the function instead. ``ruff check --select C901 --config
+# 'lint.mccabe.max-complexity=12'`` lists the next ones in line.
+max-complexity = 24
 
 [tool.ruff.lint.per-file-ignores]
 # Tests favour readability over lint purity.
-"tests/**" = ["B011"]
+"tests/**" = ["B011", "C901"]
 
 [tool.ruff.format]
 # Enforced in CI as ``ruff format --check``.

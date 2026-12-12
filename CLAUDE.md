@@ -325,7 +325,9 @@ CodeQL and the OpenSSF Scorecard run weekly and on `main`.
 ## Conventions
 
 - Python: `from __future__ import annotations`, type hints, module docstrings —
-  match the existing style. Logging via module loggers; debug logging is
+  match the existing style. A function may be at most as branchy as
+  `[tool.ruff.lint.mccabe] max-complexity` in `pyproject.toml` allows: a ratchet
+  that only goes down. Over it, split the function; never raise the number. Logging via module loggers; debug logging is
   opt-in (`debug_log` option) because it can contain VIN/GPS.
 - User-facing strings live in `translations/`: the `entity` block is generated
   by the pipeline; the flow sections are hand-edited directly in **every** full

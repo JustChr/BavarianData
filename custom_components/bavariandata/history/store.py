@@ -131,8 +131,11 @@ class HistoryStore:
         # then never written, so the upgrade back finds it whole (H11).
         self._read_only = False
 
-    async def async_load(self) -> None:
-        """Read the store once at setup. Never raises -- history is not critical."""
+    async def _read_documents(self) -> Any:
+        """The archive with the often-changing sections laid over it.
+
+        Either file may be unreadable; the other still loads.
+        """
 
         try:
             data = await self._store.async_load()
@@ -144,27 +147,10 @@ class HistoryStore:
         except Exception:  # noqa: BLE001 - the archive's copy stands in
             _LOGGER.exception("Could not read the history's state; using the archive's copy")
             state = None
-        data = _with_state(data, state)
+        return _with_state(data, state)
 
-        self._loaded = True
-        if not data:
-            return
-        if not isinstance(data, dict):
-            _LOGGER.error("Charging history is not a document (%s); starting empty", type(data))
-            return
-
-        schema = data.get("schema", 0)
-        if schema > SCHEMA_VERSION:
-            # Written by a newer version of the integration (a downgrade).
-            # Refusing to touch it means an upgrade back doesn't find it mangled.
-            _LOGGER.warning(
-                "Charging history was written by a newer version (schema %s > %s); "
-                "leaving it untouched and starting empty",
-                schema,
-                SCHEMA_VERSION,
-            )
-            self._read_only = True
-            return
+    def _load_sessions(self, data: dict[str, Any]) -> None:
+        """The charging sessions, and the snapshots of charges still running."""
 
         for vin, raw_sessions in _mapping(data.get("sessions")).items():
             restored = [
@@ -186,14 +172,13 @@ class HistoryStore:
             if isinstance(snapshot, dict):
                 self._open_sessions[vin] = snapshot
 
-        # Additive, like ``open_sessions``: absent in every older store.
-        for vin, report in _mapping(data.get("reports")).items():
-            if isinstance(report, dict):
-                self._reports[vin] = report
+    def _load_odometer(self, data: dict[str, Any]) -> None:
+        """The daily odometer log; a car without one starts from its charges."""
 
-        # Additive as well. Seeded from the charging sessions' odometer, so a
-        # store written before the log existed starts with its charges' readings
-        # rather than empty -- a pace needs four weeks of span.
+        # Additive, like ``open_sessions``: absent in every older store. Seeded
+        # from the charging sessions' odometer, so a store written before the
+        # log existed starts with its charges' readings rather than empty -- a
+        # pace needs four weeks of span.
         for vin, raw_log in _mapping(data.get("odometer")).items():
             if isinstance(raw_log, dict):
                 self._odometer[vin] = {
@@ -216,13 +201,9 @@ class HistoryStore:
             if not log:
                 del self._odometer[vin]
 
-        # Additive, like ``odometer``: absent in every older store.
-        for vin, raw_fuel in _mapping(data.get("fuel")).items():
-            if isinstance(raw_fuel, dict):
-                self._fuel[vin] = raw_fuel
+    def _load_trips(self, data: dict[str, Any]) -> None:
+        """The trips; absent in schema-1 stores, so a plain ``.get`` upgrades them."""
 
-        # ``trips`` is absent in schema-1 stores; a plain ``.get`` handles the
-        # upgrade with no migration step.
         for vin, raw_trips in _mapping(data.get("trips")).items():
             restored_trips = [
                 trip
@@ -233,18 +214,54 @@ class HistoryStore:
             ]
             if restored_trips:
                 self._trips[vin] = self._prune_trips(restored_trips)
-        # Additive, like ``fuel``: absent in every older store.
+
+    def _load_sections(self, data: dict[str, Any]) -> None:
+        """The small per-car sections, each additive: absent in older stores."""
+
+        for vin, report in _mapping(data.get("reports")).items():
+            if isinstance(report, dict):
+                self._reports[vin] = report
+        for vin, raw_fuel in _mapping(data.get("fuel")).items():
+            if isinstance(raw_fuel, dict):
+                self._fuel[vin] = raw_fuel
         for vin, reading in _mapping(data.get("outside")).items():
             if isinstance(reading, dict):
                 self._outside[vin] = reading
-        # Additive, like ``outside``.
         for vin, stamp in _mapping(data.get("plug_ins")).items():
             if isinstance(stamp, str) and parse_time(stamp) is not None:
                 self._plug_ins[vin] = stamp
-        # Additive, like ``plug_ins``.
         for vin, kept in _mapping(data.get("kept_trips")).items():
             if isinstance(kept, list):
                 self._kept_trips[vin] = [str(trip_id) for trip_id in kept]
+
+    async def async_load(self) -> None:
+        """Read the store once at setup. Never raises -- history is not critical."""
+
+        data = await self._read_documents()
+        self._loaded = True
+        if not data:
+            return
+        if not isinstance(data, dict):
+            _LOGGER.error("Charging history is not a document (%s); starting empty", type(data))
+            return
+
+        schema = data.get("schema", 0)
+        if schema > SCHEMA_VERSION:
+            # Written by a newer version of the integration (a downgrade).
+            # Refusing to touch it means an upgrade back doesn't find it mangled.
+            _LOGGER.warning(
+                "Charging history was written by a newer version (schema %s > %s); "
+                "leaving it untouched and starting empty",
+                schema,
+                SCHEMA_VERSION,
+            )
+            self._read_only = True
+            return
+
+        self._load_sessions(data)
+        self._load_odometer(data)
+        self._load_trips(data)
+        self._load_sections(data)
 
         if debug_enabled():
             # Confirms the store survived a restart, and how much of it did --
