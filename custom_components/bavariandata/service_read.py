@@ -32,7 +32,8 @@ GET_SESSIONS_SCHEMA = vol.Schema(
         vol.Optional("vin"): str,
         vol.Optional("from"): str,
         vol.Optional("to"): str,
-        vol.Optional("limit"): vol.All(int, vol.Range(min=1)),
+        # Coerced: a number field may send ``5.0``.
+        vol.Optional("limit"): vol.All(vol.Coerce(int), vol.Range(min=1)),
     }
 )
 
@@ -45,7 +46,7 @@ async def async_handle_get_charging_sessions(ctx: ServiceContext, call: Any) -> 
         vin,
         start=service_bound(call, "from"),
         end=service_bound(call, "to", end_of_day=True),
-        limit=service_answers.as_limit(call.data.get("limit")),
+        limit=call.data.get("limit"),
     )
     # ``id`` is what ``set_charge_cost`` and the charging events name a charge by.
     return {"sessions": [{"id": session.id, **session.to_dict()} for session in sessions]}
@@ -121,7 +122,7 @@ async def async_handle_get_trips(ctx: ServiceContext, call: Any) -> dict[str, An
         vin_filter,
         start=start,
         end=end,
-        limit=service_answers.as_limit(call.data.get("limit")),
+        limit=call.data.get("limit"),
     )
     # A drive still under way is not in the store -- it only exists in the
     # coordinator's memory -- so it rides alongside the recorded trips

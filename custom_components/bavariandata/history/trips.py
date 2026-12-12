@@ -25,8 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from ..readings import parse_time
-from .models import _iso  # shared ISO serialisation helper
+from ..readings import iso_utc, parse_time
 
 # The three buckets a trip can fall into. ``None`` means "not classified yet".
 CLASS_BUSINESS = "business"
@@ -142,7 +141,7 @@ class Trip:
     def id(self) -> str:
         """Stable identifier, also used to deduplicate on merge/override."""
 
-        return f"{self.vin}-{_iso(self.start)}"
+        return f"{self.vin}-{iso_utc(self.start)}"
 
     @property
     def duration_s(self) -> int | None:
@@ -236,8 +235,8 @@ class Trip:
     def _fields(self) -> dict[str, Any]:
         return {
             "vin": self.vin,
-            "start": _iso(self.start),
-            "end": _iso(self.end),
+            "start": iso_utc(self.start),
+            "end": iso_utc(self.end),
             "start_place": self.start_place,
             "end_place": self.end_place,
             "distance_km": self.distance_km,

@@ -35,6 +35,7 @@ from typing import Any
 from collections.abc import Sequence
 
 import aiohttp
+from .geo import haversine_km
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,14 +73,6 @@ class WeatherPoint:
     heading: float | None = None
 
 
-def _km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = p2 - p1, math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
-
-
 def _bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
@@ -102,7 +95,7 @@ class WaypointSampler:
         self._newest = (at, lat, lon)
         if self._last is not None:
             last_at, last_lat, last_lon = self._last
-            moved = _km(last_lat, last_lon, lat, lon)
+            moved = haversine_km(last_lat, last_lon, lat, lon)
             if (at - last_at).total_seconds() < SAMPLE_INTERVAL_S and moved < SAMPLE_DISTANCE_KM:
                 return
         self._keep(at, lat, lon)
@@ -122,13 +115,13 @@ class WaypointSampler:
         if self._last is None:
             return False
         last_at, last_lat, last_lon = self._last
-        return (at - last_at).total_seconds() < SAMPLE_INTERVAL_S and _km(
+        return (at - last_at).total_seconds() < SAMPLE_INTERVAL_S and haversine_km(
             last_lat, last_lon, lat, lon
         ) <= 0.05
 
     def _keep(self, at: datetime, lat: float, lon: float) -> None:
         heading = None
-        if self._last is not None and _km(self._last[1], self._last[2], lat, lon) > 0.05:
+        if self._last is not None and haversine_km(self._last[1], self._last[2], lat, lon) > 0.05:
             heading = _bearing(self._last[1], self._last[2], lat, lon)
         self.points.append(
             WeatherPoint(

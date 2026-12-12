@@ -37,6 +37,7 @@ from typing import Any
 from collections.abc import Iterable
 
 from .models import ChargingSession
+from ..geo import distance_m
 
 # Two charges this close together are the same charging place. A charging park
 # spreads its posts over tens of metres and GPS adds its own jitter; two
@@ -109,17 +110,6 @@ def charge_kind(session: ChargingSession) -> str | None:
     if peak is None:
         return None
     return KIND_DC if peak > AC_MAX_KW else KIND_AC
-
-
-def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance in metres (haversine)."""
-
-    radius = 6_371_000.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    d_phi = phi2 - phi1
-    d_lambda = math.radians(lon2 - lon1)
-    a = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
-    return 2 * radius * math.asin(math.sqrt(min(1.0, a)))
 
 
 def _coords(location: Any) -> tuple[float, float] | None:
@@ -294,7 +284,7 @@ def _thin(curve: list[list[float]]) -> list[list[float]]:
     return [list(point) for point in curve[::stride]]
 
 
-def _iso(session: ChargingSession) -> str:
+def _session_iso(session: ChargingSession) -> str:
     return session.start.isoformat()
 
 
@@ -324,8 +314,8 @@ def _describe(found: _Place) -> dict[str, Any]:
         "unnamed": found.unnamed,
         "kind": kind,
         "visits": len(sessions),
-        "first_visit": _iso(sessions[-1]),
-        "last_visit": _iso(sessions[0]),
+        "first_visit": _session_iso(sessions[-1]),
+        "last_visit": _session_iso(sessions[0]),
         "energy_kwh": round(sum(energy), 1) if energy else None,
         "last_energy_kwh": sessions[0].effective_energy_kwh,
         "typical_minutes": round(median(durations)) if durations else None,
@@ -353,7 +343,7 @@ def _describe(found: _Place) -> dict[str, Any]:
         else None
     )
     described["curves"] = [
-        {"start": _iso(s), "kind": charge_kind(s), "points": _thin(s.power_curve)}
+        {"start": _session_iso(s), "kind": charge_kind(s), "points": _thin(s.power_curve)}
         for s in same_kind
         if s.power_curve
     ][:MAX_CURVES]

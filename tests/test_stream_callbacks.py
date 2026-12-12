@@ -55,19 +55,6 @@ def no_waiting(monkeypatch):
     monkeypatch.setattr(_STREAM, "asyncio", fast)
 
 
-class _Reason:
-    """A reason code paho has no DISCONNECT name for (134 is CONNACK-only there)."""
-
-    def __init__(self, value: int) -> None:
-        self.value = value
-
-    def __eq__(self, other) -> bool:
-        return self.value == other
-
-    def __str__(self) -> str:
-        return f"rc {self.value}"
-
-
 class _Client:
     def __init__(self) -> None:
         self.subscribed: list[str] = []
@@ -348,38 +335,6 @@ def test_a_clean_disconnect_is_quiet_and_reconnects(debug, caplog):
     assert reconnects == [client]
     assert statuses == [("disconnected", "Normal disconnection")]
     assert "disconnected" not in caplog.text
-
-
-def test_a_transient_not_authorized_disconnect_is_retried(debug):
-    async def scenario():
-        manager = _new_manager()
-        retries: list[None] = []
-        manager._schedule_retry = lambda: retries.append(None)
-        manager._handle_disconnect(
-            _Client(), {}, None, ReasonCode(PacketTypes.DISCONNECT, "Not authorized")
-        )
-        return retries
-
-    assert asyncio.run(scenario()) == [None]
-
-
-def test_a_disconnect_for_bad_credentials_starts_the_reauth(no_waiting):
-    async def scenario():
-        manager = _new_manager()
-        statuses, errors = _watched(manager)
-        _from_the_network_thread(
-            lambda: manager._handle_disconnect(_Client(), {}, None, _Reason(134))
-        )
-        await _eventually(lambda: errors and len(statuses) >= 2)
-        return statuses, errors
-
-    statuses, errors = asyncio.run(scenario())
-
-    assert errors == ["unauthorized"]
-    assert sorted(statuses) == [("unauthorized", "MQTT rc=5"), ("unauthorized", "rc 134")]
-
-
-# -- stopping and retrying ---------------------------------------------------
 
 
 def test_a_stop_bmw_never_acknowledges_still_ends_the_client(no_waiting, debug):

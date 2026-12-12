@@ -17,6 +17,7 @@ trips = load_module("history.trips")
 classify = load_module("history.classify")
 summary = load_module("history.summary")
 trip_builder = load_module("history.trip_builder")
+geo = load_module("geo")
 geocoding = load_module("history.geocoding")
 
 Trip = trips.Trip
@@ -440,10 +441,10 @@ def test_noise_trip_detection():
 
 def test_haversine_km_matches_known_distance():
     # Two points ~1.11 km apart (0.01 deg of latitude at the equator meridian).
-    d = trip_builder.haversine_km(48.0, 11.0, 48.01, 11.0)
+    d = geo.haversine_km(48.0, 11.0, 48.01, 11.0)
     assert round(d, 2) == 1.11
     # Identical points are zero, never a rounding artefact.
-    assert trip_builder.haversine_km(48.0, 11.0, 48.0, 11.0) == 0.0
+    assert geo.haversine_km(48.0, 11.0, 48.0, 11.0) == 0.0
 
 
 def test_gps_tracker_reports_steps_between_fixes():

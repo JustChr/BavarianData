@@ -68,6 +68,17 @@ def fingerprint(value: Any) -> str | None:
 
     if not value or not isinstance(value, str):
         return None
+    return short_digest(value)
+
+
+def short_digest(value: str) -> str:
+    """The first 12 hex digits of ``value``'s SHA-256: the stand-in for a VIN or GCID.
+
+    The diagnostics' fingerprints and every repair id that names a car use it,
+    so an id never carries the VIN (Home Assistant appends repair ids to a
+    diagnostics download, outside our redaction).
+    """
+
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
 
 

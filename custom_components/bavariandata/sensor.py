@@ -190,8 +190,6 @@ class CardataSensor(CardataRestoreSensor):
             self._is_timestamp = device_class is SensorDeviceClass.TIMESTAMP
             if self._is_timestamp:
                 self._fixed_unit = True
-        elif self._descriptor == "vehicle.vehicle.travelledDistance":
-            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

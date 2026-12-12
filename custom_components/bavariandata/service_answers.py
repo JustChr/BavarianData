@@ -24,18 +24,6 @@ from .refusal import Refusal
 from .stream_activation import DEFAULT_STREAM_ATTRIBUTES
 
 
-def as_limit(value: Any) -> int | None:
-    """Coerce a service-call ``limit`` to an int (the number selector yields a
-    float, which would break list slicing). Empty/garbage means no limit."""
-
-    if value in (None, ""):
-        return None
-    try:
-        return int(value)
-    except TypeError, ValueError:
-        return None
-
-
 def cardata_timestamp(value: datetime) -> str:
     """An aware datetime as the ISO 8601 UTC string BMW's REST API expects."""
 

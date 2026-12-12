@@ -14,7 +14,8 @@ from typing import Any, cast
 from collections.abc import Callable, Iterable
 
 from .energy_mix import merge_mix
-from .models import ChargingSession, _iso
+from ..readings import iso_utc
+from .models import ChargingSession
 from .trips import CLASS_BUSINESS, CLASS_COMMUTE, CLASS_PRIVATE, Trip
 
 __all__ = [
@@ -492,8 +493,8 @@ def energy_balance(
         "soc_end": last.soc_end,
         # The window really measured, which is the first charge to the last --
         # not the whole month. A caller showing the figure can say so.
-        "from": _iso(first.end or first.start),
-        "to": _iso(last.end or last.start),
+        "from": iso_utc(first.end or first.start),
+        "to": iso_utc(last.end or last.start),
     }
 
 

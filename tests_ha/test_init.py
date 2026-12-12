@@ -380,6 +380,23 @@ async def test_removing_the_account_clears_what_the_bridge_published(
     assert sorted(cleared.await_args.kwargs["vins"]) == [VIN, OTHER]
 
 
+async def test_the_account_keeps_one_rest_side_per_load(hass: HomeAssistant, no_bmw) -> None:
+    """What it remembers for the run (the containers it remade) has to last.
+
+    A new one per call forgot them, so a container BMW kept losing was made
+    again at every refresh rather than once per run.
+    """
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    first = account._account(hass, entry)
+    assert account._account(hass, entry) is first
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert account._account(hass, entry) is not first
+
+
 async def test_removing_the_account_takes_its_repairs_along(hass: HomeAssistant, no_bmw) -> None:
     """Review R11: deleting a car took its repairs, removing the account didn't."""
 

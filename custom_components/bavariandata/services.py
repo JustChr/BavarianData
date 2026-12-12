@@ -33,7 +33,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "fetch_telematic_data",
         partial(service_fetch.async_handle_fetch, ctx),
-        schema=service_fetch.TELEMATIC_SERVICE_SCHEMA,
+        schema=service_fetch.VIN_SERVICE_SCHEMA,
     )
     hass.services.async_register(
         DOMAIN,
@@ -45,7 +45,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "fetch_basic_data",
         partial(service_fetch.async_handle_fetch_basic_data, ctx),
-        schema=service_fetch.BASIC_DATA_SERVICE_SCHEMA,
+        schema=service_fetch.VIN_SERVICE_SCHEMA,
     )
     hass.services.async_register(
         DOMAIN,

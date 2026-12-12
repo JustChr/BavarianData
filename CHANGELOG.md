@@ -63,6 +63,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   requests while the quota sensor still showed some left.
 - **Stopping the stream no longer holds Home Assistant up for a moment.** The
   stop waited for the MQTT client's thread on Home Assistant's main loop.
+- **A data container BMW keeps losing is made again once per run, not at every
+  refresh.** The rule existed, but what it remembered was forgotten after each
+  request, so each daily refresh could spend three more requests on it.
+- **The coverage check follows a new data selection at once.** After *Choose
+  streamed data* it went on expecting the old groups until Home Assistant
+  restarted.
+- **`get_charging_sessions` and `get_trips` take a `limit` with a decimal
+  point.** A number field's `5.0` was refused as not a whole number.
 - **Spritmonitor: a vehicle removed on Spritmonitor no longer holds every
   charge back.** When the Spritmonitor vehicle picked under *Configure → Share
   live data → Spritmonitor* was deleted, each charge was retried hourly for good

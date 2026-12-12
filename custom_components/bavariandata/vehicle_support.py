@@ -10,8 +10,8 @@ Home Assistant-free so the matching and the issue identity are unit-tested.
 
 from __future__ import annotations
 
-import hashlib
 from typing import Any
+from .diagnostics_privacy import short_digest
 
 MOTORCYCLE_ISSUE_PREFIX = "motorcycle_unsupported"
 
@@ -34,5 +34,5 @@ def motorcycle_issue_id(entry_id: str, vin: str) -> str:
     repair ids to a diagnostics download outside our redaction.
     """
 
-    digest = hashlib.sha256(vin.encode("utf-8")).hexdigest()[:12]
+    digest = short_digest(vin)
     return f"{MOTORCYCLE_ISSUE_PREFIX}_{entry_id}_{digest}"

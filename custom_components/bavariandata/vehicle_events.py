@@ -27,6 +27,7 @@ from collections.abc import Iterable, Mapping
 from .readings import parse_time
 from .places import Places
 from .car_profile import REST
+from .car_signals import DESC_CHARGE_STATUS
 from .car_state import Vehicle
 from .const import (
     EVENT_ALARM,
@@ -70,9 +71,6 @@ from .vehicle_triggers import (
 )
 
 _LOGGER = logging.getLogger("custom_components.bavariandata.coordinator")
-
-# The charging status: a situation only counts it once the stream sent it.
-DESC_CHARGE_STATUS = "vehicle.drivetrain.electricEngine.charging.status"
 
 
 class EventHost(Protocol):

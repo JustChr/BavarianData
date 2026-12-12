@@ -28,22 +28,19 @@ with no portal clicking. **If the scopes merely *reflect* the portal selection o
 are rejected** (outcome B), we keep steering users to the portal and only use the
 cluster selection to drive a curated portal snippet.
 
-## How the code supports the experiment
+## How the code supported the experiment
 
-The cluster picker is the experiment vehicle. **Configure → Choose streamed
-data** stores the selected clusters on the entry (`stream_sections`) and
-re-authorizes. During that re-auth,
-[`scope_for_entry_data()`](../../custom_components/bavariandata/config_flow.py)
-turns the selection into a scope string via
-[`descriptors.build_scope()`](../../custom_components/bavariandata/descriptors.py):
+During the experiment, the cluster picker turned its selection into a scope
+string (`scope_for_entry_data()` in the config flow, through
+`descriptors.build_scope()`):
 
 ```
 authenticate_user openid cardata:api:read
 cardata:streaming:vehicle.<descriptor>   # one per descriptor in the clusters
 ```
 
-Entries that never touch the picker keep requesting `DEFAULT_SCOPE`, so existing
-installs are unaffected while the question is open.
+Both were removed once the outcome was in (review E8, 2026-12-12): every
+entry requests `DEFAULT_SCOPE`, and the picker drives the portal activator.
 
 ## Procedure
 

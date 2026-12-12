@@ -273,27 +273,7 @@ async def async_handle_fetch_vehicle_image(ctx: ServiceContext, call: ServiceCal
     await async_refresh_vehicle_image(hass, target_entry, runtime, vin, strict=True)
 
 
-TELEMATIC_SERVICE_SCHEMA = vol.Schema(
-    {
-        vol.Optional("entry_id"): str,
-        vol.Optional("device_id"): str,
-        vol.Optional("vin"): str,
-    }
-)
-
-
-MAPPING_SERVICE_SCHEMA = vol.Schema({vol.Optional("entry_id"): str, vol.Optional("device_id"): str})
-
-
-BASIC_DATA_SERVICE_SCHEMA = vol.Schema(
-    {
-        vol.Optional("entry_id"): str,
-        vol.Optional("device_id"): str,
-        vol.Optional("vin"): str,
-    }
-)
-
-
+# A service that names a car: by its device, VIN or account.
 VIN_SERVICE_SCHEMA = vol.Schema(
     {
         vol.Optional("entry_id"): str,
@@ -301,6 +281,8 @@ VIN_SERVICE_SCHEMA = vol.Schema(
         vol.Optional("vin"): str,
     }
 )
+# One that names an account only.
+MAPPING_SERVICE_SCHEMA = vol.Schema({vol.Optional("entry_id"): str, vol.Optional("device_id"): str})
 
 
 CHARGING_HISTORY_SCHEMA = vol.Schema(

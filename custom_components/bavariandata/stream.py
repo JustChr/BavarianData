@@ -445,25 +445,14 @@ class CardataStreamManager:
         if isinstance(userdata, dict):
             should_reconnect = userdata.get("reconnect", True)
             userdata["reconnect"] = True
-        if reason_code.value in (_RC_BAD_CREDENTIALS, _RC_NOT_AUTHORIZED):
-            now = time.monotonic()
-            if (
-                reason_code.value == _RC_NOT_AUTHORIZED
-                and self._last_disconnect is not None
-                and now - self._last_disconnect < TRANSIENT_REFUSAL_S
-            ):
-                if debug_enabled():
-                    _LOGGER.debug("Ignoring transient MQTT rc=5; scheduling retry instead")
-                self._schedule_retry()
-                return
-            self._run_coro(self._handle_unauthorized())
-            if self._status_callback:
-                self._run_coro(self._status_callback("unauthorized", reason=reason))
-        else:
-            if should_reconnect:
-                self._run_coro(self._async_reconnect(client))
-            if self._status_callback:
-                self._run_coro(self._status_callback("disconnected", reason=reason))
+        # A refused login arrives at ``_handle_connect`` (the CONNACK). Over
+        # MQTT 3.1.1 a disconnect only ever says success, keep-alive timeout or
+        # unspecified error (paho's ``convert_disconnect_error_code_to_reason_code``),
+        # so it is never a refusal here (review C8).
+        if should_reconnect:
+            self._run_coro(self._async_reconnect(client))
+        if self._status_callback:
+            self._run_coro(self._status_callback("disconnected", reason=reason))
 
     async def _async_reconnect(self, client: mqtt.Client | None) -> None:
         """Recover from ``client`` losing its connection."""

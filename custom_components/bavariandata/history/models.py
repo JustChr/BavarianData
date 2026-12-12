@@ -12,19 +12,15 @@ why timestamps are serialised as ISO 8601 strings.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, UTC
+from datetime import datetime, timedelta
 from typing import Any, cast
 
-from ..readings import parse_time
+from ..readings import iso_utc, parse_time
 
 # Bumped whenever a record's on-disk shape changes incompatibly. ``store.py``
 # refuses to load data written by a newer schema than it understands.
 # v2 added the ``trips`` section alongside ``sessions`` (roadmap Phase 3).
 SCHEMA_VERSION = 2
-
-
-def _iso(value: datetime | None) -> str | None:
-    return None if value is None else value.astimezone(UTC).isoformat()
 
 
 @dataclass
@@ -52,8 +48,8 @@ class ChargeRun:
 
     def to_dict(self) -> dict[str, Any]:
         record: dict[str, Any] = {
-            "start": _iso(self.start),
-            "end": _iso(self.end),
+            "start": iso_utc(self.start),
+            "end": iso_utc(self.end),
             "energy_kwh": self.energy_kwh,
             "grid_kwh": self.grid_kwh,
             "cost": self.cost,
@@ -182,7 +178,7 @@ class ChargingSession:
     def id(self) -> str:
         """Stable identifier, also used to deduplicate on merge."""
 
-        return f"{self.vin}-{_iso(self.start)}"
+        return f"{self.vin}-{iso_utc(self.start)}"
 
     @property
     def ids(self) -> list[str]:
@@ -193,7 +189,7 @@ class ChargingSession:
         """
 
         ids = [self.id]
-        ids.extend(f"{self.vin}-{_iso(run.start)}" for run in self.runs[1:])
+        ids.extend(f"{self.vin}-{iso_utc(run.start)}" for run in self.runs[1:])
         return ids
 
     @property
@@ -253,8 +249,8 @@ class ChargingSession:
     def _record(self) -> dict[str, Any]:
         return {
             "vin": self.vin,
-            "start": _iso(self.start),
-            "end": _iso(self.end),
+            "start": iso_utc(self.start),
+            "end": iso_utc(self.end),
             "soc_start": self.soc_start,
             "soc_end": self.soc_end,
             "target_soc": self.target_soc,
