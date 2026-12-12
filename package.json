@@ -1,14 +1,16 @@
 {
   "name": "bavariandata-dev",
   "private": true,
-  "description": "Dev-only tooling for the bundled Lovelace card. Nothing here ships: the card in custom_components/bavariandata/www/ stays dependency-free vanilla JS with no build step.",
+  "description": "Dev-only tooling for the bundled Lovelace card: ESLint and the TypeScript checker. Nothing here ships: the card in custom_components/bavariandata/www/ stays dependency-free vanilla JS with no build step.",
   "license": "MIT",
   "scripts": {
-    "lint": "eslint custom_components/bavariandata/www"
+    "lint": "eslint custom_components/bavariandata/www",
+    "typecheck": "node scripts/typecheck_card.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
-    "eslint-plugin-no-unsanitized": "^4.1.5"
+    "eslint-plugin-no-unsanitized": "^4.1.5",
+    "typescript": "^7.0.2"
   }
 }

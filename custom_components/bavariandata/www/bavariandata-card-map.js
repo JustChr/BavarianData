@@ -13,7 +13,9 @@ export default (Base, { _lang }) => class MapPart extends Base {
    * it renders through a map engine (MapLibre GL, or Leaflet on devices that
    * can't do vector) with addPath/addMarker/setClustering and no Leaflet
    * handle. `id` identifies the live instance: both are rebuilt when the
-   * element reconnects. null until the async init is done. */
+   * element reconnects. null until the async init is done.
+   * @typedef {{ kind: "leaflet" | "engine", id: any, lmap?: any, L?: any, eng?: any }} MapSurface
+   * @returns {MapSurface | null} */
   _mapSurface(mapEl) {
     const lmap = mapEl.leafletMap;
     const L = mapEl.Leaflet;
@@ -89,6 +91,7 @@ export default (Base, { _lang }) => class MapPart extends Base {
     draw();
   }
 
+  /** @param {MapSurface} surface */
   _routeOnLeaflet({ lmap, L }, coords, color) {
     const group = L.layerGroup();
     L.polyline(coords, {
@@ -111,6 +114,7 @@ export default (Base, { _lang }) => class MapPart extends Base {
     return { layer: group, remove: () => lmap.removeLayer(group) };
   }
 
+  /** @param {MapSurface} surface */
   _routeOnEngine({ eng }, coords, color) {
     // One segment carrying the whole track (a single line, joined cleanly);
     // no path markers, or the engine would dot the vertices like `paths`.
@@ -470,6 +474,7 @@ export default (Base, { _lang }) => class MapPart extends Base {
     build();
   }
 
+  /** @param {MapSurface} surface */
   _clustersOnLeaflet({ lmap, L }, endpoints) {
     const group = L.markerClusterGroup({
       showCoverageOnHover: false,
@@ -498,6 +503,7 @@ export default (Base, { _lang }) => class MapPart extends Base {
     return { layer: group, remove: () => lmap.removeLayer(group) };
   }
 
+  /** @param {MapSurface} surface */
   _clustersOnEngine({ eng }, endpoints) {
     // The engine clusters every marker added with `cluster: true`; a group of
     // more than one gets the element iconBuilder returns.

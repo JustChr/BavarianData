@@ -468,7 +468,8 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
   /** `view: garage`: every car of every account, one row each, in the order
    * Home Assistant lists them. */
   _renderGarage() {
-    const ids = this.constructor._vehicleDevices(this._hass);
+    // A static of the card's class; `this.constructor` is typed as any Function.
+    const ids = /** @type {any} */ (this.constructor)._vehicleDevices(this._hass);
     if (!ids.length) {
       this._renderMessage(this._t("no_vehicle_title"), this._t("no_vehicle_body"));
       return;
@@ -546,7 +547,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
   _clock(iso) {
     const d = new Date(iso);
     if (!Number.isFinite(d.getTime())) return "";
-    const opts = { hour: "2-digit", minute: "2-digit" };
+    const opts = /** @type {Intl.DateTimeFormatOptions} */ ({ hour: "2-digit", minute: "2-digit" });
     const format = this._hass && this._hass.locale && this._hass.locale.time_format;
     if (format === "12" || format === "24") opts.hour12 = format === "12";
     try {
@@ -1032,7 +1033,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
     const now = Date.now();
     const done = new Date((Number.isFinite(from) ? from : now) + n * perUnit);
     if (done.getTime() < now) return null;
-    const opts = { hour: "2-digit", minute: "2-digit" };
+    const opts = /** @type {Intl.DateTimeFormatOptions} */ ({ hour: "2-digit", minute: "2-digit" });
     const format = this._hass && this._hass.locale && this._hass.locale.time_format;
     if (format === "12" || format === "24") opts.hour12 = format === "12";
     if (done.toDateString() !== new Date(now).toDateString()) opts.weekday = "short";
@@ -1168,6 +1169,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
 
   _heroSave() {
     if (!this._heroLoaded) return;
+    /** @type {{ yaw?: number, pitch?: number }} */
     const look = this._panoLook || {};
     const saved = {
       frame: Number.isInteger(this._spinFrame) ? this._spinFrame : undefined,

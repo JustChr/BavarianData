@@ -54,6 +54,7 @@ if command -v node >/dev/null 2>&1; then
   done
   if [[ -d node_modules ]]; then
     gate "eslint card" npx --no-install eslint custom_components/bavariandata/www
+    gate "tsc card" node scripts/typecheck_card.mjs
   else
     echo "── eslint card: skipped (run 'npm ci' once to install the dev linter)"
     failed+=("eslint (not installed)")

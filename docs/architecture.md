@@ -192,6 +192,7 @@ Assistant cannot be imported:
 | Refactors | `scripts/golden.py gate` | traces everything the coordinator shows, before vs after |
 | Flows, platforms, services, setup | `tests_ha/` (Linux/WSL) | a real HA, BMW answered at `api.py` |
 | The card | `tests/` (Node) | golden renders of every view, every drivetrain |
+| The card's types | `npm run typecheck` | `tsc` over the plain JS; strict mode as a ratchet |
 
 So the rule for a new feature: put the decision in an HA-free module behind a
 small Protocol, and leave the HA-importing file to wire it.

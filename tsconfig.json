@@ -1,0 +1,19 @@
+{
+  // Type-checks the dashboard card (`npm run typecheck`, and CI's unit-test
+  // job). The card is plain JavaScript with no build step: tsc only reads it,
+  // with what Home Assistant provides declared in types/.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "skipLibCheck": true,
+    // TypeScript 6+ defaults to strict. Strict mode is a ratchet of its own
+    // (scripts/typecheck_card.mjs): its error count may only go down.
+    "strict": false
+  },
+  "include": ["custom_components/bavariandata/www/*.js", "types/*.d.ts"]
+}
