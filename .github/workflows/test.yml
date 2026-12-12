@@ -108,6 +108,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+          cache: npm
+      - name: Install Node dev dependencies
+        # The main suite's card tests need them too (axe-core and jsdom for
+        # tests/test_card_a11y.py). Nothing from node_modules ships.
+        run: npm ci
       - name: Main suite, for coverage
         run: |
           python -m venv /tmp/unit
