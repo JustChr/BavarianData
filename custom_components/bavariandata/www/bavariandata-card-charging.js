@@ -468,7 +468,8 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     // The label is text beside the chart, not in it: the chart stretches to
     // the card's width, and text inside it stretched with it.
     return this._chartFrame(
-      `<svg class="chg__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${lines}</svg>`,
+      `<svg class="chg__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"
+        aria-label="${this._attr(`${this._t("ti_power")}, ${this._t("ch_peak")} ${this._dec(yMax, 1)} kW`)}">${lines}</svg>`,
       `${this._dec(yMax, 1)} kW`
     );
   }
@@ -976,7 +977,8 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       .join(" ");
     const area = `${pad},${H - pad} ${line} ${W - pad},${H - pad}`;
     return this._chartFrame(
-      `<svg class="chg__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">
+      `<svg class="chg__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"
+        aria-label="${this._attr(`${this._t("ti_power")}, ${this._t("ch_peak")} ${this._dec(yMax, 1)} kW`)}">
         <polygon points="${area}" class="chg__chart-fill"></polygon>
         <polyline points="${line}" class="chg__chart-line"></polyline>
         ${avg != null && avg > 0 && avg <= yMax ? `<line x1="${pad}" x2="${W - pad}" y1="${this._px(sy(avg))}" y2="${this._px(sy(avg))}" class="chg__chart-avg"></line>` : ""}

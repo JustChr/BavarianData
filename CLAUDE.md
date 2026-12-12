@@ -170,7 +170,9 @@ having to be spotted by eye in Home Assistant. When a change to the card is
 intended, approve it with `python -m pytest tests/test_card_snapshots.py
 --snapshot-update` and **read the resulting diff** — that review is the point.
 The harness freezes the clock and forces English; without that the snapshots
-would rot daily.
+would rot daily. `tests/test_card_a11y.py` runs axe-core (jsdom, `npm ci`) over
+every one of those renders, so a new view is audited as soon as it has a
+snapshot: a chart with `role="img"` needs an `aria-label` saying what it shows.
 
 ## User documentation
 
