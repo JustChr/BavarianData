@@ -290,10 +290,10 @@ def _tar_frames(tar: bytes, frames: int) -> list:
 
 
 def test_the_card_reads_the_frames_of_the_tar_the_integration_writes():
-    from .test_configurator import CONF, _frame
+    from .test_configurator import IMG, _frame
 
-    render = CONF.build_spin([_frame(200 + 4 * i) for i in range(12)])
-    frames = CONF.spin_frames(render.spin)
+    render = IMG.build_spin([_frame(200 + 4 * i) for i in range(12)])
+    frames = IMG.spin_frames(render.spin)
     got = _tar_frames(render.spin, 12)
     assert [f["bytes"] for f in got] == [frames[i] for i in range(12)]
     assert {f["type"] for f in got} == {render.frame_type}

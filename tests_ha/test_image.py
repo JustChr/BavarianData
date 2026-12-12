@@ -24,7 +24,11 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.bavariandata import image
 from custom_components.bavariandata.api import CardataApiError
-from custom_components.bavariandata.configurator import OPTION_COLUMNS, ConfiguratorError, Render
+from custom_components.bavariandata.configurator_images import (
+    OPTION_COLUMNS,
+    ConfiguratorError,
+    Render,
+)
 from custom_components.bavariandata.const import DOMAIN
 from custom_components.bavariandata.device_flow import CardataAuthError
 from custom_components.bavariandata.rest import CardataQuotaError

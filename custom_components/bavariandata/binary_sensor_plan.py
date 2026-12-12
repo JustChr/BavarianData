@@ -12,7 +12,7 @@ from typing import Any, NamedTuple, Protocol
 from collections.abc import Callable, Iterable, Mapping
 
 from .coverage import is_ev_only_descriptor
-from .evcc import PLUG_DESCRIPTORS, plug_source, plug_state
+from .plug import PLUG_DESCRIPTORS, plug_source, plug_state
 
 TRIP_IN_PROGRESS = "trip_in_progress"
 
@@ -22,7 +22,7 @@ TRIP_IN_PROGRESS = "trip_in_progress"
 # ``chargingPort.status``, an enum whose name is translated in every language.
 # Other integrations and automations look for a plug-class binary sensor to learn
 # "cable in" (SpotNav#2), so each car gets one, read by the same rule as the evcc
-# bridge, Assist and the charging tracker (``evcc.plug_state``).
+# bridge, Assist and the charging tracker (``plug.plug_state``).
 CHARGING_CABLE = "charging_cable"
 
 # How often the in-progress figures (distance, duration, SoC) are rewritten while

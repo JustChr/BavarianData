@@ -43,7 +43,7 @@ from .car_signals import (
     DESC_MOVING,
     DESC_ODOMETER,
 )
-from .evcc import PLUG_DESCRIPTORS
+from .plug import PLUG_DESCRIPTORS
 from .structured_values import CHECK_CONTROL as CHECK_CONTROL_DESCRIPTOR
 
 __all__ = [
