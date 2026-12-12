@@ -47,7 +47,10 @@ def _trace(tmp_path: Path, name: str, seed: int, **harness) -> Path:
 def test_every_public_coordinator_method_is_read_or_named_as_not_a_read():
     public = {
         name
-        for name, value in vars(coordinator_mod.CardataCoordinator).items()
+        # Its mixins' methods too (``car_reports.CarReports``).
+        for klass in coordinator_mod.CardataCoordinator.__mro__
+        if klass is not object
+        for name, value in vars(klass).items()
         if not name.startswith("_") and callable(value)
     }
     accounted = set(PER_CAR) | set(ACCOUNT) | NOT_PROBED
