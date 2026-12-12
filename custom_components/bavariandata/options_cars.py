@@ -117,7 +117,6 @@ from .history.pricing import (
     MODE_FIXED,
     MODE_NONE,
     PricingConfig,
-    vehicle_pricing,
 )
 from .mileage import (
     KEY_END as MILEAGE_END,
@@ -136,14 +135,12 @@ from .mileage import (
 )
 from .sensor_plan import is_cost_sensor
 from .stream_share import sweeps
-from .trip_settings import account_trip_settings, vehicle_trip_settings
 from .vehicle_options import (
     ABRP_OPTIONS,
     BRIDGE_OPTIONS,
     CAR_DETAILS_OPTIONS,
     CHARGING_OPTIONS,
     TRIP_OPTIONS,
-    mileage_allowances,
     abrp_values,
     bridge_values,
     car_details,
@@ -246,6 +243,8 @@ class PerCarScreens(_FlowBase):
         def _get_runtime(self) -> CardataRuntimeData | None: ...
 
         def _collect_vins(self) -> list[str]: ...
+
+        def _apply_options(self, options: Mapping[str, Any]) -> None: ...
 
     # --- which car ----------------------------------------------------------
 
@@ -515,8 +514,7 @@ class PerCarScreens(_FlowBase):
                 and not PricingConfig.from_options(options).enabled
             ):
                 self._remove_cost_sensors()
-            runtime.coordinator.pricing = PricingConfig.from_options(options)
-            runtime.coordinator.vehicle_pricing = vehicle_pricing(options)
+            self._apply_options(options)
             if runtime.history is not None:
                 months = int(shared.get(OPTION_HISTORY_RETAIN_MONTHS, 0) or 0)
                 runtime.history.retain_months = months if months > 0 else None
@@ -1103,7 +1101,7 @@ class PerCarScreens(_FlowBase):
             values.get(OPTION_BATTERY_NOMINAL_KWH), car_size
         )
         options = store_car_details(self._config_entry.options, vin, values)
-        coordinator.car_details = car_details(options)
+        self._apply_options(options)
         return self.async_create_entry(title="", data=options)
 
     # --- trips --------------------------------------------------------------
@@ -1313,27 +1311,21 @@ class PerCarScreens(_FlowBase):
             # opens. Detection applies from the next report or fix on: a live
             # trip already open still closes on its timers; in ``reports`` mode
             # no new one opens.
-            coordinator.trip_settings = account_trip_settings(options)
-            coordinator.vehicle_trip_settings = vehicle_trip_settings(options)
+            # The geocoder and route weather switch, trip-capture diagnostics
+            # apply from the next message, Home from the next trip, charge and
+            # position on.
+            self._apply_options(options)
             # A phone route starts with the next trip; positions held so far
             # are let go, since they were gathered under the old settings.
             coordinator.watch_phone_routes()
-            if coordinator.geocoder is not None:
-                coordinator.geocoder.enabled = options[OPTION_TRIP_GEOCODE]
             # Route weather: waypoints from the next trip on, and the stored
             # trips filled in soon after it is switched on.
-            if coordinator.route_weather is not None:
-                coordinator.route_weather.enabled = options[OPTION_TRIP_WEATHER]
-                if options[OPTION_TRIP_WEATHER]:
-                    coordinator.weather.schedule_backfill()
-                    coordinator.weather.schedule_day()
-                else:
-                    coordinator.weather.cancel_backfill()
-                    coordinator.weather.cancel_day()
-            # Trip-capture diagnostics apply immediately (next message onward).
-            coordinator.trip_debug = options[OPTION_TRIP_DEBUG]
-            # Home: from the next trip, charge and position on.
-            coordinator.home_zone_entity = options[OPTION_HOME_ZONE]
+            if options[OPTION_TRIP_WEATHER]:
+                coordinator.weather.schedule_backfill()
+                coordinator.weather.schedule_day()
+            else:
+                coordinator.weather.cancel_backfill()
+                coordinator.weather.cancel_day()
         return self.async_create_entry(title="", data=options)
 
     # --- mileage allowance --------------------------------------------------
@@ -1413,7 +1405,7 @@ class PerCarScreens(_FlowBase):
         runtime = self._get_runtime()
         if runtime is not None:
             # Applies at once: the sensor and the card recompute on the signal.
-            runtime.coordinator.mileage_allowances = mileage_allowances(options)
+            self._apply_options(options)
             async_dispatcher_send(self.hass, runtime.coordinator.signal_mileage, vin)
         return self.async_create_entry(title="", data=options)
 
