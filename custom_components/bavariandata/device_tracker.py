@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_VEHICLE_IMAGE
 from .coordinator import CardataCoordinator
+from .car_signals import POSITION_SOURCES
 from .entity import CardataEntity
 from .gps_fix import FixGate
 
@@ -26,15 +27,11 @@ PARALLEL_UPDATES = 0
 
 _LOGGER = logging.getLogger(__name__)
 
-LOCATION_DESCRIPTORS = (
-    "vehicle.cabin.infotainment.navigation.currentLocation.latitude",
-    "vehicle.cabin.infotainment.navigation.currentLocation.longitude",
-    "vehicle.trip.segment.end.vehicleLocation.gpsPosition.latitude",
-    "vehicle.trip.segment.end.vehicleLocation.gpsPosition.longitude",
-)
+# Any position source creates the tracker (``car_signals.POSITION_SOURCES``).
+LOCATION_DESCRIPTORS = tuple(descriptor for pair in POSITION_SOURCES for descriptor in pair)
 # What the tracker shows: the car's live position (the segment's end only
 # creates a tracker, above).
-DESC_LAT, DESC_LON = LOCATION_DESCRIPTORS[0], LOCATION_DESCRIPTORS[1]
+DESC_LAT, DESC_LON = POSITION_SOURCES[0]
 
 # The car's picture on Home Assistant's map is the image entity's own address,
 # signed: the map loads it without a login header. The image entity's token

@@ -9,6 +9,15 @@ carry the same timestamp. A half that waits longer than ``GPS_PAIR_STALE_S`` for
 its mate is shown anyway, as trip detection does, so a car that breaks the
 pairing degrades instead of freezing on its last position.
 
+Trip detection pairs the halves differently on purpose: by *arrival*
+(``trip_gps.TripGps._gps_fix_ready``), because it acts on each stream message
+as it lands, and comparing each half's stamp with its own previous one drifts
+a message behind for good once one unpaired half slips through. The tracker
+reads the stored halves whenever either changes, where "both carry the same
+stamp" is the test that holds. One concept, two consumers; the review asked
+for one rule (T8) and was answered with this paragraph rather than a merge,
+which would change trip detection or the tracker without a bug to fix.
+
 No Home Assistant imports.
 """
 
