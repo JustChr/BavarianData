@@ -66,6 +66,12 @@ def _token_endpoint_unavailable() -> Exception:
     return _DEVICE_FLOW.CardataAuthError("Token refresh failed (503: unavailable)", status=503)
 
 
+def _no_id_token() -> Exception:
+    # Review R8: BMW answered 200 and took the refresh token, just without the
+    # ID token. That is no rejected login, so no reauth.
+    return _DEVICE_FLOW.IncompleteTokenAnswer("Token refresh response did not include id_token")
+
+
 def _login_rejected() -> Exception:
     return _DEVICE_FLOW.CardataAuthError(
         "Token refresh failed (400: invalid_grant)", status=400, error_code="invalid_grant"
@@ -128,6 +134,7 @@ def _run_refresh_loop(
         pytest.param(_dns_outage, id="dns-outage"),
         pytest.param(_timeout, id="timeout"),
         pytest.param(_non_json_response, id="non-json-response"),
+        pytest.param(_no_id_token, id="no-id-token"),
     ],
 )
 def test_a_failed_refresh_does_not_end_the_loop(failure):
@@ -141,6 +148,7 @@ def test_a_failed_refresh_does_not_end_the_loop(failure):
     [
         pytest.param(_dns_outage, id="dns-outage"),
         pytest.param(_token_endpoint_unavailable, id="token-endpoint-503"),
+        pytest.param(_no_id_token, id="no-id-token"),
     ],
 )
 def test_a_failed_refresh_is_retried_before_the_id_token_expires(failure):

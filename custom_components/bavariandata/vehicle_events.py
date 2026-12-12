@@ -98,6 +98,9 @@ class VehicleEvents:
         self._host = host
         # Which situations stand, since when (``vehicle_triggers``).
         self._situations = SituationTracker()
+        # Each running situation's start event, for a device trigger attached
+        # after it began (``standing_situation``).
+        self._standing: dict[tuple[str, str], SituationEvent] = {}
         # The alarm, preconditioning and Check Control as last known: what an edge
         # event compares against (``vehicle_triggers.EdgeTracker``).
         self._edges = EdgeTracker()
@@ -156,6 +159,10 @@ class VehicleEvents:
                     payload["target_soc"] = target
                 elif situation == SITUATION_PARKED_WINDOW_OPEN:
                     payload["windows"] = open_windows(windows) if change else []
+                if change:
+                    self._standing[(vin, situation)] = SituationEvent(**payload)
+                else:
+                    self._standing.pop((vin, situation), None)
                 if debug_enabled():
                     _LOGGER.debug(
                         "[trigger] %s %s %s", vin, situation, "BEGIN" if change else "END"
@@ -163,6 +170,11 @@ class VehicleEvents:
                 self._host._fire(EVENT_SITUATION, payload)
         except Exception:  # noqa: BLE001 - a trigger must never break the stream
             _LOGGER.exception("Trigger evaluation failed for %s", mask_vin(vin))
+
+    def standing_situation(self, vin: str, situation: str) -> SituationEvent | None:
+        """The start event of ``situation`` if it is running now, else ``None``."""
+
+        return self._standing.get((vin, situation))
 
     def note_edges(
         self,

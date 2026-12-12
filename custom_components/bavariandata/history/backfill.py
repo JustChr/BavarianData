@@ -110,23 +110,23 @@ def _metadata(*, name: str, stat_id: str, unit: str | None) -> dict[str, Any]:
     return meta
 
 
-def _fingerprint(store: HistoryStore, vin: str) -> tuple[Any, ...]:
-    """Cheap "has anything changed?" key for one vehicle.
+# One statistic: its id suffix, name, unit and the rows to import.
+_Series = tuple[str, str, str | None, list[dict[str, Any]]]
 
-    Count plus the oldest and newest record id catches every mutation that
-    matters: a new record, an enrichment (which replaces by id), and retention
-    dropping the oldest. Comparing full records would cost more than the rebuild.
+
+def _fingerprint(series: list[_Series]) -> tuple[Any, ...]:
+    """What a vehicle's statistics would hold, to compare with the last publish.
+
+    The series themselves, not the records: a cost set on an older charge, an
+    enrichment or a repair changes a record in place, and a key of count and
+    edge ids missed every one of those (review H8). Building the hourly series
+    is cheap next to the recorder rewrite it saves.
     """
 
-    sessions = store.sessions(vin)
-    trips = store.trips(vin)
-
-    def _edges(items: list[Any]) -> tuple[Any, ...]:
-        if not items:
-            return ()
-        return (items[0].id, items[-1].id)
-
-    return (len(sessions), _edges(sessions), len(trips), _edges(trips))
+    return tuple(
+        (suffix, label, unit, tuple((row["start"], row["sum"]) for row in rows))
+        for suffix, label, unit, rows in series
+    )
 
 
 class StatisticsPublisher:
@@ -193,20 +193,19 @@ class StatisticsPublisher:
 
         vins = [vin] if vin else self._vins()
         for target in vins:
-            fingerprint = _fingerprint(self.store, target)
+            series = self._series(target)
+            fingerprint = _fingerprint(series)
             if not force and self._fingerprints.get(target) == fingerprint:
                 continue
-            written.update(await self._async_publish_vin(target))
+            written.update(await self._async_write(target, series))
             self._fingerprints[target] = fingerprint
 
         if written and debug_enabled():
             _LOGGER.debug("[stats] published %s", written)
         return written
 
-    async def _async_publish_vin(self, vin: str) -> dict[str, int]:
-        from homeassistant.components.recorder.statistics import (  # noqa: PLC0415
-            async_add_external_statistics,
-        )
+    def _series(self, vin: str) -> list[_Series]:
+        """Every statistic of one vehicle, built from the store."""
 
         sessions = self.store.sessions(vin)
         trips = self.store.trips(vin)
@@ -214,7 +213,7 @@ class StatisticsPublisher:
         name = self._name_for(vin)
         home_zone = self._home_zone() or "Home"
 
-        series: list[tuple[str, str, str | None, list[dict[str, Any]]]] = [
+        series: list[_Series] = [
             (
                 STAT_CHARGING_ENERGY,
                 f"{name} charging energy",
@@ -245,6 +244,12 @@ class StatisticsPublisher:
                     cumulative(cost_buckets, precision=2),
                 )
             )
+        return series
+
+    async def _async_write(self, vin: str, series: list[_Series]) -> dict[str, int]:
+        from homeassistant.components.recorder.statistics import (  # noqa: PLC0415
+            async_add_external_statistics,
+        )
 
         # Clear every id, not just the ones about to be rewritten: dropping
         # the tariff (or switching currency) removes the cost series from

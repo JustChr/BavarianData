@@ -269,19 +269,17 @@ def renewed_entry_data(
 ) -> dict[str, Any]:
     """The entry's data after a token refresh answered ``token_data``.
 
-    BMW may leave out a new refresh token, scope or token type; the stored ones
-    stay then. Raises ``KeyError`` naming ``id_token`` when the answer has none,
-    which the stream cannot do without.
+    BMW may leave out a new refresh token, ID token, scope or token type; the
+    stored ones stay then. Without a new ID token the stream keeps the old one
+    until a later refresh brings one, but the rest is kept all the same: BMW may
+    already have retired the refresh token this answer replaces (review R8).
     """
 
-    new_id_token = token_data.get("id_token")
-    if not new_id_token:
-        raise KeyError("id_token")
     return {
         **data,
         "access_token": token_data.get("access_token"),
         "refresh_token": token_data.get("refresh_token", data.get("refresh_token")),
-        "id_token": new_id_token,
+        "id_token": token_data.get("id_token") or data.get("id_token"),
         "expires_in": token_data.get("expires_in"),
         "scope": token_data.get("scope", data.get("scope")),
         "token_type": token_data.get("token_type", data.get("token_type")),

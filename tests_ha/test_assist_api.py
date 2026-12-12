@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.bavariandata.assist_api import API_ID
 
-from .conftest import VIN
+from .conftest import VIN, make_entry
 from .test_services import _account
 
 LAT = "vehicle.cabin.infotainment.navigation.currentLocation.latitude"
@@ -140,3 +140,37 @@ async def test_an_unknown_car_is_refused_by_name(hass: HomeAssistant, no_bmw) ->
 
     with pytest.raises(HomeAssistantError):
         await tool.async_call(hass, llm.ToolInput("get_car_status", {"car": "Tesla"}), CONTEXT)
+
+
+async def test_a_car_in_two_accounts_is_one_car_read_from_the_first(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review S4: it was listed twice ("i5", "i5 (2)"), and a history tool
+    named only the VIN, so the service picked an account on its own."""
+
+    from custom_components.bavariandata.service_context import ServiceContext
+
+    first, _runtime, _trip = await _account(hass)
+    second = make_entry(
+        entry_id="account-2",
+        vehicle_metadata={VIN: {"modelName": "i5 eDrive40", "brand": "BMW"}},
+    )
+    second.add_to_hass(hass)
+    hass.config_entries.async_update_entry(second, unique_id="client-2")
+    assert await hass.config_entries.async_setup(second.entry_id)
+    await hass.async_block_till_done()
+
+    answer = await _call(hass, "get_car_status")
+    assert "cars" not in answer
+
+    seen: list[dict] = []
+    hass.bus.async_listen("call_service", lambda event: seen.append(event.data["service_data"]))
+    await _call(hass, "get_mileage")
+    await hass.async_block_till_done()
+    assert seen and all(data["entry_id"] == first.entry_id for data in seen)
+
+    # Once the first account is unloaded, a call naming the car finds it in
+    # the second instead of naming an account that cannot answer.
+    assert await hass.config_entries.async_unload(first.entry_id)
+    await hass.async_block_till_done()
+    assert ServiceContext(hass).entry_id_for_vin(VIN) == second.entry_id

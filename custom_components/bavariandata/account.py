@@ -41,7 +41,7 @@ from .coordinator import CardataCoordinator
 from .debug import (
     mask_vin,
 )
-from .device_flow import CardataAuthError, refresh_tokens
+from .device_flow import CardataAuthError, IncompleteTokenAnswer, refresh_tokens
 from .quota import QuotaManager
 from .reauth import renewed_entry_data
 from .refusal import as_ha_error
@@ -109,6 +109,21 @@ def account_vins(hass: HomeAssistant, entry: ConfigEntry, coordinator: Any = Non
     )
     vins.extend(registered_vins(hass, entry, exclude=set(vins)))
     return vins
+
+
+def lead_entry(hass: HomeAssistant, vin: str) -> CardataConfigEntry | None:
+    """The account a car is followed in: the first loaded one holding it.
+
+    The same car can be in two accounts (two drivers, each with their own
+    client ID). Both stream it and both fire its events; whatever acts once per
+    car (a device trigger) follows this one account (review S4).
+    """
+
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        runtime = getattr(entry, "runtime_data", None)
+        if runtime is not None and vin in account_vins(hass, entry, runtime.coordinator):
+            return entry
+    return None
 
 
 class _ReauthHost:
@@ -197,14 +212,15 @@ async def async_renew_tokens(
         refresh_token=refresh_token,
         scope=data.get("scope") or DEFAULT_SCOPE,
     )
-    try:
-        # Onto the entry as it is now, not the copy from before the request:
-        # what was written meanwhile (a new container id, the bootstrap mark)
-        # would be undone, and the container made again (R2).
-        data = renewed_entry_data(dict(entry.data), token_data, time.time())
-    except KeyError as err:
-        raise CardataAuthError("Token refresh response did not include id_token") from err
+    # Onto the entry as it is now, not the copy from before the request: what
+    # was written meanwhile (a new container id, the bootstrap mark) would be
+    # undone, and the container made again (R2).
+    data = renewed_entry_data(dict(entry.data), token_data, time.time())
     hass.config_entries.async_update_entry(entry, data=data)
+    if not token_data.get("id_token"):
+        # The new tokens are stored (the old refresh token may be spent), the
+        # stream keeps its ID token, and the refresh loop asks again soon.
+        raise IncompleteTokenAnswer("Token refresh response did not include id_token")
     await manager.async_update_credentials(gcid=data.get("gcid"), id_token=data["id_token"])
     runtime = getattr(entry, "runtime_data", None)
     if runtime:

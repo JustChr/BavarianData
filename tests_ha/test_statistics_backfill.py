@@ -114,6 +114,47 @@ async def test_an_unchanged_store_is_not_rewritten(hass: HomeAssistant) -> None:
     assert await publisher.async_publish(vin=VIN, force=True) == first
 
 
+async def test_a_record_changed_in_place_is_published_again(hass: HomeAssistant) -> None:
+    """Review H8: the key was the count and the first and last record ids.
+
+    A cost set on an older charge (``set_charge_cost``), an enrichment or a
+    repair changes a record in place and kept all three, so the statistics
+    stayed as they were until the next new record.
+    """
+
+    store = _store(hass)
+    # A third charge, so the one changed below is neither the first nor the last.
+    store.add_session(
+        ChargingSession(
+            vin=VIN,
+            start=START + timedelta(days=2),
+            end=START + timedelta(days=2, hours=1),
+            energy_kwh=5.0,
+            location={"zone": "Home"},
+        )
+    )
+    publisher = StatisticsPublisher(hass, store, name_for=lambda vin: "i5")
+    await publisher.async_publish(vin=VIN)
+
+    middle = store.sessions(VIN)[1]
+    middle.cost = {"amount": 12.0, "currency": "EUR", "source": "manual"}
+
+    assert COST in await publisher.async_publish(vin=VIN)
+    assert await publisher.async_publish(vin=VIN) == {}
+
+
+async def test_a_renamed_home_zone_is_published_again(hass: HomeAssistant) -> None:
+    home = "Home"
+    publisher = StatisticsPublisher(
+        hass, _store(hass, home="Zuhause"), name_for=lambda vin: "i5", home_zone=lambda: home
+    )
+    assert (await publisher.async_publish(vin=VIN))[HOME] == 0
+
+    home = "Zuhause"
+
+    assert (await publisher.async_publish(vin=VIN))[HOME] == 1
+
+
 async def test_dropping_the_tariff_removes_the_cost_series(hass: HomeAssistant) -> None:
     store = _store(hass)
     publisher = StatisticsPublisher(hass, store, name_for=lambda vin: "i5")

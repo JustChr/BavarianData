@@ -94,9 +94,13 @@ class ServiceContext:
             return None
         # Entry by entry: since HA 2026.10 the same VIN may be a device in two
         # accounts, and a lookup by identifier alone is deprecated. The first
-        # account holding it wins, as the primary entry did before.
+        # loaded account holding it wins, as the primary entry did before; an
+        # account that is not loaded can't answer, and naming it refused a car
+        # the other account could serve (review S4).
         registry = dr.async_get(hass)
         for entry in hass.config_entries.async_entries(DOMAIN):
+            if getattr(entry, "runtime_data", None) is None:
+                continue
             for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
                 if (DOMAIN, vin) in device.identifiers:
                     return entry.entry_id

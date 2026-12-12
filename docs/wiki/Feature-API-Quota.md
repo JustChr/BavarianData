@@ -13,7 +13,12 @@ hours after each request. The integration tracks and enforces this itself.
 - The **daily refresh**: **2 requests every 24 h per vehicle**, covering
   everything BMW cannot stream (see below).
 - One-off fetches at setup (basic vehicle data, the vehicle image), which are
-  not repeated because that data does not change.
+  not repeated because that data does not change. **Submit** on
+  [Picture source](Settings-Reference#your-car) with BMW CarData chosen fetches
+  each car's picture again: one request per car.
+- **Re-authorizing**, and finishing
+  [Choose streamed data](Settings-Reference#the-configure-menu): one request each,
+  to look for a car the account gained. A car it finds costs one more, once.
 - Setting up the telematics container, and replacing it (**Reset telemetry
   container**, or after an update that changes what it holds): one request each
   to list, create and delete one, so a reset costs about three. BMW counts these

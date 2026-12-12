@@ -124,7 +124,8 @@ def schedule_vehicle_discovery(hass: HomeAssistant, entry_id: str) -> None:
     Bootstrap runs once per entry and BMW replays nothing, so a car mapped later
     stays invisible until it happens to stream. Both flows that can change which
     cars are mapped (re-authorizing, choosing streamed data) call this once they
-    finish; the service only spends a request when it finds a car.
+    finish. That is one request each time (the mappings list), and one more per
+    car it finds, once; the quota page of the wiki says so (review F8).
     """
 
     async def _run() -> None:
