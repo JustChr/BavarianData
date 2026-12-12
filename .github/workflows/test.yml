@@ -52,10 +52,14 @@ jobs:
         # passing directories rather than files is what makes that apply.
         run: ruff format --check custom_components/bavariandata tests tests_ha tools
       - name: Install Node dev dependencies
-        # Dev-only: ESLint for the card. Nothing from node_modules ships.
+        # Dev-only: ESLint and tsc for the card. Nothing from node_modules ships.
         run: npm ci
       - name: Lint the card (ESLint)
         run: npx eslint custom_components/bavariandata/www
+      - name: Type-check the card (tsc)
+        # No errors at tsconfig.json's level; strict mode may only lose errors
+        # (types/strict-baseline.json). See scripts/typecheck_card.mjs.
+        run: npm run typecheck
       - name: Run tests
         # Coverage is reported, never gated -- see the note in pyproject.toml
         # for why the total is the wrong number to read.

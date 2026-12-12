@@ -255,7 +255,7 @@ function _importStrings(lang) {
   if (!_stringLoads[lang]) {
     // The URL is this file's own, with the file name swapped: nothing from outside
     // (`lang` is one of STRING_LANGUAGES, never the user's raw setting).
-    const url = new URL(`./bavariandata-card-strings-${lang}.js${new URL(import.meta.url).search}`, import.meta.url);
+    const url = new URL(`./bavariandata-card-strings-${lang}.js${new URL(import.meta.url).search}`, import.meta.url).href;
     // eslint-disable-next-line no-unsanitized/method
     _stringLoads[lang] = import(url).then(
       (module) => {
@@ -294,7 +294,7 @@ const PART_FACTORIES = await Promise.all(
   CARD_PARTS.map((part) =>
     // The URL is this file's own, with the file name swapped: nothing from outside.
     // eslint-disable-next-line no-unsanitized/method
-    import(new URL(`./bavariandata-card-${part}.js${new URL(import.meta.url).search}`, import.meta.url)).then(
+    import(new URL(`./bavariandata-card-${part}.js${new URL(import.meta.url).search}`, import.meta.url).href).then(
       (module) => module.default
     )
   )
@@ -804,7 +804,12 @@ class BavarianDataCard extends CardParts {
     return name ? text.toLowerCase().split(name).join(" ") : text;
   }
 
-  /** Rank candidate entities by keyword preference; return the best entity_id. */
+  /**
+   * Rank candidate entities by keyword preference; return the best entity_id.
+   * @param {Iterable<string>} entities
+   * @param {{ domain?: string, prefer?: string[], avoid?: string[], deviceClass?: string,
+   *   unit?: string, usable?: boolean }} [options]
+   */
   _pick(entities, { domain = "sensor", prefer = [], avoid = [], deviceClass, unit, usable = false } = {}) {
     const scored = [];
     for (const id of entities) {
@@ -1751,7 +1756,8 @@ class BavarianDataCard extends CardParts {
 
   _moreInfo(entityId) {
     const ev = new Event("hass-more-info", { bubbles: true, composed: true });
-    ev.detail = { entityId };
+    // Home Assistant's own events carry `detail` on a plain Event.
+    /** @type {any} */ (ev).detail = { entityId };
     this.dispatchEvent(ev);
   }
 }
@@ -1828,6 +1834,8 @@ class BavarianDataCardEditor extends HTMLElement {
       const dev = this._hass.devices[id];
       return { value: id, label: dev.name_by_user || dev.name || id };
     });
+    // Each entry is one ha-form selector; they differ in shape on purpose.
+    /** @type {any[]} */
     const schema = [
       { name: "device", selector: { select: { mode: "dropdown", options: cars } } },
       { name: "cluster", selector: { select: { mode: "dropdown", options: clusterOptions } } },

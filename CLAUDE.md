@@ -349,4 +349,10 @@ CodeQL and the OpenSSF Scorecard run weekly and on `main`.
   custom_components/bavariandata/www`, config in `eslint.config.mjs`) — and
   nothing from `node_modules/` reaches a user. `no-unsanitized/property` is off
   there on purpose; `tests/test_card_escaping.py` guards escaping far more
-  precisely, and the reasoning is written out in the config.
+  precisely, and the reasoning is written out in the config. The card is also
+  type-checked (`npm run typecheck`, `scripts/typecheck_card.mjs`): no error at
+  `tsconfig.json`'s level, with what Home Assistant provides declared in
+  `types/card-env.d.ts`, and strict mode as a per-file ratchet in
+  `types/strict-baseline.json` that may only go down. Type new code with JSDoc;
+  after removing strict errors, `npm run typecheck -- --update` locks the lower
+  count in. Never raise the baseline.
