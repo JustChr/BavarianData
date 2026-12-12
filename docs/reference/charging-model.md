@@ -1,7 +1,7 @@
 # The charging model
 
 How BavarianData turns what a car, a wallbox and BMW say into charging records.
-This is the rulebook behind `vehicle_charging.py` and `history/`: **change a rule
+This is the rulebook behind `vehicle_charging.py` (with its parts `charging_restart.py`, `charging_plug_in.py`, `charging_house.py`) and `history/`: **change a rule
 here first, then the code.** It exists because #369 alone patched the session
 model four times, each patch right on its own, against a model nobody had
 written down.
@@ -109,7 +109,7 @@ A known position decides. Without one, the rule depends on the charge method:
 
 ## The plug-in fold
 
-`fold_plug_in` / `plug_in_runs` / `fold_runs` (`history/plug_in.py`), driven by `_fold_plug_in` in `vehicle_charging.py`.
+`fold_plug_in` / `plug_in_runs` / `fold_runs` (`history/plug_in.py`), driven by `_fold_plug_in` in `charging_plug_in.py`.
 
 - **When:** the plug reads disconnected, or the next drive starts (a drive means the cable came out, whether the stream said so or not). Cars without a plug signal fold only on BMW import.
 - **Which records:** started after the plug-in (up to `PLUG_IN_PAD` = 15 min early: the "charging" batch can come before the "connected" one) and after the last drive, ended by the unplug. Two or more, or nothing happens.
@@ -128,7 +128,7 @@ A known position decides. Without one, the rule depends on the charge method:
 
 ## Silent runs
 
-`history/silent_draw.py`, driven by `watch_silent_draw` in `vehicle_charging.py` on the 30 s heartbeat.
+`history/silent_draw.py`, driven by `watch_silent_draw` in `charging_plug_in.py` on the 30 s heartbeat.
 
 Some warm-ups never get the car's word: preconditioning started from the app drew 0.79 kWh from Kars's wallbox while the car never said `CHARGINGACTIVE` (#369, 2 Dec 2026). The meter counted it.
 
