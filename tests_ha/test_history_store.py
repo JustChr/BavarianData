@@ -21,6 +21,7 @@ from custom_components.bavariandata.history.trips import Trip
 from .conftest import VIN
 
 KEY = "bavariandata_entry-1_history"
+STATE = "bavariandata_entry-1_history_state"
 START = datetime.now(UTC) - timedelta(days=3)
 OTHER = "WBATEST0000000002"
 
@@ -210,3 +211,99 @@ async def test_the_days_outside_temperature_survives_and_goes_with_the_car(
     assert store.outside(VIN) is None
     await store.async_clear()
     assert store.outside(OTHER) is None
+
+
+# -- the hot sections apart (review H9) ----------------------------------------------
+
+
+def _stored(hass_storage, key: str, data: dict) -> None:
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": data}
+
+
+async def test_a_reading_on_the_road_saves_the_state_not_the_archive(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    """H9: each kilometre rewrote every charge and trip, half a second with routes."""
+
+    store = HistoryStore(hass, "entry-1")
+    await store.async_load()
+    store.add_session(_session())
+    await store.async_save_now()
+    await hass.async_block_till_done()
+    archived = hass_storage[KEY]["data"]
+
+    store.async_note_odometer(VIN, START.date(), 12345.0)
+    with patch.object(store._store, "async_delay_save") as archive:
+        store.async_note_odometer(VIN, START.date() + timedelta(days=1), 12400.0)
+    archive.assert_not_called()
+
+    await store.async_save_now()
+    await hass.async_block_till_done()
+    assert hass_storage[STATE]["data"]["odometer"][VIN]
+    # The archive still carries the hot sections: an older release reads only it.
+    assert "odometer" in hass_storage[KEY]["data"]
+    assert hass_storage[KEY]["data"]["sessions"] == archived["sessions"]
+
+
+async def test_the_newer_copy_of_the_hot_sections_wins(hass: HomeAssistant, hass_storage) -> None:
+    now = datetime.now(UTC)
+    _stored(
+        hass_storage,
+        KEY,
+        {
+            "schema": SCHEMA_VERSION,
+            "saved_at": (now - timedelta(minutes=5)).isoformat(),
+            "odometer": {VIN: {"2026-12-01": 100.0}},
+        },
+    )
+    _stored(
+        hass_storage,
+        STATE,
+        {
+            "schema": SCHEMA_VERSION,
+            "saved_at": now.isoformat(),
+            "odometer": {VIN: {"2026-12-01": 100.0, "2026-12-02": 150.0}},
+        },
+    )
+    store = HistoryStore(hass, "entry-1")
+    await store.async_load()
+    assert store.odometer_log(VIN) == {"2026-12-01": 100.0, "2026-12-02": 150.0}
+
+    # An archive saved after the state is the newer copy.
+    hass_storage[STATE]["data"]["saved_at"] = (now - timedelta(hours=1)).isoformat()
+    older = HistoryStore(hass, "entry-1")
+    await older.async_load()
+    assert older.odometer_log(VIN) == {"2026-12-01": 100.0}
+
+
+async def test_a_state_without_an_archive_or_from_a_newer_release(
+    hass: HomeAssistant, hass_storage, caplog
+) -> None:
+    _stored(hass_storage, STATE, {"schema": SCHEMA_VERSION, "plug_ins": {VIN: START.isoformat()}})
+    store = HistoryStore(hass, "entry-1")
+    await store.async_load()
+    assert store.plugged_at(VIN) == START
+
+    _stored(hass_storage, KEY, {"schema": SCHEMA_VERSION, "plug_ins": {}})
+    _stored(hass_storage, STATE, {"schema": SCHEMA_VERSION + 1, "plug_ins": {VIN: "x"}})
+    newer = HistoryStore(hass, "entry-1")
+    await newer.async_load()
+    assert newer.plugged_at(VIN) is None
+
+    with patch.object(newer._state_store, "async_load", side_effect=ValueError("bad")):
+        await newer.async_load()
+    assert "using the archive's copy" in caplog.text
+
+
+async def test_deleting_the_history_deletes_both(hass: HomeAssistant, hass_storage) -> None:
+    store = HistoryStore(hass, "entry-1")
+    await store.async_load()
+    store.add_session(_session())
+    store.async_set_plugged_at(VIN, START)
+    await store.async_save_now()
+    await hass.async_block_till_done()
+    assert KEY in hass_storage and STATE in hass_storage
+
+    await store.async_clear()
+    await hass.async_block_till_done()
+    assert KEY not in hass_storage and STATE not in hass_storage

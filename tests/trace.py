@@ -240,9 +240,14 @@ def _store_sections(key: str, data: Any) -> dict[tuple[str, str], Any]:
     history section that isn't a per-VIN mapping) is one account-wide piece.
     """
 
-    if key.endswith("_history") and isinstance(data, dict):
+    if key.endswith(("_history", "_history_state")) and isinstance(data, dict):
+        # The state store's hot sections are the archive's, saved apart (H9):
+        # named as the archive's, and read after it, they trace as one store.
+        key = key.removesuffix("_state")
         pieces: dict[tuple[str, str], Any] = {}
         for section, content in data.items():
+            if section == "saved_at":
+                continue  # when, not what
             if isinstance(content, dict) and section != "schema":
                 for vin, part in content.items():
                     pieces[(f"{key}.{section}", vin)] = part
@@ -250,6 +255,27 @@ def _store_sections(key: str, data: Any) -> dict[tuple[str, str], Any]:
                 pieces[(f"{key}.{section}", "-")] = content
         return pieces
     return {(key, "-"): data}
+
+
+def _storage_pieces(storage: dict[str, Any]) -> dict[tuple[str, str], Any]:
+    """Every store's pieces; a section the state store holds replaces the archive's."""
+
+    pieces: dict[tuple[str, str], Any] = {}
+    for key, data in sorted(storage.items()):
+        found = _store_sections(key, data)
+        if key.endswith("_history_state") and isinstance(data, dict):
+            # The newer of the two copies, as the store's load takes it
+            # (``history.store._with_state``).
+            archive = storage.get(key.removesuffix("_state"))
+            archive_at = archive.get("saved_at") if isinstance(archive, dict) else None
+            if archive_at is not None and (data.get("saved_at") or "") < archive_at:
+                continue
+            # Every section it holds, an emptied one too (it has no pieces).
+            base = key.removesuffix("_state")
+            fresh = {f"{base}.{section}" for section in data if section != "saved_at"}
+            pieces = {piece: content for piece, content in pieces.items() if piece[0] not in fresh}
+        pieces.update(found)
+    return pieces
 
 
 class Tracer:
@@ -302,10 +328,9 @@ class Tracer:
             store = self._store
         else:
             self._store_writes = hass.storage_writes
-            store = {}
-            for key, data in hass.storage.items():
-                for piece, content in _store_sections(key, data).items():
-                    store[piece] = digest(content)
+            store = {
+                piece: digest(content) for piece, content in _storage_pieces(hass.storage).items()
+            }
         for piece in sorted(set(self._store) | set(store)):
             section, vin = piece
             if store.get(piece) != self._store.get(piece):
@@ -341,13 +366,12 @@ class Tracer:
 
     def close(self) -> None:
         self._lines.append("# final stores")
-        for key, data in sorted(self._h.hass.storage.items()):
-            for (section, vin), content in sorted(_store_sections(key, data).items()):
-                self._emit(
-                    self._tag(None if vin == "-" else vin),
-                    "final",
-                    f"{section} {canonical(content)}",
-                )
+        for (section, vin), content in sorted(_storage_pieces(self._h.hass.storage).items()):
+            self._emit(
+                self._tag(None if vin == "-" else vin),
+                "final",
+                f"{section} {canonical(content)}",
+            )
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._path.open("a", encoding="utf-8") as out:
             out.write("\n".join(self._lines) + "\n")

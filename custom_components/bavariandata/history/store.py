@@ -43,6 +43,13 @@ from .trips import Trip, merge_trip, prune_trips
 _LOGGER = logging.getLogger(__name__)
 
 STORE_VERSION = 1
+# The sections that change while a car drives or charges: the open charge,
+# the odometer log, the tank, the reports, the plug-in, the outside
+# temperature. They also go to a small store of their own, saved without the
+# archive of charges and trips, which with routes recorded took half a second
+# on the event loop at every save and was saved again with each kilometre on
+# a motorway (review H9).
+HOT_SECTIONS = ("open_sessions", "reports", "odometer", "fuel", "outside", "plug_ins")
 # Sessions end minutes apart at worst, so a generous debounce costs nothing and
 # guarantees we never write from the hot stream path.
 SAVE_DELAY_S = 30
@@ -77,8 +84,16 @@ class HistoryStore:
         self.remember_locations = remember_locations
         self.max_sessions = max_sessions
         self.max_trips = max_trips
+        # The archive: everything, the hot sections included, so a release
+        # from before the split still finds them. Saved when a charge or a trip
+        # changes.
         self._store: Store[dict[str, Any]] = Store(
             hass, STORE_VERSION, f"{DOMAIN}_{entry_id}_history"
+        )
+        # The hot sections alone, saved whenever one of them changes. Read over
+        # the archive's copy when it was saved at the same time or later.
+        self._state_store: Store[dict[str, Any]] = Store(
+            hass, STORE_VERSION, f"{DOMAIN}_{entry_id}_history_state"
         )
         self._sessions: dict[str, list[ChargingSession]] = {}
         self._trips: dict[str, list[Trip]] = {}
@@ -124,6 +139,12 @@ class HistoryStore:
         except Exception:  # noqa: BLE001 - a corrupt store must not block setup
             _LOGGER.exception("Could not read charging history; starting empty")
             data = None
+        try:
+            state = await self._state_store.async_load()
+        except Exception:  # noqa: BLE001 - the archive's copy stands in
+            _LOGGER.exception("Could not read the history's state; using the archive's copy")
+            state = None
+        data = _with_state(data, state)
 
         self._loaded = True
         if not data:
@@ -304,6 +325,7 @@ class HistoryStore:
             if debug_enabled():
                 _LOGGER.debug("[history] removed coordinates from %s charge(s)", changed)
             self.async_schedule_save()
+            self.async_schedule_state_save()
         return changed
 
     @callback
@@ -420,7 +442,7 @@ class HistoryStore:
         """Record (or refresh) the in-progress charge for one VIN."""
 
         self._open_sessions[vin] = snapshot
-        self.async_schedule_save()
+        self.async_schedule_state_save()
 
     @callback
     def async_clear_open_session(self, vin: str) -> bool:
@@ -433,7 +455,7 @@ class HistoryStore:
 
         if self._open_sessions.pop(vin, None) is None:
             return False
-        self.async_schedule_save()
+        self.async_schedule_state_save()
         return True
 
     def last_report(self, vin: str) -> dict[str, Any] | None:
@@ -447,7 +469,7 @@ class HistoryStore:
         """Record the reading just announced (or seeded) for one VIN."""
 
         self._reports[vin] = dict(report)
-        self.async_schedule_save()
+        self.async_schedule_state_save()
 
     def outside(self, vin: str) -> dict[str, Any] | None:
         """The last day's outside temperature stored for one VIN (a copy), or ``None``."""
@@ -460,7 +482,7 @@ class HistoryStore:
         """Keep the day's outside temperature for one VIN."""
 
         self._outside[vin] = dict(reading)
-        self.async_schedule_save()
+        self.async_schedule_state_save()
 
     def plugged_at(self, vin: str) -> datetime | None:
         """When the cable went into the car, while it is in; else ``None``."""
@@ -476,7 +498,7 @@ class HistoryStore:
                 return
         else:
             self._plug_ins[vin] = at.astimezone(UTC).isoformat()
-        self.async_schedule_save()
+        self.async_schedule_state_save()
 
     @callback
     def async_fold_plug_in(
@@ -517,7 +539,7 @@ class HistoryStore:
         """Record an odometer reading for ``day``; saved only when it changed."""
 
         if note_reading(self._odometer.setdefault(vin, {}), day, km):
-            self.async_schedule_save()
+            self.async_schedule_state_save()
 
     @callback
     def async_note_fuel(
@@ -550,7 +572,7 @@ class HistoryStore:
             or now - last_saved >= FUEL_SAVE_INTERVAL
         ):
             self._fuel_saved_at[vin] = now
-            self.async_schedule_save()
+            self.async_schedule_state_save()
 
     def fuel_report(self, vin: str, now: datetime, *, hybrid: bool = False) -> dict[str, Any]:
         """Refuels and consumption for one VIN (``fuel.report``)."""
@@ -679,14 +701,41 @@ class HistoryStore:
 
     @callback
     def async_schedule_save(self) -> None:
+        """Save the archive soon: a charge or a trip changed."""
+
         if self._read_only:
             return
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY_S)
 
     @callback
-    def _data_to_save(self) -> dict[str, Any]:
+    def async_schedule_state_save(self) -> None:
+        """Save the hot sections soon, without the archive (:data:`HOT_SECTIONS`)."""
+
+        if self._read_only:
+            return
+        self._state_store.async_delay_save(self._state_to_save, SAVE_DELAY_S)
+
+    @callback
+    def _state_to_save(self) -> dict[str, Any]:
+        data = self._data_to_save(archive=False)
+        return {key: data[key] for key in ("schema", "saved_at", *HOT_SECTIONS)}
+
+    @callback
+    def _data_to_save(self, archive: bool = True) -> dict[str, Any]:
+        if not archive:
+            return {
+                "schema": SCHEMA_VERSION,
+                "saved_at": dt_util.utcnow().isoformat(),
+                "open_sessions": dict(self._open_sessions),
+                "reports": dict(self._reports),
+                "odometer": {vin: dict(log) for vin, log in self._odometer.items()},
+                "fuel": {vin: dict(log) for vin, log in self._fuel.items()},
+                "outside": {vin: dict(reading) for vin, reading in self._outside.items()},
+                "plug_ins": dict(self._plug_ins),
+            }
         return {
             "schema": SCHEMA_VERSION,
+            "saved_at": dt_util.utcnow().isoformat(),
             "sessions": {
                 vin: [session.to_dict() for session in sessions]
                 for vin, sessions in self._sessions.items()
@@ -708,6 +757,7 @@ class HistoryStore:
 
         if self._loaded and not self._read_only:
             await self._store.async_save(self._data_to_save())
+            await self._state_store.async_save(self._state_to_save())
 
     def forget_vehicle(self, vin: str) -> None:
         """Drop everything recorded for one car (its device was deleted)."""
@@ -725,6 +775,7 @@ class HistoryStore:
         ):
             records.pop(vin, None)
         self.async_schedule_save()
+        self.async_schedule_state_save()
 
     async def async_clear(self) -> None:
         """Delete all stored history (the user-facing 'Delete all history')."""
@@ -741,6 +792,25 @@ class HistoryStore:
         self._plug_ins = {}
         self._kept_trips = {}
         await self._store.async_remove()
+        await self._state_store.async_remove()
+
+
+def _with_state(data: Any, state: Any) -> Any:
+    """The archive with the state store's hot sections over it, when they are as new.
+
+    The archive carries a copy of the hot sections too (for a release from
+    before the split); the state store is saved on every change of one, so it
+    is the newer copy unless the archive was saved after it.
+    """
+
+    if not isinstance(data, dict) or not isinstance(state, dict):
+        return data if data else state if isinstance(state, dict) else data
+    if state.get("schema", 0) > SCHEMA_VERSION:
+        return data
+    state_at, archive_at = parse_time(state.get("saved_at")), parse_time(data.get("saved_at"))
+    if archive_at is not None and (state_at is None or state_at < archive_at):
+        return data
+    return {**data, **{key: state[key] for key in HOT_SECTIONS if key in state}}
 
 
 def _mapping(value: Any) -> Mapping[str, Any]:
