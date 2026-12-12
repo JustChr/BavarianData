@@ -141,3 +141,25 @@ def pytest_configure(config):
 def _solo_without_twin(request, monkeypatch):
     if request.node.get_closest_marker("solo") is not None:
         monkeypatch.delenv("BAVARIANDATA_TWIN", raising=False)
+
+
+# The sensor platform and the modules its entity classes live in: the source
+# checks that look for a sensor class read them as one.
+SENSOR_FILES = (
+    "sensor.py",
+    "sensor_restore.py",
+    "sensor_account.py",
+    "sensor_charging.py",
+    "sensor_history.py",
+    "sensor_tyres.py",
+)
+
+
+def sensor_source() -> str:
+    """The sensor modules' source, one after another (``ast.parse`` takes it whole)."""
+
+    import pathlib
+
+    package = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bavariandata"
+    sources = [(package / name).read_text(encoding="utf-8") for name in SENSOR_FILES]
+    return "\n".join(sources)

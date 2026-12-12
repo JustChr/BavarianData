@@ -11,15 +11,11 @@ washer-fluid warning the car had raised were never visible.
 from __future__ import annotations
 
 import ast
-import pathlib
 
-from .conftest import load_module
+from .conftest import load_module, sensor_source
 
 structured_values = load_module("structured_values")
 
-_SENSOR = (
-    pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bavariandata" / "sensor.py"
-)
 
 # The shape BMW streams for vehicle.status.conditionBasedServices.
 CBS = [
@@ -135,7 +131,7 @@ def _calls(node: ast.AST, name: str) -> bool:
 def test_descriptor_sensor_never_hands_a_raw_value_to_home_assistant():
     # sensor.py imports Home Assistant, so the wiring is checked by shape: both
     # places a value becomes the native value must go through structured_state.
-    tree = ast.parse(_SENSOR.read_text(encoding="utf-8"))
+    tree = ast.parse(sensor_source())
     for method in ("_handle_update", "async_added_to_hass"):
         assert _calls(_method(tree, "CardataSensor", method), "structured_state"), (
             f"sensor.py: CardataSensor.{method} sets the native value without "
