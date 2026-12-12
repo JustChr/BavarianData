@@ -45,6 +45,7 @@ whether a "fresh" install is really fresh:
 | File | Contents | Removed with the integration? |
 | --- | --- | --- |
 | `bavariandata_<entry_id>_history` | The whole history layer: charging sessions and trips (incl. any recorded route polylines) | Yes — `async_remove_entry` clears it |
+| `bavariandata_<entry_id>_history_state` | The history's often-changing sections apart: the open charge, the odometer log, the tank, the last report, the plug-in, the outside temperature (the history file keeps a copy) | Yes — cleared with the history |
 | `bavariandata_<entry_id>_coverage` | Descriptor-coverage self-test results | Yes |
 | `bavariandata_<entry_id>_request_log` | Rolling REST API quota log | **No — delete manually** |
 | `bavariandata_vehicle_images` | Cached vehicle renders, base64 (shared across entries) | **No — delete manually** |

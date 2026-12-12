@@ -122,6 +122,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   that has already lasted that long doesn't fire again.
 
 ### Changed
+- **Saving the history no longer holds Home Assistant up while you drive.**
+  Every odometer reading, tank reading and charge snapshot rewrote the whole
+  history file, every charge and trip with it: with *Record route* on, about
+  half a second on Home Assistant's main loop each time, again and again on a
+  motorway. Those few often-changing figures now go to a small file of their
+  own (`bavariandata_<entry>_history_state`); the charges and trips are written
+  only when they change. Nothing to do: the history file keeps a copy, so an
+  older release still finds everything.
 - **The API quota page names two more costs.** Re-authorizing, and finishing
   *Choose streamed data*, each spend one request to look for a car the account
   gained; *Picture source* with BMW CarData fetches each car's picture again on
