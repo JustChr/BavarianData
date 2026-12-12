@@ -113,7 +113,8 @@ small stand-ins for the HA names it imports, plus a virtual clock. Drive it with
 timers and the 30 s watchdog, `restart()` replays HA's stop flush and the entity
 restore (lowercase enum slugs, either order), `fix()` sends GPS halves the way
 BMW does. After **every** step it checks invariants and fails on any error the
-integration logged and swallowed. On top of it:
+integration logged and swallowed, or on a history section a restart would not
+load back as held (saved to the wrong one of its two files, or not saved). On top of it:
 
 - `test_scenarios_charging.py` / `test_scenarios_trips.py` — named scenarios
   that assert their point and snapshot their timeline;

@@ -208,8 +208,7 @@ def test_the_coordinator_reports_a_car_against_its_lease():
     with CoordinatorHarness() as h:
         day = h.at(0).date()
         # Two months of readings from the charging history, as a fresh upgrade has.
-        log = h.coordinator.history._odometer.setdefault(h.vin, {})
-        log[(day - timedelta(days=60)).isoformat()] = 10000.0
+        h.coordinator.history.async_note_odometer(h.vin, day - timedelta(days=60), 10000.0)
         h.coordinator.mileage_allowances = {
             h.vin: {
                 "mileage_kind": "lease",
@@ -326,3 +325,60 @@ def test_a_young_log_is_paced_by_what_was_used_so_far() -> None:
     status = mileage.allowance_status(settings, {"2026-10-13": 1260.0}, TODAY)
     assert status["status"] == "ok" and status["used_km"] == 260
     assert status["projected_km"] > status["used_km"]
+
+
+def test_a_restart_keeps_the_low_reading_kept_aside_after_a_charge():
+    """H2's candidate outlives a restart: the load does not note old charges over it.
+
+    The load seeded the odometer log from every charge's mileage, for a store
+    written before the log existed. It did so over a kept log too, after the
+    fact: a charge that ended the day a low reading was kept aside noted its
+    mileage for that day, and the cleanup of "later days holding less" took
+    the ``candidate:`` key for a later day. The same readings gave another log
+    after a restart than before it.
+    """
+
+    from .harness import CoordinatorHarness
+
+    models = load_module("history.models")
+    with CoordinatorHarness() as h:
+        history = h.coordinator.history
+        day = h.at(0).date()
+        history.async_note_odometer(h.vin, day, 24962.2)
+        history.add_session(
+            models.ChargingSession(
+                vin=h.vin, start=h.at(23 * 60), end=h.at(24 * 60), mileage_km=24962.2
+            )
+        )
+        history.async_note_odometer(h.vin, day + timedelta(days=1), 230.0)
+        kept = history.odometer_log(h.vin)
+        assert f"candidate:{day + timedelta(days=1)}" in kept
+
+        h.restart()
+
+        assert h.coordinator.history.odometer_log(h.vin) == kept
+
+
+def test_a_store_from_before_the_log_starts_it_from_its_charges():
+    """The seeding's purpose stays: no log yet, so the charges' readings start it."""
+
+    from .harness import CoordinatorHarness
+
+    models = load_module("history.models")
+    with CoordinatorHarness() as h:
+        history = h.coordinator.history
+        for days, km in ((0, 10000.0), (20, 10800.0), (40, 11600.0)):
+            history.add_session(
+                models.ChargingSession(
+                    vin=h.vin,
+                    start=h.at(days * 1440),
+                    end=h.at(days * 1440 + 60),
+                    mileage_km=km,
+                )
+            )
+        assert history.odometer_log(h.vin) == {}
+
+        h.restart()
+
+        log = h.coordinator.history.odometer_log(h.vin)
+        assert sorted(log.values()) == [10000.0, 10800.0, 11600.0]

@@ -10,6 +10,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **A restart no longer undoes the odometer log's spike repair.** When the
+  log's first reading was a wrong, far too high one, a lower true reading is
+  kept aside until the next day's confirms it. Every restart noted the stored
+  charges' mileage into the log again, which dropped the reading kept aside,
+  so the repair started over. The charges' mileage now only starts a log that
+  is still empty, as it was meant to.
 - **A charge first taken to be at home loses the house's figures when BMW
   places it elsewhere.** A car that sends no position has its charges filed
   as *Home, assumed*, with the wallbox meter, the house's energy mix and the

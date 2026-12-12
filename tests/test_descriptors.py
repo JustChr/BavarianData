@@ -26,6 +26,7 @@ def _load(name: str, filename: str):
     return mod
 
 
+_load("car_signals", "car_signals.py")
 _META_MOD = _load("descriptor_metadata", "descriptor_metadata.py")
 META = _META_MOD.DESCRIPTOR_META
 SECTIONS = _META_MOD.SECTIONS

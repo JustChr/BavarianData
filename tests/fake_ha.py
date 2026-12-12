@@ -27,6 +27,7 @@ its own starts testing itself instead of the integration.
 
 from __future__ import annotations
 
+import copy
 import math
 import os
 import sys
@@ -223,17 +224,20 @@ class _Store:
         self._key = key
 
     async def async_load(self):
-        return self._hass.storage.get(self._key)
+        return copy.deepcopy(self._hass.storage.get(self._key))
 
+    # A copy in and a copy out, as Home Assistant's JSON file is: a section the
+    # integration changes in place after a save must not reach "the disk"
+    # without another save (the harness checks the history's against memory).
     async def async_save(self, data) -> None:
-        self._hass.storage[self._key] = data
+        self._hass.storage[self._key] = copy.deepcopy(data)
         self._hass.storage_writes += 1
 
     def async_delay_save(self, data_func: Callable[[], Any], delay: float = 0) -> None:
         # Written at once: a delayed save that a restart can outrun is the
         # production risk the flush-on-stop path exists for, and the harness
         # models that path explicitly (see ``CoordinatorHarness.restart``).
-        self._hass.storage[self._key] = data_func()
+        self._hass.storage[self._key] = copy.deepcopy(data_func())
         self._hass.storage_writes += 1
 
     async def async_remove(self) -> None:

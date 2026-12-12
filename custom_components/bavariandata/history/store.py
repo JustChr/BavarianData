@@ -202,6 +202,12 @@ class HistoryStore:
                     if isinstance(km, (int, float))
                 }
         for vin, sessions in self._sessions.items():
+            if self._odometer.get(vin):
+                # A kept log already holds its charges' readings, in the order
+                # they came. Noting them again after the fact changed it on
+                # every restart: a charge ending the day a low reading was kept
+                # aside dropped that ``candidate:`` (H2's spike rule).
+                continue
             log = self._odometer.setdefault(vin, {})
             for session in sessions:
                 stamp = session.end or session.start
