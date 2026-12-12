@@ -623,10 +623,15 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
    * or left the chart letterboxed. ``cols``: ``{label, value, stub, today,
    * partial, figure}``; ``value`` null draws no bar (a stub with ``stub``), and
    * ``figure: false`` leaves the number off. ``line`` is a dashed reference at
-   * that value, drawn behind the figures so it never runs through one. */
+   * that value, drawn behind the figures so it never runs through one.
+   * @typedef {{ label: string, value: number | null, stub?: boolean, today?: boolean,
+   *   partial?: boolean, figure?: boolean }} BarColumn
+   * @param {BarColumn[]} cols
+   * @param {{ unit?: string | null, line?: number | null, headroom?: number }} [options] */
   _barsHtml(cols, { unit = null, line = null, headroom = 1.3 } = {}) {
     const top = Math.max(...cols.map((c) => c.value || 0), line || 0, 0) * headroom || 1;
     const pct = (v) => this._px(Math.max(0, Math.min(100, (v / top) * 100)));
+    /** @param {BarColumn} c */
     const col = (c) => {
       const cls = ["bars__bar", c.stub ? "bars__bar--stub" : "", c.today ? "bars__bar--today" : "", c.partial ? "bars__bar--partial" : ""]
         .filter(Boolean)
