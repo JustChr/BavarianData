@@ -13,6 +13,7 @@ import sys
 from types import SimpleNamespace
 
 from .conftest import load_module
+from .conftest import sensor_source
 
 _PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bavariandata"
 
@@ -92,7 +93,7 @@ def test_descriptors_are_partitioned_by_section():
 
 # --- position as an opt-in sensor ------------------------------------------------
 
-_SENSOR_SRC = (_PKG / "sensor.py").read_text(encoding="utf-8")
+_SENSOR_SRC = sensor_source()
 
 
 def test_opt_in_location_is_the_two_coordinates_only():

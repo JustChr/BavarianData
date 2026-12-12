@@ -27,6 +27,8 @@ import subprocess
 
 import pytest
 
+from .conftest import sensor_source
+
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 _PKG = _ROOT / "custom_components" / "bavariandata"
 
@@ -544,8 +546,7 @@ def _class_of(tree: ast.Module, node: ast.AST) -> str | None:
 
 
 def test_sensor_values_are_restored_in_native_units() -> None:
-    path = _PKG / "sensor.py"
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = ast.parse(sensor_source(), filename="sensor*.py")
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -554,7 +555,7 @@ def test_sensor_values_are_restored_in_native_units() -> None:
             continue
         owner = _class_of(tree, node)
         assert owner in RAW_STATE_RESTORE_ALLOWED, (
-            f"{_rel(path)}:{node.lineno}: {owner} reads the saved *displayed* "
+            f"sensor*.py:{node.lineno}: {owner} reads the saved *displayed* "
             "state directly. Use CardataRestoreSensor.async_restored_native() so "
             "a display unit (a user override, or the one the US customary unit "
             "system picks by itself) is not re-applied on every restart -- see "
@@ -570,8 +571,7 @@ def test_the_safe_restore_path_stores_native_data() -> None:
     the one upgrade restart.
     """
 
-    path = _PKG / "sensor.py"
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = ast.parse(sensor_source(), filename="sensor*.py")
     base = next(
         n
         for n in ast.walk(tree)
@@ -595,8 +595,7 @@ def test_the_safe_restore_path_stores_native_data() -> None:
     ],
 )
 def test_restoring_sensors_use_the_safe_base(name: str) -> None:
-    path = _PKG / "sensor.py"
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = ast.parse(sensor_source(), filename="sensor*.py")
     cls = next(n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.name == name)
     bases = {ast.unparse(b) for b in cls.bases}
     assert "CardataRestoreSensor" in bases, (
@@ -771,7 +770,7 @@ def test_the_real_range_entity_watches_the_figures_it_is_measured_against() -> N
     neither signal that would refresh it.
     """
 
-    tree = ast.parse((_PKG / "sensor.py").read_text(encoding="utf-8"))
+    tree = ast.parse(sensor_source())
     cls = next(
         n
         for n in ast.walk(tree)

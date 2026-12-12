@@ -185,14 +185,9 @@ def test_every_battery_only_suffix_is_a_real_unique_id_suffix():
     # sensor.py passes each suffix as the descriptor its entity.py unique id is
     # built from (f"{vin}_{descriptor}"); a typo here would leave the stale
     # entity in place without anything failing.
-    import pathlib
+    from .conftest import sensor_source
 
-    source = (
-        pathlib.Path(__file__).resolve().parents[1]
-        / "custom_components"
-        / "bavariandata"
-        / "sensor.py"
-    ).read_text(encoding="utf-8")
+    source = sensor_source()
     for suffix in repair.EV_ONLY_SUFFIXES:
         assert f'"{suffix}"' in source, suffix
 
