@@ -199,6 +199,20 @@ class _Batch:
 
 @dataclass
 class CardataCoordinator(CarReports):
+    """The account's central state, and the stream's entry point.
+
+    Every stream message arrives at ``async_handle_message``; REST answers are
+    replayed through it as if streamed. Each reading is stored on the car's
+    ``Vehicle`` (``car_state.py``), handed to the engines -- ``charging``,
+    ``trips``, ``events``, ``reports``, ``weather`` -- and then to the
+    ``router``, which updates only the entities that show it. The read side
+    (fuel, mileage, SoC, range, efficiency) is the ``CarReports`` mixin.
+
+    Write a car through ``_car(vin)``, read it through ``_peek(vin)``: a read
+    never creates a car. The harness drives this class through its public
+    methods only, and ``tests/trace.py`` probes each of them.
+    """
+
     hass: HomeAssistant
     entry_id: str
     data: dict[str, dict[str, DescriptorState]] = field(default_factory=dict)
@@ -1289,6 +1303,13 @@ class CardataCoordinator(CarReports):
         unit: str | None,
         timestamp: str | None,
     ) -> None:
+        """Take back one descriptor's value from the entity's state before a restart.
+
+        Ignored once BMW has spoken for that descriptor in this run: the stream
+        connects before entities restore, and its value is newer. Placeholders
+        become ``None``; the SoC, its target and the charging readings (power,
+        voltage, current, phases) also seed the car's ``SocTracking``.
+        """
         stored = self.data.get(vin, {}).get(descriptor)
         if stored is not None and not stored.restored:
             # BMW already spoke in this run: the stream connects before the
@@ -1430,6 +1451,11 @@ class CardataCoordinator(CarReports):
         timestamp: datetime | None = None,
         meter_kwh: float | None = None,
     ) -> None:
+        """Seed a car's SoC estimate, rate and meter reading from restored sensors.
+
+        Called by the SoC sensors after a restart, so the estimate continues from
+        where it stood instead of waiting for BMW's next (sparse) SoC reading.
+        """
         tracking = self._car(vin).charge.tracker()
         reference_time = timestamp or datetime.now(UTC)
         # Entities restore in no fixed order, so a restored estimate competes
@@ -1521,6 +1547,12 @@ class CardataCoordinator(CarReports):
         return metadata
 
     def apply_basic_data(self, vin: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        """Store a car's basic data as its device metadata, and return that metadata.
+
+        Returns ``None`` when the payload names nothing usable. A BMW Motorrad
+        bike raises its "not supported" repair here, since CarData lists bikes
+        but streams nothing for them.
+        """
         metadata = self._build_device_metadata(vin, payload)
         if not metadata:
             return None

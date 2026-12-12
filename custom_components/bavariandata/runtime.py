@@ -32,6 +32,13 @@ _LOGGER = logging.getLogger(__name__)
 
 @dataclass
 class CardataRuntimeData:
+    """Everything a loaded config entry holds, on ``entry.runtime_data``.
+
+    Built in order by ``async_setup_entry`` and taken apart by
+    ``async_unload_entry``. The optional parts exist only when their feature
+    is on.
+    """
+
     stream: CardataStreamManager
     refresh_task: asyncio.Task[Any]
     session: aiohttp.ClientSession

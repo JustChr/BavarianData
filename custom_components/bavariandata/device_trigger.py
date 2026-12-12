@@ -187,6 +187,10 @@ async def async_attach_trigger(
     action: TriggerActionType,
     trigger_info: TriggerInfo,
 ) -> CALLBACK_TYPE:
+    """Attach one device trigger: run ``action`` when the car's event fires.
+
+    The car is found from the device; a zone trigger also matches the zone.
+    """
     trigger_type: str = config[CONF_TYPE]
     device_id: str = config[CONF_DEVICE_ID]
     vin = _vin_for_device(hass, device_id)

@@ -83,6 +83,15 @@ PARALLEL_UPDATES = 0
 
 
 class CardataSensor(CardataRestoreSensor):
+    """A sensor showing one BMW descriptor for one car.
+
+    Its unit, device and state class come from the catalogue
+    (``sensor_classes.py``); enum and timestamp descriptors are typed as such.
+    It restores across restarts (``CardataRestoreSensor``) and updates through
+    the coordinator's router. Check Control also keeps the messages that have
+    since cleared.
+    """
+
     def __init__(self, coordinator: CardataCoordinator, vin: str, descriptor: str) -> None:
         super().__init__(coordinator, vin, descriptor)
         self._attr_should_poll = False

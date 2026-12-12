@@ -47,6 +47,13 @@ def _account_device_info(entry_id: str) -> DeviceInfo:
 
 
 class CardataDiagnosticsSensor(SensorEntity, RestoreEntity):
+    """One of the account device's diagnostic sensors.
+
+    ``sensor_type`` picks which: the stream's connection status, the last
+    stream message, or the last telematics REST call. The API quota is
+    ``CardataQuotaSensor``.
+    """
+
     _attr_should_poll = False
     # Without it Home Assistant ignores the translation key, and every
     # account sensor was named only after its device.
