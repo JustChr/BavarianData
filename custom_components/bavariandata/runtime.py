@@ -11,6 +11,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 
 from .abrp_push import AbrpPush
+from .account_rest import AccountRest
 from .spritmonitor_push import SpritmonitorPush
 from .bridge import VehicleBridge
 from .container import (
@@ -62,6 +63,9 @@ class CardataRuntimeData:
     # Held while the container is checked and, if need be, created or replaced,
     # so two fetches at once cannot both create one.
     container_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # The account's REST work (``account._account``): one per load, so what it
+    # remembers for the run -- the containers it already remade -- holds.
+    account_rest: AccountRest | None = None
 
 
 # Per-entry runtime lives on ``entry.runtime_data`` (HA 2026.3+), so a typed

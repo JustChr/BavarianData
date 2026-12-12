@@ -19,26 +19,6 @@ try:  # normal case: imported as part of the package
 except ImportError:  # pragma: no cover - loaded standalone (tests / tools)
     from descriptor_metadata import DESCRIPTOR_META, SECTIONS  # type: ignore[import-not-found,no-redef]
 
-# BMW expresses per-descriptor streaming entitlements as OAuth scopes of the
-# form ``cardata:streaming:<descriptor>``. See
-# docs/reference/bmw-cardata-streaming-guide.md ("dynamic scopes").
-STREAMING_SCOPE_PREFIX = "cardata:streaming:"
-
-# Scopes always requested regardless of the cluster selection: user auth, OpenID,
-# the read side of the REST API and the coarse streaming scope. The granular
-# per-descriptor streaming scopes are appended on top of these.
-#
-# ``cardata:streaming:read`` is kept even when granular scopes are added: BMW's
-# device-code endpoint rejects a streaming authorization that omits it with a
-# generic ``invalid_request`` (400). Keeping the base ordering identical to
-# DEFAULT_SCOPE means an empty cluster selection reproduces DEFAULT_SCOPE exactly.
-BASE_SCOPES: tuple[str, ...] = (
-    "authenticate_user",
-    "openid",
-    "cardata:api:read",
-    "cardata:streaming:read",
-)
-
 
 def section_labels() -> dict[str, str]:
     """Return an ordered ``slug -> human label`` mapping of every cluster."""
@@ -214,36 +194,3 @@ def rest_as_streamed(descriptor: str, value: object) -> object:
     if descriptor in OPEN_CLOSED_FLAGS:
         return _OPEN_CLOSED.get(word.upper())
     return value
-
-
-def streaming_scope(descriptor: str) -> str:
-    """Return the ``cardata:streaming:`` scope for a single descriptor."""
-
-    return STREAMING_SCOPE_PREFIX + descriptor
-
-
-def build_scope(
-    sections: Iterable[str],
-    *,
-    include_diagnostic: bool = False,
-    base_scopes: Iterable[str] = BASE_SCOPES,
-) -> str:
-    """Build the space-delimited OAuth scope string for a cluster selection.
-
-    Combines the always-on :data:`BASE_SCOPES` with one streaming scope per
-    descriptor in the selected clusters. Order is stable (base scopes first,
-    then descriptors sorted) so the same selection always yields the same
-    string — useful for change detection and idempotent re-auth.
-
-    Note: BMW's device-code endpoint rejects the granular streaming scopes with
-    ``400 invalid_request`` (see docs/reference/stream-scope-investigation.md), so
-    this is retained for reference/tests only — the runtime activates fields in
-    the portal with the in-browser activator (``onboarding.py``) instead.
-    """
-
-    scopes = list(base_scopes)
-    scopes.extend(
-        streaming_scope(descriptor)
-        for descriptor in descriptors_for_sections(sections, include_diagnostic=include_diagnostic)
-    )
-    return " ".join(scopes)

@@ -101,8 +101,8 @@ def configure(coordinator: Any, options: Mapping[str, Any], session: Any) -> Non
     """Hand the coordinator everything the options decide.
 
     Before the open charges are restored: a restored cost is only kept if its
-    currency still matches the tariff. Everything here is refreshed on reload,
-    which is what an options change does.
+    currency still matches the tariff. Nothing reloads on an options change,
+    so a Configure screen that changes one of these applies it in place too.
     """
 
     coordinator.pricing = PricingConfig.from_options(options)

@@ -90,43 +90,6 @@ def test_descriptors_are_partitioned_by_section():
     assert seen == set(META)
 
 
-def test_build_scope_is_stable_and_round_trips():
-    sections = D.default_sections()
-    scope = D.build_scope(sections)
-    tokens = scope.split(" ")
-    # Base scopes come first, in order.
-    assert tokens[: len(D.BASE_SCOPES)] == list(D.BASE_SCOPES)
-    # Deterministic: same input -> identical string.
-    assert scope == D.build_scope(sections)
-    # Every granular streaming token maps back to a known descriptor in a chosen
-    # cluster (excluding the coarse cardata:streaming:read base scope).
-    expected = {D.streaming_scope(d) for d in D.descriptors_for_sections(sections)}
-    stream_tokens = {
-        t
-        for t in tokens
-        if t.startswith(D.STREAMING_SCOPE_PREFIX) and t != "cardata:streaming:read"
-    }
-    assert stream_tokens == expected
-
-
-def test_empty_selection_yields_only_base_scopes():
-    assert D.build_scope([]) == " ".join(D.BASE_SCOPES)
-
-
-def test_empty_selection_matches_default_scope():
-    # An empty cluster selection must reproduce the coarse DEFAULT_SCOPE exactly,
-    # so entries without a selection behave identically to before the picker.
-    const = _load("const", "const.py")
-    assert D.build_scope([]) == const.DEFAULT_SCOPE
-
-
-def test_base_scopes_keep_coarse_streaming_scope():
-    # BMW's device-code endpoint rejects a streaming request that omits the
-    # coarse read scope, so granular selections must keep it.
-    assert "cardata:streaming:read" in D.BASE_SCOPES
-    assert "cardata:streaming:read" in D.build_scope(["tire"]).split(" ")
-
-
 # --- position as an opt-in sensor ------------------------------------------------
 
 _SENSOR_SRC = (_PKG / "sensor.py").read_text(encoding="utf-8")

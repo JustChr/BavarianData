@@ -35,10 +35,7 @@ from .coverage import (
     monitoring_since,
 )
 
-try:  # normal case: imported as part of the package
-    from .descriptors import descriptors_for_sections, section_labels
-except ImportError:  # pragma: no cover - defensive, package import is the norm
-    from descriptors import descriptors_for_sections, section_labels  # type: ignore[import-not-found,no-redef]
+from .descriptors import descriptors_for_sections, section_labels
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,7 +113,7 @@ class CoverageStore:
             self.async_schedule_save()
 
     def update_sections(self, sections: Iterable[str]) -> None:
-        """Adopt a new cluster selection (options reload), restarting the clock."""
+        """Adopt a new cluster selection (*Choose streamed data*), restarting the clock."""
 
         new_sections = list(sections or [])
         if new_sections == self._sections:

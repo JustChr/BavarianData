@@ -19,14 +19,6 @@ VIN = "WBAEXAMPLE0000001"
 BERLIN = timezone(timedelta(hours=2))
 
 
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [(None, None), ("", None), (5.0, 5), ("7", 7), ("many", None), ([], None)],
-)
-def test_a_limit_is_a_whole_number_or_none(value, expected) -> None:
-    assert answers.as_limit(value) == expected
-
-
 def test_bmw_timestamps_are_utc_with_a_z() -> None:
     assert answers.cardata_timestamp(datetime(2026, 10, 24, 10, 0, tzinfo=BERLIN)) == (
         "2026-10-24T08:00:00Z"

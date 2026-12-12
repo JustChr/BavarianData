@@ -278,9 +278,16 @@ class EntryHost:
 
 
 def _account(hass: HomeAssistant, entry: CardataConfigEntry) -> AccountRest:
-    """The REST side of a loaded entry (account_rest.py)."""
+    """The REST side of a loaded entry (account_rest.py), one per load.
 
-    return AccountRest(EntryHost(hass, entry))
+    A new one per call forgot the containers it had remade, so a container BMW
+    kept losing was made again at every refresh, not once per run.
+    """
+
+    runtime = entry.runtime_data
+    if runtime.account_rest is None:
+        runtime.account_rest = AccountRest(EntryHost(hass, entry))
+    return runtime.account_rest
 
 
 def _loaded(hass: HomeAssistant, entry_id: str) -> CardataConfigEntry | None:

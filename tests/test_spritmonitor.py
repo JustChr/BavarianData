@@ -19,6 +19,7 @@ from .conftest import load_module
 
 spritmonitor = load_module("spritmonitor")
 models = load_module("history.models")
+readings = load_module("readings")
 flow_answers = load_module("flow_answers")
 vehicle_options = load_module("vehicle_options")
 const = load_module("const")
@@ -283,7 +284,7 @@ def test_a_folded_record_answers_to_its_first_runs_id():
     first = models.ChargeRun(start=START, end=START + timedelta(hours=1))
     second = models.ChargeRun(start=START + timedelta(hours=2), end=START + timedelta(hours=3))
     folded = record(runs=[first, second])
-    sent = spritmonitor.SentLog(entries={f"{VIN}-{models._iso(second.start)}": 5})
+    sent = spritmonitor.SentLog(entries={f"{VIN}-{readings.iso_utc(second.start)}": 5})
     assert sent.has(folded)
 
 

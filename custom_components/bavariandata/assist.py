@@ -8,7 +8,9 @@ answers and strips what a cloud model has no business seeing.
 
 Privacy is the point of the module: many agents run in somebody's cloud. No
 VIN, no coordinates, no trip ids (they hold the VIN), no tracks, no power
-curves. A place is an HA zone name or nothing.
+curves. A place is a name: an HA zone, or, where a trip ended outside every
+zone and address lookup is on, the address it was given (the wiki's Assist
+page says so).
 
 No Home Assistant imports; the HA side is ``assist_api.py``, the rules here are
 unit-tested directly (``tests/test_assist.py``).

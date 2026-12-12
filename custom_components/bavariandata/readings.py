@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Any
+from collections.abc import Callable, Mapping
 
 
 def parse_time(value: Any) -> datetime | None:
@@ -48,3 +49,33 @@ def as_float(value: Any) -> float | None:
         return float(value)
     except TypeError, ValueError:
         return None
+
+
+def iso_utc(value: datetime | None) -> str | None:
+    """A stored time as ISO 8601 in UTC, ``None`` for none: how records are written."""
+
+    return None if value is None else value.astimezone(UTC).isoformat()
+
+
+def state_number(
+    state: Any, units: Mapping[str, Callable[[float], float]] | None = None
+) -> float | None:
+    """A Home Assistant state as a number, converted by its unit; ``None`` if unreadable.
+
+    ``units`` maps a lowercase unit to its conversion; any other unit, or none,
+    is taken as it is. One reader for the price, power and meter entities the
+    charging engine reads (review G13).
+    """
+
+    if state is None or state.state in ("unknown", "unavailable", ""):
+        return None
+    try:
+        value = float(state.state)
+    except TypeError, ValueError:
+        return None
+    if units:
+        unit = (state.attributes.get("unit_of_measurement") or "").strip().lower()
+        convert = units.get(unit)
+        if convert is not None:
+            return convert(value)
+    return value

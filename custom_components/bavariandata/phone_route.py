@@ -33,7 +33,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from .history.trip_builder import GPS_MOVE_THRESHOLD_KM, haversine_km
+from .geo import haversine_km
+from .history.trip_builder import GPS_MOVE_THRESHOLD_KM
 from .vehicle_report import MARK_MAX_AGE_S
 
 # A fix less certain than this is left out: indoors or in a garage the phone's

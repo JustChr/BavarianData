@@ -83,6 +83,8 @@ async def test_the_recorded_history_reads_back(hass: HomeAssistant, no_bmw) -> N
 
     sessions = await _ask(hass, "get_charging_sessions", {"limit": 5})
     assert [s["energy_kwh"] for s in sessions["sessions"]] == [48.0]
+    # What a number field sends: a float, which the schema refused before.
+    assert await _ask(hass, "get_charging_sessions", {"limit": 1.0}) == sessions
     places = await _ask(hass, "get_charging_places")
     assert "places" in places
     trips = await _ask(hass, "get_trips", {"from": "2000-01-01"})

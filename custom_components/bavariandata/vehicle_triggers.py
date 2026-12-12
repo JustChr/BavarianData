@@ -36,6 +36,13 @@ from datetime import datetime
 from typing import Any
 from collections.abc import Callable, Iterable, Mapping
 
+from .car_signals import (
+    DESC_CHARGE_STATUS,
+    DESC_GPS_LAT,
+    DESC_GPS_LON,
+    DESC_MOVING,
+    DESC_ODOMETER,
+)
 from .evcc import PLUG_DESCRIPTORS
 from .structured_values import CHECK_CONTROL as CHECK_CONTROL_DESCRIPTOR
 
@@ -155,17 +162,14 @@ LOCK_DESCRIPTORS = (
     "vehicle.cabin.door.status",
     "vehicle.cabin.door.lock.status",
 )
-GPS_DESCRIPTORS = (
-    "vehicle.cabin.infotainment.navigation.currentLocation.latitude",
-    "vehicle.cabin.infotainment.navigation.currentLocation.longitude",
-)
-CHARGE_DESCRIPTORS = ("vehicle.drivetrain.electricEngine.charging.status",)
+GPS_DESCRIPTORS = (DESC_GPS_LAT, DESC_GPS_LON)
+CHARGE_DESCRIPTORS = (DESC_CHARGE_STATUS,)
 # Any of these makes trips: a position, the motion flag, or (on a car that only
 # reports once parked) the odometer.
 TRIP_DESCRIPTORS = (
     *GPS_DESCRIPTORS,
-    "vehicle.isMoving",
-    "vehicle.vehicle.mileage",
+    DESC_MOVING,
+    DESC_ODOMETER[0],
     "vehicle.vehicle.travelledDistance",
 )
 

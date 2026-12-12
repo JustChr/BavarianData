@@ -29,7 +29,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
-from .readings import parse_time
+from .readings import parse_time, state_number
 from .car_signals import (
     CHARGE_CLOSE_DEBOUNCE_S,
     CHARGE_END_REASON_DESCRIPTORS,
@@ -97,6 +97,11 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger("custom_components.bavariandata.coordinator")
 
+# How the power and meter entities' units convert (``readings.state_number``).
+# No unit is taken as watts and as kWh, as the settings' help texts say.
+_TO_WATTS = {"kw": lambda value: value * 1000.0, "mw": lambda value: value * 1_000_000.0}
+_TO_KWH = {"wh": lambda value: value / 1000.0, "mwh": lambda value: value * 1000.0}
+
 # How long the car's word that it is heating or cooling itself holds the SoC
 # estimate (``VehicleCharging._conditioning``). BMW runs it for 30 minutes at
 # most; a HEATING never taken back must not freeze the rest of a charge.
@@ -115,12 +120,6 @@ def _snapshot_float(value: Any) -> float | None:
         return None if value is None else float(value)
     except TypeError, ValueError:
         return None
-
-
-def _snapshot_time(value: Any) -> datetime | None:
-    """A timestamp out of a stored snapshot, or ``None`` if it is unusable."""
-
-    return parse_time(value)
 
 
 def _charge_complete(soc: float | None, target: float | None) -> bool:
@@ -1187,9 +1186,7 @@ class VehicleCharging:
         self._host._fire(EVENT_CHARGING_STOPPED, payload)
         if payload["complete"]:
             self._host._fire(EVENT_CHARGING_COMPLETE, payload)
-        elif charging_interrupted(
-            soc, target, plug_state(self._host._live_values(vin, PLUG_DESCRIPTORS))
-        ):
+        elif charging_interrupted(soc, target, self._plug_state_live(vin)):
             # Short of the target with the cable still in, five minutes on (the
             # plugged-in hold) -- not a pause, and not the driver unplugging.
             self._host._fire(
@@ -1359,7 +1356,7 @@ class VehicleCharging:
             self._host._car(vin).session.grid_meter_billed = None
             self._host._car(vin).session.grid_meter_dip = None
             self._host._car(vin).session.grid_meter_gap_from = builder.grid_meter_last
-            saved_at = _snapshot_time(snapshot.get("saved_at")) or builder.last_sample_at
+            saved_at = parse_time(snapshot.get("saved_at")) or builder.last_sample_at
             self._host._car(vin).session.saved_at = saved_at or now
 
             if not open_session_is_resumable(saved_at, now):
@@ -1776,13 +1773,7 @@ class VehicleCharging:
 
         if not entity_id:
             return None
-        state = self._host.hass.states.get(entity_id)
-        if state is None or state.state in ("unknown", "unavailable", ""):
-            return None
-        try:
-            return float(state.state)
-        except TypeError, ValueError:
-            return None
+        return state_number(self._host.hass.states.get(entity_id))
 
     def _power_state_w(self, entity_id: str | None) -> float | None:
         """A power entity's value in watts, or ``None`` if it can't be read.
@@ -1796,19 +1787,7 @@ class VehicleCharging:
 
         if not entity_id:
             return None
-        state = self._host.hass.states.get(entity_id)
-        if state is None or state.state in ("unknown", "unavailable", ""):
-            return None
-        try:
-            value = float(state.state)
-        except TypeError, ValueError:
-            return None
-        unit = (state.attributes.get("unit_of_measurement") or "").strip().lower()
-        if unit == "kw":
-            return value * 1000.0
-        if unit in ("mw",):
-            return value * 1_000_000.0
-        return value
+        return state_number(self._host.hass.states.get(entity_id), _TO_WATTS)
 
     def _session_grid_meter_kwh(self, vin: str, builder: SessionBuilder | None) -> float | None:
         """``vin``'s wallbox meter as a charge may see it -- ``None`` away from home.
@@ -1908,19 +1887,7 @@ class VehicleCharging:
         entity_id = self._host.pricing_for(vin).grid_energy_entity
         if not entity_id:
             return None
-        state = self._host.hass.states.get(entity_id)
-        if state is None or state.state in ("unknown", "unavailable", ""):
-            return None
-        try:
-            value = float(state.state)
-        except TypeError, ValueError:
-            return None
-        unit = (state.attributes.get("unit_of_measurement") or "").strip().lower()
-        if unit == "wh":
-            return value / 1000.0
-        if unit == "mwh":
-            return value * 1000.0
-        return value
+        return state_number(self._host.hass.states.get(entity_id), _TO_KWH)
 
     def _supply_shares(self) -> dict[str, float] | None:
         """The site's supply mix right now, or ``None`` if it can't be known.

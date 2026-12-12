@@ -17,10 +17,10 @@ used to work is not.
 
 from __future__ import annotations
 
-import hashlib
 import re
 from typing import Any
 from collections.abc import Iterable, Mapping
+from .diagnostics_privacy import short_digest
 
 __all__ = [
     "account_title",
@@ -159,7 +159,7 @@ def left_account_issue_id(entry_id: str, vin: str) -> str:
     Repair ids reach a diagnostics download unredacted (``coverage_issue_id``).
     """
 
-    digest = hashlib.sha256(vin.encode("utf-8")).hexdigest()[:12]
+    digest = short_digest(vin)
     return f"vehicle_left_account_{entry_id}_{digest}"
 
 

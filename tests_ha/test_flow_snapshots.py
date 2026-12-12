@@ -788,6 +788,8 @@ async def test_configure_streamed_data(hass: HomeAssistant, no_bmw, snapshot) ->
     walk.note("entry sections", entry.data["stream_sections"])
 
     assert walk.steps == snapshot
+    # Applied in place: the coverage self-test expects the new choice now (F6).
+    assert set(entry.runtime_data.coverage._expected_by_section()) == {"electric"}
 
 
 async def test_configure_streamed_data_by_webhook(

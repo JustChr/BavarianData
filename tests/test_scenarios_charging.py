@@ -1619,12 +1619,14 @@ def test_an_unplug_after_one_run_tells_the_history_listeners(h):
     h.send(127, soc=85, status="CHARGINGENDED", power=0, step="done")
     h.advance_to(130)
     history = h.coordinator.signal_history
-    before = len([signal for signal, _ in h.hass.signals if signal == history])
+    # This car's only: the refactoring gate's twin car sends its own.
+    mine = (h.vin,)
+    before = len([1 for signal, args in h.hass.signals if signal == history and args == mine])
 
     h.send(137, plug="DISCONNECTED", status="NOCHARGING", step="unplugged")
 
-    after = [args for signal, args in h.hass.signals if signal == history][before:]
-    assert after == [(h.vin,)]
+    after = [args for signal, args in h.hass.signals if signal == history and args == mine]
+    assert after[before:] == [mine]
     assert h.coordinator.history.plugged_at(h.vin) is None
     assert len(h.sessions()) == 1
 

@@ -9,17 +9,17 @@ into an answer.
 
 Pure functions and dataclasses only -- no Home Assistant import -- so the whole
 analysis runs in the repo's HA-free test harness. Persistence (the grace clock,
-the seen-descriptor record) and the service / repair-issue wiring live in the
-HA-importing siblings (``coverage_store.py``) and ``__init__.py``.
+the seen-descriptor record) lives in ``coverage_store.py``, the repairs in
+``coverage_issues.py``, the service in ``service_read.py``.
 """
 
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 from collections.abc import Collection, Mapping
+from .diagnostics_privacy import short_digest
 
 # How long a selected-but-unseen descriptor is given before it is called
 # "overdue". BMW streams many descriptors only on a state change (a charge, a
@@ -475,7 +475,7 @@ def coverage_issue_id(entry_id: str, vin: str) -> str:
     carrying the identifier itself.
     """
 
-    digest = hashlib.sha256(vin.encode("utf-8")).hexdigest()[:12]
+    digest = short_digest(vin)
     return f"{COVERAGE_ISSUE_PREFIX}_{entry_id}_{digest}"
 
 

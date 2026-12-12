@@ -313,47 +313,31 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
     async def async_step_action_fetch_mappings(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        runtime = self._get_runtime()
-        if runtime is None:
-            return self._show_confirm(
-                step_id="action_fetch_mappings",
-                errors={"base": "runtime_missing"},
-            )
-        if user_input is None:
-            return self._show_confirm(step_id="action_fetch_mappings")
-        return await self._call_for_each("action_fetch_mappings", "fetch_vehicle_mappings", [None])
+        return await self._run_simple_service(
+            step_id="action_fetch_mappings",
+            service="fetch_vehicle_mappings",
+            user_input=user_input,
+            per_car=False,
+        )
 
     async def async_step_action_fetch_basic(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        runtime = self._get_runtime()
-        if runtime is None:
-            return self._show_confirm(
-                step_id="action_fetch_basic",
-                errors={"base": "runtime_missing"},
-            )
-        vins = self._collect_vins()
-        if not vins:
-            return self._show_confirm(
-                step_id="action_fetch_basic",
-                errors={"base": "no_vins"},
-            )
-        if user_input is None:
-            return self._show_confirm(step_id="action_fetch_basic")
-        return await self._call_for_each("action_fetch_basic", "fetch_basic_data", sorted(vins))
+        return await self._run_simple_service(
+            step_id="action_fetch_basic",
+            service="fetch_basic_data",
+            user_input=user_input,
+        )
 
     async def async_step_action_fetch_telematic(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        runtime = self._get_runtime()
-        if runtime is None:
-            return self._show_confirm(
-                step_id="action_fetch_telematic",
-                errors={"base": "runtime_missing"},
-            )
-        if user_input is None:
-            return self._show_confirm(step_id="action_fetch_telematic")
-        return await self._call_for_each("action_fetch_telematic", "fetch_telematic_data", [None])
+        return await self._run_simple_service(
+            step_id="action_fetch_telematic",
+            service="fetch_telematic_data",
+            user_input=user_input,
+            per_car=False,
+        )
 
     async def async_step_action_fetch_charging_history(
         self, user_input: dict[str, Any] | None = None
@@ -407,16 +391,23 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         return self._finish()
 
     async def _run_simple_service(
-        self, *, step_id: str, service: str, user_input: dict[str, Any] | None
+        self,
+        *,
+        step_id: str,
+        service: str,
+        user_input: dict[str, Any] | None,
+        per_car: bool = True,
     ) -> ConfigFlowResult:
-        """Confirm-then-call helper for read-only VIN-scoped API services."""
+        """Confirm, then call a read-only fetch service: once per car, or once for the account."""
 
         runtime = self._get_runtime()
         if runtime is None:
             return self._show_confirm(step_id=step_id, errors={"base": "runtime_missing"})
-        vins = sorted(self._collect_vins())
-        if not vins:
-            return self._show_confirm(step_id=step_id, errors={"base": "no_vins"})
+        vins: list[str | None] = [None]
+        if per_car:
+            vins = [*sorted(self._collect_vins())]
+            if not vins:
+                return self._show_confirm(step_id=step_id, errors={"base": "no_vins"})
         if user_input is None:
             return self._show_confirm(step_id=step_id)
         return await self._call_for_each(step_id, service, vins)
@@ -667,58 +658,57 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         vehicle = ""
         error_text = ""
         failed: dict[str, str] = {}
-        if user_input is not None:
-            source = user_input.get(OPTION_IMAGE_SOURCE, source)
-            vins = self._collect_vins()
-            if not vins:
-                errors["base"] = "no_vins"
-            elif source == IMAGE_SOURCE_CONFIGURATOR:
-                for vin in vins:
-                    # The plain spin only: the rest (about a minute) follows in
-                    # the background once the setting is saved.
-                    reason = await async_refresh_configurator_render(
-                        self.hass, runtime, vin, full=False
+        source = user_input.get(OPTION_IMAGE_SOURCE, source)
+        vins = self._collect_vins()
+        if not vins:
+            errors["base"] = "no_vins"
+        elif source == IMAGE_SOURCE_CONFIGURATOR:
+            for vin in vins:
+                # The plain spin only: the rest (about a minute) follows in
+                # the background once the setting is saved.
+                reason = await async_refresh_configurator_render(
+                    self.hass, runtime, vin, full=False
+                )
+                if reason:
+                    failed[vin] = reason
+            if len(failed) == len(vins):
+                first = next(iter(failed))
+                errors[OPTION_IMAGE_SOURCE] = f"configurator_{failed[first]}"
+                vehicle = runtime.coordinator.names.get(first) or ""
+        else:
+            for vin in vins:
+                try:
+                    await self.hass.services.async_call(
+                        DOMAIN,
+                        "fetch_vehicle_image",
+                        {"entry_id": self._config_entry.entry_id, "vin": vin},
+                        blocking=True,
                     )
-                    if reason:
-                        failed[vin] = reason
-                if len(failed) == len(vins):
-                    first = next(iter(failed))
-                    errors[OPTION_IMAGE_SOURCE] = f"configurator_{failed[first]}"
-                    vehicle = runtime.coordinator.names.get(first) or ""
-            else:
-                for vin in vins:
-                    try:
-                        await self.hass.services.async_call(
-                            DOMAIN,
-                            "fetch_vehicle_image",
-                            {"entry_id": self._config_entry.entry_id, "vin": vin},
-                            blocking=True,
-                        )
-                    except HomeAssistantError as err:
-                        errors["base"] = "fetch_failed"
-                        error_text = str(err)
-                        break
-            if not errors:
-                options[OPTION_IMAGE_SOURCE] = source
-                # Saved before the entities are told, so they read the new source.
-                self.hass.config_entries.async_update_entry(self._config_entry, options=options)
-                for vin in vins:
-                    if vin in failed:
-                        await async_official_fallback(self.hass, self._config_entry, runtime, vin)
-                    async_dispatcher_send(self.hass, SIGNAL_VEHICLE_IMAGE, vin)
-                    if source == IMAGE_SOURCE_CONFIGURATOR and vin not in failed:
-                        async_schedule_full_render(self.hass, runtime, vin)
-                if failed:
-                    # Saved already; this only closes the dialog with the news.
-                    vehicles = self._vehicles()
-                    names = ", ".join(self._vehicle_label(vehicles, vin) for vin in failed)
-                    return self.async_abort(
-                        reason="configurator_partial", description_placeholders={"vehicles": names}
-                    )
-                if source == IMAGE_SOURCE_CONFIGURATOR and switched:
-                    # Saved already; this only says where the upholstery is set.
-                    return self.async_abort(reason="configurator_saved")
-                return self.async_create_entry(title="", data=options)
+                except HomeAssistantError as err:
+                    errors["base"] = "fetch_failed"
+                    error_text = str(err)
+                    break
+        if not errors:
+            options[OPTION_IMAGE_SOURCE] = source
+            # Saved before the entities are told, so they read the new source.
+            self.hass.config_entries.async_update_entry(self._config_entry, options=options)
+            for vin in vins:
+                if vin in failed:
+                    await async_official_fallback(self.hass, self._config_entry, runtime, vin)
+                async_dispatcher_send(self.hass, SIGNAL_VEHICLE_IMAGE, vin)
+                if source == IMAGE_SOURCE_CONFIGURATOR and vin not in failed:
+                    async_schedule_full_render(self.hass, runtime, vin)
+            if failed:
+                # Saved already; this only closes the dialog with the news.
+                vehicles = self._vehicles()
+                names = ", ".join(self._vehicle_label(vehicles, vin) for vin in failed)
+                return self.async_abort(
+                    reason="configurator_partial", description_placeholders={"vehicles": names}
+                )
+            if source == IMAGE_SOURCE_CONFIGURATOR and switched:
+                # Saved already; this only says where the upholstery is set.
+                return self.async_abort(reason="configurator_saved")
+            return self.async_create_entry(title="", data=options)
         return self._image_form(source, errors, vehicle=vehicle, error=error_text)
 
     async def async_step_vehicle_image(
@@ -805,6 +795,11 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             updated[OPTION_STREAM_SECTIONS] = chosen
             self.hass.config_entries.async_update_entry(entry, data=updated)
             self._config_entry = entry
+        # The coverage self-test judges against the new choice from now on, not
+        # from the next restart: nothing reloads on an options change (F6).
+        runtime = self._get_runtime()
+        if runtime is not None and runtime.coverage is not None:
+            runtime.coverage.update_sections(chosen)
 
         attributes = descriptors_for_sections(chosen)
         if not attributes:

@@ -9,11 +9,11 @@ is used only as a fallback for when the odometer didn't tick during the window.
 
 from __future__ import annotations
 
-import math
 from datetime import datetime
 from typing import Any
 
 from .trips import Trip
+from ..geo import haversine_km
 
 # Below either threshold a "trip" is almost certainly a parking manoeuvre or a
 # spurious ignition blip, not a drive worth logging.
@@ -39,23 +39,6 @@ TRACK_PRECISION = 5
 # resolution) rather than growing the store without limit; 2000 points is a very
 # detailed multi-hour route.
 MAX_TRACK_POINTS = 2000
-
-
-def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance between two WGS-84 points, in kilometres.
-
-    Trip distance on a vehicle that streams neither an odometer nor BMW's
-    ``travelledDistance`` (see ``coordinator``) can only be reconstructed by
-    summing the straight-line hops along the GPS track. It under-reads a winding
-    road slightly, but it is the only distance signal such a car provides.
-    """
-
-    radius_km = 6371.0088
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    d_phi = math.radians(lat2 - lat1)
-    d_lambda = math.radians(lon2 - lon1)
-    a = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
-    return 2 * radius_km * math.asin(min(1.0, math.sqrt(a)))
 
 
 def is_gps_movement(step_km: float) -> bool:

@@ -18,10 +18,11 @@ from typing import Any
 from collections.abc import Mapping
 
 from .meter_reading import HOLD, RESET, judge
-from ..readings import parse_time
-from .models import ChargingSession, _iso  # shared ISO serialisation helper
+from ..readings import iso_utc, parse_time
+from .models import ChargingSession
 from .pricing import PARTIAL_TOLERANCE
-from .stations import AC_MAX_KW, KIND_DC, charge_kind, distance_m
+from ..geo import distance_m
+from .stations import AC_MAX_KW, KIND_DC, charge_kind
 
 # A point per minute is plenty to draw a charging curve, and keeps a typical AC
 # session well under a hundred points.
@@ -682,7 +683,7 @@ class SessionBuilder:
     def _snapshot(self) -> dict[str, Any]:
         return {
             "vin": self.vin,
-            "start": _iso(self.start),
+            "start": iso_utc(self.start),
             "soc_start": self.soc_start,
             "soc_end": self.soc_end,
             "target_soc": self.target_soc,
@@ -696,7 +697,7 @@ class SessionBuilder:
             "interval": self._interval,
             "last_offset": self._last_offset,
             "last_power": self._last_power,
-            "last_sample_at": _iso(self.last_sample_at),
+            "last_sample_at": iso_utc(self.last_sample_at),
             "grid_meter_start": self.grid_meter_start,
             "grid_meter_last": self.grid_meter_last,
             "meter_shared": self.meter_shared,
