@@ -839,7 +839,7 @@ def test_the_bridge_never_advertises_charge_power_on_a_parked_car() -> None:
     Tuesday advertises 11 kW indefinitely.
     """
 
-    tree = ast.parse((_PKG / "coordinator.py").read_text(encoding="utf-8"))
+    tree = ast.parse((_PKG / "car_reports.py").read_text(encoding="utf-8"))
     snapshot = next(
         n
         for n in ast.walk(tree)
