@@ -23,6 +23,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from .history.sessions import at_the_house
+from .car_signals import POSITION_SOURCES
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -31,13 +32,6 @@ if TYPE_CHECKING:
 
 # Home Assistant's own Home zone.
 HA_HOME = "zone.home"
-
-# Where a car's position is read from, best first: the live navigation fix,
-# then the end of the last trip segment (cars that report only once parked).
-_POSITION_DESCRIPTORS = (
-    "vehicle.cabin.infotainment.navigation.currentLocation.{kind}",
-    "vehicle.trip.segment.end.vehicleLocation.gpsPosition.{kind}",
-)
 
 
 class Places:
@@ -61,8 +55,8 @@ class Places:
     def coordinate(self, vin: str, kind: str) -> float | None:
         """The car's ``latitude`` or ``longitude`` (``kind``), or ``None``."""
 
-        for template in _POSITION_DESCRIPTORS:
-            state = self._get_state(vin, template.format(kind=kind))
+        for latitude, longitude in POSITION_SOURCES:
+            state = self._get_state(vin, latitude if kind == "latitude" else longitude)
             if state is None or state.value is None:
                 continue
             try:

@@ -20,6 +20,13 @@ DESC_IGNITION = "vehicle.drivetrain.engine.isIgnitionOn"
 # fix is read back from stored state rather than assumed present in one batch.
 DESC_GPS_LAT = "vehicle.cabin.infotainment.navigation.currentLocation.latitude"
 DESC_GPS_LON = "vehicle.cabin.infotainment.navigation.currentLocation.longitude"
+# Where the last trip segment ended: the position of a car that reports only
+# once parked.
+DESC_TRIP_END_LAT = "vehicle.trip.segment.end.vehicleLocation.gpsPosition.latitude"
+DESC_TRIP_END_LON = "vehicle.trip.segment.end.vehicleLocation.gpsPosition.longitude"
+# Where a car's position is read from, best first, as (latitude, longitude):
+# ``places.coordinate`` and the device tracker read the same list (C4).
+POSITION_SOURCES = ((DESC_GPS_LAT, DESC_GPS_LON), (DESC_TRIP_END_LAT, DESC_TRIP_END_LON))
 # Every field that says where the car is, was or is going. Prefixes rather
 # than a list, so a field BMW adds under one (it has added ``fixStatus``
 # before) is covered too. The end of a trip segment is where the car parked:
