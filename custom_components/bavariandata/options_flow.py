@@ -11,7 +11,7 @@ activator in ``flow_activator.py``.
 from __future__ import annotations
 
 from typing import Any
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import voluptuous as vol
 
@@ -22,6 +22,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .account import account_vins, async_manual_refresh_tokens
 from .runtime import CardataRuntimeData
@@ -57,9 +58,10 @@ from .device_flow import CardataAuthError
 from .distance import async_apply_sensor_units, car_distance_unit, car_fuel_unit
 from .flow_activator import StreamActivatorFlow, schedule_vehicle_discovery
 from .flow_answers import in_catalogue_order, merge_form, solar_price_error, units_line
-from .history.pricing import MODE_ENTITY, MODE_FIXED, PricingConfig, solar_mode, vehicle_pricing
+from .history.pricing import MODE_ENTITY, MODE_FIXED, solar_mode
 from .options_cars import PerCarScreens
 from .units import UNIT_CHOICES, unit_choices
+from .entry_setup import configure
 
 
 class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entries.OptionsFlow):
@@ -304,6 +306,17 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         options[OPTION_DEBUG_LOG] = enabled
         return self.async_create_entry(title="", data=options)
 
+    def _apply_options(self, options: Mapping[str, Any]) -> None:
+        """Hand the coordinator what ``options`` decide, as setup does (review D).
+
+        In place, never by a reload: BMW allows one concurrent stream per
+        account, and a reload risks racing the reconnect.
+        """
+
+        runtime = self._get_runtime()
+        if runtime is not None:
+            configure(runtime.coordinator, options, async_get_clientsession(self.hass))
+
     # --- fetch now ----------------------------------------------------------
 
     def _collect_vins(self) -> list[str]:
@@ -510,12 +523,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                 OPTION_PRICE_SOLAR_ENTITY,
             ),
         )
-        # Applied in place rather than by reloading the entry: BMW allows one
-        # concurrent stream per account, so a reload risks racing the reconnect.
-        runtime = self._get_runtime()
-        if runtime is not None:
-            runtime.coordinator.pricing = PricingConfig.from_options(options)
-            runtime.coordinator.vehicle_pricing = vehicle_pricing(options)
+        self._apply_options(options)
         return self.async_create_entry(title="", data=options)
 
     async def async_step_action_data_refresh(
@@ -589,9 +597,9 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             for key, quantity in self._UNIT_FIELDS:
                 if key in user_input and user_input[key] in UNIT_CHOICES[quantity]:
                     options[key] = user_input[key]
+            self._apply_options(options)
             runtime = self._get_runtime()
             if runtime is not None:
-                runtime.coordinator.display_units = unit_choices(options)
                 async_apply_sensor_units(
                     self.hass, self._config_entry.entry_id, runtime.coordinator
                 )

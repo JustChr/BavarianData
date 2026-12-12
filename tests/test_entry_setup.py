@@ -89,6 +89,19 @@ def test_configure_without_options_leaves_the_opt_ins_off() -> None:
     assert coordinator.diagnostic_interval == const.DIAGNOSTIC_LOG_INTERVAL
 
 
+def test_configure_again_switches_the_clients_in_place() -> None:
+    """Every Configure save calls it (review D): the geocoder keeps its rate limit."""
+
+    coordinator = SimpleNamespace()
+    setup.configure(coordinator, {const.OPTION_TRIP_GEOCODE: True}, object())
+    geocoder, weather = coordinator.geocoder, coordinator.route_weather
+
+    setup.configure(coordinator, {const.OPTION_TRIP_WEATHER: True}, object())
+
+    assert coordinator.geocoder is geocoder and geocoder.enabled is False
+    assert coordinator.route_weather is weather and weather.enabled is True
+
+
 # -- entry data -----------------------------------------------------------------
 
 
