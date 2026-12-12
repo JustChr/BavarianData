@@ -62,6 +62,22 @@ Drei Regeln sind ausgenommen, und die Datei sagt, warum:
 - **Platins Regel zur asynchronen Bibliothek:** Der Stream nutzt paho-mqtt,
   denselben MQTT-Client wie Home Assistants eigene MQTT-Integration.
 
+### Einen Download prüfen
+
+Ab dem Release nach 0.9.38 trägt die `bavariandata.zip` jedes Releases einen
+signierten Nachweis, wo sie gebaut wurde: im Release-Workflow dieses
+Repositorys, beim Commit des Releases. Mit der
+[GitHub CLI](https://cli.github.com/) prüfst du eine heruntergeladene Zip
+dagegen:
+
+```bash
+gh attestation verify bavariandata.zip --repo JustChr/BavarianData
+```
+
+Die Workflows, die sie bauen und testen, verwenden nur Actions, die auf einen
+festen Commit gepinnt sind, und GitHubs CodeQL und das OpenSSF Scorecard prüfen
+Code und Repository jede Woche.
+
 ## Für Mitwirkende
 
 Deskriptor-Katalog, Metadaten, Übersetzungen und Feldreferenz werden alle von der

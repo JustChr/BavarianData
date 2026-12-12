@@ -9,14 +9,21 @@ on:
         description: "Existing release tag to (re)build the asset for"
         required: true
 
+# Read-only unless a job says otherwise.
+permissions:
+  contents: read
+
 jobs:
   build-zip:
     name: Build and attach HACS zip
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Signed build provenance for the zip (below).
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
@@ -45,6 +52,14 @@ jobs:
         run: |
           cd custom_components/bavariandata
           zip -r "$GITHUB_WORKSPACE/bavariandata.zip" .
+
+      - name: Attest the zip's provenance
+        # A signed statement that this workflow, at this commit, built this
+        # exact zip. Anyone can check a download against it:
+        #   gh attestation verify bavariandata.zip --repo JustChr/BavarianData
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: bavariandata.zip
 
       - name: Upload asset to release
         env:

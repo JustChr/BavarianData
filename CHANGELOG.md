@@ -140,6 +140,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   *Choose streamed data*, each spend one request to look for a car the account
   gained; *Picture source* with BMW CarData fetches each car's picture again on
   Submit.
+- **You can check that a downloaded zip is the one this project built.** Each
+  release's `bavariandata.zip` now carries a signed record of the workflow and
+  commit it was built from; `gh attestation verify bavariandata.zip --repo
+  JustChr/BavarianData` checks it. See *Reference → Checking a download*.
 
 ## [0.9.38] - 2026-12-11
 
