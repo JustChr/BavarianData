@@ -22,11 +22,12 @@ from datetime import datetime
 from statistics import median
 from typing import Any
 
+from .car_signals import DESC_GPS_LAT
+
 STREAM = "stream"
 REST = "rest"
 
 SOC = "vehicle.drivetrain.batteryManagement.header"
-GPS_LAT = "vehicle.cabin.infotainment.navigation.currentLocation.latitude"
 ODOMETERS = frozenset({"vehicle.vehicle.mileage", "vehicle.vehicle.travelledDistance"})
 
 # Batches closer together than this belong to one spell of the car being awake.
@@ -116,7 +117,7 @@ class CarProfile:
         tally[0] += 1
         if previous is None or previous.value != value:
             self._changed += 1
-            if descriptor == GPS_LAT:
+            if descriptor == DESC_GPS_LAT:
                 self._moving_fixes += 1
         elif previous.timestamp != timestamp:
             self._heartbeat += 1

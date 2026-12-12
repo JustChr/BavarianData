@@ -15,8 +15,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 try:  # normal case: imported as part of the package
+    from .car_signals import DESC_GPS_HEADING, DESC_GPS_LAT, DESC_GPS_LON
     from .descriptor_metadata import DESCRIPTOR_META, SECTIONS
 except ImportError:  # pragma: no cover - loaded standalone (tests / tools)
+    from car_signals import DESC_GPS_HEADING, DESC_GPS_LAT, DESC_GPS_LON  # type: ignore[import-not-found,no-redef]
     from descriptor_metadata import DESCRIPTOR_META, SECTIONS  # type: ignore[import-not-found,no-redef]
 
 
@@ -104,11 +106,8 @@ _BASIC_DATA_SECTION = "basic"
 # (anything whose entity picker is limited to ``sensor``). A sensor writes every
 # fix to the recorder as a state, so the two coordinates are created *disabled*
 # and the user switches them on. Heading stays tracker-only.
-_LOCATION_PREFIX = "vehicle.cabin.infotainment.navigation.currentLocation."
-OPT_IN_LOCATION_DESCRIPTORS: frozenset[str] = frozenset(
-    {_LOCATION_PREFIX + "latitude", _LOCATION_PREFIX + "longitude"}
-)
-TRACKER_ONLY_LOCATION_DESCRIPTORS: frozenset[str] = frozenset({_LOCATION_PREFIX + "heading"})
+OPT_IN_LOCATION_DESCRIPTORS: frozenset[str] = frozenset({DESC_GPS_LAT, DESC_GPS_LON})
+TRACKER_ONLY_LOCATION_DESCRIPTORS: frozenset[str] = frozenset({DESC_GPS_HEADING})
 
 
 def container_retrievable(descriptor: str) -> bool:

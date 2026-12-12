@@ -743,6 +743,57 @@ def check_invariants(h: CoordinatorHarness, row: Row) -> None:
     history = h.coordinator.history
     for vin in h.vins if history is not None else ():
         _check_car(h, list(history.sessions(vin)), list(history.trips(vin)), context)
+    _check_history_saved(h, row, context)
+
+
+# Saved on a throttle by design (``HistoryStore.async_note_fuel``): a plain tank
+# reading may stay in memory for up to 15 minutes. ``saved_at``/``schema`` say
+# when and how, not what.
+_UNSAVED_BY_DESIGN = frozenset({"saved_at", "schema", "fuel"})
+
+
+def _check_history_saved(h: CoordinatorHarness, row: Row, context: Any) -> None:
+    """What the history holds is what a restart would load from its files.
+
+    The open charge, the odometer log, the reports and the plug-in are saved
+    to a state store of their own, charges and trips to the archive (H9); a
+    change saved to the wrong one, or not saved, is lost on the next restart
+    without any test asserting the section it was in. The files are loaded the
+    way a restart loads them, into a throwaway Home Assistant, so the
+    account's store writes stay untouched. It found a load that changed a kept
+    odometer log (``test_mileage``'s candidate scenario).
+    """
+
+    history = h.coordinator.history
+    if history is None or getattr(history, "_read_only", False):
+        return
+    scratch = FakeHass(clock=h.clock, storage=copy.deepcopy(h.hass.storage))
+    reloaded = store_mod.HistoryStore(
+        scratch,
+        "entry",
+        retain_months=history.retain_months,
+        max_sessions=history.max_sessions,
+        max_trips=history.max_trips,
+        remember_locations=history.remember_locations,
+    )
+    _finish(reloaded.async_load())
+    held, loaded = history._data_to_save(), reloaded._data_to_save()
+    for section in held.keys() - _UNSAVED_BY_DESIGN:
+        assert loaded.get(section) == held[section], (
+            f"history section '{section}' is not what a restart loads at '{row.step}' "
+            f"(saved to the wrong store, or not saved){context}"
+        )
+
+
+def _finish(coro: Any) -> Any:
+    """Run a coroutine that never waits (the fake Store's), loop or no loop."""
+
+    try:
+        coro.send(None)
+    except StopIteration as done:
+        return done.value
+    coro.close()
+    raise AssertionError("the history's load waited on something")
 
 
 def _check_car(h: CoordinatorHarness, sessions: list, trips: list, context: Any) -> None:
