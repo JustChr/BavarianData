@@ -84,6 +84,21 @@ def test_the_answer_lands_before_the_restored_session_gives_up() -> None:
     assert refresh.STARTUP_REFRESH_DELAY_S < grace
 
 
+def test_the_entities_restore_before_the_catch_up_answers() -> None:
+    """The restore runs during platform setup, seconds after the start.
+
+    The catch-up hands back BMW's last values with their old stamps, and the
+    REST guard (``coordinator._rest_behind``) drops them only against what is
+    already stored. Landing before the restore, they would count as the car's
+    word: a lock left open before the restart would start "left unlocked", a
+    restored charge would be confirmed by its own last status. The review
+    (A2) ran every scenario that way: 19 of them changed. The delay keeps the
+    order; it must stay well past platform setup.
+    """
+
+    assert refresh.STARTUP_REFRESH_DELAY_S >= 60
+
+
 def test_a_long_outage_earns_the_same_catch_up_as_a_start():
     needs = refresh.outage_needs_catch_up
     after = refresh.OUTAGE_CATCH_UP_AFTER_S
