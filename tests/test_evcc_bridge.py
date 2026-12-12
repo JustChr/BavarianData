@@ -24,6 +24,7 @@ import pytest
 from .conftest import load_module
 
 evcc = load_module("evcc")
+plug = load_module("plug")
 sessions = load_module("history.sessions")
 
 NOW = datetime(2026, 9, 12, 18, 0, tzinfo=UTC)
@@ -548,34 +549,34 @@ def test_an_i5_reports_its_plug_through_the_charging_port_status() -> None:
     ``chargingPort.status`` -- which the first version of the bridge never read.
     """
 
-    assert evcc.plug_state({PORT_STATUS: "CONNECTED"}) is True
-    assert evcc.plug_state({PORT_STATUS: "DISCONNECTED"}) is False
+    assert plug.plug_state({PORT_STATUS: "CONNECTED"}) is True
+    assert plug.plug_state({PORT_STATUS: "DISCONNECTED"}) is False
 
 
 def test_a_restored_plug_state_reads_the_same_as_a_streamed_one() -> None:
     """After a restart the value is the entity's lower-case state, not BMW's."""
 
-    assert evcc.plug_state({PORT_STATUS: "connected"}) is True
-    assert evcc.plug_state({CONNECTOR: " disconnected "}) is False
+    assert plug.plug_state({PORT_STATUS: "connected"}) is True
+    assert plug.plug_state({CONNECTOR: " disconnected "}) is False
 
 
 @pytest.mark.parametrize("non_answer", ["INVALID", "-NA-", "ERROR", "", 3])
 def test_a_source_without_an_answer_defers_to_the_next(non_answer) -> None:
     """Silence is not "unplugged"; a faulted connector is still in the socket."""
 
-    assert evcc.plug_state({PORT_STATUS: non_answer}) is None
-    assert evcc.plug_state({PORT_STATUS: non_answer, CONNECTOR: "CONNECTED"}) is True
+    assert plug.plug_state({PORT_STATUS: non_answer}) is None
+    assert plug.plug_state({PORT_STATUS: non_answer, CONNECTOR: "CONNECTED"}) is True
 
 
 def test_the_most_direct_source_wins() -> None:
-    assert evcc.plug_state({PORT_BOOL: False, PORT_STATUS: "CONNECTED"}) is False
-    assert evcc.plug_state({PORT_TEXT: "CONNECTED", CONNECTOR: "DISCONNECTED"}) is True
+    assert plug.plug_state({PORT_BOOL: False, PORT_STATUS: "CONNECTED"}) is False
+    assert plug.plug_state({PORT_TEXT: "CONNECTED", CONNECTOR: "DISCONNECTED"}) is True
 
 
 def test_the_dc_side_alone_never_decides() -> None:
     """``dcStatus`` DISCONNECTED says nothing about an AC cable."""
 
-    assert evcc.plug_state({"vehicle.body.chargingPort.dcStatus": "DISCONNECTED"}) is None
+    assert plug.plug_state({"vehicle.body.chargingPort.dcStatus": "DISCONNECTED"}) is None
 
 
 def test_every_plug_source_is_streamed() -> None:
@@ -599,7 +600,7 @@ def test_every_plug_source_is_streamed() -> None:
     streamable = {
         entry["descriptor"]: entry.get("streamable") for entry in catalogue["descriptors"]
     }
-    for descriptor in evcc.PLUG_DESCRIPTORS:
+    for descriptor in plug.PLUG_DESCRIPTORS:
         assert descriptor in streamable, f"{descriptor} is not in the catalogue"
         assert streamable[descriptor] is True, f"{descriptor} is not streamable"
 

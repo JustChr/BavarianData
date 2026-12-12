@@ -56,7 +56,7 @@ from .const import (
     SOLAR_MODE_IMPORT,
 )
 from .debug import debug_enabled, mask_vin
-from .evcc import PLUG_DESCRIPTORS, plug_state
+from .plug import PLUG_DESCRIPTORS, plug_state
 from .event_payloads import ChargingEndEvent, ChargingEvent, ChargingInterruptedEvent
 from .history.energy_mix import SOURCE_PV, MixAccumulator, supply_shares
 from .history.held_energy import HeldEnergy

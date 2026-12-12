@@ -33,7 +33,8 @@ from .history.meter_rate import MeterRate, meter_rate
 from .history.pricing import (
     PricingConfig,
 )
-from .evcc import PLUG_DESCRIPTORS, BridgeSnapshot, plug_state
+from .evcc import BridgeSnapshot
+from .plug import PLUG_DESCRIPTORS, plug_state
 from .history.sessions import (
     LOCATION_UNKNOWN,
     house_supplies_this_session,
@@ -1251,7 +1252,7 @@ class CardataCoordinator:
         """Whether a cable is in the car, or ``None`` if the car doesn't say.
 
         Only gathers the car's current values: which descriptors count, in what
-        order, and how their words are read all live in ``evcc.plug_state``,
+        order, and how their words are read all live in ``plug.plug_state``,
         where they are unit-tested. Entity-side code in this file is not.
         """
 

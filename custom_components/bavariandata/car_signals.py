@@ -226,4 +226,4 @@ CHARGE_END_REASON_DESCRIPTORS = (
     "vehicle.drivetrain.electricEngine.charging.hvpmFinishReason",
 )
 # Whether a cable is in the car comes from a chain of descriptors that differs by
-# model -- see ``evcc.PLUG_DESCRIPTORS``, where it is unit-tested.
+# model -- see ``plug.PLUG_DESCRIPTORS``, where it is unit-tested.

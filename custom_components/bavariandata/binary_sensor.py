@@ -22,7 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from . import binary_sensor_plan
 from .coordinator import CardataCoordinator
 from .entity import CardataEntity
-from .evcc import PLUG_DESCRIPTORS
+from .plug import PLUG_DESCRIPTORS
 
 PARALLEL_UPDATES = 0
 

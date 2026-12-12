@@ -44,7 +44,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .api import CardataApiError, async_get_vehicle_image
-from .configurator import OPTION_COLUMNS, ConfiguratorError, async_render
+from .configurator import async_render
+from .configurator_images import OPTION_COLUMNS, ConfiguratorError
 from .const import (
     DEFAULT_IMAGE_SOURCE,
     DOMAIN,

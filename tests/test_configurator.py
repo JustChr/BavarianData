@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from .conftest import load_module
 
 CONF = load_module("configurator")
+IMG = load_module("configurator_images")
 
 I5 = {
     "brand": "BMW",
@@ -167,12 +168,12 @@ def _textured_frame() -> bytes:
 def test_bmws_pixelated_stand_in_is_told_from_a_car():
     # Issue #132: BMW answers some keys it has no car for with HTTP 200 frames
     # of a blocky grey SUV. A flat shape (one colour) and a real car are not it.
-    assert CONF.is_mosaic(_mosaic_frame())
-    assert not CONF.is_mosaic(_frame(200))
-    assert not CONF.is_mosaic(_textured_frame())
+    assert IMG.is_mosaic(_mosaic_frame())
+    assert not IMG.is_mosaic(_frame(200))
+    assert not IMG.is_mosaic(_textured_frame())
     empty = io.BytesIO()
     Image.new("RGBA", (960, 540), (0, 0, 0, 0)).save(empty, "PNG")
-    assert not CONF.is_mosaic(empty.getvalue())
+    assert not IMG.is_mosaic(empty.getvalue())
 
 
 def _ext(render) -> str:
@@ -181,15 +182,15 @@ def _ext(render) -> str:
 
 def test_the_spin_is_a_tar_of_frames_cropped_alike_with_the_paint_and_the_still():
     frames = [_frame(200 + 4 * i) for i in range(36)]
-    render = CONF.build_spin(frames)
-    width, height = CONF.FRAME_SIZE
+    render = IMG.build_spin(frames)
+    width, height = IMG.FRAME_SIZE
     assert render.frames == 36
     assert (render.frame_width, render.frame_height) == (width, height) == (1280, 720)
     with tarfile.open(fileobj=io.BytesIO(render.spin)) as tar:
         members = tar.getmembers()
     ext = _ext(render)
     assert [m.name for m in members] == [f"{i:02d}.{ext}" for i in range(36)]
-    spin = CONF.spin_frames(render.spin)
+    spin = IMG.spin_frames(render.spin)
     first, last = (Image.open(io.BytesIO(spin[i])) for i in (0, 35))
     assert first.size == last.size == (width, height)
     assert first.mode == "RGBA"
@@ -207,7 +208,7 @@ def test_the_spin_is_a_tar_of_frames_cropped_alike_with_the_paint_and_the_still(
 
 def test_the_spin_tar_is_the_same_bytes_for_the_same_frames():
     frames = [_frame(200 + 4 * i) for i in range(12)]
-    first, again = CONF.build_spin(frames), CONF.build_spin(frames)
+    first, again = IMG.build_spin(frames), IMG.build_spin(frames)
     assert first.spin == again.spin
     with tarfile.open(fileobj=io.BytesIO(first.spin)) as tar:
         members = tar.getmembers()
@@ -223,15 +224,15 @@ def test_a_spin_is_drawn_one_frame_at_a_time(monkeypatch):
     # The whole turntable as one 7680x4320 image peaked at 1.3 GB on a Pi 4,
     # most of it in the encoder: nothing larger than a frame is ever encoded.
     sizes = []
-    save = CONF._save
+    save = IMG._save
 
     def spy(image, **kwargs):
         sizes.append(image.size)
         return save(image, **kwargs)
 
-    monkeypatch.setattr(CONF, "_save", spy)
-    CONF.build_spin([_frame(200 + 4 * i) for i in range(36)])
-    assert sizes == [CONF.FRAME_SIZE] * 36
+    monkeypatch.setattr(IMG, "_save", spy)
+    IMG.build_spin([_frame(200 + 4 * i) for i in range(36)])
+    assert sizes == [IMG.FRAME_SIZE] * 36
 
 
 def test_the_spin_is_built_from_the_1920_px_frames():
@@ -254,7 +255,7 @@ def _red_line() -> Image.Image:
 def test_pictures_keep_full_colour_resolution():
     # Lossy WebP halves the colour resolution at any quality (the line comes
     # back near (130, 59, 60)); AVIF 4:4:4 keeps it.
-    data, kind = CONF._save(_red_line())
+    data, kind = IMG._save(_red_line())
     assert kind == "image/avif" and data[4:12] == b"ftypavif"
     red, green, _blue = Image.open(io.BytesIO(data)).convert("RGB").getpixel((31, 32))
     assert red > 200 and green < 40
@@ -262,16 +263,16 @@ def test_pictures_keep_full_colour_resolution():
 
 def test_pictures_fall_back_to_webp_then_png_without_avif(monkeypatch):
     monkeypatch.delitem(Image.SAVE, "AVIF")
-    data, kind = CONF._save(_red_line())
+    data, kind = IMG._save(_red_line())
     assert kind == "image/webp" and data[:4] == b"RIFF"
     monkeypatch.delitem(Image.SAVE, "WEBP")
-    data, kind = CONF._save(_red_line())
+    data, kind = IMG._save(_red_line())
     assert kind == "image/png" and data[:4] == b"\x89PNG"
 
 
 def test_paint_is_none_without_a_car_in_the_frame():
     empty = Image.new("RGBA", (960, 540), (0, 0, 0, 0))
-    assert CONF.paint_color(empty) is None
+    assert IMG.paint_color(empty) is None
 
 
 class _Resp:
@@ -451,12 +452,12 @@ def test_interior_faces_are_laid_out_three_by_two():
         out = io.BytesIO()
         Image.new("RGB", (2000, 2000), (shade * 40, 0, 0)).save(out, "PNG")
         faces.append(out.getvalue())
-    sheet = Image.open(io.BytesIO(CONF.build_interior(faces)))
-    assert sheet.size == (3 * CONF.FACE_SIZE, 2 * CONF.FACE_SIZE)
+    sheet = Image.open(io.BytesIO(IMG.build_interior(faces)))
+    assert sheet.size == (3 * IMG.FACE_SIZE, 2 * IMG.FACE_SIZE)
     # Face 5 (displayOrder 6) sits bottom right.
-    assert abs(sheet.getpixel((int(2.5 * CONF.FACE_SIZE), int(1.5 * CONF.FACE_SIZE)))[0] - 200) < 6
+    assert abs(sheet.getpixel((int(2.5 * IMG.FACE_SIZE), int(1.5 * IMG.FACE_SIZE)))[0] - 200) < 6
     with pytest.raises(CONF.ConfiguratorError):
-        CONF.build_interior(faces[:5])
+        IMG.build_interior(faces[:5])
 
 
 def test_the_top_view_is_cut_out_and_turned_nose_up():
@@ -468,7 +469,7 @@ def test_the_top_view_is_cut_out_and_turned_nose_up():
     page.paste(Image.new("RGB", (40, 360), (200, 0, 0)), (500, 320))  # the nose, red
     out = io.BytesIO()
     page.save(out, "PNG")
-    top = Image.open(io.BytesIO(CONF.build_top(out.getvalue()))).convert("RGBA")
+    top = Image.open(io.BytesIO(IMG.build_top(out.getvalue()))).convert("RGBA")
     assert top.size == (360, 800)  # cropped to the car, turned upright
     red, green, blue = top.getpixel((180, 5))[:3]
     assert abs(red - 200) < 6 and green < 6 and blue < 6  # nose at the top (lossy)
@@ -617,9 +618,9 @@ def test_a_lights_spin_drawn_the_same_as_the_plain_one_is_left_out():
 
 def test_frames_are_compared_by_their_pixels_not_their_bytes():
     frame = _frame(200)
-    assert CONF.same_picture(frame, _stamped(frame, "CREATED:06.12.2026 22:35:55"))
-    assert not CONF.same_picture(frame, _frame(201))
-    assert not CONF.same_picture(frame, _tile())
+    assert IMG.same_picture(frame, _stamped(frame, "CREATED:06.12.2026 22:35:55"))
+    assert not IMG.same_picture(frame, _frame(201))
+    assert not IMG.same_picture(frame, _tile())
 
 
 class _NamesOnlyIn:
@@ -800,7 +801,7 @@ def test_the_picked_upholstery_reaches_every_picture_and_the_equipment():
 
 def test_the_night_spin_is_cut_out_so_the_card_draws_the_backdrop():
     render = asyncio.run(CONF.async_render(_FakeBmwFull(), I5))
-    nights, days = CONF.spin_frames(render.night), CONF.spin_frames(render.spin)
+    nights, days = IMG.spin_frames(render.night), IMG.spin_frames(render.spin)
     assert sorted(nights) == sorted(days) == list(range(36))
     night = Image.open(io.BytesIO(nights[0])).convert("RGBA")
     day = Image.open(io.BytesIO(days[0])).convert("RGBA")
@@ -835,7 +836,7 @@ def test_a_stencil_without_transparency_leaves_the_night_spin_alone():
     white = io.BytesIO()
     Image.new("RGBA", (64, 36), (255, 255, 255, 255)).save(white, "PNG")
     night = Image.new("RGBA", (64, 36), (16, 16, 16, 255))
-    assert CONF.cut_out(night, white.getvalue()) is night
+    assert IMG.cut_out(night, white.getvalue()) is night
     assert night.getchannel("A").getextrema() == (255, 255)
 
 
@@ -845,7 +846,7 @@ def test_the_full_fetch_keeps_only_real_option_pictures():
     # S0230's links are both placeholders and S0248's never answers: left out.
     assert render.option_codes == ("P0C4P", "S0337")
     sheet = Image.open(io.BytesIO(render.options)).convert("RGBA")
-    assert sheet.size == (CONF.OPTION_COLUMNS * 168, 95)
+    assert sheet.size == (IMG.OPTION_COLUMNS * 168, 95)
 
     def near(pixel, rgb):  # WebP is lossy
         return all(abs(a - b) < 8 for a, b in zip(pixel[:3], rgb, strict=True))
@@ -917,7 +918,7 @@ def test_option_links_are_read_per_code_photo_first():
 
 
 def test_option_sheet_fits_odd_sizes_and_skips_unreadable_pictures():
-    sheet, codes = CONF.build_option_sheet(
+    sheet, codes = IMG.build_option_sheet(
         [("A", _tile()), ("B", b"not an image"), ("C", _tile(size=(336, 95)))], columns=2
     )
     assert codes == ["A", "C"]
@@ -926,7 +927,7 @@ def test_option_sheet_fits_odd_sizes_and_skips_unreadable_pictures():
     assert image.getpixel((168 + 84, 2))[3] == 0  # halved to 168x47, centred
     assert image.getpixel((168 + 84, 47))[3] == 255
     with pytest.raises(CONF.ConfiguratorError):
-        CONF.build_option_sheet([("B", b"junk")])
+        IMG.build_option_sheet([("B", b"junk")])
 
 
 def test_the_quick_fetch_stops_after_the_plain_spin():
@@ -939,9 +940,9 @@ def test_the_quick_fetch_stops_after_the_plain_spin():
 
 def test_variant_spins_reuse_the_plain_spins_crop():
     frames = [_frame(200 + 4 * i) for i in range(36)]
-    plain = CONF.build_spin(frames)
+    plain = IMG.build_spin(frames)
     dark = [_frame(200 + 4 * i, color=(10, 10, 10)) for i in range(36)]
-    assert CONF.build_spin(dark, crop=plain.crop).crop == plain.crop
+    assert IMG.build_spin(dark, crop=plain.crop).crop == plain.crop
 
 
 # --- What BMW answers when something is off ------------------------------------
