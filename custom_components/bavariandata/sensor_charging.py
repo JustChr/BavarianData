@@ -30,6 +30,12 @@ from .sensor_restore import CardataRestoreSensor
 
 
 class CardataSocEstimateSensor(CardataRestoreSensor):
+    """The car's estimated SoC between BMW's readings (``SocTracking``).
+
+    Restores its value and hands it back to the coordinator, so the estimate
+    survives a restart.
+    """
+
     _attr_should_poll = False
     _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -93,6 +99,8 @@ class CardataSocEstimateSensor(CardataRestoreSensor):
 
 
 class CardataSocRateSensor(CardataRestoreSensor):
+    """How fast the SoC is rising while charging, in percent per hour."""
+
     _attr_should_poll = False
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "%/h"

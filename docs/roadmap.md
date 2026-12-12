@@ -1,6 +1,7 @@
 # BavarianData roadmap
 
-Where this integration is going and why. Written 2026-07-23, against v0.8.1.
+Where this integration is going and why. Written 2026-07-23, against v0.8.1;
+status brought up to date 2026-12-12, at v0.9.38 (see [the end](#where-this-stands-2026-12-12)).
 
 ## Why we need a direction
 
@@ -381,16 +382,21 @@ Ideas worth keeping but not scheduled:
   solar surplus produce `binary_sensor.should_charge_now` and a planned cost.
   We can also read the car's own charging profile and *warn about conflicts*
   ("the car is in price-optimized mode and will refuse your surplus charging").
-- **Arrival ETA** — `sensor.minutes_until_home` from live GPS, heading and
+- **Arrival ETA** — *not built as a sensor*; the `arriving_home` blueprint
+  reads Waze or Google travel time from the car's location instead.
+  `sensor.minutes_until_home` from live GPS, heading and
   speed. Everyone else has only home/not-home; this is a genuinely new
   automation primitive.
-- **Service center** — project when CBS distance thresholds are actually hit
+- **Service center** — *shipped* as the service calendar (below). Project when CBS distance thresholds are actually hit
   using `CBS average distance per day`, and publish a `calendar` entity.
-- **Tire intelligence** — the tire-diagnosis endpoint carries tread depth, wear,
+- **Tire intelligence** — *partly shipped*: the diagnosis's per-wheel sensors
+  (`sensor_tyres.py`); temperature-corrected pressure is not built. The tire-diagnosis endpoint carries tread depth, wear,
   season, mounting date and DOT production date. And because we stream *per-wheel
   tire temperature*, we can do temperature-corrected pressure, which almost no
   other data source can.
-- **Watchdogs** — window open with rain forecast; car unlocked away from home;
+- **Watchdogs** — *shipped as blueprints* (`rain_window_open`, `car_left_open`,
+  `frost_unplugged`, `tire_pressure_imbalance`); the 12 V trend waits for data
+  (below). Window open with rain forecast; car unlocked away from home;
   12 V voltage trending down over weeks (a classic BMW failure we can see coming).
 - **Descriptor coverage self-test** — *shipped.* "You enabled cluster X but
   descriptor Y has never arrived in 7 days." `coverage.py` (HA-free, unit-tested)
@@ -403,7 +409,7 @@ Ideas worth keeping but not scheduled:
   model-compatibility matrix; nobody knows what their car actually streams, and
   we could become the authority on that.
 
-## Scheduled next (decided 2026-10-11)
+## Scheduled next (decided 2026-10-11, all three shipped)
 
 Picked after a second look at the other car integrations (the BMW CarData
 competitors, TeslaMate, Teslemetry) and at what we could feed (evcc, ABRP,
@@ -477,65 +483,17 @@ Generic), and `tlm/send` accepts it with the project key.
 - **Timezone and DST** on monthly cost buckets.
 - **Spare-time scope.** Four phases is a lot. Ship each one whole.
 
-## Where this stands (2026-07-23)
+## Where this stands (2026-12-12)
 
-Phases 0–2 are **released as a beta**. Phases 3 (Trips) and 4 (Statistics +
-export) are **built on `main`, not yet released** — the trip layer
-(`history/trips.py`, `classify.py`, `trip_builder.py`, `geocoding.py`,
-`driving_summary`), the coordinator detection, the `driving_distance_month`
-sensor, the `get_trips` / `get_driving_summary` / `set_trip_class` services, the
-*Trips* options step, the `view: trips` card — and on top of that
-`history/stats.py` + `history/backfill.py`, `history/export.py`, the
-`export_history` / `import_statistics` services, the statistics toggle, and the
-card's CSV/Report buttons.
+**All four phases and all three "Scheduled next" items have shipped** (stable
+v0.9.38). Phases 0–4 were released together in 0.9.0 (2026-07-24). Since then, beyond this page: the
+coverage self-test, the service calendar, the mileage allowance, ABRP,
+Spritmonitor, the weather along each trip, the configurator's pictures, the
+LLM API (Assist and MCP), the automation blueprints and device triggers.
 
-**With Phase 4 the roadmap's four phases are complete.** What follows is
-"Beyond the roadmap" below, not a Phase 5.
+**Still open from this page:** the charge planner, an arrival-ETA sensor (the
+blueprint covers the use), temperature-corrected tyre pressure, and the 12 V
+trend (no car in hand streams the voltage).
 
-**Verified:** 131 unit tests pass (`history/` maths + summaries + pricing +
-battery-health + trips + **statistics bucketing and export**), card JS
-`node --check` clean, `test_catalogue` idempotence + no key collision, en/de
-translation parity (integration `entity` block + card `tr_*`/`bh_*`/`ex_*`
-strings). The HTML report was rendered headless in both languages and printed to
-A4 to check the layout.
-
-**NOT verified — needs a live HA pass before release:** trip detection on a real
-drive. A first live pass (2026-07-24) showed the i5 streams none of `isMoving` /
-`isIgnitionOn` / `trip.segment.end.time` / `travelledDistance`, only live GPS, so
-detection was moved onto the GPS stream (above); **the GPS detector itself now
-needs a real-drive shakedown** — that a drive opens/closes cleanly, the summed
-track distance is sane vs the actual route, and a mid-drive stop shorter than the
-debounce doesn't split a trip. Also: place resolution (zone + one geocoded
-address), commute auto-classification and the `set_trip_class` override, the
-`driving_distance_month` sensor, and the `view: trips` review panel + list.
-For Phase 4: that `async_add_external_statistics` accepts our metadata on the
-installed core (the `has_mean` → `mean_type` probe in `backfill.py` is defensive,
-not tested against a real recorder), that the series show up under **Energy →
-Individual devices**, that clear-then-import leaves no orphan rows, and that the
-card's Blob download works in the HA companion app's webview as well as a desktop
-browser. Entity/flow/card code has no test harness in this repo by design.
-
-**How to shake it down (all four phases in one outing):** turn on **Configure →
-Debug logging**, then drive and charge. Every recorded event logs one tagged,
-greppable line — debug stays opt-in because these carry VIN, zone and place names.
-
-| Tag | Logged when | Answers |
-| --- | --- | --- |
-| `[history]` | at startup | did the store survive the restart, and how much of it |
-| `[trip] signals` | every batch carrying one | **which** of `moving`/`ignition`/`segment` this car streams, and in what order |
-| `[trip] OPEN` / `CLOSE(reason)` / `DROPPED` / `RECORDED` | per drive | place resolution, distance vs BMW's own, SoC, stats, why a close fired, the auto-classification and the home/work zones compared |
-| `[charge] OPEN` / `CLOSE(reason)` | per charge | zone + assumed flag, SoC, odometer, the resolved cost and how much energy went priced vs unpriced |
-| `[health]` | after each charge | sample count, estimate, and whether it's `confident`/`suspicious` — i.e. *why* the sensor still reads "Learning (n/10)" |
-| `[stats]` | after a rebuild that wrote something | which statistic ids were published and how many hourly rows each got — a rebuild that changed nothing logs nothing, by design |
-
-Grep `\[trip\]`, `\[charge\]`, `\[health\]`, `\[stats\]` or `\[history\]` to pull
-each phase's trace out of an otherwise very chatty debug log.
-
-For Phase 4 specifically, `bavariandata.import_statistics` returns the row counts
-in Developer Tools without needing debug logging at all — the fastest check that
-the series exist. Then look for them under **Settings → Dashboards → Energy →
-Individual devices**.
-
-**Pick up next:** the live-HA shakedown of Phases 0–4 — all four phases are now
-built and none has been through a real drive-and-charge outing. After that, the
-release, and then "Beyond the roadmap" is the open field.
+Parked ideas with their reasoning live with the maintainer, not here. How the
+code is built is in [`architecture.md`](architecture.md).

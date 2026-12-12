@@ -166,6 +166,8 @@ no API quota. See
 The descriptor catalogue, metadata, translations and reference docs are all
 generated from BMW's exports by the pipeline in [`tools/`](tools/) — see
 [tools/README.md](tools/README.md) before hand-editing any generated file.
+How the code fits together — diagrams and a map of every module — is in
+[docs/architecture.md](https://github.com/JustChr/BavarianData/blob/main/docs/architecture.md).
 
 ## Credits & license
 

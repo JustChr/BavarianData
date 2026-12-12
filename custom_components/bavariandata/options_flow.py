@@ -65,6 +65,15 @@ from .entry_setup import configure
 
 
 class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entries.OptionsFlow):
+    """The Configure menu: account-wide screens, sharing, Fetch now, Connection.
+
+    The screens holding one car's own settings are the ``PerCarScreens`` mixin
+    (``options_cars.py``); the stream activator is ``StreamActivatorFlow``.
+    Every save goes through ``entry_setup.configure``. What a screen works out
+    is HA-free in ``flow_answers.py``; ``tests_ha/test_flow_snapshots.py`` pins
+    every step.
+    """
+
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._config_entry = config_entry
         # Carried between the bridge step and the snippet screen that follows it,

@@ -28,6 +28,12 @@ PARALLEL_UPDATES = 0
 
 
 class CardataBinarySensor(CardataEntity, BinarySensorEntity):
+    """A binary sensor showing one BMW descriptor for one car.
+
+    The device class and lock polarity (``invert``) come from
+    ``binary_sensor_plan``; the last state is restored across restarts.
+    """
+
     def __init__(self, coordinator: CardataCoordinator, vin: str, descriptor: str) -> None:
         super().__init__(coordinator, vin, descriptor)
         self._attr_should_poll = False

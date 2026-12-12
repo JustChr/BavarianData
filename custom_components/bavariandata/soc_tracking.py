@@ -76,6 +76,14 @@ def is_charging_status(status: Any) -> bool:
 
 @dataclass
 class SocTracking:
+    """One car's running state-of-charge estimate.
+
+    BMW sends the SoC rarely; between readings the estimate moves with the
+    charging power, or with the wallbox meter when the history has learned
+    how its kWh turn into percent (``follow_meter``). Each real reading
+    re-anchors it. Also tracks the charge rate, the target and minutes to it.
+    """
+
     energy_kwh: float | None = None
     max_energy_kwh: float | None = None
     last_update: datetime | None = None
@@ -153,6 +161,12 @@ class SocTracking:
     def update_actual_soc(
         self, percent: float, timestamp: datetime | None, *, restored: bool = False
     ) -> None:
+        """Take a real SoC reading from BMW and re-anchor the estimate on it.
+
+        Out-of-range values are ignored, and so is a reading no newer than the
+        last one (BMW repeats its last values after a reconnect, stamped when
+        measured). ``restored`` marks a value read back after a restart.
+        """
         if not 0.0 <= percent <= 100.0:
             # Not a state of charge: a sentinel or a corrupt value. The raw
             # sensor still shows what BMW sent; the estimate and every session
@@ -486,6 +500,11 @@ class SocTracking:
             self.last_estimate_time = timestamp or datetime.now(UTC)
 
     def estimate(self, now: datetime) -> float | None:
+        """The estimated SoC at ``now``, extrapolated from the last anchor.
+
+        Starts from the last real reading. While the meter drives the estimate, or
+        the car only conditions itself, power is not extrapolated.
+        """
         if self.estimated_percent is None:
             base = self.last_soc_percent
             if base is None:

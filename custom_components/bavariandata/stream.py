@@ -551,6 +551,10 @@ class CardataStreamManager:
         gcid: str | None = None,
         id_token: str | None = None,
     ) -> None:
+        """Take a new GCID or ID token, and reconnect if either changed.
+
+        The ID token is the stream's password, so every token renewal ends here.
+        """
         if not gcid and not id_token:
             return
 

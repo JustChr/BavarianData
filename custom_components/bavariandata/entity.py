@@ -20,6 +20,15 @@ _TIRE_RE = re.compile(r"vehicle\.chassis\.axle\.(row\d)\.wheel\.(left|right)\.ti
 
 
 class CardataEntity(RestoreEntity):
+    """The base of every per-car entity: device, name, and the card's attributes.
+
+    The unique id is ``{vin}_{descriptor}``. A catalogue descriptor is named
+    through its translation key; one without (derived sensors, tracker, image)
+    through ``tools/derived_entities.json``. Every entity keeps exposing its
+    ``cluster``/``category`` attributes, even restored or unknown, because the
+    card groups by them.
+    """
+
     # The device carries the vehicle name; Home Assistant prepends it to the
     # translated entity name automatically.
     _attr_has_entity_name = True
