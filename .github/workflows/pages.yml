@@ -54,12 +54,12 @@ jobs:
       # share a small per-IP limit with every other job on the runner).
       GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history: each manual page shows (and tells search engines)
           # when its wiki source last changed.
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -73,7 +73,7 @@ jobs:
       - name: Check links, anchors and head tags
         working-directory: site
         run: npm run check
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'
         with:
           path: site/dist
@@ -90,7 +90,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # Announce the deployed pages to IndexNow engines (Bing and friends); no
   # account involved -- the key file in site/public proves ownership. Not on
@@ -104,10 +104,10 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL || 'https://justchr.github.io' }}
       SITE_BASE: ${{ vars.SITE_BASE || '/BavarianData' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: site
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       - name: Submit URLs

@@ -278,6 +278,12 @@ sets `zip_release: true` / `bavariandata.zip` (the release workflow expects the
 zip asset). The manifest's `categories` (`vehicles_transport.cars_evs`,
 `energy.ev_charging`) place it in the Marketplace's browse list.
 
+The release workflow signs the zip's build provenance (`gh attestation verify`).
+Every workflow pins its actions to a commit hash with the version as a comment
+(Dependabot bumps both) and starts read-only; `tests/test_workflows.py` holds
+both, with hassfest and the HACS action the two deliberate floating exceptions.
+CodeQL and the OpenSSF Scorecard run weekly and on `main`.
+
 ## Constraints & hard-won quirks
 
 - **REST quota: 50 requests / 24 h per account.** Enforced in `api.py`/

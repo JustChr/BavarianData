@@ -58,6 +58,21 @@ Three rules are exempt, and the file says why:
 - **Platinum's async library rule:** the stream uses paho-mqtt, the same MQTT
   client Home Assistant's own MQTT integration uses.
 
+### Checking a download
+
+From the release after 0.9.38 on, every release's `bavariandata.zip` carries a
+signed record of where it was built: this repository's release workflow, at the
+release's commit. With the [GitHub CLI](https://cli.github.com/) you can check a
+zip you downloaded against it:
+
+```bash
+gh attestation verify bavariandata.zip --repo JustChr/BavarianData
+```
+
+The workflows that build and test it run only actions pinned to a fixed commit,
+and GitHub's CodeQL and the OpenSSF Scorecard check the code and the repository
+every week.
+
 ## For contributors
 
 The descriptor catalogue, metadata, translations, and the field reference are
