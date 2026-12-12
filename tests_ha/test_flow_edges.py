@@ -115,7 +115,12 @@ async def test_the_guided_path_re_adds_an_account_with_what_it_activated(
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=CLIENT_ID,
-        data={"client_id": CLIENT_ID, "gcid": "gcid-1", "keep": True},
+        data={
+            "client_id": CLIENT_ID,
+            "gcid": "gcid-1",
+            "keep": True,
+            "stream_sections": ["contract", "electric"],
+        },
     )
     entry.add_to_hass(hass)
     result = await _start(hass, _Walk(), "guided")
@@ -125,7 +130,17 @@ async def test_the_guided_path_re_adds_an_account_with_what_it_activated(
 
     assert result["type"] is FlowResultType.ABORT
     assert entry.data["mapped_vehicle_id"] == "abcdef1234567890"
-    assert entry.data["stream_sections"]
+    # The defaults it activated, and what was chosen before (review F5: the
+    # defaults replaced it), in the catalogue's order.
+    assert entry.data["stream_sections"] == [
+        "electric",
+        "status",
+        "events",
+        "tire",
+        "basic",
+        "usage",
+        "contract",
+    ]
     assert entry.data["keep"] is True
 
 

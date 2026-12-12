@@ -160,6 +160,45 @@ async def test_a_kept_picture_comes_back_without_a_request(
     assert cache[VIN]["content_type"] == "image/png"
 
 
+async def test_a_picture_comes_back_before_the_car_streams(
+    hass: HomeAssistant, no_bmw, hass_client, hass_storage
+) -> None:
+    """Review E6: it waited for the car's first reading after a restart.
+
+    The tracker and the calendar come back from the registry; the picture,
+    kept and needing nothing from the car, didn't.
+    """
+
+    hass_storage[IMAGES] = {
+        "version": 1,
+        "key": IMAGES,
+        "data": {
+            VIN: {"data": base64.b64encode(PNG).decode(), "updated": "2026-10-01T10:00:00+00:00"}
+        },
+    }
+    entry = _entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_or_create(
+        "image", DOMAIN, f"{VIN}_vehicle_image", config_entry=entry
+    ).entity_id
+    # A car whose picture the user turned off stays without one.
+    other = registry.async_get_or_create(
+        "image",
+        DOMAIN,
+        "WBATEST0000000002_vehicle_image",
+        config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    ).entity_id
+
+    await _set_up(hass, entry)
+
+    assert VIN not in entry.runtime_data.coordinator.data
+    assert hass.states.get(entity_id) is not None
+    assert await _picture(hass_client, entity_id) == (200, PNG)
+    assert hass.states.get(other) is None
+
+
 async def test_no_picture_when_bmw_does_not_answer(
     hass: HomeAssistant, no_bmw, hass_client
 ) -> None:
@@ -350,6 +389,50 @@ async def test_the_configurator_draws_a_car_and_the_card_gets_its_files(
     await image.async_forget_vehicles(hass, [VIN])
     assert list(renders_dir.iterdir()) == []
     assert hass_storage[RENDERS]["data"] == {}
+
+
+async def test_a_car_removed_while_it_is_drawn_stays_removed(
+    hass: HomeAssistant, no_bmw, hass_storage, renders_dir
+) -> None:
+    """Review E7: a render under way wrote the car's files and record back."""
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    entry.runtime_data.coordinator.device_metadata[VIN] = {"raw_data": {"vin": VIN}}
+
+    async def drawn_meanwhile(*_args, **_kwargs):
+        await image.async_forget_vehicles(hass, [VIN])
+        return _render(**FULL)
+
+    with patch(f"{PACKAGE}.image.async_render", drawn_meanwhile):
+        assert await image.async_refresh_configurator_render(hass, entry.runtime_data, VIN) is None
+
+    assert list(renders_dir.iterdir()) == []
+    assert VIN not in (hass_storage.get(RENDERS) or {}).get("data", {})
+
+
+async def test_two_renders_of_one_car_take_turns(
+    hass: HomeAssistant, no_bmw, hass_storage, renders_dir
+) -> None:
+    """Review E7: both deleted the same old files, and the second failed on it."""
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    entry.runtime_data.coordinator.device_metadata[VIN] = {"raw_data": {"vin": VIN}}
+    with patch(f"{PACKAGE}.image.async_render", AsyncMock(return_value=_render(**FULL))):
+        first, second = await asyncio.gather(
+            image.async_refresh_configurator_render(hass, entry.runtime_data, VIN),
+            image.async_refresh_configurator_render(hass, entry.runtime_data, VIN),
+        )
+
+    assert (first, second) == (None, None)
+    assert hass_storage[RENDERS]["data"][VIN]["parts"] == [
+        "lights",
+        "night",
+        "interior",
+        "top",
+        "options",
+    ]
 
 
 async def test_a_car_the_configurator_cannot_draw_gets_the_official_picture(

@@ -108,6 +108,22 @@ class QuotaManager:
             self._on_available()
             await self._async_save_locked()
 
+    async def async_spent(self, count: int) -> None:
+        """Count ``count`` requests already sent beyond the one claimed.
+
+        A paginated answer is one claim and a request per page, and BMW counts
+        each page (review R10). They were sent, so they count even past the
+        limit; the next claim is then refused.
+        """
+
+        if count <= 0:
+            return
+        async with self._lock:
+            now = self._clock()
+            self._prune(now)
+            self._timestamps.extend([now] * count)
+            await self._async_save_locked()
+
     @property
     def used(self) -> int:
         self._prune(self._clock())

@@ -569,7 +569,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         coordinator = runtime.coordinator
         return any(
             coordinator.is_combustion_only(vin) or coordinator.is_plug_in_hybrid(vin)
-            for vin in coordinator.data
+            for vin in self._collect_vins()
         )
 
     def _units_now(self, fuel: bool) -> str:
@@ -669,7 +669,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         failed: dict[str, str] = {}
         if user_input is not None:
             source = user_input.get(OPTION_IMAGE_SOURCE, source)
-            vins = list(runtime.coordinator.data.keys())
+            vins = self._collect_vins()
             if not vins:
                 errors["base"] = "no_vins"
             elif source == IMAGE_SOURCE_CONFIGURATOR:

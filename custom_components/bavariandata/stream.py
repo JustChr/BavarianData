@@ -205,7 +205,9 @@ class CardataStreamManager:
                 finally:
                     self._disconnect_future = None
             try:
-                client.loop_stop()
+                # ``loop_stop`` joins paho's network thread: never on the event
+                # loop, which it held up to the thread's next turn (review C7).
+                await self.hass.async_add_executor_job(client.loop_stop)
             except Exception as err:  # pragma: no cover - defensive logging
                 if debug_enabled():
                     _LOGGER.debug("Error stopping BMW MQTT loop: %s", err)

@@ -1206,6 +1206,23 @@ def test_the_evcc_bridge_knows_a_charge_elsewhere():
         assert h.coordinator.bridge_snapshot(h.vin).away is False
 
 
+def test_with_the_history_off_the_bridge_still_knows_a_dc_charge_is_away():
+    """Review G10: with no session open, the DC-without-position rule never ran.
+
+    The bridge read the car's (absent) position as *Home, assumed* and told
+    evcc a fast charge was at the house. With the history on, the open
+    session already said *location unknown*.
+    """
+
+    with CoordinatorHarness(history=False) as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE", extra={METHOD: "DC_DYNAMIC"})
+        assert h.coordinator.bridge_snapshot(h.vin).away is True
+
+    with CoordinatorHarness(history=False) as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE", extra={METHOD: "AC_TYPE2PLUG"})
+        assert h.coordinator.bridge_snapshot(h.vin).away is False
+
+
 def test_a_deleted_car_leaves_the_other_cars_history_alone(h):
     """Deleting a sold car's device empties its records, and only its."""
 

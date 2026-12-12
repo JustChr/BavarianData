@@ -675,6 +675,55 @@ class _Geocoder:
         return "Bakery Street 1"
 
 
+class _SlowGeocoder:
+    """Answers only after the next readings have come in, as a slow lookup does."""
+
+    def __init__(self, h: CoordinatorHarness, **values) -> None:
+        from .harness import DESCRIPTORS
+
+        stamp = h.clock.now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        self._h = h
+        self._message: dict | None = {
+            "vin": h.vin,
+            "data": {
+                DESCRIPTORS[short][0]: {
+                    "value": value,
+                    "unit": DESCRIPTORS[short][1],
+                    "timestamp": stamp,
+                }
+                for short, value in values.items()
+            },
+        }
+
+    async def resolve(self, latitude: float, longitude: float) -> str:
+        message, self._message = self._message, None
+        if message is not None:
+            await self._h.coordinator.async_handle_message(message)
+        return "Bakery Street 1"
+
+
+def test_readings_that_arrive_during_the_address_lookup_are_not_the_trips():
+    """Review T7: a timer's close read the odometer and SoC after the lookup.
+
+    The geocoder took its time, the next drive's readings came in meanwhile,
+    and the trip just ended was stored with them: 30 km and 10 % too many.
+    """
+
+    with CoordinatorHarness(home=HOME) as h:
+        h.send(1, odometer=100, soc=70)
+        h.fix(2, *HOME)
+        here, odometer = _drive_with_odometer(h, 3, 10, odometer=100)
+        h.send(14, soc=63)
+        h.fix(14.5, *here)  # standing: the timer closes the trip
+        h.coordinator.geocoder = _SlowGeocoder(h, odometer=odometer + 30, soc=53)
+        h.advance_to(40)
+
+        (trip,) = h.trips()
+        assert trip.end_place["address"] == "Bakery Street 1"
+        assert trip.distance_km == 10
+        assert trip.soc_end == 63
+
+
 def _work_zone(h: CoordinatorHarness, here, **settings) -> None:
     import types
 

@@ -99,6 +99,24 @@ def test_each_claim_counts_and_is_saved() -> None:
     assert manager.next_reset_iso is None, "only a spent quota has a reset time"
 
 
+def test_the_further_pages_of_an_answer_count_too() -> None:
+    """Review R10: a 3-page charging history was counted as one request."""
+
+    manager, store, _events = _manager()
+    _claim(manager)
+    asyncio.run(manager.async_spent(2))
+    asyncio.run(manager.async_spent(0))
+
+    assert manager.used == 3
+    assert len(store.saved[-1]["timestamps"]) == 3
+
+    # Sent already, so counted past the limit; the next claim is refused.
+    asyncio.run(manager.async_spent(LIMIT))
+    assert manager.remaining == 0
+    with pytest.raises(rest.CardataQuotaError):
+        _claim(manager)
+
+
 def test_the_fifty_first_request_is_refused_until_midnight_utc() -> None:
     clock = _Clock()
     manager, _store, events = _manager(clock=clock)

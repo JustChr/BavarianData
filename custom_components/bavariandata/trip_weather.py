@@ -63,6 +63,9 @@ BACKFILL_OLDEST = datetime(2022, 1, 1, tzinfo=UTC)
 # Trips one backfill pass asks for, and the pause before the next pass.
 BACKFILL_BATCH = 10
 BACKFILL_PAUSE_S = 120
+# A trip the backfill asked about in vain waits this long before it is asked
+# again, so the trips behind it get their turn (review T4).
+BACKFILL_FAILED_WAIT = timedelta(days=1)
 # The day's temperature: first asked this soon after a start, then checked
 # this often; each car is asked once per local day.
 DAY_FIRST_S = 180
@@ -101,6 +104,8 @@ class TripWeather:
         # may finish, but writes nothing once ``_closed`` is set.
         self._retries: set[Any] = set()
         self._closed = False
+        # Trips the backfill asked about in vain, by id, and when.
+        self._failed: dict[str, datetime] = {}
 
     @property
     def enabled(self) -> bool:
@@ -154,9 +159,16 @@ class TripWeather:
         sampler: WaypointSampler | None,
         end: tuple[float, float] | None,
     ) -> None:
-        """Look the weather up for a trip just stored, from its own waypoints."""
+        """Look the weather up for a trip just stored, from its own waypoints.
 
-        if sampler is None or not self.enabled or self._host.history is None:
+        A new trip is also when the backfill takes up older trips again: one
+        that stopped on a failing lookup waits for it, not for a restart.
+        """
+
+        if not self.enabled or self._host.history is None:
+            return
+        self.schedule_backfill()
+        if sampler is None:
             return
         if self._host.history.find_trip(vin, trip.id) is None:
             return  # dropped as noise
@@ -258,6 +270,7 @@ class TripWeather:
             if trip.weather is None
             and trip.start >= BACKFILL_OLDEST
             and (trip.end or trip.start) <= now - BACKFILL_AFTER
+            and now - self._failed.get(trip.id, BACKFILL_OLDEST) >= BACKFILL_FAILED_WAIT
         ]
 
     def _points_for(self, trip: Trip) -> tuple[list[WeatherPoint], str]:
@@ -295,8 +308,11 @@ class TripWeather:
             asked += 1
             if await self._look_up(trip.vin, trip.id, trip.start, points, source, retry=False):
                 done += 1
+                self._failed.pop(trip.id, None)
+            else:
+                self._failed[trip.id] = now
         # Another pass while this one got answers; a failing service is left be
-        # until the next start or the next trip.
+        # until the next start or the next trip (``trip_stored``).
         if done and asked >= BACKFILL_BATCH:
             self.schedule_backfill()
         return done

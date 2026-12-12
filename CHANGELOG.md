@@ -10,6 +10,59 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **A charge first taken to be at home loses the house's figures when BMW
+  places it elsewhere.** A car that sends no position has its charges filed
+  as *Home, assumed*, with the wallbox meter, the house's energy mix and the
+  home tariff. When BMW's charging history later showed the charge at a public
+  charger, the place changed but all three stayed. Now BMW's energy figure
+  replaces the meter's, and the mix and the tariff cost are dropped, as for any
+  charge away from home. A cost you entered stays.
+- **A plug-in with one unpriced run says how much went unpriced.** When the
+  runs of one plug-in are combined and one of them had no price (the tariff
+  was unknown then), the cost was marked partial but its unpriced energy left
+  that run out.
+- **With the charging history off, evcc hears that a fast charge is away from
+  home.** For a car that sends no position, a DC charge counts as *location
+  unknown*, not home. That rule ran only while a charge was being recorded, so
+  with the history off the MQTT bridge told evcc the car was charging at home.
+- **Readings that arrive while a trip's address is looked up stay out of it.**
+  With an address lookup on, a trip closed after the car stood still read its
+  odometer and charge level only once the address had come back, so a drive
+  that began in that moment counted its first kilometers and its charge level
+  to the trip before.
+- **Older trips no longer wait behind trips Open-Meteo can't answer for.** With
+  *Weather along the route* on, older trips get their weather a few at a time.
+  When the first ones got no answer, the same ones were asked first every time
+  and the rest never got their turn. They are now asked again a day later, and
+  each new trip takes the filling-in up again rather than the next restart.
+- **Re-adding an account through the guided setup keeps your data groups.** It
+  recorded only the default groups it had just switched on, so groups you had
+  added under *Choose streamed data* dropped out of the integration's list,
+  though BMW kept streaming them.
+- **Configure offers every car on the account, also one that hasn't sent
+  anything since the restart.** The screens with a car's own settings counted
+  only the cars heard from since Home Assistant started, so on a two-car
+  account one silent car meant no car picker and settings saved for all cars.
+  The evcc setup text, the bridge's clean-up and *Picture source* counted the
+  same way.
+- **The car's picture is back right after a restart.** It waited for the car's
+  first reading, though the picture is kept and needs nothing from the car.
+- **The configurator's pictures of a removed car stay removed.** A drawing still
+  under way when the car was deleted wrote its files back, and two drawings of
+  one car at the same time could fail on each other's files.
+- **Removing the integration removes the dashboard card's resource and the
+  account's repairs.** The card stayed in the dashboards' resource list,
+  pointing at a file Home Assistant no longer serves after a restart, and the
+  repairs about single cars stayed under *Settings → Repairs*.
+- **A number field BMW sends as text shows as unknown.** A sensor with a unit
+  that got a word such as `INVALID` was refused by Home Assistant, which logged
+  an error and kept the old value.
+- **A long charging history counts every page against the 50 requests.**
+  `fetch_charging_history` and `fetch_location_charging_settings` follow BMW's
+  pages, each its own request, but counted only one, so BMW could refuse
+  requests while the quota sensor still showed some left.
+- **Stopping the stream no longer holds Home Assistant up for a moment.** The
+  stop waited for the MQTT client's thread on Home Assistant's main loop.
 - **Spritmonitor: a vehicle removed on Spritmonitor no longer holds every
   charge back.** When the Spritmonitor vehicle picked under *Configure → Share
   live data → Spritmonitor* was deleted, each charge was retried hourly for good

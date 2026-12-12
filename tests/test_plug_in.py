@@ -76,6 +76,22 @@ def test_a_plug_in_folds_into_its_first_run():
     assert kept.ids == [first.id, *(record.id for record in removed)]
 
 
+def test_a_run_with_no_price_counts_whole_as_unpriced():
+    """Review G9: only the priced runs' own gaps were counted as unpriced.
+
+    The night's charge ran while the price was unknown: the plug-in's cost is
+    partial, and its unpriced share is that run, not the burst's 0 kWh.
+    """
+
+    sessions = _night()
+    sessions[1].cost = None
+    kept, _removed = _fold(sessions)
+
+    assert kept.cost["partial"] is True
+    assert kept.cost["unpriced_kwh"] == pytest.approx(52.3)
+    assert kept.cost["amount"] == round(0.5 * 0.25, 2) + round(1.3 * 0.25, 2)
+
+
 def test_a_folded_plug_in_keeps_its_last_runs_target():
     """The target was lowered between runs: the plug-in ended at the later one."""
 

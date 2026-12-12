@@ -19,6 +19,12 @@ _LOGGER = logging.getLogger(__name__)
 
 
 _FRONTEND_REGISTERED = False
+# The card is published to the dashboards (a resource, or the frontend-module
+# fallback) once per run, and again after the last account was removed and one
+# is added back: removal takes it out (``async_remove_frontend_card``).
+_CARD_PUBLISHED = False
+# The URL handed to the frontend-module fallback, to take back on removal.
+_MODULE_URL: str | None = None
 
 
 async def async_register_frontend_card(hass: HomeAssistant) -> None:
@@ -37,15 +43,37 @@ async def async_register_frontend_card(hass: HomeAssistant) -> None:
     instead and are loaded before any dashboard renders.
     """
 
-    global _FRONTEND_REGISTERED
-    if _FRONTEND_REGISTERED:
+    global _CARD_PUBLISHED
+    if not _FRONTEND_REGISTERED and not await _async_serve(hass):
         return
+    if _CARD_PUBLISHED:
+        return
+    _CARD_PUBLISHED = True
 
+    # Cache-bust on integration version so browsers pick up card updates.
+    # Read the manifest off the event loop — open() is a blocking call.
+    version = await hass.async_add_executor_job(_integration_version)
+    url = f"{LOVELACE_CARD_URL}?v={version}"
+
+    # ``hass.data["lovelace"]`` only exists once the lovelace integration has set
+    # itself up, which is not guaranteed while our entry is starting.
+    async def _publish(_hass: HomeAssistant) -> None:
+        if not await _async_register_lovelace_resource(hass, url):
+            _async_add_frontend_module(hass, url)
+
+    async_at_started(hass, _publish)
+    _LOGGER.debug("Cardata: serving Lovelace card at %s", url)
+
+
+async def _async_serve(hass: HomeAssistant) -> bool:
+    """Serve the card's files, once per run; whether they are served."""
+
+    global _FRONTEND_REGISTERED
     www = os.path.join(os.path.dirname(__file__), "www")
     missing = [name for name in LOVELACE_CARD_FILES if not os.path.isfile(os.path.join(www, name))]
     if missing:
         _LOGGER.warning("Cardata: bundled Lovelace card files missing in %s: %s", www, missing)
-        return
+        return False
 
     from homeassistant.components.http import StaticPathConfig
 
@@ -67,20 +95,41 @@ async def async_register_frontend_card(hass: HomeAssistant) -> None:
         # or the card stays unserved until Home Assistant restarts.
         _FRONTEND_REGISTERED = False
         raise
+    return True
 
-    # Cache-bust on integration version so browsers pick up card updates.
-    # Read the manifest off the event loop — open() is a blocking call.
-    version = await hass.async_add_executor_job(_integration_version)
-    url = f"{LOVELACE_CARD_URL}?v={version}"
 
-    # ``hass.data["lovelace"]`` only exists once the lovelace integration has set
-    # itself up, which is not guaranteed while our entry is starting.
-    async def _publish(_hass: HomeAssistant) -> None:
-        if not await _async_register_lovelace_resource(hass, url):
-            _async_add_frontend_module(hass, url)
+async def async_remove_frontend_card(hass: HomeAssistant) -> None:
+    """The last account is gone: take the card out of the dashboards (review F10).
 
-    async_at_started(hass, _publish)
-    _LOGGER.debug("Cardata: serving Lovelace card at %s", url)
+    Its resource otherwise stayed, pointing at a file no longer served after
+    the next restart, and the browser reported it missing on every load. The
+    files stay served until then; an account added back publishes it again.
+    """
+
+    global _CARD_PUBLISHED, _MODULE_URL
+    _CARD_PUBLISHED = False
+    if _MODULE_URL is not None:
+        url, _MODULE_URL = _MODULE_URL, None
+        try:
+            from homeassistant.components.frontend import remove_extra_js_url
+        except ImportError:  # pragma: no cover - frontend always present in practice
+            return
+        remove_extra_js_url(hass, url)
+        return
+    lovelace = hass.data.get("lovelace")
+    resources = getattr(lovelace, "resources", None)
+    if resources is None or getattr(lovelace, "resource_mode", None) != "storage":
+        return
+    try:
+        if not resources.loaded:
+            await resources.async_load()
+            resources.loaded = True
+        for item in list(resources.async_items()):
+            if str(item.get("url", "")).split("?", 1)[0] == LOVELACE_CARD_URL:
+                await resources.async_delete_item(item["id"])
+                _LOGGER.debug("Cardata: removed Lovelace resource %s", item.get("url"))
+    except Exception:  # noqa: BLE001 - removing the integration must not fail on this
+        _LOGGER.exception("Cardata: could not remove the Lovelace resource")
 
 
 async def _async_register_lovelace_resource(hass: HomeAssistant, url: str) -> bool:
@@ -143,7 +192,9 @@ def _async_add_frontend_module(hass: HomeAssistant, url: str) -> None:
         _LOGGER.debug("Cardata: frontend component unavailable; card not auto-loaded")
         return
 
+    global _MODULE_URL
     add_extra_js_url(hass, url)
+    _MODULE_URL = url
     _LOGGER.debug("Cardata: added frontend module %s", url)
 
 

@@ -84,9 +84,10 @@ A known position decides. Without one, the rule depends on the charge method:
 - **Known zone Home** → home: meter, house mix and home tariff apply.
 - **Known elsewhere** (another zone, or `{"zone": None}`, a position in no zone) → away: no meter, no mix, no home tariff (#97). BMW's billed cost or a cost entered by hand still counts.
 - **No position at all** → *Home, assumed* (`location_assumed`). This keeps the meter and tariff working for cars without GPS (#97, settled 2026-10-12). The meter's plausibility check still applies.
+  - **BMW's history places it later** (`_enrich_in_place`): its location replaces the guess and `location_assumed` goes. At Home the figures stay. Anywhere else the record becomes a known elsewhere: the meter's `grid_kwh` gives way to BMW's, the house mix and the home tariff's cost go; BMW's billed cost or an entered amount stays (review G8: a public charge kept the wallbox's kWh, the house mix and the home price).
 - **DC with no position → *location unknown*** (decided 2026-12-02, D#180). A fast charge is almost never at the house. The record's location is `{"zone": None, "unknown": True}` (`LOCATION_UNKNOWN`): no meter, no house mix, no home tariff, cost entered by hand; the card's badge reads *Location unknown*, the month counts it as away, the export leaves the zone empty. AC with no position stays *Home, assumed*.
   - **DC by:** the car's word (`dcStatus` connected, or a `charging.method` starting `DC`), the peak power above `AC_MAX_KW` = 22 kW, or an average rate above it (SoC rise × capacity ÷ duration). The rate decides only over at least `DC_RATE_MIN_S` = 10 min and `DC_RATE_MIN_SOC` = 5 points: SoC comes in whole percent, so one tick in a 2.5-min run of a 105 kWh pack reads as 25 kW (found in review, 2026-12-03). See `charged_like_dc`.
-  - **When:** live, the moment the car says DC (`_note_charge_method`: at the open, each sample, the close), so the meter, mix and tariff stop from then and the evcc bridge reports away. At the close, `file_dc_without_position` also catches DC by peak or rate and strips any home figures already booked. Stored records aren't repaired.
+  - **When:** live, the moment the car says DC (`_note_charge_method`: at the open, each sample, the close), so the meter, mix and tariff stop from then and the evcc bridge reports away. With the history off no session is open, and the bridge reads the car's method itself (`bridge_snapshot`, review G10). At the close, `file_dc_without_position` also catches DC by peak or rate and strips any home figures already booked. Stored records aren't repaired.
 
 `meter_counts_this_session` / `house_supplies_this_session` (`history/sessions.py`) are the one place this is decided.
 
@@ -116,7 +117,7 @@ A known position decides. Without one, the rule depends on the charge method:
 - **Summed:**
   - Energy, only if every run has one.
   - Grid kWh, only if every run is metered.
-  - Tariff cost; a run without one makes it `partial`.
+  - Tariff cost; a run without one makes it `partial`, its energy counted in `unpriced_kwh` with the priced runs' own gaps (review G9).
   - Mix; a run without one adds its energy as `unknown` (#416).
   - Curve, at zero across the gaps.
   - Paused time = the runs' own pauses plus the gaps between them.

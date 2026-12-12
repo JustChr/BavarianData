@@ -231,6 +231,69 @@ def test_reimport_upgrades_unresolved_location_to_zone():
     assert result[0].location == {"zone": "Home"}
 
 
+def _assumed_home(**overrides) -> ChargingSession:
+    """A charge with no position, metered and priced as *Home, assumed*."""
+
+    data = {
+        "location": None,
+        "location_assumed": True,
+        "grid_kwh": 16.5,
+        "grid_source": "meter",
+        "energy_mix": {"grid": 16.5, "solar_percent": 0.0},
+        "cost": {"amount": 4.95, "currency": "EUR", "source": "tariff"},
+    }
+    return _live_session(**{**data, **overrides})
+
+
+def test_an_assumed_home_charge_bmw_places_elsewhere_loses_the_house_figures():
+    """Review G8: BMW's location replaced the guess, the home figures stayed.
+
+    The charge was then filed at a public charger with the wallbox's kWh, the
+    house's energy mix and the home tariff on it.
+    """
+
+    imported = session_from_cardata("WBY1", _raw(), home_zone="Home")
+    (survivor,), _added, updated = merge_cardata_sessions(
+        [_assumed_home()], [imported], home_zone="Home"
+    )
+
+    assert updated == 1
+    assert survivor.location["zone"] is None
+    assert survivor.location_assumed is False
+    assert (survivor.grid_kwh, survivor.grid_source) == (15.92, "bmw")
+    assert survivor.energy_mix is None
+    assert survivor.cost is None
+
+
+def test_an_assumed_home_charge_bmw_places_at_home_keeps_them():
+    imported = session_from_cardata(
+        "WBY1", _raw(), zone_fn=lambda lat, lon: "Home", home_zone="Home"
+    )
+    (survivor,), _added, _updated = merge_cardata_sessions(
+        [_assumed_home()], [imported], home_zone="Home"
+    )
+
+    assert survivor.location == {"zone": "Home"}
+    assert survivor.location_assumed is False
+    assert (survivor.grid_kwh, survivor.grid_source) == (16.5, "meter")
+    assert survivor.energy_mix is not None
+    assert survivor.cost["source"] == "tariff"
+
+
+def test_a_cost_entered_on_an_assumed_home_charge_bmw_places_elsewhere_stays():
+    entered = pricing.entered_cost(
+        12.0, "EUR", {"amount": 4.95, "currency": "EUR", "source": "tariff"}
+    )
+    imported = session_from_cardata("WBY1", _raw(), home_zone="Home")
+    (survivor,), _added, _updated = merge_cardata_sessions(
+        [_assumed_home(cost=entered)], [imported], home_zone="Home"
+    )
+
+    assert survivor.cost["amount"] == 12.0
+    # Clearing it later brings back what is known now: nothing from the tariff.
+    assert survivor.cost.get("replaced") is None
+
+
 def test_reimport_does_not_downgrade_a_resolved_zone():
     resolved = session_from_cardata("WBY1", _raw(), zone_fn=lambda lat, lon: "Home")
     # A later import whose point matched no zone must not blank the Home label.
@@ -825,7 +888,13 @@ def test_a_folded_plug_in_says_what_it_could_not_price_or_attribute():
 
     (whole,), _added, _updated = merge_cardata_sessions([priced, unpriced], [imported])
 
-    assert whole.cost == {"amount": 0.36, "currency": "EUR", "source": "tariff", "partial": True}
+    assert whole.cost == {
+        "amount": 0.36,
+        "currency": "EUR",
+        "source": "tariff",
+        "partial": True,
+        "unpriced_kwh": 30.0,
+    }
     assert whole.energy_mix == {"grid": 1.2, "unknown": 30.0, "solar_percent": 0.0}
     assert len(whole.power_curve) <= 120
     assert whole.grid_kwh == 31.2

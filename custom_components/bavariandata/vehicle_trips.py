@@ -895,20 +895,26 @@ class VehicleTrips:
             self._host._peek(vin).trip.take("door_arrival")
             return
 
-        end_place = await self.resolve_place(vin)
+        # Everything the record holds is read before the address lookup: a
+        # timer's close runs beside the stream, and while the geocoder answers,
+        # the next trip's readings arrive (review T7).
         soc_end = self.trip_soc_end(vin, builder.start)
         stats, travelled_km = self._read_trip_segment(vin, builder.start)
         if builder.fuel_start_l is not None:
             stats = {**stats, **fuel_stats(builder.fuel_start_l, self._fuel_now(vin))}
         energy_kwh = self.trip_energy_kwh(vin, builder.soc_start, soc_end)
         ended_at = self._trip_end_time(vin, now, builder.start, reason)
+        mileage_end = self._host.odometer_km(vin)
+        end_lat = self._host.places.coordinate(vin, "latitude")
+        end_lon = self._host.places.coordinate(vin, "longitude")
         self._host._peek(vin).trip.take("door_arrival")
+        end_place = await self.resolve_place(vin, end_lat, end_lon)
 
         trip = builder.close(
             ended_at,
             end_place=end_place,
             soc_end=soc_end,
-            mileage_end=self._host.odometer_km(vin),
+            mileage_end=mileage_end,
             energy_kwh=energy_kwh,
             travelled_km=travelled_km,
             stats=stats,
@@ -933,7 +939,7 @@ class VehicleTrips:
         # cadence, so a bad trip can be diagnosed without scrolling the capture.
         if self._host.trip_debug:
             odo_start = (cap_stats or {}).get("odo_start")
-            odo_end = self._host.odometer_km(vin)
+            odo_end = mileage_end
             odo_delta = (
                 round(odo_end - odo_start, 1)
                 if odo_start is not None and odo_end is not None
@@ -957,8 +963,6 @@ class VehicleTrips:
                 substrate=True,
             )
         self.store_trip(vin, trip, start_zone=start_zone, left_fired=left_fired, announce=announce)
-        end_lat = self._host.places.coordinate(vin, "latitude")
-        end_lon = self._host.places.coordinate(vin, "longitude")
         # Not on the way out (the stop flush): the backfill fills that trip in
         # after the restart, from its ends.
         self._host.weather.trip_stored(
@@ -974,7 +978,7 @@ class VehicleTrips:
             self._host._car(vin).trip.closed = ClosedTrip(
                 trip=trip,
                 mileage_start=builder.mileage_start,
-                odometer=self._host.odometer_km(vin),
+                odometer=mileage_end,
                 soc=trip.soc_end,
                 closed_at=now,
             )

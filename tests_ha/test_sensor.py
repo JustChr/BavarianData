@@ -263,6 +263,26 @@ async def test_the_last_trip_time_shows_a_date(hass: HomeAssistant, no_bmw) -> N
     assert hass.states.get(ids[LAST_TRIP_TIME]).state == "2026-12-03T12:13:20+00:00"
 
 
+async def test_a_number_field_bmw_sends_as_text_is_unknown_not_an_error(
+    hass: HomeAssistant, no_bmw, caplog
+) -> None:
+    """Review C11: "INVALID" on a number field was refused by Home Assistant."""
+
+    entry = _entry()
+    entry.add_to_hass(hass)
+    ids = _registered(hass, entry, (ODOMETER,))
+    await _set_up(hass, entry)
+    coordinator = entry.runtime_data.coordinator
+    for value in (12000, "INVALID"):
+        await coordinator.async_handle_message(
+            {"vin": VIN, "data": {ODOMETER: {"value": value, "unit": "km", "timestamp": STAMP}}}
+        )
+        await hass.async_block_till_done()
+
+    assert hass.states.get(ids[ODOMETER]).state == "unknown"
+    assert "non-numeric" not in caplog.text
+
+
 async def test_a_new_estimate_or_energy_reading_reaches_its_sensor(
     hass: HomeAssistant, no_bmw
 ) -> None:

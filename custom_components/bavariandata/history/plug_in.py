@@ -223,6 +223,10 @@ def _summed_cost(
         "source": "tariff",
     }
     unpriced = sum(float(entry.get("unpriced_kwh") or 0.0) for entry in tariff)
+    # A run with no price at all is unpriced as a whole: only the priced runs'
+    # own gaps were counted, so the sum said far less than went unbilled
+    # (review G9).
+    unpriced += sum(record.effective_energy_kwh or 0.0 for record in records if record.cost is None)
     if any(entry.get("partial") for entry in tariff) or len(tariff) < len(records):
         summed["partial"] = True
         if unpriced:
