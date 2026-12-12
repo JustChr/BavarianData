@@ -126,6 +126,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   (or plugged in and not charging, or with a window open) waited for the
   situation to start again. It now waits out the rest of its time. A situation
   that has already lasted that long doesn't fire again.
+- **Screen readers now say what the card's charts show.** The monthly bars,
+  the charging power curves and the battery-health ring and trend were
+  announced only as "image". Each now reads out its figures (a month's bars as
+  "07 16.4, 08 17, 09 18.2 (kWh/100 km)", a power curve with its peak).
 
 ### Changed
 - **Saving the history no longer holds Home Assistant up while you drive.**

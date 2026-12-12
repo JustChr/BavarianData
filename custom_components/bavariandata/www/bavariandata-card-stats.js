@@ -133,7 +133,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     const dash = p == null ? 0 : (p / 100) * circ;
     const label = p == null ? "—" : `${this._dec(p, 0)}%`;
     return `
-      <svg class="bh__ring" viewBox="0 0 80 80" role="img">
+      <svg class="bh__ring" viewBox="0 0 80 80" role="img" aria-label="${this._attr(`${this._t("bh_title")} ${label}`)}">
         <circle class="bh__ring-track" cx="40" cy="40" r="${r}"></circle>
         <circle class="bh__ring-val" cx="40" cy="40" r="${r}"
           stroke-dasharray="${this._px(dash)} ${this._px(circ)}"
@@ -171,7 +171,8 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       .map((p) => `${this._px(sx(p[0]))},${this._px(sy(p[1]))}`)
       .join(" ");
     return this._chartFrame(
-      `<svg class="bh__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">
+      `<svg class="bh__chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"
+        aria-label="${this._attr(this._t("bh_trend_title"))}">
         <polyline points="${line}" class="chg__chart-line"></polyline>
       </svg>`,
       `${this._dec(yMax, 1)} kWh`,
@@ -634,7 +635,12 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       const figure = c.value != null && c.figure !== false ? `<span class="bars__val">${this._dec(c.value, 1)}</span>` : "";
       return `<span class="bars__col">${figure}${bar}</span>`;
     };
-    return `<div class="bars" role="img">
+    // Read out as what it shows: each bar's label and figure, then the unit.
+    const spoken = cols
+      .filter((c) => c.value != null)
+      .map((c) => `${c.label} ${this._dec(c.value, 1)}`)
+      .join(", ");
+    return `<div class="bars" role="img" aria-label="${this._attr(unit ? `${spoken} (${unit})` : spoken)}">
         ${unit ? `<span class="chart__lbl">${unit}</span>` : ""}
         <div class="bars__plot">
           ${line != null ? `<span class="bars__line" style="bottom:${pct(line)}%"></span>` : ""}

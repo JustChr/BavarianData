@@ -432,7 +432,8 @@
         <div class="chg__detail">
           <div class="chart">
           <span class="chart__lbl">11 kW</span>
-          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img">
+          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img"
+          aria-label="Charging power, Peak 11 kW">
           <polygon points="4,60 4,60 4.7,60 4.7,4 214,4 214,4 256,4 256,43.2 256,60" class="chg__chart-fill">
   </polygon>
           <polyline points="4,60 4.7,60 4.7,4 214,4 214,4 256,4 256,43.2" class="chg__chart-line">
@@ -3701,7 +3702,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by month</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="07 16.4, 08 17, 09 18.2 (kWh/100 km)">
           <span class="chart__lbl">kWh/100 km</span>
           <div class="bars__plot">
             
@@ -3730,7 +3731,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by outside temperature (°C)</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="0–5 23.1, 5–10 20.4, 15–20 16.2, 20–25 15.8 (kWh/100 km)">
           <span class="chart__lbl">kWh/100 km</span>
           <div class="bars__plot">
             <span class="bars__line" style="bottom:53.6%">
@@ -3852,7 +3853,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by month</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="07 26.4, 08 27.4, 09 29.3 (kWh/100 mi)">
           <span class="chart__lbl">kWh/100 mi</span>
           <div class="bars__plot">
             
@@ -3881,7 +3882,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by outside temperature (°F)</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="32–41 37.2, 41–50 32.8, 59–68 26.1, 68–77 25.4 (kWh/100 mi)">
           <span class="chart__lbl">kWh/100 mi</span>
           <div class="bars__plot">
             <span class="bars__line" style="bottom:53.6%">
@@ -3995,7 +3996,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by month</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="07 16.4, 08 17, 09 18.2 (kWh/100 km)">
           <span class="chart__lbl">kWh/100 km</span>
           <div class="bars__plot">
             
@@ -4092,7 +4093,7 @@
   </div>
           <div class="ef__trend">
   <span class="ef__trend-title">Consumption by month</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="07 26.4, 08 27.4, 09 29.3 (kWh/100 mi)">
           <span class="chart__lbl">kWh/100 mi</span>
           <div class="bars__plot">
             
@@ -4458,7 +4459,7 @@
           <span class="ef__vs">At this pace: about 15,038 km a year</span>
           <div class="ef__trend">
   <span class="ef__trend-title">Last 12 months</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="01 310, 02 1,150, 03 1,240, 04 1,320, 05 1,400, 06 1,180, 07 1,600, 08 2,100, 09 380">
           
           <div class="bars__plot">
             
@@ -4562,7 +4563,7 @@
           <span class="ef__vs">The yearly pace shows after four weeks of readings.</span>
           <div class="ef__trend">
   <span class="ef__trend-title">Last 12 months</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="08 410, 09 380">
           
           <div class="bars__plot">
             
@@ -4619,7 +4620,7 @@
           <span class="ef__vs">At this pace: about 9,344 mi a year</span>
           <div class="ef__trend">
   <span class="ef__trend-title">Last 12 months</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="01 192.6, 02 714.6, 03 770.5, 04 820.2, 05 869.9, 06 733.2, 07 994.2, 08 1,304.9, 09 236.1">
           
           <div class="bars__plot">
             
@@ -4723,7 +4724,7 @@
           <span class="ef__vs">The yearly pace shows after four weeks of readings.</span>
           <div class="ef__trend">
   <span class="ef__trend-title">Last 12 months</span>
-  <div class="bars" role="img">
+  <div class="bars" role="img" aria-label="08 254.8, 09 236.1">
           
           <div class="bars__plot">
             
@@ -4783,7 +4784,8 @@
         <div class="chg__detail">
           <div class="chart">
           <span class="chart__lbl">180 kW</span>
-          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img">
+          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img"
+          aria-label="Charging power, Peak 180 kW">
   <polyline points="4,15.2 88,15.2 88,10.2 256,10.2 256,40.1" class="chg__chart-line" style="opacity:1">
   </polyline>
   <polyline points="4,9.6 67,9.6 67,4 193,4 193,37.6" class="chg__chart-line" style="opacity:0.58">
@@ -4913,7 +4915,8 @@
         <div class="chg__detail">
           <div class="chart">
           <span class="chart__lbl">180 kW</span>
-          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img">
+          <svg class="chg__chart" viewBox="0 0 260 64" preserveAspectRatio="none" role="img"
+          aria-label="Charging power, Peak 180 kW">
   <polyline points="4,15.2 88,15.2 88,10.2 256,10.2 256,40.1" class="chg__chart-line" style="opacity:1">
   </polyline>
   <polyline points="4,9.6 67,9.6 67,4 193,4 193,37.6" class="chg__chart-line" style="opacity:0.58">
