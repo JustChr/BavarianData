@@ -410,12 +410,12 @@ def test_a_charge_with_no_known_position_keeps_the_meter() -> None:
 def test_every_session_read_of_the_meter_passes_the_location_rule() -> None:
     """A new call site reading the raw meter would quietly bypass the rule."""
 
-    source = (
-        pathlib.Path(__file__).resolve().parents[1]
-        / "custom_components"
-        / "bavariandata"
-        / "vehicle_charging.py"
-    ).read_text(encoding="utf-8")
+    package = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bavariandata"
+    # The charging engine and its mixins (charging_*.py).
+    source = "".join(
+        path.read_text(encoding="utf-8")
+        for path in (package / "vehicle_charging.py", *sorted(package.glob("charging_*.py")))
+    )
     assert source.count("self._grid_meter_kwh(") == 1
     assert "meter_counts_this_session(" in source
 

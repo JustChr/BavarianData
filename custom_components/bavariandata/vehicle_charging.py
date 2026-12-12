@@ -29,7 +29,6 @@ from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
-from .readings import parse_time, state_number
 from .car_signals import (
     CHARGE_CLOSE_DEBOUNCE_S,
     CHARGE_END_REASON_DESCRIPTORS,
@@ -40,38 +39,31 @@ from .car_signals import (
     CHARGE_PROGRESS_DESCRIPTORS,
     CHARGE_TERMINAL_STATUSES,
     DESC_CHARGE_STATUS,
-    METER_MOVED_KWH,
-    OPEN_SESSION_SAVE_INTERVAL_S,
-    RESTORED_SESSION_GRACE_S,
 )
 from .car_state import DescriptorState, Vehicle
 from .const import (
-    DOMAIN,
     EVENT_CHARGING_COMPLETE,
     EVENT_CHARGING_INTERRUPTED,
     EVENT_CHARGING_PAUSED,
     EVENT_CHARGING_RESUMED,
     EVENT_CHARGING_STARTED,
     EVENT_CHARGING_STOPPED,
-    SOLAR_MODE_IMPORT,
 )
 from .debug import debug_enabled, mask_vin
 from .plug import PLUG_DESCRIPTORS, plug_state
 from .event_payloads import ChargingEndEvent, ChargingEvent, ChargingInterruptedEvent
-from .history.energy_mix import SOURCE_PV, MixAccumulator, supply_shares
+from .history.energy_mix import MixAccumulator
 from .history.held_energy import HeldEnergy
 from .history.meter_rate import MeterRate
 from .history.meter_reading import ADVANCE, HOLD, RESET, judge
 from .history.models import ChargingSession
 from .vehicle_triggers import PRECONDITIONING_DESCRIPTOR, preconditioning_active
 from .history.pricing import (
-    MODE_FIXED,
     CostAccumulator,
     PricingConfig,
     billable_energy,
     resolve_cost,
 )
-from .history.silent_draw import SilentDraw, SilentRun
 from .history.sessions import (
     LOCATION_UNKNOWN,
     SOC_START_FRESH,
@@ -81,7 +73,6 @@ from .history.sessions import (
     house_supplies_this_session,
     meter_counts_this_session,
     meter_energy_bound_kwh,
-    open_session_is_resumable,
     proven_energy_kwh,
     soc_is_from_session,
 )
@@ -95,37 +86,19 @@ if TYPE_CHECKING:
 
     from .history.store import HistoryStore
 
+from .charging_restart import ChargingRestart
+from .charging_plug_in import ChargingPlugIn
+from .charging_house import HouseReadings
+
+from .car_signals import charge_complete
+
 _LOGGER = logging.getLogger("custom_components.bavariandata.coordinator")
 
-# How the power and meter entities' units convert (``readings.state_number``).
-# No unit is taken as watts and as kWh, as the settings' help texts say.
-_TO_WATTS = {"kw": lambda value: value * 1000.0, "mw": lambda value: value * 1_000_000.0}
-_TO_KWH = {"wh": lambda value: value / 1000.0, "mwh": lambda value: value * 1000.0}
 
 # How long the car's word that it is heating or cooling itself holds the SoC
 # estimate (``VehicleCharging._conditioning``). BMW runs it for 30 minutes at
 # most; a HEATING never taken back must not freeze the rest of a charge.
 CONDITIONING_FRESH_S = 45 * 60
-
-
-def _snapshot_float(value: Any) -> float | None:
-    """A number out of a stored snapshot, or ``None`` if it is not one.
-
-    Snapshots are JSON written by an older build of this integration, so every
-    field in one is untrusted input: a counter that comes back as ``null`` or a
-    string must leave the session unseeded rather than raise on the setup path.
-    """
-
-    try:
-        return None if value is None else float(value)
-    except TypeError, ValueError:
-        return None
-
-
-def _charge_complete(soc: float | None, target: float | None) -> bool:
-    """Whether a charge that stopped reached its target (within the 1 % BMW rounds to)."""
-
-    return target is not None and soc is not None and soc >= target - 1.0
 
 
 class ChargingHost(Protocol):
@@ -167,7 +140,7 @@ class ChargingHost(Protocol):
     def _fire(self, event_type: str, payload: Mapping[str, Any]) -> None: ...
 
 
-class VehicleCharging:
+class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
     """The SoC estimate, the energy counters and the charging sessions of one account."""
 
     def __init__(self, host: ChargingHost) -> None:
@@ -864,7 +837,7 @@ class VehicleCharging:
             if tracking.estimated_percent is not None
             else tracking.last_soc_percent
         )
-        return _charge_complete(soc, tracking.target_soc_percent)
+        return charge_complete(soc, tracking.target_soc_percent)
 
     def _announce_pause(self, vin: str, status: str) -> None:
         """Say that a charge stopped short of its target and the cable is still in.
@@ -893,230 +866,6 @@ class VehicleCharging:
                 target_soc=tracking.target_soc_percent,
             ),
         )
-
-    def note_plug(self, vin: str) -> None:
-        """The car said whether a cable is in: a plug-in begins or ends.
-
-        BMW keeps one charging record from plug-in to unplug (#369), so the
-        moment the cable went in is kept, and when it comes out the runs since
-        become one session (``history/plug_in.py``). A car that never says
-        whether it is plugged in keeps its runs apart until BMW's history.
-        """
-
-        self.close_held_charge_on_unplug(vin)
-        history = self._host.history
-        if history is None:
-            return
-        plugged = self._plug_state_live(vin)
-        now = datetime.now(UTC)
-        if plugged is True:
-            if history.plugged_at(vin) is None:
-                builder = self._host._peek(vin).session.builder
-                # A run already under way began with the plug-in, whichever
-                # batch said so first.
-                start = now if builder is None else min(now, builder.start)
-                history.async_set_plugged_at(vin, start)
-        elif plugged is False:
-            self.end_plug_in(vin, now)
-
-    def drive_started(self, vin: str, at: datetime) -> None:
-        """A drive began: whatever the plug says, the cable is out.
-
-        The backstop for an unplug the stream never sent. A plug still reading
-        connected keeps its plug-in open: if the drive was real, the next one
-        starts after it (a stored drive bounds every fold), and if it was
-        jitter, a later fold takes in this one's record as a run.
-        """
-
-        self.end_plug_in(vin, at, keep_open=self._plug_state_live(vin) is True)
-
-    def end_plug_in(self, vin: str, at: datetime, *, keep_open: bool = False) -> None:
-        """Fold the runs of the plug-in that ended at ``at``."""
-
-        history = self._host.history
-        if history is None:
-            return
-        plugged_at = history.plugged_at(vin)
-        if plugged_at is None:
-            return
-        # A warm-up the car never announced is one of this plug-in's runs.
-        self._stop_silent_draw(vin)
-        session = self._host._peek(vin).session
-        if session.builder is not None or session.close_timer is not None:
-            # The last run is still open: folded once it has closed. The
-            # plug-in stays on record until then, so nothing that waits for
-            # the unplug (Spritmonitor) takes the first runs without the last.
-            car = self._host._car(vin).session
-            car.fold_after = (plugged_at, at)
-            car.fold_ends_plug_in = not keep_open
-            return
-        if not keep_open:
-            history.async_set_plugged_at(vin, None)
-        self._fold_plug_in(vin, plugged_at, at)
-
-    def _fold_plug_in(self, vin: str, plugged_at: datetime, unplugged_at: datetime) -> None:
-        history = self._host.history
-        if history is None:
-            return
-        try:
-            kept = history.async_fold_plug_in(vin, plugged_at=plugged_at, unplugged_at=unplugged_at)
-        except Exception:  # noqa: BLE001 - never let bookkeeping break the stream
-            _LOGGER.exception("Could not fold the charges of one plug-in for %s", mask_vin(vin))
-            return
-        if kept is None:
-            # Nothing to fold (one run, or runs that can't be summed), but the
-            # plug-in is over all the same: whatever waits for the cable to
-            # come out (Spritmonitor) must hear it now, not at its next retry.
-            async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
-            return
-        if debug_enabled():
-            _LOGGER.debug(
-                "[charge] %s FOLD %s runs plugged=%s..%s energy=%s kWh",
-                vin,
-                len(kept.runs),
-                plugged_at.isoformat(),
-                unplugged_at.isoformat(),
-                kept.energy_kwh,
-            )
-        async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
-        self._host._log_battery_health(vin)
-
-    def watch_silent_draw(self, vin: str, now: datetime) -> None:
-        """Watch the wallbox between runs while the cable is in at home (#369).
-
-        Preconditioning started from the app draws from the wallbox without the
-        car ever saying it charges, so no run opens and the energy is lost. The
-        meter counts it: a climb with no run open becomes a run of its own
-        (``history/silent_draw.py``). Run from the heartbeat.
-        """
-
-        session = self._host._peek(vin).session
-        if not self._silent_draw_is_this_cars(vin):
-            self._stop_silent_draw(vin)
-            return
-        draw = session.silent
-        if draw is None:
-            draw = self._host._car(vin).session.silent = SilentDraw(
-                currency=self._host.pricing.currency
-            )
-        tracking = self._host._peek(vin).charge.tracking
-        run = draw.observe(
-            now,
-            self._session_grid_meter_kwh(vin, None),
-            soc=None if tracking is None else tracking.last_soc_percent,
-            shares=self._supply_shares(),
-            bill=self._bill_split,
-        )
-        if run is not None:
-            self._file_silent_run(vin, run)
-
-    def _silent_draw_is_this_cars(self, vin: str) -> bool:
-        """Whether a climb of the meter now can only be this car's draw.
-
-        The cable in at home, no run open or closing, and no other car on the
-        meter: charging (any account), or plugged in on this account, since a
-        car warming itself up silently can't be told from another.
-        """
-
-        history = self._host.history
-        session = self._host._peek(vin).session
-        if history is None or history.plugged_at(vin) is None:
-            return False
-        if session.builder is not None or session.close_timer is not None:
-            return False
-        if self._plug_state_live(vin) is not True:
-            return False
-        meter = self._host.pricing_for(vin).grid_energy_entity
-        if not meter or not meter_counts_this_session(
-            self._host.places.charging_location(vin), self._host.places.home_zone_name()
-        ):
-            return False
-        if self._meter_shared(vin):
-            return False
-        return not any(
-            other != vin
-            and self._host.pricing_for(other).grid_energy_entity == meter
-            and self._host._plug_state(other) is True
-            for other, _tracking in self._host._tracked_cars()
-        )
-
-    def _stop_silent_draw(self, vin: str, *, run_opens_at: datetime | None = None) -> None:
-        """End the watch, filing a silent run that counts.
-
-        ``run_opens_at``: the car just announced a run. A climb still going
-        then is that run's own start, a tick early, and is the run's.
-        """
-
-        draw = self._host._peek(vin).session.silent
-        if draw is None:
-            return
-        if run_opens_at is not None and draw.climbing_since(run_opens_at, CHARGE_CLOSE_DEBOUNCE_S):
-            self._host._car(vin).session.silent = None
-            return
-        run = draw.stop()
-        self._host._car(vin).session.silent = None
-        if run is not None:
-            self._file_silent_run(vin, run)
-
-    def _file_silent_run(self, vin: str, run: SilentRun) -> None:
-        """Store a silent run as a record; the plug-in's fold takes it in."""
-
-        history = self._host.history
-        if history is None:
-            return
-        location = self._host.places.charging_location(vin)
-        session = ChargingSession(
-            vin=vin,
-            start=run.start,
-            end=run.end,
-            soc_start=run.soc_start,
-            soc_end=run.soc_end,
-            energy_kwh=run.kwh,
-            grid_kwh=run.kwh,
-            grid_source="meter",
-            location=location,
-            location_assumed=location is None,
-            cost=resolve_cost(accumulated=run.cost.as_cost()),
-            energy_mix=run.mix.as_record(),
-            mileage_km=self._host.odometer_km(vin),
-            preconditioning_only=not run.gained,
-        )
-        try:
-            history.add_session(session)
-        except Exception:  # noqa: BLE001 - never let bookkeeping break the stream
-            _LOGGER.exception("Could not record a silent run for %s", mask_vin(vin))
-            return
-        if debug_enabled():
-            _LOGGER.debug(
-                "[charge] %s SILENT run %s..%s %s kWh soc=%s->%s",
-                vin,
-                run.start.isoformat(),
-                run.end.isoformat(),
-                run.kwh,
-                run.soc_start,
-                run.soc_end,
-            )
-        async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
-
-    def close_held_charge_on_unplug(self, vin: str) -> None:
-        """Close a charge held for the plug as soon as the cable comes out.
-
-        Only once the flap debounce is over: before that the pending close
-        fires on its own, and an unplug inside it is the usual end of a charge.
-        """
-
-        if (
-            self._host._peek(vin).session.close_timer is None
-            or self._plug_state_live(vin) is not False
-        ):
-            return
-        stopped = self._host._peek(vin).session.stopped
-        if stopped is None:
-            return
-        if (datetime.now(UTC) - stopped[0]).total_seconds() < CHARGE_CLOSE_DEBOUNCE_S:
-            return
-        self._cancel_charge_close_timer(vin)
-        self._finalize_charge_close(vin)
 
     def _plug_state_live(self, vin: str) -> bool | None:
         return plug_state(self._host._live_values(vin, PLUG_DESCRIPTORS))
@@ -1176,7 +925,7 @@ class VehicleCharging:
             status=status,
             soc=None if soc is None else round(soc, 1),
             target_soc=target,
-            complete=_charge_complete(soc, target),
+            complete=charge_complete(soc, target),
         )
         if session is not None:
             payload["energy_kwh"] = session.energy_kwh
@@ -1244,357 +993,6 @@ class VehicleCharging:
                 tracking.target_soc_percent,
                 self._host.pricing.mode if self._host.pricing.enabled else "disabled",
                 self._current_price(),
-            )
-
-    def _snapshot_open_session(self, vin: str, *, force: bool = False) -> None:
-        """Write the in-progress charge to the store so a restart can resume it.
-
-        Throttled to ``OPEN_SESSION_SAVE_INTERVAL_S``: every write rewrites the
-        whole history document, and a charge samples for hours. ``force`` skips
-        the throttle for the moments that matter -- the session opening, and the
-        way out on unload or shutdown.
-        """
-
-        builder = self._host._peek(vin).session.builder
-        if builder is None or self._host.history is None:
-            return
-        if self._host._peek(vin).session.restored_at is not None:
-            # Restored but not yet confirmed by the stream: nothing has been
-            # sampled into it since, so there is nothing new to write -- and
-            # rewriting it would stamp a fresh ``saved_at`` on an old charge,
-            # which is exactly the staleness test that decides whether it may be
-            # resumed at all.
-            return
-        now = datetime.now(UTC)
-        if not force:
-            last_saved = self._host._peek(vin).session.saved_at
-            if (
-                last_saved is not None
-                and (now - last_saved).total_seconds() < OPEN_SESSION_SAVE_INTERVAL_S
-            ):
-                return
-
-        snapshot = builder.to_dict()
-        accumulator = self._host._peek(vin).session.cost
-        snapshot["cost"] = None if accumulator is None else accumulator.to_dict()
-        mix = self._host._peek(vin).session.mix
-        snapshot["mix"] = None if mix is None else mix.to_dict()
-        held = self._host._peek(vin).session.held
-        snapshot["held"] = None if held is None else held.to_dict()
-        # The counters live on the coordinator, not on the builder (they exist
-        # even with history switched off), so they have to ride along or a
-        # resumed session would integrate from zero.
-        charge = self._host._peek(vin).charge
-        snapshot["energy_wh"] = charge.energy_session_wh or 0.0
-        snapshot["energy_raw_wh"] = charge.energy_session_raw_wh or 0.0
-        snapshot["soc_baseline"] = charge.energy_session_soc
-        snapshot["saved_at"] = now.isoformat()
-        try:
-            self._host.history.async_set_open_session(vin, snapshot)
-        except Exception:  # noqa: BLE001 - bookkeeping must not break the stream
-            _LOGGER.exception("Could not snapshot the in-progress charge for %s", mask_vin(vin))
-            return
-        self._host._car(vin).session.saved_at = now
-
-    def _clear_open_session(self, vin: str) -> None:
-        """Forget the in-progress charge for one VIN, in store and in memory."""
-
-        self._host._car(vin).session.saved_at = None
-        self._host._car(vin).session.restored_at = None
-        self._host._car(vin).session.gap_credit_soc = None
-        self._host._car(vin).session.grid_meter_billed = None
-        self._host._car(vin).session.grid_meter_dip = None
-        self._host._car(vin).session.grid_meter_gap_from = None
-        self._cancel_restored_open_timer(vin)
-        if self._host.history is None:
-            return
-        with suppress(Exception):
-            self._host.history.async_clear_open_session(vin)
-
-    def async_restore_open_sessions(self) -> None:
-        """Pick up charges that were still running when we last stopped.
-
-        Runs once at setup, after the store has loaded and before the stream
-        connects. A session young enough to still be the same charge is held
-        open until the stream says otherwise (see :meth:`_fire_charging_event`);
-        an older one is filed immediately as what it already is.
-        """
-
-        if self._host.history is None:
-            return
-        now = datetime.now(UTC)
-        for vin, snapshot in self._host.history.open_sessions().items():
-            builder = SessionBuilder.from_dict(snapshot)
-            if builder is None:
-                self._clear_open_session(vin)
-                continue
-            self._host._car(vin).session.builder = builder
-            self._host._car(vin).session.cost = CostAccumulator.from_dict(
-                snapshot.get("cost"), currency=self._host.pricing.currency
-            )
-            self._host._car(vin).session.mix = MixAccumulator.from_dict(snapshot.get("mix"))
-            self._host._car(vin).session.held = HeldEnergy.from_dict(
-                snapshot.get("held"), currency=self._host.pricing.currency
-            )
-            energy_wh = _snapshot_float(snapshot.get("energy_wh")) or 0.0
-            charge = self._host._car(vin).charge
-            charge.energy_session_wh = energy_wh
-            charge.energy_session_raw_wh = (
-                _snapshot_float(snapshot.get("energy_raw_wh")) or energy_wh
-            )
-            charge.energy_session_start = builder.start
-            charge.energy_session_soc_since = None
-            charge.energy_session_soc = _snapshot_float(snapshot.get("soc_baseline"))
-            charge.energy_session_soc_at = None
-            # The billing cursor starts again at the first reading after the
-            # restart, so the kilowatt-hours the wallbox counted while we were
-            # away are not billed at whatever the tariff happens to be now: they
-            # are counted unpriced (``grid_meter_gap_from``), and the cost says it
-            # is partial. They still reach the record's ``grid_kwh`` -- the
-            # meter's own span covers the gap -- the same division of labour the
-            # battery-side gap credit makes: honest total, no invented price.
-            self._host._car(vin).session.grid_meter_billed = None
-            self._host._car(vin).session.grid_meter_dip = None
-            self._host._car(vin).session.grid_meter_gap_from = builder.grid_meter_last
-            saved_at = parse_time(snapshot.get("saved_at")) or builder.last_sample_at
-            self._host._car(vin).session.saved_at = saved_at or now
-
-            if not open_session_is_resumable(saved_at, now):
-                if debug_enabled():
-                    _LOGGER.debug(
-                        "[charge] %s RESTORED stale (saved %s); closing at %s",
-                        vin,
-                        None if saved_at is None else saved_at.isoformat(),
-                        None
-                        if builder.last_sample_at is None
-                        else builder.last_sample_at.isoformat(),
-                    )
-                self._close_session_record(
-                    vin,
-                    "restart",
-                    at=builder.last_sample_at or builder.start,
-                    final_meter_read=False,
-                )
-                continue
-
-            self._host._car(vin).session.restored_at = saved_at or now
-            self._arm_restored_open_timer(vin)
-            if debug_enabled():
-                _LOGGER.debug(
-                    "[charge] %s RESTORED open session from %s energy=%s kWh "
-                    "soc=%s->%s; awaiting the stream",
-                    vin,
-                    builder.start.isoformat(),
-                    round(energy_wh / 1000.0, 3),
-                    builder.soc_start,
-                    builder.soc_end,
-                )
-
-    def _arm_restored_open_timer(self, vin: str) -> None:
-        """Close a restored session the stream never confirmed either way."""
-
-        self._cancel_restored_open_timer(vin)
-
-        # @callback so HA runs it on the event loop: the close touches
-        # async_dispatcher_send, which is loop-only.
-        @callback
-        def _fire(_now: datetime) -> None:
-            self._host._car(vin).session.restored_timer = None
-            if self._charge_is_evidently_running(vin):
-                # BMW has not re-sent the status, but it is still reporting
-                # charging power stamped after the snapshot -- which only a
-                # running charge produces. Resume rather than split one plug-in
-                # into two records.
-                self._resume_restored_session(vin)
-                tracking = self._host._peek(vin).charge.tracking
-                if tracking is not None:
-                    tracking.charging_active = True
-                return
-            if self._waiting_on_the_car(vin):
-                self._hold_restored_pause(vin)
-                return
-            self._close_restored_session(vin, "restart")
-            # The charge is over, whatever the restored status said: the next
-            # CHARGINGACTIVE is a new charge, not more of a running one.
-            tracking = self._host._peek(vin).charge.tracking
-            if tracking is not None:
-                tracking.charging_active = False
-
-        self._host._car(vin).session.restored_timer = async_call_later(
-            self._host.hass, RESTORED_SESSION_GRACE_S, _fire
-        )
-
-    def _hold_restored_pause(self, vin: str) -> None:
-        """Carry a restored charge on as the wait it was when we went down (#369).
-
-        The car still says it is paused with the cable in, so this is the same
-        charge waiting for its start time: it goes back to the live hold, stopped
-        where we last saw it charge. The pause was announced before the restart
-        and is not announced again.
-        """
-
-        session = self._host._car(vin).session
-        session.restored_at = None
-        self._cancel_restored_open_timer(vin)
-        builder = session.builder
-        stopped_at = None if builder is None else (builder.last_sample_at or builder.start)
-        session.stopped = (stopped_at or datetime.now(UTC), CHARGE_PAUSED_STATUS)
-        session.paused = True
-        self._snapshot_open_session(vin, force=True)
-        self._schedule_charge_close(vin, CHARGE_PLUGGED_HOLD_S)
-
-    def _arm_restored_stop_timer(self, vin: str, status: str) -> None:
-        """Close a restored session on a stop, unless charging comes back first.
-
-        Counts from the first stop: a repeat of it keeps the timer that runs.
-        A resume in between continues the session (``_resume_restored_session``
-        cancels this timer); otherwise it closes at its last sample, as a stop
-        found right away would have.
-        """
-
-        if self._host._peek(vin).session.restored_stop is not None:
-            return
-        self._cancel_restored_open_timer(vin)
-
-        # @callback so HA runs it on the event loop: the close touches
-        # async_dispatcher_send, which is loop-only.
-        @callback
-        def _fire(_now: datetime) -> None:
-            session = self._host._car(vin).session
-            session.restored_timer = None
-            session.restored_stop = None
-            self._close_restored_session(vin, status)
-            self._clear_charge_progress(vin)
-
-        session = self._host._car(vin).session
-        session.restored_stop = status
-        session.restored_timer = async_call_later(self._host.hass, CHARGE_CLOSE_DEBOUNCE_S, _fire)
-
-    def _charge_is_evidently_running(self, vin: str) -> bool:
-        """Whether the stream still shows this restored charge under way.
-
-        Charging power arriving with a timestamp *after* the snapshot can only
-        come from a charge that outlived the restart: an open session is
-        snapshotted continuously while it samples, so anything newer than the
-        last snapshot was reported while we were away or since we came back.
-        Deliberately not a plain "is the last power reading non-zero" test --
-        that value lingers at its final figure long after the plug comes out.
-
-        A car that streams sparsely may send neither status nor power for the
-        whole grace (#197: an i3s, which then charged on for an hour with no
-        session). The wallbox meter answers for it: counting on past the
-        snapshot's last reading, at home and with no other car on it, is the
-        charge still running.
-        """
-
-        tracking = self._host._peek(vin).charge.tracking
-        saved_at = self._host._peek(vin).session.restored_at
-        if tracking is None or saved_at is None:
-            return False
-        if self._meter_counted_since_snapshot(vin):
-            return True
-        last_power_time = tracking.last_power_time
-        if last_power_time is None or last_power_time <= saved_at:
-            return False
-        return bool(tracking.last_power_w and tracking.last_power_w > 0)
-
-    def _meter_counted_since_snapshot(self, vin: str) -> bool:
-        builder = self._host._peek(vin).session.builder
-        if builder is None or builder.grid_meter_last is None:
-            return False
-        meter_now = self._session_grid_meter_kwh(vin, builder)
-        return meter_now is not None and meter_now - builder.grid_meter_last >= METER_MOVED_KWH
-
-    def _cancel_restored_open_timer(self, vin: str) -> bool:
-        if self._host._peek(vin).session.restored_stop is not None:
-            self._host._car(vin).session.restored_stop = None
-        cancel = self._host._peek(vin).session.take("restored_timer")
-        if cancel is None:
-            return False
-        cancel()
-        return True
-
-    def _resume_restored_session(self, vin: str) -> None:
-        """Carry on with a restored session the stream says is still charging."""
-
-        self._host._car(vin).session.restored_at = None
-        self._cancel_restored_open_timer(vin)
-        builder = self._host._peek(vin).session.builder
-        if builder is not None and builder.soc_end is not None:
-            # Claim the charge that ran while nobody was watching, once a SoC
-            # reading from *this* session arrives to measure it (see
-            # :meth:`_apply_gap_credit`). The pack's SoC rose; that energy is as
-            # real as the integrated kind, and the same ceiling bounds both.
-            self._host._car(vin).session.gap_credit_soc = builder.soc_end
-        if debug_enabled():
-            _LOGGER.debug(
-                "[charge] %s RESUME restored session (energy=%s kWh so far)",
-                vin,
-                self._host.get_session_energy_kwh(vin),
-            )
-
-    def _close_restored_session(self, vin: str, status: str) -> None:
-        """File a restored session the charge did not survive.
-
-        Ends at the last sample we actually watched, never at the moment we
-        found out: the car stopped charging somewhere in the gap, and stretching
-        the record to now would inflate its duration and its average power.
-        """
-
-        builder = self._host._peek(vin).session.builder
-        end_at = None if builder is None else (builder.last_sample_at or builder.start)
-        session = self._close_session_record(vin, status, at=end_at, final_meter_read=False)
-        if session is None:
-            return
-        payload = ChargingEndEvent(
-            vin=vin,
-            entry_id=self._host.entry_id,
-            status=status,
-            soc=session.soc_end,
-            target_soc=session.target_soc,
-            energy_kwh=session.energy_kwh,
-            cost=session.cost,
-            session_id=session.id,
-            preconditioning_only=session.preconditioning_only,
-            complete=_charge_complete(session.soc_end, session.target_soc),
-        )
-        self._host._fire(EVENT_CHARGING_STOPPED, payload)
-        if payload["complete"]:
-            # It reached its target while nobody watched: still the news an
-            # automation waits for, by the same rule as a charge seen ending.
-            self._host._fire(EVENT_CHARGING_COMPLETE, payload)
-
-    def _apply_gap_credit(self, vin: str) -> None:
-        """Credit the SoC a resumed session gained while we were not watching.
-
-        Applied once, and only from a reading taken during the session itself --
-        the same test the energy ceiling uses. Added to the *raw* total so the
-        ceiling still has the last word: this can give back energy the restart
-        cost us, never invent energy the pack never took.
-        """
-
-        baseline = self._host._peek(vin).session.gap_credit_soc
-        if baseline is None:
-            return
-        soc_now = self._session_soc_percent(vin)
-        if soc_now is None:
-            return
-        self._host._car(vin).session.gap_credit_soc = None
-        capacity = self._host.battery_capacity_kwh(vin)
-        gained = soc_now - baseline
-        if not capacity or capacity <= 0 or gained <= 0:
-            return
-        credit_wh = gained / 100.0 * capacity * 1000.0
-        charge = self._host._car(vin).charge
-        charge.energy_session_raw_wh = (charge.energy_session_raw_wh or 0.0) + credit_wh
-        charge.energy_session_wh = self._bounded_session_wh(vin, charge.energy_session_raw_wh)
-        if debug_enabled():
-            _LOGGER.debug(
-                "[charge] %s GAP credit %s kWh (soc %s -> %s across the restart)",
-                vin,
-                round(credit_wh / 1000.0, 3),
-                baseline,
-                soc_now,
             )
 
     def _close_session_record(
@@ -1752,199 +1150,6 @@ class VehicleCharging:
         # reload would fire against the outgoing coordinator.
         for vin in self._host._vins_where(lambda car: car.session.restored_timer is not None):
             self._cancel_restored_open_timer(vin)
-
-    def _current_price(self) -> float | None:
-        """The price per kWh in force right now, or ``None`` if unknowable.
-
-        Read live rather than at the end of the session: with a dynamic tariff
-        the price moves while the car charges, so each energy delta has to be
-        billed at the price that applied when it was delivered.
-        """
-
-        config = self._host.pricing
-        if not config.enabled:
-            return None
-        if config.mode == MODE_FIXED:
-            return config.fixed_price
-        return self._entity_price(config.price_entity)
-
-    def _entity_price(self, entity_id: str | None) -> float | None:
-        """A price entity's state as a number, or ``None`` if it can't be read."""
-
-        if not entity_id:
-            return None
-        return state_number(self._host.hass.states.get(entity_id))
-
-    def _power_state_w(self, entity_id: str | None) -> float | None:
-        """A power entity's value in watts, or ``None`` if it can't be read.
-
-        Converts from kilowatts where the entity says so. A sensor with no unit
-        at all is taken as watts (the Home Assistant default for
-        ``device_class: power``), which is stated in the setting's help text --
-        silently mixing kW into a watt sum would skew every attribution by a
-        factor of a thousand and still look plausible.
-        """
-
-        if not entity_id:
-            return None
-        return state_number(self._host.hass.states.get(entity_id), _TO_WATTS)
-
-    def _session_grid_meter_kwh(self, vin: str, builder: SessionBuilder | None) -> float | None:
-        """``vin``'s wallbox meter as a charge may see it -- ``None`` away from home.
-
-        Every read of the meter on behalf of a session goes through here, so the
-        location rule in :func:`meter_counts_this_session` cannot be skipped by a
-        new call site (a test pins that). With no session record open there is
-        no position to judge, and the reading is returned as it always was.
-        """
-
-        if builder is not None and not meter_counts_this_session(
-            builder.location, self._host.places.home_zone_name()
-        ):
-            return None
-        if self._meter_shared(vin):
-            # Its advance is both cars' now. The billing cursor goes too, or
-            # the first step after the other car stops would bill its energy.
-            if builder is not None:
-                builder.note_meter_shared()
-            self._host._car(vin).session.grid_meter_billed = None
-            self._host._car(vin).session.grid_meter_dip = None
-            return None
-        return self._grid_meter_kwh(vin)
-
-    def cars_charging_on(self, meter: str, *, exclude: str | None = None) -> list[str]:
-        """This account's cars charging at home on ``meter`` right now.
-
-        Asked by every account's coordinator, not just this one: a BMW and a
-        MINI on two accounts share one wallbox as easily as two cars on one.
-        A car charging elsewhere doesn't count, even with the same meter
-        bound (a second car takes the account's meter over by default).
-        """
-
-        found: list[str] = []
-        for vin, tracking in self._host._tracked_cars():
-            # A charge restored across a restart counts while its session waits
-            # for the stream's word, not after it is filed unconfirmed: the flag
-            # outlives that until the car speaks, which a car done charging may
-            # not do for hours, keeping the other car off the meter all along.
-            restored = (
-                tracking.restored_charging and self._host._peek(vin).session.restored_at is not None
-            )
-            if vin == exclude or not (tracking.charging_active or restored):
-                continue
-            if (
-                self._host._plug_state(vin) is False
-                or self._host.pricing_for(vin).grid_energy_entity != meter
-            ):
-                continue
-            builder = self._host._peek(vin).session.builder
-            location = (
-                builder.location
-                if builder is not None
-                else self._host.places.charging_location(vin)
-            )
-            if meter_counts_this_session(location, self._host.places.home_zone_name()):
-                found.append(vin)
-        return found
-
-    def _meter_shared(self, vin: str) -> bool:
-        """Whether another car, of any account, charges on ``vin``'s meter now."""
-
-        meter = self._host.pricing_for(vin).grid_energy_entity
-        if not meter:
-            return False
-        if self.cars_charging_on(meter, exclude=vin):
-            return True
-        return any(other.cars_charging_on(meter) for other in self._other_coordinators())
-
-    def _other_coordinators(self) -> list[Any]:
-        entries = getattr(self._host.hass, "config_entries", None)
-        if entries is None:
-            return []
-        found = []
-        for entry in entries.async_entries(DOMAIN):
-            other = getattr(getattr(entry, "runtime_data", None), "coordinator", None)
-            if other is not None and other is not self._host:
-                found.append(other)
-        return found
-
-    def _grid_meter_kwh(self, vin: str) -> float | None:
-        """The cumulative total of ``vin``'s wallbox energy meter, in kWh.
-
-        The wallbox is the only thing in this integration that can *measure*
-        what a charge drew from the grid; everything else derives it. Read as a
-        running total and differenced over the session (see
-        ``sessions.measured_grid_kwh``) rather than trusting a per-session
-        counter, because a cumulative ``total_increasing`` energy sensor is what
-        every wallbox integration exposes and the only shape that survives a
-        Home Assistant restart mid-charge with its history intact.
-
-        Units are honoured -- Wh and MWh sensors are both common -- and a sensor
-        with no unit is taken as kWh, which the setting's own help text states
-        and is what an energy sensor without a unit almost always is.
-        """
-
-        entity_id = self._host.pricing_for(vin).grid_energy_entity
-        if not entity_id:
-            return None
-        return state_number(self._host.hass.states.get(entity_id), _TO_KWH)
-
-    def _supply_shares(self) -> dict[str, float] | None:
-        """The site's supply mix right now, or ``None`` if it can't be known.
-
-        Read live for the same reason the price is: a charge that starts in
-        sunshine and finishes after dark is half and half, and a single reading
-        at either end would describe only that end.
-        """
-
-        config = self._host.pricing
-        if not config.mix_enabled:
-            return None
-        battery_w = self._power_state_w(config.battery_power_entity)
-        if battery_w is not None and config.battery_power_invert:
-            battery_w = -battery_w
-        sun = self._host.hass.states.get("sun.sun")
-        return supply_shares(
-            pv_w=self._power_state_w(config.pv_power_entity),
-            grid_w=self._power_state_w(config.grid_power_entity),
-            battery_w=battery_w,
-            sun_down=sun is not None and sun.state == "below_horizon",
-        )
-
-    def _bill_split(
-        self,
-        accumulator: CostAccumulator,
-        billable_kwh: float | None,
-        split: dict[str, float],
-    ) -> None:
-        """Bill one energy increment, each source at what that source costs.
-
-        Own solar is billed at ``price_solar`` when the user has set one --
-        usually the feed-in tariff, the money given up by not exporting. House
-        battery and grid are both billed at the import price in force right now:
-        the battery's contents could have come from the roof at noon or from a
-        cheap-hour grid charge at three in the morning, and this integration
-        cannot tell. Pricing it as solar would quietly claim a saving that may
-        never have existed, so the conservative figure stands.
-        """
-
-        price_now = self._current_price()
-        if not split:
-            accumulator.add(billable_kwh, price_now)
-            return
-        config = self._host.pricing
-        for source, amount in split.items():
-            price = price_now
-            if source == SOURCE_PV and config.solar_mode != SOLAR_MODE_IMPORT:
-                # The fixed value, or the feed-in price in force right now
-                # (D#400); one that can't be read leaves that part unpriced
-                # rather than quietly billed at the import price.
-                price = (
-                    config.solar_price
-                    if config.solar_mode == MODE_FIXED
-                    else self._entity_price(config.solar_price_entity)
-                )
-            accumulator.add(amount, price)
 
     def _conditioning(self, vin: str, now: datetime) -> bool:
         """Whether the car says, freshly, that it is heating or cooling itself.

@@ -227,3 +227,9 @@ CHARGE_END_REASON_DESCRIPTORS = (
 )
 # Whether a cable is in the car comes from a chain of descriptors that differs by
 # model -- see ``plug.PLUG_DESCRIPTORS``, where it is unit-tested.
+
+
+def charge_complete(soc: float | None, target: float | None) -> bool:
+    """Whether a charge that stopped reached its target (within the 1 % BMW rounds to)."""
+
+    return target is not None and soc is not None and soc >= target - 1.0
