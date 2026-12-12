@@ -20,6 +20,9 @@ from collections.abc import Iterable
 # after a reconnect, which settles a restored charge for free. Well inside the
 # restored session's grace (``coordinator.RESTORED_SESSION_GRACE_S``), so the
 # answer lands before that session would be filed as ended by the restart.
+# It also keeps the entities' restore (platform setup, seconds after the start)
+# ahead of the catch-up's old-stamped values, which the REST guard drops only
+# against what is already stored (review A2; tests/test_startup_refresh.py).
 STARTUP_REFRESH_DELAY_S = 120
 
 # A catch-up is pointless when BMW was asked this recently -- and it is what
