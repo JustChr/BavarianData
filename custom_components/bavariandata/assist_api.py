@@ -63,6 +63,9 @@ class _Car:
     name: str
     vin: str
     runtime: Any
+    # The account it is read from: a car in two accounts is one car, and its
+    # answers come from the first account holding it (review S4).
+    entry_id: str
 
 
 @callback
@@ -71,12 +74,17 @@ def _cars(hass: HomeAssistant) -> list[_Car]:
 
     cars: list[_Car] = []
     taken: set[str] = set()
+    listed: set[str] = set()
     for entry in hass.config_entries.async_entries(DOMAIN):
         runtime = getattr(entry, "runtime_data", None)
         if runtime is None:
             continue
         coordinator = runtime.coordinator
         for vin in account_vins(hass, entry, coordinator):
+            if vin in listed:
+                # Shared by two accounts: one car, not "i5" and "i5 (2)".
+                continue
+            listed.add(vin)
             base = coordinator.names.get(vin)
             if not base or base == vin:
                 base = "Car"
@@ -84,7 +92,7 @@ def _cars(hass: HomeAssistant) -> list[_Car]:
             while name in taken:
                 name, number = f"{base} ({number})", number + 1
             taken.add(name)
-            cars.append(_Car(name, vin, runtime))
+            cars.append(_Car(name, vin, runtime, entry.entry_id))
     return cars
 
 
@@ -153,7 +161,7 @@ class _CarTool(llm.Tool):
         response = await hass.services.async_call(
             DOMAIN,
             service,
-            {"vin": car.vin, **data},
+            {"vin": car.vin, "entry_id": car.entry_id, **data},
             blocking=True,
             return_response=True,
             context=llm_context.context,

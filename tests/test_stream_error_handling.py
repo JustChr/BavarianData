@@ -273,9 +273,18 @@ def test_replacing_a_stale_flow_keeps_the_new_request():
     assert gate.in_progress and gate.flow_id == "flow-1"
 
 
-def test_a_refresh_answer_without_an_id_token_is_refused():
-    with pytest.raises(KeyError):
-        reauth.renewed_entry_data({"refresh_token": "r"}, {"access_token": "a"}, 1.0)
+def test_a_refresh_answer_without_an_id_token_keeps_the_new_tokens():
+    """Review R8: the whole answer was dropped, rotated refresh token and all."""
+
+    data = reauth.renewed_entry_data(
+        {"refresh_token": "r", "id_token": "old"},
+        {"access_token": "a", "refresh_token": "r2", "expires_in": 3600},
+        1.0,
+    )
+
+    assert data["refresh_token"] == "r2"
+    assert data["access_token"] == "a"
+    assert data["id_token"] == "old"
 
 
 def test_a_refresh_keeps_what_bmw_left_out():

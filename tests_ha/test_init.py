@@ -31,7 +31,11 @@ from custom_components.bavariandata.const import (
     LOVELACE_CARD_URL,
     VEHICLE_METADATA,
 )
-from custom_components.bavariandata.device_flow import CardataAuthError
+from custom_components.bavariandata.device_flow import (
+    CardataAuthError,
+    IncompleteTokenAnswer,
+    refresh_rejected,
+)
 
 from .conftest import PACKAGE, VIN
 from .conftest import make_entry as _entry
@@ -410,11 +414,30 @@ async def test_a_token_refresh_stores_the_tokens_and_hands_the_stream_its_new_on
     assert entry.data["refresh_token"] == "refresh"
     stream.async_update_credentials.assert_awaited_once_with(gcid="gcid-1", id_token="i2")
 
+
+async def test_a_token_refresh_without_an_id_token_keeps_the_new_tokens_and_no_reauth(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review R8: a 200 without an ID token threw the rotated refresh token away.
+
+    It was raised as a rejected login, so the user was asked to authorize again
+    while the refresh token BMW had just replaced might no longer work.
+    """
+
+    entry = _entry()
+    await _set_up(hass, entry)
+    stream = SimpleNamespace(hass=hass, async_update_credentials=AsyncMock())
+    answer = {"access_token": "a3", "refresh_token": "refresh-3", "expires_in": 3600}
     with (
-        patch(f"{PACKAGE}.account.refresh_tokens", AsyncMock(return_value={"access_token": "a3"})),
-        pytest.raises(CardataAuthError, match="id_token"),
+        patch(f"{PACKAGE}.account.refresh_tokens", AsyncMock(return_value=answer)),
+        pytest.raises(IncompleteTokenAnswer) as raised,
     ):
         await _REFRESH_TOKENS(entry, None, stream)
+    assert not refresh_rejected(raised.value)
+    assert entry.data["refresh_token"] == "refresh-3"
+    assert entry.data["access_token"] == "a3"
+    assert entry.data["id_token"] == "id"
+    stream.async_update_credentials.assert_not_awaited()
 
 
 async def test_a_token_refresh_keeps_what_was_written_while_it_waited(

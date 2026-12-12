@@ -526,6 +526,22 @@ class SituationDelay:
         if not active:
             self.cancel()
             return
+        self._start(self._seconds, data)
+
+    def resume(self, data: Mapping[str, Any], elapsed_s: float) -> None:
+        """Take up a situation that began ``elapsed_s`` ago, before this attached.
+
+        An automation saved while the car stands unlocked waits out the rest of
+        its time instead of the whole situation (review S5). One that has
+        lasted the time already would have fired by now, so it never fires
+        again: a trigger fires once per situation, never on a reload.
+        """
+
+        remaining = self._seconds - max(0.0, elapsed_s)
+        if remaining > 0:
+            self._start(remaining, data)
+
+    def _start(self, seconds: float, data: Mapping[str, Any]) -> None:
         if self._cancel is not None:
             return
         payload = dict(data)
@@ -534,7 +550,7 @@ class SituationDelay:
             self._cancel = None
             self._fire(payload)
 
-        self._cancel = self._call_later(self._seconds, _due)
+        self._cancel = self._call_later(seconds, _due)
 
     def cancel(self) -> None:
         if self._cancel is not None:

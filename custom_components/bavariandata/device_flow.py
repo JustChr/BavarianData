@@ -53,6 +53,14 @@ class CardataAuthError(Exception):
         self.correlation_id = correlation_id
 
 
+class IncompleteTokenAnswer(ValueError):
+    """BMW renewed the tokens but left out the ID token the stream logs in with.
+
+    BMW took the refresh token, so the login itself is fine: a retry, never a
+    reason to ask the user to authorize again (review R8).
+    """
+
+
 def refresh_rejected(err: BaseException) -> bool:
     """Whether a failed token refresh means BMW no longer accepts the login.
 

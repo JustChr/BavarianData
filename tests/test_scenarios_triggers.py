@@ -122,6 +122,23 @@ def test_unlocked_begins_and_ends_with_the_lock(h, snapshot):
     assert h.render() == snapshot
 
 
+def test_a_running_situation_can_be_looked_up_until_it_ends(h):
+    """What a device trigger attached mid-situation starts from (review S5)."""
+
+    events = h.coordinator.events
+    assert events.standing_situation(h.vin, "parked_unlocked") is None
+    h.send(1, extra={DOOR: "UNLOCKED"})
+
+    standing = events.standing_situation(h.vin, "parked_unlocked")
+    # The start event as fired, but for the car's name, which the bus adds.
+    fired = dict(h.events(SITUATION)[0][1])
+    fired.pop("vehicle")
+    assert standing == fired
+
+    h.send(2, extra={DOOR: "SECURED"})
+    assert events.standing_situation(h.vin, "parked_unlocked") is None
+
+
 def test_driving_off_unlocked_ends_the_situation(h):
     h.send(1, extra={DOOR: "UNLOCKED"})
     h.fix(5, HOME[0] + STEP, HOME[1] + STEP)  # a trip opens

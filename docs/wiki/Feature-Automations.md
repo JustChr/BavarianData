@@ -53,6 +53,15 @@ the session after the 2 minutes; unplugging ends it at once.
 state gets no *Parked and left unlocked*; the zone triggers need the car's
 position and the [trip journal](Feature-Trips) (on by default).
 
+**An automation saved mid-situation counts from its start.** Save (or reload)
+an automation while the car already stands unlocked, and it waits out only the
+rest of its time: unlocked for 4 minutes, a 10-minute trigger fires 6 minutes
+later. A situation that has already lasted the whole time doesn't fire again.
+
+**A car in two BMW accounts** (each driver with their own client ID) is one
+device, and both accounts report it. Its triggers follow the first account that
+is loaded and fire once, not once per account.
+
 ### What they deliberately don't do
 
 These triggers are built to fire exactly once, and never falsely:

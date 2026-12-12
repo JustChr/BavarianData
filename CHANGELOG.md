@@ -39,6 +39,32 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 - **Reloading the integration stops the BMW stream before it saves.** A
   message that arrived while the trips and charges were being saved could open
   them again, with nothing left to save it.
+- **A token renewal without the stream's token no longer asks you to log in
+  again.** When BMW renewed the login but left out the token the data stream
+  logs in with, the integration threw the new tokens away and asked you to
+  authorize again. It now keeps them, the stream carries on with its token,
+  and the renewal is tried again a few minutes later.
+- **The statistics follow a change to an older charge.** Setting a charge's
+  cost by hand (`set_charge_cost`), or an older record being completed later,
+  left the long-term statistics as they were until the next new charge or trip.
+  They are now rebuilt whenever what they show changes, also when the home zone
+  is renamed.
+- **A car in two BMW accounts triggers its automations once.** The device
+  triggers ran once for each account; they now follow the first loaded account
+  that has the car, and the other takes over when that one is unloaded. Assist
+  lists such a car once and reads its history from that same account, and a
+  service call naming the car no longer picks an account that isn't loaded.
+- **A "for N minutes" trigger saved while its situation is already going on
+  still fires.** An automation saved, or reloaded, while the car stood unlocked
+  (or plugged in and not charging, or with a window open) waited for the
+  situation to start again. It now waits out the rest of its time. A situation
+  that has already lasted that long doesn't fire again.
+
+### Changed
+- **The API quota page names two more costs.** Re-authorizing, and finishing
+  *Choose streamed data*, each spend one request to look for a car the account
+  gained; *Picture source* with BMW CarData fetches each car's picture again on
+  Submit.
 
 ## [0.9.38] - 2026-12-11
 

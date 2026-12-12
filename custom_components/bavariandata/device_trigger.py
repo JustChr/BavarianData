@@ -31,7 +31,9 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.trigger import TriggerActionType, TriggerInfo
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
+from .account import lead_entry
 from .const import (
     DOMAIN,
     EVENT_ALARM,
@@ -108,12 +110,19 @@ def _vin_for_device(hass: HomeAssistant, device_id: str) -> str | None:
 
 
 def _coordinator_for_vin(hass: HomeAssistant, vin: str) -> Any:
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        runtime = getattr(entry, "runtime_data", None)
-        coordinator = getattr(runtime, "coordinator", None)
-        if coordinator is not None and vin in coordinator.data:
-            return coordinator
-    return None
+    entry = lead_entry(hass, vin)
+    return None if entry is None else entry.runtime_data.coordinator
+
+
+def _from_lead(hass: HomeAssistant, vin: str, data: Mapping[str, Any]) -> bool:
+    """Whether an event came from the account the car is followed in.
+
+    A car in two accounts is streamed, and its events fired, by both: without
+    this every trigger of it ran twice (review S4).
+    """
+
+    entry = lead_entry(hass, vin)
+    return entry is not None and data.get("entry_id") == entry.entry_id
 
 
 async def async_get_triggers(hass: HomeAssistant, device_id: str) -> list[dict[str, Any]]:
@@ -207,7 +216,11 @@ async def async_attach_trigger(
 
         @callback
         def _point(event: Event) -> None:
-            if vin is not None and event_matches(event.data, vin=vin, zone=zone, active=active):
+            if (
+                vin is not None
+                and event_matches(event.data, vin=vin, zone=zone, active=active)
+                and _from_lead(hass, vin, event.data)
+            ):
                 _run(dict(event.data), event.context)
 
         return hass.bus.async_listen(event_type, _point)
@@ -225,11 +238,23 @@ async def async_attach_trigger(
     def _situation(event: Event) -> None:
         if vin is None or not event_matches(event.data, vin=vin, situation=trigger_type):
             return
+        if not _from_lead(hass, vin, event.data):
+            return
         if event.data.get("active"):
             contexts["start"] = event.context
         delay.update(bool(event.data.get("active")), dict(event.data))
 
     remove = hass.bus.async_listen(EVENT_SITUATION, _situation)
+    coordinator = None if vin is None else _coordinator_for_vin(hass, vin)
+    standing = (
+        None if coordinator is None else coordinator.events.standing_situation(vin, trigger_type)
+    )
+    began = None if standing is None else dt_util.parse_datetime(standing["since"])
+    if coordinator is not None and standing is not None and began is not None:
+        # As the start event carried it, with the car's name ``_fire`` adds.
+        name = coordinator.names.get(vin)
+        data = {**standing, "vehicle": name if name and name != vin else None}
+        delay.resume(data, (dt_util.utcnow() - began).total_seconds())
 
     @callback
     def _detach() -> None:

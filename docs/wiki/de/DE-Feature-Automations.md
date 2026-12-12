@@ -54,6 +54,16 @@ das nie einen Verriegelungszustand gesendet hat, bekommt kein *Geparkt und nicht
 verriegelt*; die Zonen-Auslöser brauchen die Position des Autos und das
 [Fahrtenbuch](DE-Feature-Trips) (standardmäßig an).
 
+**Eine Automation, die mitten in einer Situation gespeichert wird, zählt ab
+deren Beginn.** Speicherst (oder lädst) du eine Automation neu, während das Auto
+schon unverriegelt steht, wartet sie nur noch den Rest ihrer Zeit ab: seit
+4 Minuten offen, löst ein 10-Minuten-Auslöser 6 Minuten später aus. Eine
+Situation, die schon die ganze Zeit gedauert hat, löst nicht noch einmal aus.
+
+**Ein Auto in zwei BMW-Konten** (jede Fahrerin, jeder Fahrer mit eigener
+Client-ID) ist ein Gerät, und beide Konten melden es. Seine Auslöser folgen dem
+ersten geladenen Konto und lösen einmal aus, nicht einmal je Konto.
+
 ### Was sie absichtlich nicht tun
 
 Diese Auslöser sollen genau einmal auslösen, und nie fälschlich:

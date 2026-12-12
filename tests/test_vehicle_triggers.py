@@ -300,3 +300,26 @@ def test_delay_is_cancelled_when_the_situation_ends():
     delay.update(True, {"n": 2})
     timers.run()
     assert fired == [{"n": 2}]
+
+
+def test_a_delay_attached_mid_situation_waits_out_the_rest():
+    """Review S5: an automation saved while the car stood unlocked never fired."""
+
+    timers, fired = _Timers(), []
+    delay = vt.SituationDelay(600, timers.call_later, fired.append)
+    delay.resume({"since": "t0"}, elapsed_s=240)
+
+    assert [entry[0] for entry in timers.pending] == [360]
+    timers.run()
+    assert fired == [{"since": "t0"}]
+
+
+def test_a_situation_that_lasted_before_the_attach_does_not_fire_again():
+    # It fired already (or would have): a reloaded automation must not repeat it.
+    timers, fired = _Timers(), []
+    delay = vt.SituationDelay(600, timers.call_later, fired.append)
+    delay.resume({}, elapsed_s=600)
+    delay.resume({}, elapsed_s=3600)
+
+    assert timers.pending == []
+    assert not delay.pending

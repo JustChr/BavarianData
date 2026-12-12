@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.bavariandata import device_trigger
+from custom_components.bavariandata.account import lead_entry
 from custom_components.bavariandata.const import DOMAIN, EVENT_SITUATION, EVENT_ZONE_ARRIVED
 
 from .conftest import VIN, make_entry, set_up
@@ -201,7 +202,8 @@ async def test_trigger_capabilities(hass: HomeAssistant) -> None:
 
 
 async def test_a_zone_trigger_fires_for_its_car_and_zone_only(hass: HomeAssistant, no_bmw) -> None:
-    _entry, device = await _car(hass, no_bmw)
+    entry, device = await _car(hass, no_bmw)
+    ours = {"entry_id": entry.entry_id}
     calls: list[dict] = []
     config = device_trigger.TRIGGER_SCHEMA(
         {
@@ -216,9 +218,9 @@ async def test_a_zone_trigger_fires_for_its_car_and_zone_only(hass: HomeAssistan
         hass, config, lambda run, context=None: calls.append(run), {"trigger_data": {"id": "0"}}
     )
 
-    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {"vin": VIN, "zone_entity_id": "zone.work"})
-    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {"vin": "OTHER", "zone_entity_id": "zone.home"})
-    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {"vin": VIN, "zone_entity_id": "zone.home"})
+    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {**ours, "vin": VIN, "zone_entity_id": "zone.work"})
+    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {**ours, "vin": "OTHER", "zone_entity_id": "zone.home"})
+    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {**ours, "vin": VIN, "zone_entity_id": "zone.home"})
     await hass.async_block_till_done()
 
     (call,) = calls
@@ -228,13 +230,13 @@ async def test_a_zone_trigger_fires_for_its_car_and_zone_only(hass: HomeAssistan
     assert trigger["data"]["zone_entity_id"] == "zone.home"
 
     detach()
-    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {"vin": VIN, "zone_entity_id": "zone.home"})
+    hass.bus.async_fire(EVENT_ZONE_ARRIVED, {**ours, "vin": VIN, "zone_entity_id": "zone.home"})
     await hass.async_block_till_done()
     assert len(calls) == 1
 
 
 async def test_a_situation_fires_once_it_has_lasted(hass: HomeAssistant, no_bmw) -> None:
-    _entry, device = await _car(hass, no_bmw)
+    entry, device = await _car(hass, no_bmw)
     calls: list[dict] = []
     config = device_trigger.TRIGGER_SCHEMA(
         {
@@ -248,7 +250,12 @@ async def test_a_situation_fires_once_it_has_lasted(hass: HomeAssistant, no_bmw)
     detach = await device_trigger.async_attach_trigger(
         hass, config, lambda run, context=None: calls.append(run), {"trigger_data": {}}
     )
-    started = {"vin": VIN, "situation": "parked_unlocked", "active": True}
+    started = {
+        "vin": VIN,
+        "entry_id": entry.entry_id,
+        "situation": "parked_unlocked",
+        "active": True,
+    }
 
     # Ended before it lasted: nothing.
     hass.bus.async_fire(EVENT_SITUATION, started)
@@ -269,6 +276,95 @@ async def test_a_situation_fires_once_it_has_lasted(hass: HomeAssistant, no_bmw)
     assert call["trigger"]["type"] == "parked_unlocked"
 
     detach()
+
+
+def _unlocked_trigger(device, minutes: int = 2) -> dict:
+    return device_trigger.TRIGGER_SCHEMA(
+        {
+            "platform": "device",
+            "domain": DOMAIN,
+            "device_id": device.id,
+            "type": "parked_unlocked",
+            "for": {"minutes": minutes},
+        }
+    )
+
+
+async def test_a_trigger_saved_while_the_situation_stands_still_fires(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """Review S5: it waited for a start that had come before it attached."""
+
+    entry, device = await _car(hass, no_bmw)
+    await entry.runtime_data.coordinator.async_handle_message(
+        {
+            "vin": VIN,
+            "data": {LOCK: {"value": "UNLOCKED", "timestamp": dt_util.utcnow().isoformat()}},
+        }
+    )
+    await hass.async_block_till_done()
+    calls: list[dict] = []
+
+    detach = await device_trigger.async_attach_trigger(
+        hass,
+        _unlocked_trigger(device),
+        lambda run, context=None: calls.append(run),
+        {"trigger_data": {}},
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1))
+    await hass.async_block_till_done()
+    assert calls == []
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=3))
+    await hass.async_block_till_done()
+
+    (call,) = calls
+    assert call["trigger"]["data"]["situation"] == "parked_unlocked"
+    assert call["trigger"]["data"]["entry_id"] == entry.entry_id
+    detach()
+
+
+async def test_a_car_in_two_accounts_triggers_once(hass: HomeAssistant, no_bmw) -> None:
+    """Review S4: both accounts stream the car and fire its events.
+
+    A trigger matched the VIN alone and ran twice; it follows the first loaded
+    account now, and the other's events pass it by.
+    """
+
+    entry, device = await _car(hass, no_bmw)
+    second = make_entry(
+        entry_id="account-2",
+        vehicle_metadata={VIN: {"modelName": "i5 eDrive40", "brand": "BMW"}},
+    )
+    second.add_to_hass(hass)
+    hass.config_entries.async_update_entry(second, unique_id="client-2")
+    assert await hass.config_entries.async_setup(second.entry_id)
+    await hass.async_block_till_done()
+    assert lead_entry(hass, VIN) is entry
+
+    calls: list[dict] = []
+    detach = await device_trigger.async_attach_trigger(
+        hass,
+        device_trigger.TRIGGER_SCHEMA(
+            {"platform": "device", "domain": DOMAIN, "device_id": device.id, "type": "zone_arrived"}
+        ),
+        lambda run, context=None: calls.append(run),
+        {"trigger_data": {}},
+    )
+    for account in (entry, second):
+        hass.bus.async_fire(
+            EVENT_ZONE_ARRIVED,
+            {"vin": VIN, "entry_id": account.entry_id, "zone_entity_id": "zone.home"},
+        )
+    await hass.async_block_till_done()
+
+    (call,) = calls
+    assert call["trigger"]["data"]["entry_id"] == entry.entry_id
+    detach()
+
+    # Unloaded, the first account leaves the car to the second.
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert lead_entry(hass, VIN) is second
 
 
 async def test_the_trip_flag_follows_an_open_trip(hass: HomeAssistant, no_bmw) -> None:

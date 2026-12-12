@@ -436,9 +436,9 @@ def _async_wire_statistics(
         # dispatcher hands us a VIN and async_at_started hands us `hass`.
         #
         # Fires whenever a session or trip is recorded (or reclassified). The
-        # publisher itself is fingerprint-gated, so a signal that changed nothing
-        # -- a reclassification of an already-published trip, say -- costs a
-        # dictionary comparison rather than a database rewrite.
+        # publisher builds the series and compares them with the last publish,
+        # so a signal that changed nothing -- a reclassification of an
+        # already-published trip, say -- costs that build, not a database rewrite.
         entry.async_create_background_task(hass, statistics.async_publish(), f"{DOMAIN}_statistics")
 
     entry.async_on_unload(

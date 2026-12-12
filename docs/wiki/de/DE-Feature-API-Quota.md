@@ -14,7 +14,13 @@ erzwingt das selbst.
 - Die **tägliche Aktualisierung**: **2 Anfragen alle 24 h je Fahrzeug** für
   alles, was BMW nicht streamen kann (siehe unten).
 - Einmalige Abrufe bei der Einrichtung (Fahrzeug-Basisdaten, das Fahrzeugbild),
-  die nicht wiederholt werden, weil sich diese Daten nicht ändern.
+  die nicht wiederholt werden, weil sich diese Daten nicht ändern. **Absenden**
+  bei der [Bildquelle](DE-Settings-Reference#dein-auto) mit BMW CarData holt das
+  Bild jedes Autos neu: eine Anfrage je Auto.
+- **Erneutes Autorisieren** und der Abschluss von
+  [Gestreamte Daten auswählen](DE-Settings-Reference#das-menü-konfigurieren): je
+  eine Anfrage, um ein neu hinzugekommenes Auto des Kontos zu finden. Ein
+  gefundenes Auto kostet einmalig eine weitere.
 - Das Einrichten des Telematik-Containers und sein Ersetzen (**Telemetrie-Container
   zurücksetzen** oder nach einem Update, das seinen Inhalt ändert): je eine
   Anfrage zum Auflisten, Anlegen und Löschen, ein Zurücksetzen kostet also etwa
