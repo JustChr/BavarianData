@@ -190,6 +190,7 @@ Assistant cannot be imported:
 | HA-free modules (most of them) | `tests/` | loaded in isolation by `tests/conftest.py` |
 | The coordinator and its engines | `tests/` | `tests/fake_ha.py` + `tests/harness.py`, invariants after every step |
 | Refactors | `scripts/golden.py gate` | traces everything the coordinator shows, before vs after |
+| Whether the tests notice a wrong answer | `mutation.yml` (weekly, Linux) | mutmut plants bugs in the rules; each module's catch rate is a ratchet |
 | Flows, platforms, services, setup | `tests_ha/` (Linux/WSL) | a real HA, BMW answered at `api.py` |
 | The card | `tests/` (Node) | golden renders of every view, every drivetrain |
 | The card's types | `npm run typecheck` | `tsc` over the plain JS; strict mode as a ratchet |
