@@ -30,3 +30,8 @@ __pycache__/
 /htmlcov/
 /coverage.json
 .mypy_cache/
+
+# Mutation testing (scripts/mutation.py): reports and mutmut's work tree.
+/mutation-*.json
+/mutation-*-survivors.txt
+/mutants/

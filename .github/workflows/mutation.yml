@@ -1,0 +1,64 @@
+name: Mutation testing
+
+# Do the tests notice a wrong answer? mutmut plants small bugs in the rules
+# (scripts/mutation.py's GROUPS) and counts how many the tests catch. Each
+# module's score may not drop below scripts/mutation_baseline.json. Weekly, and
+# by hand: a run takes hours, so it is not a pull-request check.
+#
+# A red run lists the modules that dropped; the job's artifact holds every
+# surviving mutant (mutation-<group>-survivors.txt). Locally:
+#   bash scripts/mutation.sh <group>   (then `mutmut show <name>` in ~/bd-mut/src)
+
+on:
+  schedule:
+    - cron: "23 2 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+# Read-only unless a job says otherwise.
+permissions:
+  contents: read
+
+jobs:
+  mutate:
+    name: Mutate (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - charging-records
+          - history
+          - charging
+          - trips
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_mutation.txt
+
+      - name: Install
+        run: pip install -r requirements_mutation.txt
+
+      - name: Mutate, test and score
+        run: python scripts/mutation.py run ${{ matrix.group }}
+
+      - name: Keep the scores and the survivors
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-${{ matrix.group }}
+          path: |
+            mutation-${{ matrix.group }}.json
+            mutation-${{ matrix.group }}-survivors.txt
+          if-no-files-found: ignore
+          retention-days: 30

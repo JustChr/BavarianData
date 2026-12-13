@@ -1,0 +1,5 @@
+# Mutation testing (scripts/mutation.py): the unit-test dependencies plus
+# mutmut, pinned because a new release changes which mutants exist and so
+# moves every score in scripts/mutation_baseline.json. Linux only.
+-r requirements_test.txt
+mutmut==3.10.0
