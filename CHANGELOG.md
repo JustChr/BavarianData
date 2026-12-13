@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.39-beta.1] - 2026-12-13
+
 ### Fixed
 - **A restart no longer undoes the odometer log's spike repair.** When the
   log's first reading was a wrong, far too high one, a lower true reading is

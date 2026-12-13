@@ -29,5 +29,5 @@
   "requirements": [
     "paho-mqtt>=2.1.0"
   ],
-  "version": "0.9.38"
+  "version": "0.9.39-beta.1"
 }
