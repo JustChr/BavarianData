@@ -493,8 +493,9 @@ ein, dann steht der Prozentwert für die Liter, wann immer BMWs eigene veraltet 
 
 Das Protokoll beginnt mit dem Tag des Updates, der erste Wert braucht also zwei
 Tankvorgänge. Es verbraucht **kein API-Kontingent**
-([Dienst](DE-Services-Reference#get_fuel_history)). Der Verbrauch steht immer in
-l/100 km, Strecken folgen der Einheit des Kilometerzählers.
+([Dienst](DE-Services-Reference#get_fuel_history)). Der Verbrauch steht in l/100 km,
+km/l oder mpg, wie es [Konfigurieren → Einheiten](DE-Settings-Reference#einheiten) sagt;
+Strecken folgen der Einheit des Kilometerzählers.
 
 ---
 
@@ -512,7 +513,7 @@ anders einstufen und — bei Fahrten, die mit **Route aufzeichnen** gespeichert
 wurden — eine kleine Karte der Route sehen (als saubere Linie mit Start- und
 Zielmarkierung; zum Zeichnen verlässt nichts deinen Browser). Bei einem Benziner
 oder Diesel oder einem Plug-in-Hybrid zeigt eine Fahrt stattdessen ihren
-Kraftstoff: die verbrauchten Liter und l/100 km (oder mpg) bei einer Fahrt, die
+Kraftstoff: die verbrauchten Liter und l/100 km (oder km/l oder mpg) bei einer Fahrt, die
 2 Liter oder mehr verbraucht hat ([Kraftstoff pro Fahrt](DE-Feature-Trips#fuel-per-trip)).
 
 Über der Liste fasst eine **Monatsübersicht** die Strecke (mit Differenz zum

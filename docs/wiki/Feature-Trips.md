@@ -438,7 +438,7 @@ For a petrol or diesel car, and a plug-in hybrid, each trip also records the tan
 as the car set off and as it parked, in `stats` (`fuel_start_l`, `fuel_end_l` and,
 unless the car was refuelled on the way, `fuel_used_l`), on live detection and on
 end-of-trip reports alike. The card shows the litres used on the trip, and the trip
-list shows its consumption (`fuel_l_per_100km`, or mpg where your units say so).
+list shows its consumption (`fuel_l_per_100km`, or km/l or mpg where your units say so).
 
 The consumption appears only for a trip that used **2 litres or more**. The tank
 reads in whole litres that wobble by one, or in percent, one step of which is half

@@ -740,6 +740,7 @@
       "options": {
         "auto": "Automatico",
         "l": "Litri, l/100 km",
+        "km_l": "Litri, km/l",
         "l_mpg_uk": "Litri, mpg (UK)",
         "gal_us": "Galloni USA, mpg (US)"
       }

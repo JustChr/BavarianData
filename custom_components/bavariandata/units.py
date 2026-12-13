@@ -224,7 +224,7 @@ def distance_unit(
 # "auto" unless the user named a unit. The first value of each is the default.
 UNIT_CHOICES: dict[str, tuple[str, ...]] = {
     "distance": ("auto", "km", "mi"),
-    "fuel": ("auto", "l", "l_mpg_uk", "gal_us"),
+    "fuel": ("auto", "l", "km_l", "l_mpg_uk", "gal_us"),
     "temperature": ("auto", "c", "f"),
     "pressure": ("auto", "bar", "kpa", "psi"),
 }
@@ -245,12 +245,13 @@ def unit_choices(stored: Mapping[str, Any]) -> dict[str, str]:
 
 
 def fuel_unit(choice: Any, distance: str, system_unit: Any) -> str:
-    """``"l"``, ``"l_mpg_uk"`` or ``"gal_us"``: how fuel and its consumption are shown.
+    """``"l"``, ``"km_l"``, ``"l_mpg_uk"`` or ``"gal_us"``: how fuel and consumption show.
 
-    An explicit choice wins. Automatic follows the distance: US customary means
-    US gallons and US mpg; a car in miles on a metric install (the UK) buys
-    litres but rates them in imperial mpg, as its own display does; everything
-    else is litres and l/100 km.
+    An explicit choice wins; ``"km_l"`` (litres, consumption as km/l) is never
+    chosen automatically. Automatic follows the distance: US customary means US
+    gallons and US mpg; a car in miles on a metric install (the UK) buys litres
+    but rates them in imperial mpg, as its own display does; everything else is
+    litres and l/100 km.
     """
 
     if choice in UNIT_CHOICES["fuel"][1:]:
@@ -269,7 +270,7 @@ _SENSOR_UNITS: dict[str, tuple[str, dict[str, str]]] = {
     "speed": ("distance", {"km": "km/h", "mi": "mph"}),
     "temperature": ("temperature", {"c": "°C", "f": "°F"}),
     "pressure": ("pressure", {"bar": "bar", "kpa": "kPa", "psi": "psi"}),
-    "volume_storage": ("fuel", {"l": "L", "l_mpg_uk": "L", "gal_us": "gal"}),
+    "volume_storage": ("fuel", {"l": "L", "km_l": "L", "l_mpg_uk": "L", "gal_us": "gal"}),
 }
 
 # A distance sensor follows the setting only when it counts road distance. The
