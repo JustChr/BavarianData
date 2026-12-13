@@ -1,7 +1,7 @@
 {
   "custom_components.bavariandata.charging_house": 0.7763,
-  "custom_components.bavariandata.charging_plug_in": 0.646,
-  "custom_components.bavariandata.charging_restart": 0.6031,
+  "custom_components.bavariandata.charging_plug_in": 0.7354,
+  "custom_components.bavariandata.charging_restart": 0.6452,
   "custom_components.bavariandata.history.cardata_history": 0.8563,
   "custom_components.bavariandata.history.classify": 0.8298,
   "custom_components.bavariandata.history.efficiency": 0.7827,
@@ -22,14 +22,14 @@
   "custom_components.bavariandata.history.stations": 0.8215,
   "custom_components.bavariandata.history.stats": 0.8789,
   "custom_components.bavariandata.history.summary": 0.7661,
-  "custom_components.bavariandata.history.trip_builder": 0.7742,
+  "custom_components.bavariandata.history.trip_builder": 0.7814,
   "custom_components.bavariandata.history.trips": 0.97,
   "custom_components.bavariandata.history.weather_consumption": 0.825,
-  "custom_components.bavariandata.soc_tracking": 0.7556,
+  "custom_components.bavariandata.soc_tracking": 0.758,
   "custom_components.bavariandata.trip_gps": 0.3264,
-  "custom_components.bavariandata.trip_readings": 0.6422,
-  "custom_components.bavariandata.trip_recorder": 0.4987,
+  "custom_components.bavariandata.trip_readings": 0.6514,
+  "custom_components.bavariandata.trip_recorder": 0.5684,
   "custom_components.bavariandata.trip_restart": 0.6256,
-  "custom_components.bavariandata.vehicle_charging": 0.7321,
-  "custom_components.bavariandata.vehicle_trips": 0.4941
+  "custom_components.bavariandata.vehicle_charging": 0.7525,
+  "custom_components.bavariandata.vehicle_trips": 0.501
 }

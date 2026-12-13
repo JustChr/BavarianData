@@ -2,8 +2,8 @@
 # Mutation testing (scripts/mutation.py) outside CI. Linux only, like
 # scripts/mypy.sh: on Windows it re-runs itself in WSL.
 #
-#   bash scripts/mutation.sh charging            # one group (see: groups)
-#   bash scripts/mutation.sh charging --update   # ... and lock a risen score in
+#   bash scripts/mutation.sh run charging            # one group (see: groups)
+#   bash scripts/mutation.sh run charging --update   # ... and lock a risen score in
 #   bash scripts/mutation.sh groups
 #
 # mutmut rewrites pyproject.toml and fills mutants/, so it runs in a copy

@@ -596,6 +596,33 @@ def test_a_short_trip_shows_no_fuel_per_100_km(h) -> None:
     assert trip.fuel_l_per_100km is None
 
 
+def test_a_late_tank_reading_still_counts_on_the_trip(h) -> None:
+    """The last litres land with the late odometer tick, after the close.
+
+    A late reading moved the trip's distance and SoC; mutation testing found
+    the tank's share of it unasserted.
+    """
+
+    h.coordinator.trip_settings = LIVE
+    h.fix(5, *HOME, odometer=50_000, extra={FUEL: 50.0})
+    for i in range(1, 10):
+        lat = HOME[0] + (WORK[0] - HOME[0]) * i / 9
+        lon = HOME[1] + (WORK[1] - HOME[1]) * i / 9
+        h.fix(5 + i * 4, lat, lon, odometer=50_000 + 5 * i)
+    h.fix(45, *WORK, odometer=50_045)  # parked, the tank not yet read again
+    h.advance_to(50)
+    (closed,) = h.trips()
+    assert closed.stats["fuel_end_l"] == 50.0  # closed before the reading came
+
+    h.send(51, odometer=50_046, extra={FUEL: 47.0})  # late: one more km, 3 l
+    h.fix(51.5, *WORK)
+    h.advance_to(100)
+
+    (trip,) = h.trips()
+    assert trip.distance_km == 46
+    assert (trip.stats["fuel_end_l"], trip.fuel_used_l) == (47.0, 3.0)
+
+
 def test_a_refuel_while_parked_is_not_the_next_trips(h) -> None:
     """The tank rose while parked: the drive starts from the full tank."""
 

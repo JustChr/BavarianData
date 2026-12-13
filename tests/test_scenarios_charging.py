@@ -706,6 +706,110 @@ def test_the_restart_paths_say_what_they_did_in_the_debug_log(caplog):
         assert line in caplog.text, line
 
 
+def _charge_until_ha_stops(h: CoordinatorHarness, *, downtime_s: float) -> None:
+    """7 kW from 40 %, SoC read up to 49 %, Home Assistant stops at minute 80."""
+
+    h.send(5, plug="CONNECTED", target=80)
+    h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+    h.send(40, soc=45)
+    h.send(70, soc=49)
+    h.advance_to(80, step="Home Assistant stops")
+    h.restart(downtime_s=downtime_s)
+
+
+def test_charges_found_stale_at_boot_end_where_they_were_last_seen():
+    """A day and more down: each car's charge is filed at once, ended at its last sample."""
+
+    with CoordinatorHarness(twin=0) as h:
+        _charge_until_ha_stops(h, downtime_s=30 * 3600)
+
+        history = h.coordinator.history
+        sessions = [*history.sessions(h.vin), *history.sessions(h.twin_vin)]
+        assert len(sessions) == 2, "the second car's is filed too"
+        for session in sessions:
+            assert (session.start, session.end) == (h.at(10), h.at(80))
+            assert session.end_reason == "restart"
+            assert session.interrupted
+            assert (session.soc_start, session.soc_end) == (40, 49)
+        assert not h.coordinator.has_open_session(h.twin_vin)
+
+
+def test_power_the_car_sent_during_the_outage_resumes_the_charge():
+    """BMW hands back a power reading stamped while HA was down: still the same charge."""
+
+    with CoordinatorHarness() as h:
+        _charge_until_ha_stops(h, downtime_s=600)
+        h.send(90, stamped=85, power=7000, step="the car's power, from the outage")
+        h.advance_to(130, step="past the grace")
+
+        assert h.sessions() == []
+        assert h.has_open_session()
+
+
+def test_a_resumed_charge_is_still_held_to_what_its_soc_proves():
+    """The SoC the charge began at survives the restart, and bounds what it may count.
+
+    11 kW for an hour while the SoC moves 1 %: the session may count 40 -> 51 %
+    of 75 kWh and its margin, not the 20 kWh the power alone would make.
+    """
+
+    with CoordinatorHarness() as h:
+        _charge_until_ha_stops(h, downtime_s=600)
+        h.send(90, stamped=85, power=7000, step="the car's power, from the outage")
+        h.send(100, soc=50, status="CHARGINGACTIVE", power=11000)
+        h.send(160, soc=51)
+        h.send(161, status="CHARGINGENDED", power=0)
+        h.advance_to(200)
+
+        (session,) = h.sessions()
+        assert (session.soc_start, session.soc_end) == (40, 51)
+        assert session.energy_kwh == pytest.approx(9.75, abs=0.01)
+
+
+def test_a_finished_word_after_a_restart_closes_at_the_last_sample():
+    """CHARGINGENDED is the car's own word: nothing to wait out, and it ended before we saw it."""
+
+    with CoordinatorHarness() as h:
+        _charge_until_ha_stops(h, downtime_s=600)
+        h.send(91, soc=80, status="CHARGINGENDED", power=0, step="ended while HA was down")
+
+        (session,) = h.sessions()
+        assert session.end == h.at(80)
+        assert session.end_reason == "CHARGINGENDED"
+        assert not h.has_open_session()
+
+
+def test_a_finish_after_a_pending_stop_ends_at_the_stop():
+    """NOCHARGING, then the car's CHARGINGENDED two minutes on: one record, ended at 70."""
+
+    with CoordinatorHarness() as h:
+        h.send(5, plug="CONNECTED", target=80)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        h.send(70, soc=49, status="NOCHARGING", power=0, step="stops")
+        h.send(72, status="CHARGINGENDED", step="the car's word")
+
+        (session,) = h.sessions()
+        assert (session.end, session.end_reason) == (h.at(70), "CHARGINGENDED")
+
+
+def test_a_start_says_where_the_charge_began_and_zeroes_the_counter():
+    """The started event carries the account and the SoC to a tenth; the next charge counts from zero."""
+
+    with CoordinatorHarness() as h:
+        h.send(5, plug="CONNECTED", target=80)
+        h.send(10, soc=40.26, status="CHARGINGACTIVE", power=7000)
+        h.send(70, soc=49, status="CHARGINGENDED", power=0)
+        assert h.coordinator.get_session_energy_kwh(h.vin) == pytest.approx(7.0)
+        h.send(100, soc=50, status="CHARGINGACTIVE", power=7000, step="the next charge")
+
+        started = [data for name, data in h.events() if name.endswith("_started")]
+        assert started[0]["entry_id"] == h.coordinator.entry_id
+        assert started[0]["status"] == "CHARGINGACTIVE"
+        assert started[0]["soc"] == 40.3
+        assert h.coordinator.get_session_energy_kwh(h.vin) == 0
+        assert h.coordinator.get_session_start(h.vin) == h.at(100)
+
+
 def test_a_garbled_stored_charge_is_restored_unseeded_or_dropped(h):
     """Open-session snapshots are JSON from older builds: untrusted on the way back in."""
 
@@ -1512,6 +1616,40 @@ def test_a_warm_up_left_on_the_cable_is_filed_after_an_hour_still():
         assert warm_up.grid_kwh == pytest.approx(0.79, abs=0.005)
 
 
+def test_a_warm_up_filed_on_its_own_is_a_whole_record():
+    """The silent run's record carries what any charge's does: place, cost, mix, odometer."""
+
+    home = (48.1, 11.5)
+    with CoordinatorHarness(wallbox_meter=WALLBOX, home=home) as h:
+        h.hass.add_zone("Home", *home, radius_m=100)
+        h.coordinator.pricing = load_module("history.pricing").PricingConfig(
+            mode="fixed",
+            fixed_price=0.30,
+            grid_energy_entity=WALLBOX,
+            pv_power_entity="sensor.pv",
+            grid_power_entity="sensor.grid",
+        )
+        h.hass.set_state("sensor.pv", 0, unit_of_measurement="W")
+        h.hass.set_state("sensor.grid", 2000, unit_of_measurement="W")
+        h.fix(5, *home)
+        h.send(6, odometer=12345, step="parks at home")
+        _night_then_silence(h)
+        told = len(h.hass.signals)
+        h.advance_to(321 + 61, step="an hour still")
+
+        _charge, warm_up = sorted(h.sessions(), key=lambda s: s.start)
+        assert (warm_up.soc_start, warm_up.soc_end) == (80, 80)
+        assert warm_up.energy_kwh == pytest.approx(0.79, abs=0.005)
+        assert warm_up.location == {"zone": "Home"}
+        assert warm_up.location_assumed is False
+        assert warm_up.cost == {"amount": 0.24, "currency": "EUR", "source": "tariff"}
+        assert warm_up.energy_mix is not None
+        assert warm_up.energy_mix["grid"] == pytest.approx(0.79, abs=0.005)
+        assert warm_up.mileage_km == 12345
+        history = h.coordinator.signal_history
+        assert (history, (h.vin,)) in h.hass.signals[told:], "the record was announced"
+
+
 def test_a_climb_the_car_then_announces_is_that_runs_start():
     """The meter moves a tick before the car's word: one run, not a silent one too."""
 
@@ -1769,6 +1907,49 @@ def test_an_old_start_level_proves_nothing():
         assert not session.energy_floored
 
 
+def _stale_phases_charge(h: CoordinatorHarness, *, starts: float) -> None:
+    """D#395's MINI, its level read at minute 10 and the charge starting later."""
+
+    h.send(10, soc=28, step="parked")
+    h.send(starts, target=100, step="target 100")
+    h.send(starts, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+    h.send(starts + 156, soc=100, status="FINISHEDFULLYCHARGED", step="woke, finished")
+    h.advance_to(starts + 160)
+
+
+@pytest.mark.parametrize(("starts", "floored"), [(60, True), (80, False)])
+def test_a_start_level_read_within_the_hour_still_proves_the_charge(starts, floored):
+    """50 minutes before the charge is fresh enough; 70 are not."""
+
+    with CoordinatorHarness(capacity_kwh=29.0) as h:
+        _stale_phases_charge(h, starts=starts)
+
+        (session,) = h.sessions()
+        assert session.energy_floored is floored
+        assert session.energy_kwh == pytest.approx(20.59 if floored else 9.57, abs=0.01)
+
+
+def test_what_the_floor_adds_at_home_is_counted_unpriced():
+    """The tariff priced the 9.57 kWh it saw; the 11 kWh the battery proves have no price.
+
+    The cost says it is partial rather than quietly short. Away from home the
+    house's tariff prices nothing at all.
+    """
+
+    home = (48.1, 11.5)
+    tariff = {"mode": "fixed", "fixed_price": 0.30}
+    with CoordinatorHarness(capacity_kwh=29.0, home=home, pricing=tariff) as h:
+        h.hass.add_zone("Home", *home, radius_m=100)
+        h.fix(5, *home)
+        _stale_phases_charge(h, starts=10)
+
+        (session,) = h.sessions()
+        assert session.energy_floored
+        assert session.cost["amount"] == pytest.approx(9.568 * 0.30, abs=0.01)
+        assert session.cost["partial"] is True
+        assert session.cost["unpriced_kwh"] == pytest.approx(20.59 - 9.568, abs=0.01)
+
+
 def test_the_meter_is_believed_once_the_battery_proves_the_charge():
     """D#371: a MINI said 1.4 kW once and slept; the wallbox counted 7.6 kWh.
 
@@ -1855,3 +2036,28 @@ def test_a_session_stamped_in_the_future_keeps_the_history(h):
     )
 
     assert len(h.sessions()) == 2
+
+
+def test_the_estimate_is_announced_while_it_moves_and_not_while_it_stands(h):
+    """Every heartbeat of a charge tells the sensor; a parked car's heartbeats tell it nothing.
+
+    The estimate sensor listens on ``signal_soc_estimate``: a signal on every
+    tick of every parked car would write an unchanged state twice a minute.
+    """
+
+    signal = h.coordinator.signal_soc_estimate
+
+    def told() -> int:
+        return sum(1 for name, args in h.hass.signals if (name, args) == (signal, (h.vin,)))
+
+    h.send(5, plug="CONNECTED", target=80)
+    h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+    before = told()
+    h.advance_to(20, step="ten minutes of charge")
+    assert told() - before == 20, "one per 30 s heartbeat"
+
+    h.send(30, soc=42, status="CHARGINGENDED", power=0)
+    h.advance_to(40)
+    before = told()
+    h.advance_to(60, step="parked")
+    assert told() == before
