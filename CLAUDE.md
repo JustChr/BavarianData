@@ -244,7 +244,7 @@ living only in prose.
   the month report and the service calendar, grouped by language; `python scripts/prove_fix.py
   <tests>` reverts the non-test changes, requires the tests to fail, then
   restores; `python scripts/golden.py gate` is the refactoring gate (above);
-  `bash scripts/mutation.sh <group>` (WSL) runs mutmut on one group of the rules
+  `bash scripts/mutation.sh run <group>` (WSL) runs mutmut on one group of the rules
   (`scripts/mutation.py`'s `GROUPS`; CI runs every group weekly in
   `mutation.yml`): each module's share of planted bugs the tests catch may not
   drop below `scripts/mutation_baseline.json`, and `--update` locks a rise in;

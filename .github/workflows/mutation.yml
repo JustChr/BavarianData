@@ -7,7 +7,7 @@ name: Mutation testing
 #
 # A red run lists the modules that dropped; the job's artifact holds every
 # surviving mutant (mutation-<group>-survivors.txt). Locally:
-#   bash scripts/mutation.sh <group>   (then `mutmut show <name>` in ~/bd-mut/src)
+#   bash scripts/mutation.sh run <group>   (then `mutmut show <name>` in ~/bd-mut/src)
 
 on:
   schedule:

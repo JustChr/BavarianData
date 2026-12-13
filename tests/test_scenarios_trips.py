@@ -583,6 +583,115 @@ def test_a_quick_departure_is_not_a_late_tick(h):
     assert second.distance_km == 6
 
 
+def _drive_closed_before_its_last_soc(h: CoordinatorHarness) -> tuple:
+    """A drive that closes still at its starting 70 %: the drop comes late."""
+
+    h.send(1, odometer=100, soc=70)
+    h.fix(2, *HOME)
+    h.send(3, door=False)
+    here, odometer = _drive_with_odometer(h, 3, 10, odometer=100)
+    h.send(14, door=True)
+    h.fix(14.5, *here)  # standing: the trip closes here
+    return here, odometer
+
+
+def test_a_late_soc_reading_brings_the_trips_energy_with_it(h):
+    """A SoC drop after the close is the trip's -- and so is the energy it means.
+
+    Mutation testing found the energy unasserted: a late drop moved the trip's
+    SoC but could have left its energy at "none".
+    """
+
+    here, _odometer = _drive_closed_before_its_last_soc(h)
+    h.send(15, soc=64)
+    h.fix(15.5, *here)
+    h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert (trip.soc_start, trip.soc_end) == (70, 64)
+    assert trip.energy_kwh == 4.5  # 6 % of the 75 kWh pack
+
+
+def test_a_second_late_reading_counts_as_well(h):
+    """Two late readings a minute apart: the trip takes both, not only the first.
+
+    The first one moves the closed trip's end; the second is late against that,
+    so the end has to have moved with it.
+    """
+
+    here, odometer = _drive_closed_before_its_last_soc(h)
+    h.send(15, odometer=odometer + 1, soc=64)
+    h.fix(15.5, *here)
+    h.send(16, odometer=odometer + 2, soc=63)
+    h.fix(16.5, *here)
+    h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert trip.soc_end == 63
+    assert (trip.distance_km, trip.odometer_end_km) == (12, 112)
+
+
+def test_the_next_drive_starts_where_the_late_reading_left_the_car(h):
+    """What a late reading gave the trip just closed, the next drive starts from.
+
+    Otherwise the km and the SoC between the two belong to neither trip.
+    """
+
+    here, odometer = _drive_closed_before_its_last_soc(h)
+    h.send(15, odometer=odometer + 1, soc=64)
+    h.fix(15.5, *here)
+    h.advance_to(40)
+    h.send(41, door=False)
+    there = here
+    for i in range(1, 6):
+        there = (here[0] + i * 0.009, here[1])
+        h.send(41 + i, odometer=odometer + 1 + i, soc=64 - i)
+        h.fix(41 + i + 2 / 60, *there)
+    h.fix(48, *there)  # parked
+    h.advance_to(80)
+
+    first, second = sorted(h.trips(), key=lambda t: t.start)
+    assert (first.odometer_end_km, first.soc_end) == (111, 64)
+    assert (second.odometer_start_km, second.soc_start) == (111, 64)
+    assert second.distance_km == 5
+
+
+def test_a_trip_into_a_zone_is_filed_there_with_its_energy(h):
+    """Where it ended and what it used, on the record and in the event."""
+
+    office = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.hass.add_zone("Office", *office, radius_m=150)
+    h.send(1, soc=70)
+    here = _drive(h, 5, 5)  # ends at the office
+    h.send(16, soc=64)
+    h.fix(17, *here)  # parked
+    h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert (trip.start_place["label"], trip.end_place["label"]) == ("Home", "Office")
+    assert (trip.soc_end, trip.energy_kwh) == (64, 4.5)
+    ((_, ended),) = h.events("bavariandata_trip_ended")
+    assert (ended["zone"], ended["energy_kwh"], ended["soc"]) == ("Office", 4.5, 64)
+
+
+def test_every_departure_from_home_says_it_left(h):
+    """The second time the car leaves Home, the trigger fires again.
+
+    "Left" fires once per departure; the trip's close is what re-arms it.
+    """
+
+    out = [(HOME[0] + i * STEP, HOME[1] + i * STEP) for i in range(1, 4)]
+    back = [*reversed(out[:-1]), HOME]
+    for start in (5, 60):
+        for i, point in enumerate([*out, *back], 1):
+            h.fix(start + i * 2, *point)
+        h.fix(start + 14, *HOME)  # parked at Home again
+        h.advance_to(start + 50)
+
+    assert len(h.trips()) == 2
+    assert len(h.events("bavariandata_zone_left")) == 2
+
+
 def test_a_door_opened_at_a_barrier_does_not_split_the_drive(h):
     """The driver reaches out at a car park barrier, then drives on.
 
