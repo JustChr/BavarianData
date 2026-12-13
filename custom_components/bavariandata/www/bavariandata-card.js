@@ -183,12 +183,13 @@ function _miOrKm(unit) {
   return null;
 }
 
-/** "l", "l_mpg_uk" or "gal_us": how fuel and its consumption are shown. The
- * same rule as the integration's `units.fuel_unit`: an explicit choice wins;
- * Automatic means US gallons on US customary, imperial mpg (bought in litres)
- * for a car in miles on a metric install, and litres otherwise. */
+/** "l", "km_l", "l_mpg_uk" or "gal_us": how fuel and its consumption are
+ * shown. The same rule as the integration's `units.fuel_unit`: an explicit
+ * choice wins (km/l only ever is one); Automatic means US gallons on US
+ * customary, imperial mpg (bought in litres) for a car in miles on a metric
+ * install, and litres otherwise. */
 function _fuelUnitRule(choice, distance, systemLength) {
-  if (["l", "l_mpg_uk", "gal_us"].includes(choice)) return choice;
+  if (["l", "km_l", "l_mpg_uk", "gal_us"].includes(choice)) return choice;
   if (_miOrKm(systemLength) === "mi") return "gal_us";
   return distance === "mi" ? "l_mpg_uk" : "l";
 }
@@ -1148,8 +1149,10 @@ class BavarianDataCard extends CardParts {
   _fuelRate(lPer100km, fuel) {
     const n = Number(lPer100km);
     if (lPer100km == null || !Number.isFinite(n)) return "—";
-    if (fuel !== "l_mpg_uk" && fuel !== "gal_us") return `${this._dec(n, 1)} l/100 km`;
+    if (fuel !== "km_l" && fuel !== "l_mpg_uk" && fuel !== "gal_us") return `${this._dec(n, 1)} l/100 km`;
+    // The rest grow as consumption falls: nothing to show for none at all.
     if (n <= 0) return "—";
+    if (fuel === "km_l") return `${this._dec(100 / n, 1)} km/l`;
     // Miles per gallon: imperial (4.546 L) or US (3.785 L) gallons.
     const k = fuel === "gal_us" ? 235.215 : 282.481;
     return `${this._dec(k / n, 1)} mpg`;
@@ -1244,7 +1247,7 @@ class BavarianDataCard extends CardParts {
     return unit === "f" ? `${this._dec(n * 1.8 + 32, digits)} °F` : `${this._dec(n, digits)} °C`;
   }
 
-  /** "l", "l_mpg_uk" or "gal_us" for a car (the integration's `car_fuel_unit`). */
+  /** "l", "km_l", "l_mpg_uk" or "gal_us" for a car (the integration's `car_fuel_unit`). */
   _fuelUnit(deviceId, entities) {
     const system = this._hass && this._hass.config && this._hass.config.unit_system;
     return _fuelUnitRule(

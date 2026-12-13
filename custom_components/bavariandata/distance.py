@@ -74,7 +74,7 @@ def car_distance_unit(hass: HomeAssistant, coordinator: Any, vin: str | None) ->
 
 
 def car_fuel_unit(hass: HomeAssistant, coordinator: Any, vin: str | None) -> str:
-    """``"l"``, ``"l_mpg_uk"`` or ``"gal_us"`` for ``vin``: see :func:`units.fuel_unit`."""
+    """``"l"``, ``"km_l"``, ``"l_mpg_uk"`` or ``"gal_us"`` for ``vin``: see :func:`units.fuel_unit`."""
 
     return fuel_unit(
         _choices(coordinator).get("fuel"),

@@ -457,7 +457,7 @@ Screen: **Configure → Units**. How values are shown, for the whole account.
 | Option | Values | Meaning |
 | --- | --- | --- |
 | **Distance** | Automatic / Kilometers / Miles | Distances everywhere, and what follows them: consumption (kWh/100 km or kWh/100 mi), cost per 100 km or mi, speed (km/h or mph). **Automatic** is the rule from before: the unit your odometer sensor is shown in, else the car's own display setting when BMW streams it, else Home Assistant's unit system. |
-| **Fuel** | Automatic / Liters, l/100 km / Liters, mpg (UK) / US gallons, mpg (US) | Only on an account with a petrol, diesel or plug-in hybrid car. The tank, refuels and fuel consumption. **Automatic** follows the distance: US gallons on US customary, liters with imperial mpg for a car in miles (the UK), liters and l/100 km otherwise. |
+| **Fuel** | Automatic / Liters, l/100 km / Liters, km/l / Liters, mpg (UK) / US gallons, mpg (US) | Only on an account with a petrol, diesel or plug-in hybrid car. The tank, refuels and fuel consumption. **Automatic** follows the distance: US gallons on US customary, liters with imperial mpg for a car in miles (the UK), liters and l/100 km otherwise. **Liters, km/l** (kilometers per liter, higher is better) is never picked automatically; the tank stays in liters and distances in the distance unit. |
 | **Temperature** | Automatic / °C / °F | **Automatic** leaves it to Home Assistant. |
 | **Tire pressure** | Automatic / bar / kPa / psi | **Automatic** leaves it to Home Assistant. |
 

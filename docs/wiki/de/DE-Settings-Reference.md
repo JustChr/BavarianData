@@ -493,7 +493,7 @@ Bildschirm: **Konfigurieren → Einheiten**. Wie Werte angezeigt werden, für da
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
 | **Strecke** | Automatisch / Kilometer / Meilen | Strecken überall, und was daraus folgt: Verbrauch (kWh/100 km oder kWh/100 mi), Kosten pro 100 km oder mi, Geschwindigkeit (km/h oder mph). **Automatisch** ist die bisherige Regel: die Einheit, in der dein Kilometerstand-Sensor angezeigt wird, sonst die Anzeige-Einstellung des Autos, wenn BMW sie streamt, sonst das Einheitensystem von Home Assistant. |
-| **Kraftstoff** | Automatisch / Liter, l/100 km / Liter, mpg (UK) / US-Gallonen, mpg (US) | Nur bei einem Konto mit Benziner, Diesel oder Plug-in-Hybrid. Tank, Tankvorgänge und Kraftstoffverbrauch. **Automatisch** folgt der Strecke: US-Gallonen beim US-Einheitensystem, Liter mit britischen mpg für ein Auto in Meilen (Großbritannien), sonst Liter und l/100 km. |
+| **Kraftstoff** | Automatisch / Liter, l/100 km / Liter, km/l / Liter, mpg (UK) / US-Gallonen, mpg (US) | Nur bei einem Konto mit Benziner, Diesel oder Plug-in-Hybrid. Tank, Tankvorgänge und Kraftstoffverbrauch. **Automatisch** folgt der Strecke: US-Gallonen beim US-Einheitensystem, Liter mit britischen mpg für ein Auto in Meilen (Großbritannien), sonst Liter und l/100 km. **Liter, km/l** (Kilometer pro Liter, mehr ist besser) wählt Automatisch nie; der Tank bleibt in Litern, Strecken in der Streckeneinheit. |
 | **Temperatur** | Automatisch / °C / °F | **Automatisch** überlässt es Home Assistant. |
 | **Reifendruck** | Automatisch / bar / kPa / psi | **Automatisch** überlässt es Home Assistant. |
 

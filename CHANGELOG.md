@@ -9,6 +9,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Fuel consumption in km/l:** Configure → Units → Fuel has a new choice,
+  **Liters, km/l**, which shows consumption as kilometers per liter in every
+  card view, the trip list and the Units screen. Automatic never picks it.
+
 ## [0.9.39-beta.1] - 2026-12-13
 
 ### Fixed

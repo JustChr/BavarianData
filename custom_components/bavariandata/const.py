@@ -393,6 +393,6 @@ OPTION_MILEAGE_TOLERANCE_KM = "mileage_tolerance_km"
 # The units values are shown in (Configure -> Units; ``units.py``). Account-wide,
 # "auto" by default. Display only: everything stored stays km, litres, °C and bar.
 OPTION_UNIT_DISTANCE = "unit_distance"  # "auto" | "km" | "mi"
-OPTION_UNIT_FUEL = "unit_fuel"  # "auto" | "l" | "l_mpg_uk" | "gal_us"
+OPTION_UNIT_FUEL = "unit_fuel"  # "auto" | "l" | "km_l" | "l_mpg_uk" | "gal_us"
 OPTION_UNIT_TEMPERATURE = "unit_temperature"  # "auto" | "c" | "f"
 OPTION_UNIT_PRESSURE = "unit_pressure"  # "auto" | "bar" | "kpa" | "psi"

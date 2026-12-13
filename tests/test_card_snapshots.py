@@ -428,8 +428,14 @@ FUEL = {
 
 
 # Distance and fuel unit (Configure -> Units): a metric car, a UK car (miles,
-# litres, imperial mpg) and a US one (miles, US gallons, US mpg).
-FUEL_UNITS = {"km": ("km", "l"), "mi": ("mi", "l_mpg_uk"), "us": ("mi", "gal_us")}
+# litres, imperial mpg), a US one (miles, US gallons, US mpg) and one rated in
+# km/l (kilometres, litres).
+FUEL_UNITS = {
+    "km": ("km", "l"),
+    "kml": ("km", "km_l"),
+    "mi": ("mi", "l_mpg_uk"),
+    "us": ("mi", "gal_us"),
+}
 
 
 @pytest.mark.parametrize("case", sorted(FUEL))
@@ -903,9 +909,13 @@ FUEL_TRIPS = {
 }
 
 
-@pytest.mark.parametrize("unit", sorted(UNITS))
+# A fuel car's trips also in km/l (Configure -> Units: Liters, km/l).
+FUEL_TRIP_UNITS = {**UNITS, "kml": {"distance": "auto", "fuel": "km_l"}}
+
+
+@pytest.mark.parametrize("unit", sorted(FUEL_TRIP_UNITS))
 def test_a_fuel_cars_trip_shows_its_fuel(unit: str, snapshot) -> None:
-    extra = {"display_units": UNITS[unit]} if UNITS[unit] else {}
+    extra = {"display_units": FUEL_TRIP_UNITS[unit]} if FUEL_TRIP_UNITS[unit] else {}
     html = _render(
         M2,
         SCREENS["trips"],
@@ -916,6 +926,7 @@ def test_a_fuel_cars_trip_shows_its_fuel(unit: str, snapshot) -> None:
     assert html == snapshot
     assert "Fuel used" in html
     assert ("6.7 l/100 km" in html) == (unit == "km")
+    assert ("14.9 km/l" in html) == (unit == "kml")
 
 
 def test_a_trip_type_filters_the_list() -> None:

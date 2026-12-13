@@ -58,7 +58,12 @@ SHARED_SECTION = "all_vehicles"
 # or under the allowance (#325).
 LEASE_COST_SECTION = "lease_costs"
 
-_FUEL_LABELS = {"l": "l/100 km", "l_mpg_uk": "mpg (UK)", "gal_us": "mpg (US)"}
+_FUEL_LABELS = {
+    "l": "l/100 km",
+    "km_l": "km/l",
+    "l_mpg_uk": "mpg (UK)",
+    "gal_us": "mpg (US)",
+}
 
 
 # --- setup ------------------------------------------------------------------

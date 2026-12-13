@@ -479,7 +479,7 @@ den Tank beim Losfahren und beim Parken fest, in `stats` (`fuel_start_l`,
 `fuel_end_l` und, sofern unterwegs nicht getankt wurde, `fuel_used_l`), bei der
 Live-Erkennung wie bei Berichten am Fahrtende. Die Karte zeigt die auf der Fahrt
 verbrauchten Liter, und die Fahrtenliste ihren Verbrauch (`fuel_l_per_100km`, oder
-mpg, wo deine Einheiten es sagen).
+km/l oder mpg, wo deine Einheiten es sagen).
 
 Der Verbrauch erscheint nur bei einer Fahrt, die **2 Liter oder mehr** verbraucht
 hat. Der Tank wird in ganzen Litern gemeldet, die um einen schwanken, oder in

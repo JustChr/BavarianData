@@ -197,6 +197,7 @@ def test_the_units_line_names_fuel_only_when_asked() -> None:
     assert answers.units_line([("i5", "km", None), ("530e", "mi", "l_mpg_uk")]) == (
         "i5: km\n530e: mi · mpg (UK)"
     )
+    assert answers.units_line([("M2", "km", "km_l")]) == "M2: km · km/l"
     assert answers.units_line([]) == "—"
 
 

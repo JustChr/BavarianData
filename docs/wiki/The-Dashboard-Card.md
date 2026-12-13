@@ -460,7 +460,8 @@ percentage stands in for the liters whenever BMW's own are out of date.
 
 The log starts the day you update, so the first figure needs two refuels. It
 spends **no API quota** ([service](Services-Reference#get_fuel_history)).
-Consumption is always in l/100 km, distances follow the car's odometer unit.
+Consumption is in l/100 km, km/l or mpg, as [Configure → Units](Settings-Reference#units)
+says; distances follow the car's odometer unit.
 
 ---
 
@@ -474,7 +475,7 @@ the month's average, amber when more. Tap one for consumption, recuperation and
 the SoC used, to reclassify it, and (for drives recorded with **Record route**
 on) a small map of the route, drawn as a clean line with a start and end marker;
 nothing leaves your browser to draw it. On a petrol or diesel car, or a plug-in
-hybrid, a trip shows its fuel instead: the litres used, and l/100 km (or mpg)
+hybrid, a trip shows its fuel instead: the liters used, and l/100 km (or km/l or mpg)
 for a trip that used 2 litres or more ([fuel per trip](Feature-Trips#fuel-per-trip)).
 
 Above the list a **month in review** sums the distance (with a vs-last-month

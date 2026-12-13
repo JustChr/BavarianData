@@ -76,6 +76,7 @@ def test_an_explicit_distance_wins(sensors, car, system, choice, expected):
         ("l", "mi", "mi", "l"),  # an explicit choice wins
         ("gal_us", "km", "km", "gal_us"),
         ("l_mpg_uk", "km", "km", "l_mpg_uk"),
+        ("km_l", "mi", "mi", "km_l"),  # km/l is only ever chosen, never automatic
         (None, "km", "km", "l"),
     ],
 )
@@ -92,6 +93,8 @@ def test_each_sensor_kind_takes_the_unit_its_choice_names():
     assert units.sensor_display_unit("pressure", choices) == "psi"
     # Home Assistant has no imperial gallon: UK fuel stays in litres on the sensor.
     assert units.sensor_display_unit("volume_storage", {"fuel": "l_mpg_uk"}) == "L"
+    # km/l rates the consumption only: the tank stays in litres.
+    assert units.sensor_display_unit("volume_storage", {"fuel": "km_l"}) == "L"
     # Automatic, or a kind the setting does not cover, leaves the sensor alone.
     assert units.sensor_display_unit("distance", {"distance": "auto"}) is None
     assert units.sensor_display_unit("energy", choices) is None
@@ -161,12 +164,14 @@ const distance = input.distance.map(([choice, system]) => {
   };
   return card._distUnit("car", []);
 });
-process.stdout.write(JSON.stringify({ fuel, distance }));
+card._hass = { config: { unit_system: { length: "km" } }, locale: { number_format: "none" } };
+const rates = (input.rates || []).map(([rate, unit]) => card._fuelRate(rate, unit));
+process.stdout.write(JSON.stringify({ fuel, distance, rates }));
 """
 
 FUEL_CASES = [
     [choice, distance, system]
-    for choice in ("auto", "l", "l_mpg_uk", "gal_us", None)
+    for choice in ("auto", "l", "km_l", "l_mpg_uk", "gal_us", None)
     for distance in ("km", "mi")
     for system in ("km", "mi")
 ]
@@ -191,3 +196,33 @@ def test_the_card_resolves_units_like_the_integration():
     assert card["distance"] == [
         units.distance_unit([], None, system, choice) for choice, system in DISTANCE_CASES
     ]
+
+
+# A consumption recorded in l/100 km, shown in each fuel unit. km/l and mpg grow
+# as consumption falls, so none at all (or a negative) has nothing to show.
+RATES = [
+    ([6.7, "l"], "6.7 l/100 km"),
+    ([6.7, "km_l"], "14.9 km/l"),
+    ([5.0, "km_l"], "20 km/l"),
+    ([6.7, "l_mpg_uk"], "42.2 mpg"),
+    ([6.7, "gal_us"], "35.1 mpg"),
+    ([0, "l"], "0 l/100 km"),
+    ([0, "km_l"], "—"),
+    ([0, "gal_us"], "—"),
+    ([-1, "km_l"], "—"),
+    ([None, "km_l"], "—"),
+]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_card_shows_consumption_in_each_fuel_unit():
+    result = subprocess.run(
+        [NODE, "-e", _HARNESS, str(_CARD)],
+        input=json.dumps({"fuel": [], "distance": [], "rates": [case for case, _ in RATES]}),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=60,
+    )
+    assert json.loads(result.stdout)["rates"] == [shown for _, shown in RATES]
