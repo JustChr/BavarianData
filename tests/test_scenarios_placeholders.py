@@ -132,11 +132,25 @@ FUEL_ENGINE_ON = "vehicle.drivetrain.fuelSystem.consumptionOverLifeTime.inCharge
 GRID_ENGINE_OFF = (
     "vehicle.drivetrain.electricEngine.charging.consumptionOverLifeTime.engineOff.gridEnergy"
 )
+# #521, an iX4 50: its average electric consumption came over REST as
+# -999.99976 (BMW's -1000 as a 32-bit float). No car averages below zero.
+AVG_CONSUMPTION = "vehicle.drivetrain.avgElectricRangeConsumption"
 NEGATIVES = pytest.mark.parametrize(
     ("descriptor", "real", "unit"),
-    [(FUEL_ENGINE_ON, 1234.0, "km"), (GRID_ENGINE_OFF, 410.5, "kWh")],
-    ids=["fuel counter", "grid counter"],
+    [
+        (FUEL_ENGINE_ON, 1234.0, "km"),
+        (GRID_ENGINE_OFF, 410.5, "kWh"),
+        (AVG_CONSUMPTION, 18.7, None),
+    ],
+    ids=["fuel counter", "grid counter", "average consumption"],
 )
+
+
+def test_bmws_minus_thousand_is_no_average_consumption(h):
+    h.send(10, extra={AVG_CONSUMPTION: -999.99976}, step="-999.99976")
+
+    assert _state(h, AVG_CONSUMPTION) is None
+    assert AVG_CONSUMPTION not in h.coordinator.seen_descriptors(h.vin)
 
 
 @NEGATIVES

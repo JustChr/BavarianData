@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Average electric consumption no longer shows −1000.** Some cars (an iX4
+  in #521) send BMW's "no value" marker, about −1000, for their average
+  electric consumption. The sensor now stays unknown until the car sends a
+  real value, and an install that already shows −1000 clears it on the next
+  restart. Thanks to @ralphster1 for the report (#521).
+
 ## [0.9.39-beta.2] - 2026-12-14
 
 ### Fixed
