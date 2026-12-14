@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A Check Control warning stayed on after it was dealt with, again**
+  (thanks @r1bozyme for #525, cause included). The 0.9.14 fix read BMW's empty
+  list (a *null*) as "no messages", but since 0.9.34 the check that keeps a
+  REST answer from undoing the stream dropped that null first, so a topped-up
+  washer fluid warning stayed on the sensor and the card. The daily refresh
+  clears it again.
+
 ## [0.9.39-beta.4] - 2026-12-14
 
 ### Added

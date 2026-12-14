@@ -39,8 +39,11 @@ def h():
     harness.close()
 
 
-def _rest(h: CoordinatorHarness, entry: dict, step: str) -> None:
-    h._run(h.coordinator.async_handle_message({"vin": h.vin, "data": {CC: entry}}))
+def _rest(h: CoordinatorHarness, entry: dict, step: str, *, source: str | None = None) -> None:
+    message: dict = {"vin": h.vin, "data": {CC: entry}}
+    if source is not None:
+        message["source"] = source
+    h._run(h.coordinator.async_handle_message(message))
     h._observe(step)
 
 
@@ -55,6 +58,19 @@ def test_a_null_check_control_list_clears_the_warning(h):
 
     h.advance_to(60 * 24)
     _rest(h, CLEARED, "poll: BMW answers null")
+
+    assert _value(h) == []
+
+
+def test_a_null_check_control_list_from_the_daily_rest_refresh_clears_it(h):
+    # Issue #525: the daily refresh comes in as REST, and the guard that keeps
+    # REST from undoing the stream (0.9.34) dropped its timestamp-less null
+    # before it was read as "no messages".
+    h.send(10, extra={CC: WASHER}, step="stream: washer fluid low")
+    assert _value(h) == WASHER
+
+    h.advance_to(60 * 24)
+    _rest(h, CLEARED, "daily refresh: BMW answers null", source="rest")
 
     assert _value(h) == []
 
