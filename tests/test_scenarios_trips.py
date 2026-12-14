@@ -989,6 +989,59 @@ def test_one_wild_fix_right_after_a_restart_is_no_trip(h):
     assert h.trips() == []
 
 
+def test_a_catch_up_after_a_silent_drive_is_no_trip(h):
+    """#518: the stream was off while the car drove to work and parked.
+
+    When it came back, the REST catch-up handed over BMW's stored copy: the car
+    parked at work, stamped an hour before. Read as a live fix, the jump from
+    home opened a trip at the catch-up, held open half an hour with nothing to
+    close it, then stored as a 0-second crow-flight hop -- while the car sat
+    at the charger. BMW's stored copy says where the car stands, not that it
+    is moving.
+    """
+
+    work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)  # parked at home; then the stream goes quiet
+    h.send(143, stamped=60, rest=True, lat=work[0], lon=work[1], odometer=107, soc=60)
+    assert h.coordinator._peek(h.vin).trip.builder is None
+    h.advance_to(240)
+
+    assert h.trips() == []
+
+
+def test_the_drive_after_a_catch_up_starts_where_the_catch_up_put_the_car(h):
+    """#518's other half: the next real drive leaves from work, not from home."""
+
+    work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)
+    h.send(143, stamped=60, rest=True, lat=work[0], lon=work[1], odometer=107, soc=60)
+    h.advance_to(200)
+    _drive(h, 200, 3, origin=work)
+    h.fix(208, work[0] + 3 * STEP, work[1] + 3 * STEP)
+    h.advance_to(240)
+
+    (trip,) = h.trips()
+    assert trip.odometer_start_km == 107
+    assert trip.distance_km < 5  # three ~1.3 km hops, not home -> work as well
+
+
+def test_a_catch_up_mid_drive_leaves_the_drive_alone(h):
+    """A catch-up that lands mid-drive lags the live fixes: it moves nothing."""
+
+    here = _drive(h, 5, 3)
+    # BMW's stored copy, from where the car was two fixes ago.
+    h.send(12, stamped=7, rest=True, lat=HOME[0] + STEP, lon=HOME[1] + STEP)
+    there = _drive(h, 12, 2, origin=here)
+    h.fix(20, *there)
+    h.advance_to(40)
+
+    (trip,) = h.trips()
+    assert trip.start_place["label"] == "Home"
+    assert 6 < trip.distance_km < 7.5  # five ~1.3 km hops, no detour back
+
+
 def test_a_drive_after_an_unstamped_fix_is_still_a_trip(h):
     """The #407 gate judges a jump only by BMW's own stamps on both fixes.
 

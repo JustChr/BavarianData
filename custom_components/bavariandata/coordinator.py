@@ -887,17 +887,25 @@ class CardataCoordinator(CarReports):
             # reports instead: its burst's position jump, read live, would be a
             # drive of no duration, ending wherever the timers left it.
             if not self.report_trips(vin):
-                await self.trips.process_trip_signals(
-                    vin, now, batch.motion, batch.ignition, batch.segment_fresh
-                )
-                if batch.door is not None:
-                    await self.trips.process_door_signal(vin, now, batch.door)
+                # A REST answer is BMW's stored copy, not the car speaking now:
+                # after a silent spell its position is where the car has since
+                # parked, and read live, the jump opened a drive long over
+                # (#518). It only says where the next drive starts from.
+                live = batch.source == STREAM
+                if live:
+                    await self.trips.process_trip_signals(
+                        vin, now, batch.motion, batch.ignition, batch.segment_fresh
+                    )
+                    if batch.door is not None:
+                        await self.trips.process_door_signal(vin, now, batch.door)
                 if "vehicle.drivetrain.batteryManagement.header" in data or any(
                     descriptor in data for descriptor in DESC_ODOMETER
                 ):
                     self.trips.note_late_reading(vin, now)
-                if batch.gps_parts:
+                if batch.gps_parts and live:
                     await self.trips.process_gps_signal(vin, now, batch.gps_ts, batch.gps_parts)
+                elif batch.gps_parts:
+                    self.trips.note_stored_fix(vin, now, batch.gps_parts)
             # After the trip logic: a trip opening ends "parked unlocked".
             self.events.evaluate_situations(vin, now)
 
