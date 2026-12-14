@@ -447,6 +447,37 @@ class VehicleTrips(TripRecorder, TripRestart, TripReadings, TripGps):
         except Exception:  # noqa: BLE001 - never let trip logic break the stream
             _LOGGER.exception("GPS trip detection failed for %s", mask_vin(vin))
 
+    def note_stored_fix(self, vin: str, now: datetime, parts: set[str]) -> None:
+        """Take a position from BMW's stored copy (a REST answer) as a parked one.
+
+        It neither opens nor extends a trip: it is where the car stood when it
+        last reported, and after a silent spell that is where it has since
+        parked (#518). A drive in progress keeps following its live fixes, which
+        the stored copy only lags. Otherwise the tracker, the parked position
+        and the parked readings move to it, so the next drive starts from there
+        rather than adding the unseen one to its distance.
+        """
+
+        if self._host.history is None or not self._gps_fix_ready(vin, now, set(parts)):
+            return
+        latitude = self._host.places.coordinate(vin, "latitude")
+        longitude = self._host.places.coordinate(vin, "longitude")
+        if latitude is None or longitude is None:
+            return
+        if self._host._peek(vin).trip.builder is not None:
+            return
+        car = self._host._car(vin)
+        if car.gps.tracker is None:
+            car.gps.tracker = GpsTracker()
+        car.gps.tracker.step(latitude, longitude)
+        car.gps.last_fix_at = now
+        car.gps.last_position = (latitude, longitude)
+        car.trip.parked_reading = (self._host.odometer_km(vin), self._host._current_soc(vin))
+        car.trip.parked_fuel = self._fuel_now(vin)
+        self._host.trip_log.cap(
+            "[trip.gps] %s stored fix from REST: parked there, no trip", vin, substrate=True
+        )
+
     async def _open_trip(self, vin: str, now: datetime, *, parked_until: datetime | None) -> None:
         """Start a trip, dated when the drive began rather than when we noticed.
 
