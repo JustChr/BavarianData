@@ -713,15 +713,17 @@ class CardataCoordinator(CarReports):
         value, unit = miles_to_km(value, normalize_unit(descriptor_payload.get("unit")))
         timestamp = descriptor_payload.get("timestamp")
         parsed_ts = parse_time(timestamp)
+        if value is None and descriptor in EMPTY_WHEN_NULL:
+            # BMW's word for "no Check Control messages" (structured_values).
+            # Read before the REST guard: the daily refresh brings it as a null
+            # without a timestamp, which the guard would drop as "no news" (#525).
+            value = []
         if batch.source == REST and _rest_behind(
             vehicle_state.get(descriptor), value, parsed_ts, replay=descriptor in _REPLAYED
         ):
             return
         if not self._sort_target(batch, vehicle_state, descriptor, descriptor_payload):
             return
-        if value is None and descriptor in EMPTY_WHEN_NULL:
-            # BMW's word for "no Check Control messages" (structured_values).
-            value = []
         if is_placeholder(descriptor, value):
             # BMW's stand-in for no reading (placeholders): clear what an
             # entity already shows, but never create one or count it as seen.
