@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.39-beta.4] - 2026-12-14
+
 ### Added
 - **All views in one card** (`view: all`, thanks @ralphster1 for the idea in
   #523): a switcher at the top of the card picks which view it shows, drawn
