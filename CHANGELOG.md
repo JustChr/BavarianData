@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.39-beta.3] - 2026-12-14
+
 ### Fixed
 - **Average electric consumption no longer shows −1000.** Some cars (an iX4
   in #521) send BMW's "no value" marker, about −1000, for their average
