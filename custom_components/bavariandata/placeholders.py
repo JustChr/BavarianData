@@ -20,6 +20,11 @@ stamped the same old day; Home Assistant also warns about a negative
 ``total_increasing`` state. So a negative counter is the same stand-in. A zero
 there stays a reading: a new car's counter starts at 0.
 
+``vehicle.drivetrain.avgElectricRangeConsumption`` is the car's average
+electric consumption. An iX4 50 (issue #521) sent it once over REST as
+``-999.99976`` (BMW's ``-1000``, as a 32-bit float) and never streamed it. A
+car does not average below zero, so a negative value there is the stand-in too.
+
 A placeholder clears the value rather than being skipped: an entity that
 already holds the zero (restored, or from before this rule) must go to unknown,
 not keep it for good.
@@ -36,16 +41,18 @@ from .descriptor_metadata import DESCRIPTOR_META
 
 TRIP_END_HV_SOC = "vehicle.trip.segment.end.drivetrain.batteryManagement.hvSoc"
 BATTERY_SIZE_MAX = "vehicle.drivetrain.batteryManagement.batterySizeMax"
+AVG_ELECTRIC_CONSUMPTION = "vehicle.drivetrain.avgElectricRangeConsumption"
 
 # Descriptors whose zero means "no reading".
 ZERO_MEANS_NONE: frozenset[str] = frozenset({TRIP_END_HV_SOC, BATTERY_SIZE_MAX})
 
-# Lifetime counters, whose negative value means "no reading".
+# Lifetime counters and the average consumption, whose negative value means
+# "no reading".
 NEGATIVE_MEANS_NONE: frozenset[str] = frozenset(
     descriptor
     for descriptor, meta in DESCRIPTOR_META.items()
     if meta.get("state_class") == "total_increasing"
-)
+) | {AVG_ELECTRIC_CONSUMPTION}
 
 
 def is_placeholder(descriptor: str, value: Any) -> bool:
