@@ -170,6 +170,7 @@ SCREENS = {
     "equipment": {"view": "equipment"},
     "car": {"view": "car"},
     "hub": {"hub": True},
+    "all": {"view": "all"},
     "glance": {"view": "glance"},
     "row": {"view": "row"},
     "garage": {"view": "garage"},

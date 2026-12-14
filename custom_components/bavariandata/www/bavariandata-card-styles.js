@@ -29,6 +29,40 @@ export default (Base) => class StylesPart extends Base {
         padding: 0;
       }
       * { box-sizing: border-box; }
+      /* view: all -- the switcher, and the picked view's own card under it,
+         its card frame dropped so the two read as one card. */
+      .allbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px 4px;
+        color: var(--bd-muted);
+      }
+      .allbar__pick {
+        flex: 1;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--primary-text-color);
+        background: var(--bd-sub);
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .allbar__pick:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+      .allview__card {
+        display: block;
+        --ha-card-background: transparent;
+        --ha-card-border-width: 0;
+        --ha-card-border-radius: 0;
+        --ha-card-box-shadow: none;
+      }
       button {
         font: inherit;
         color: inherit;

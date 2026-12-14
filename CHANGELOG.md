@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **All views in one card** (`view: all`, thanks @ralphster1 for the idea in
+  #523): a switcher at the top of the card picks which view it shows, drawn
+  exactly as that view's own card. Without a list it offers the car's usual
+  views; **Views in the switcher** in the card editor picks and orders your own
+  (`views:` in YAML). Each browser remembers the view last picked.
+
 ## [0.9.39-beta.3] - 2026-12-14
 
 ### Fixed
