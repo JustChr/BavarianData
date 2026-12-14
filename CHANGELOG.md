@@ -9,6 +9,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Removing an account leaves nothing of it in `.storage`.** The count of
+  requests behind the API quota sensor stayed behind; it is now deleted with
+  the account's history and other files.
+
 ## [0.9.39] - 2026-12-14
 
 This release puts every card view behind one switcher (`view: all`), adds fuel
