@@ -171,3 +171,44 @@ def test_charging_port_sensor_is_still_not_the_charging_status():
     )
     port["attributes"].pop("unit_of_measurement")
     assert _picks({"sensor.car_charging_port_status": port}, "Car").get("charging") is None
+
+
+_TARGET = _sensor(
+    "vehicle.powertrain.electric.battery.stateOfCharge.target",
+    battery=False,
+    name="Battery EV Target state of charge",
+    state="80",
+)
+_TARGET_MIN = _sensor(
+    "vehicle.powertrain.electric.battery.stateOfCharge.targetMin",
+    battery=False,
+    name="Battery EV Target state of charge (min)",
+    state="20",
+)
+_TARGET_PRO = _sensor(
+    "vehicle.powertrain.electric.battery.stateOfCharge.targetSoCForProfessionalMode",
+    battery=False,
+    name="Battery EV Target state of charge (professional mode)",
+    state="90",
+)
+
+
+def test_the_minimum_charge_level_is_not_the_target():
+    """Issue #519: an iX4 sent only ``targetMin``: the card showed "Target 20 %".
+
+    That is the floor the car always charges to, not where it stops. With no
+    real target, the card shows none rather than the floor.
+    """
+
+    states = {"sensor.car_target_min": _TARGET_MIN, "sensor.car_target_pro": _TARGET_PRO}
+    assert _picks(states).get("target") is None
+
+
+def test_the_target_wins_over_the_minimum_registered_first():
+    # Dict order is registry order: the minimum comes first on purpose.
+    states = {
+        "sensor.car_target_min": _TARGET_MIN,
+        "sensor.car_target_pro": _TARGET_PRO,
+        "sensor.car_target": _TARGET,
+    }
+    assert _picks(states).get("target") == "sensor.car_target"

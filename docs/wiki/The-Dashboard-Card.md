@@ -73,7 +73,9 @@ hidden behind *done at*; merely unlocked doesn't, since plenty of cars charge
 unlocked in a garage. Tap the line for the entity behind it, such as the minutes
 left of a charge.
 
-**The bar** is the charge, with the target as a tick. While charging it is blue
+**The bar** is the charge, with the target as a tick. A car that doesn't report
+its target gets no tick: its minimum charge level is a different setting, and
+the card never shows it as the target. While charging it is blue
 and what this charge added is striped (*+21 % since 04:06*); on a drive, what the
 trip used shows faintly (*−6 % this trip*). Otherwise it is green, amber at 40 %
 and below, red at 15 % and below, and says whether the cable is in. Beside the

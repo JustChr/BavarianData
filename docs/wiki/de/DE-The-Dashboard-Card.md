@@ -79,7 +79,9 @@ offene Tür nie hinter *fertig um* verschwindet; bloß entriegelt nicht, denn vi
 Autos laden entriegelt in der Garage. Tippe die Zeile an für die Entität
 dahinter, etwa die Minuten bis zum Ende einer Ladung.
 
-**Der Balken** ist der Ladestand, das Ziel als Strich. Beim Laden ist er blau,
+**Der Balken** ist der Ladestand, das Ziel als Strich. Ein Auto, das sein Ziel
+nicht meldet, bekommt keinen Strich: sein minimaler Ladestand ist eine andere
+Einstellung, und die Karte zeigt ihn nie als Ziel. Beim Laden ist er blau,
 und was diese Ladung hinzugefügt hat, ist gestreift (*+21 % seit 04:06*); auf
 einer Fahrt zeigt er blass, was die Fahrt verbraucht hat (*−6 % diese Fahrt*).
 Sonst ist er grün, ab 40 % gelb, ab 15 % rot und sagt, ob das Kabel steckt.
