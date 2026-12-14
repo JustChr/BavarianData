@@ -9,13 +9,188 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.39] - 2026-12-14
+
+This release puts every card view behind one switcher (`view: all`), adds fuel
+consumption in km/l, and stops saving the history from holding Home Assistant
+up on a drive. It also fixes some thirty bugs, among them a Check Control
+warning that stayed on after it was dealt with, an active trip shown while
+charging after the stream had been off, and −1000 as average electric
+consumption on some cars.
+
+### Added
+- **Fuel consumption in km/l** (#516, thanks @matthijsln): Configure → Units → Fuel has a new choice,
+  **Liters, km/l**, which shows consumption as kilometers per liter in every
+  card view, the trip list and the Units screen. Automatic never picks it.
+- **All views in one card** (`view: all`, thanks @ralphster1 for the idea in
+  #523): a switcher at the top of the card picks which view it shows, drawn
+  exactly as that view's own card. Without a list it offers the car's usual
+  views; **Views in the switcher** in the card editor picks and orders your own
+  (`views:` in YAML). Each browser remembers the view last picked.
+
+### Changed
+- **Saving the history no longer holds Home Assistant up while you drive**.
+  Every odometer reading, tank reading and charge snapshot rewrote the whole
+  history file, every charge and trip with it: with *Record route* on, about
+  half a second on Home Assistant's main loop each time, again and again on a
+  motorway. Those few often-changing figures now go to a small file of their
+  own (`bavariandata_<entry>_history_state`); the charges and trips are written
+  only when they change. Nothing to do: the history file keeps a copy, so an
+  older release still finds everything.
+- **The API quota page names two more costs**. Re-authorizing, and finishing
+  *Choose streamed data*, each spend one request to look for a car the account
+  gained; *Picture source* with BMW CarData fetches each car's picture again on
+  Submit.
+- **You can check that a downloaded zip is the one this project built**. Each
+  release's `bavariandata.zip` now carries a signed record of the workflow and
+  commit it was built from; `gh attestation verify bavariandata.zip --repo
+  JustChr/BavarianData` checks it. See *Reference → Checking a download*.
+
 ### Fixed
-- **A Check Control warning stayed on after it was dealt with, again**
-  (thanks @r1bozyme for #525, cause included). The 0.9.14 fix read BMW's empty
-  list (a *null*) as "no messages", but since 0.9.34 the check that keeps a
-  REST answer from undoing the stream dropped that null first, so a topped-up
-  washer fluid warning stayed on the sensor and the card. The daily refresh
-  clears it again.
+- **A restart no longer undoes the odometer log's spike repair**. When the
+  log's first reading was a wrong, far too high one, a lower true reading is
+  kept aside until the next day's confirms it. Every restart noted the stored
+  charges' mileage into the log again, which dropped the reading kept aside,
+  so the repair started over. The charges' mileage now only starts a log that
+  is still empty, as it was meant to.
+- **A charge first taken to be at home loses the house's figures when BMW
+  places it elsewhere**. A car that sends no position has its charges filed
+  as *Home, assumed*, with the wallbox meter, the house's energy mix and the
+  home tariff. When BMW's charging history later showed the charge at a public
+  charger, the place changed but all three stayed. Now BMW's energy figure
+  replaces the meter's, and the mix and the tariff cost are dropped, as for any
+  charge away from home. A cost you entered stays.
+- **A plug-in with one unpriced run says how much went unpriced**. When the
+  runs of one plug-in are combined and one of them had no price (the tariff
+  was unknown then), the cost was marked partial but its unpriced energy left
+  that run out.
+- **With the charging history off, evcc hears that a fast charge is away from
+  home**. For a car that sends no position, a DC charge counts as *location
+  unknown*, not home. That rule ran only while a charge was being recorded, so
+  with the history off the MQTT bridge told evcc the car was charging at home.
+- **Readings that arrive while a trip's address is looked up stay out of it**.
+  With an address lookup on, a trip closed after the car stood still read its
+  odometer and charge level only once the address had come back, so a drive
+  that began in that moment counted its first kilometers and its charge level
+  to the trip before.
+- **Older trips no longer wait behind trips Open-Meteo can't answer for**. With
+  *Weather along the route* on, older trips get their weather a few at a time.
+  When the first ones got no answer, the same ones were asked first every time
+  and the rest never got their turn. They are now asked again a day later, and
+  each new trip takes the filling-in up again rather than the next restart.
+- **Re-adding an account through the guided setup keeps your data groups**. It
+  recorded only the default groups it had just switched on, so groups you had
+  added under *Choose streamed data* dropped out of the integration's list,
+  though BMW kept streaming them.
+- **Configure offers every car on the account, also one that hasn't sent
+  anything since the restart**. The screens with a car's own settings counted
+  only the cars heard from since Home Assistant started, so on a two-car
+  account one silent car meant no car picker and settings saved for all cars.
+  The evcc setup text, the bridge's clean-up and *Picture source* counted the
+  same way.
+- **The car's picture is back right after a restart**. It waited for the car's
+  first reading, though the picture is kept and needs nothing from the car.
+- **The configurator's pictures of a removed car stay removed**. A drawing still
+  under way when the car was deleted wrote its files back, and two drawings of
+  one car at the same time could fail on each other's files.
+- **Removing the integration removes the dashboard card's resource and the
+  account's repairs**. The card stayed in the dashboards' resource list,
+  pointing at a file Home Assistant no longer serves after a restart, and the
+  repairs about single cars stayed under *Settings → Repairs*.
+- **A number field BMW sends as text shows as unknown**. A sensor with a unit
+  that got a word such as `INVALID` was refused by Home Assistant, which logged
+  an error and kept the old value.
+- **A long charging history counts every page against the 50 requests**.
+  `fetch_charging_history` and `fetch_location_charging_settings` follow BMW's
+  pages, each its own request, but counted only one, so BMW could refuse
+  requests while the quota sensor still showed some left.
+- **Stopping the stream no longer holds Home Assistant up for a moment**. The
+  stop waited for the MQTT client's thread on Home Assistant's main loop.
+- **A data container BMW keeps losing is made again once per run, not at every
+  refresh**. The rule existed, but what it remembered was forgotten after each
+  request, so each daily refresh could spend three more requests on it.
+- **The coverage check follows a new data selection at once**. After *Choose
+  streamed data* it went on expecting the old groups until Home Assistant
+  restarted.
+- **`get_charging_sessions` and `get_trips` take a `limit` with a decimal
+  point**. A number field's `5.0` was refused as not a whole number.
+- **Spritmonitor: a vehicle removed on Spritmonitor no longer holds every
+  charge back**. When the Spritmonitor vehicle picked under *Configure → Share
+  live data → Spritmonitor* was deleted, each charge was retried hourly for good
+  and the log said Spritmonitor would take it within the hour. It now says to
+  pick the vehicle again, as it already did when the vehicle was gone before the
+  first charge, and the charges wait until you do.
+- **Spritmonitor: a refused first charge no longer costs the next one its
+  charge level**. When Spritmonitor refused the first charge sent to an empty
+  logbook, the next charge went out as an ordinary entry, which Spritmonitor
+  files without its charge level. The next charge now starts the logbook.
+- **Sensors update on Home Assistant's main loop**. About twenty of the
+  integration's own sensors (the charge estimate, time to target, the month
+  totals, Real Range, the mileage allowance, the tires and others) were updated
+  on a worker thread at each reading, heartbeat or midnight, reading the
+  integration's state while it changed. Nothing you would have seen in
+  practice; now they all update where Home Assistant expects them to.
+- **A charge Home Assistant restarted through no longer bills its first half
+  minute twice**. With a wallbox meter, what the meter counted during the
+  restart is booked as energy of unknown price; the first moment after it was
+  billed again from the car's power, about 0.06 kWh at 7 kW, in the cost and
+  the energy mix.
+- **The service calendar no longer fails for a car that hardly moves**. A
+  service item given only as a distance is projected from your driving; at a
+  pace of a kilometre in three months, a long distance landed past the year
+  9999 and the calendar raised an error. Such an item gets no event, as one
+  without any pace.
+- **Reloading the integration stops the BMW stream before it saves**. A
+  message that arrived while the trips and charges were being saved could open
+  them again, with nothing left to save it.
+- **A token renewal without the stream's token no longer asks you to log in
+  again**. When BMW renewed the login but left out the token the data stream
+  logs in with, the integration threw the new tokens away and asked you to
+  authorize again. It now keeps them, the stream carries on with its token,
+  and the renewal is tried again a few minutes later.
+- **The statistics follow a change to an older charge**. Setting a charge's
+  cost by hand (`set_charge_cost`), or an older record being completed later,
+  left the long-term statistics as they were until the next new charge or trip.
+  They are now rebuilt whenever what they show changes, also when the home zone
+  is renamed.
+- **A car in two BMW accounts triggers its automations once**. The device
+  triggers ran once for each account; they now follow the first loaded account
+  that has the car, and the other takes over when that one is unloaded. Assist
+  lists such a car once and reads its history from that same account, and a
+  service call naming the car no longer picks an account that isn't loaded.
+- **A "for N minutes" trigger saved while its situation is already going on
+  still fires**. An automation saved, or reloaded, while the car stood unlocked
+  (or plugged in and not charging, or with a window open) waited for the
+  situation to start again. It now waits out the rest of its time. A situation
+  that has already lasted that long doesn't fire again.
+- **Screen readers now say what the card's charts show**. The monthly bars,
+  the charging power curves and the battery-health ring and trend were
+  announced only as "image". Each now reads out its figures (a month's bars as
+  "07 16.4, 08 17, 09 18.2 (kWh/100 km)", a power curve with its peak).
+- **Reconnecting after a gap no longer starts a trip that is long over**. When
+  the stream was off while the car drove (a Data Selection reset, say), the
+  catch-up on reconnecting put the car where it had parked since. The trip
+  detection read that jump as a drive happening right now: it showed an
+  active trip for about half an hour, even while charging, then stored a trip
+  with no duration. BMW's stored copy now only says where the car is parked,
+  and the next drive starts from there. Thanks to @ralphster1 for the
+  report (#518).
+- **The card no longer shows the minimum charge level as the target**. A car
+  that reports its minimum charge level but no target (an iX4 in #519) showed
+  *Target 20 %* whatever was set in the car. The card now takes only the real
+  target, and shows none when the car doesn't report it. Thanks to
+  @ralphster1 (#519).
+- **Average electric consumption no longer shows −1000**. Some cars (an iX4
+  in #521) send BMW's "no value" marker, about −1000, for their average
+  electric consumption. The sensor now stays unknown until the car sends a
+  real value, and an install that already shows −1000 clears it on the next
+  restart. Thanks to @ralphster1 for the report (#521).
+- **A Check Control warning stays cleared once it is dealt with.** When the
+  car has no messages left, BMW's daily answer sends the list as *null*. Since
+  0.9.34 the check that keeps a REST answer from undoing the stream dropped
+  that null, so a topped-up washer fluid warning stayed on the sensor and the
+  card. The daily refresh after a drive clears it now. Thanks to @r1bozyme for
+  the report and its cause (#525).
 
 ## [0.9.39-beta.4] - 2026-12-14
 
