@@ -1061,6 +1061,90 @@
         </ha-card>
   '''
 # ---
+# name: test_the_card_renders_what_it_rendered_before[all-i5]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+              <ha-icon icon="mdi:view-carousel-outline">
+  </ha-icon>
+              <select class="allbar__pick" data-all-pick aria-label="View">
+  <option value="overview" selected>Overview</option>
+  <option value="charging">Charging history</option>
+  <option value="trips">Trips</option>
+  <option value="map">Trip map</option>
+  <option value="efficiency">Efficiency &amp; range</option>
+  <option value="health">Battery health</option>
+  <option value="mileage">Mileage</option>
+  <option value="car">Car</option>
+  </select>
+            </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
+# name: test_the_card_renders_what_it_rendered_before[all-m2]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+              <ha-icon icon="mdi:view-carousel-outline">
+  </ha-icon>
+              <select class="allbar__pick" data-all-pick aria-label="View">
+  <option value="overview" selected>Overview</option>
+  <option value="fuel">Fuel</option>
+  <option value="trips">Trips</option>
+  <option value="map">Trip map</option>
+  <option value="mileage">Mileage</option>
+  <option value="car">Car</option>
+  </select>
+            </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
+# name: test_the_card_renders_what_it_rendered_before[all-mini]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+              <ha-icon icon="mdi:view-carousel-outline">
+  </ha-icon>
+              <select class="allbar__pick" data-all-pick aria-label="View">
+  <option value="overview" selected>Overview</option>
+  <option value="trips">Trips</option>
+  <option value="map">Trip map</option>
+  <option value="mileage">Mileage</option>
+  <option value="car">Car</option>
+  </select>
+            </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
+# name: test_the_card_renders_what_it_rendered_before[all-phev]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+              <ha-icon icon="mdi:view-carousel-outline">
+  </ha-icon>
+              <select class="allbar__pick" data-all-pick aria-label="View">
+  <option value="overview" selected>Overview</option>
+  <option value="charging">Charging history</option>
+  <option value="fuel">Fuel</option>
+  <option value="trips">Trips</option>
+  <option value="map">Trip map</option>
+  <option value="efficiency">Efficiency &amp; range</option>
+  <option value="health">Battery health</option>
+  <option value="mileage">Mileage</option>
+  <option value="car">Car</option>
+  </select>
+            </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
 # name: test_the_card_renders_what_it_rendered_before[car-i5]
   '''
   <ha-card>
