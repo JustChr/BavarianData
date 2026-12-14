@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.39-beta.2] - 2026-12-14
+
 ### Fixed
 - **Reconnecting after a gap no longer starts a trip that is long over.** When
   the stream was off while the car drove (a Data Selection reset, say), the
