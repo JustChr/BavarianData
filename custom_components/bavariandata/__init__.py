@@ -40,6 +40,7 @@ from .account import (
     async_renew_tokens,
     telematic_poll_loop,
     account_vins,
+    request_log_store,
 )
 from .abrp import AbrpConfig
 from .abrp_push import HEARTBEAT, AbrpPush
@@ -839,6 +840,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # What was sent to Spritmonitor, and when: it names when the car charged.
         # The entries themselves are the user's, in their own logbook, and stay.
         await Store(hass, 1, spritmonitor_store_key(entry.entry_id)).async_remove()
+    with suppress(Exception):
+        # The quota's count of requests: when this account asked BMW.
+        await request_log_store(hass, entry.entry_id).async_remove()
     bridge_config = BridgeConfig.from_options(dict(entry.options))
     if bridge_config.any_sharing:
         with suppress(Exception):

@@ -60,6 +60,12 @@ from .vehicles import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def request_log_store(hass: HomeAssistant, entry_id: str) -> Store[Any]:
+    """Where the entry's quota keeps its count of requests (removed with the entry)."""
+
+    return Store(hass, REQUEST_LOG_VERSION, f"{DOMAIN}_{entry_id}_{REQUEST_LOG}")
+
+
 async def async_quota_manager(hass: HomeAssistant, entry_id: str) -> QuotaManager:
     """The entry's quota (quota.py), kept in a Store, its exhaustion a repair."""
 
@@ -85,7 +91,7 @@ async def async_quota_manager(hass: HomeAssistant, entry_id: str) -> QuotaManage
         )
 
     return await QuotaManager.async_create(
-        Store(hass, REQUEST_LOG_VERSION, f"{DOMAIN}_{entry_id}_{REQUEST_LOG}"),
+        request_log_store(hass, entry_id),
         on_exhausted=exhausted,
         on_available=lambda: ir.async_delete_issue(hass, DOMAIN, issue_id),
     )

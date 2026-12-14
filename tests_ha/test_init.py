@@ -427,6 +427,26 @@ async def test_removing_the_account_takes_its_repairs_along(hass: HomeAssistant,
     assert left == {"api_quota_exhausted_another-account"}
 
 
+async def test_removing_the_account_deletes_its_request_log(
+    hass: HomeAssistant, hass_storage, no_bmw
+) -> None:
+    """Every other file of the account went with it; the quota's count of
+    requests stayed in .storage for good (seen live, 12-14)."""
+
+    entry = _entry(**{VEHICLE_METADATA: {VIN: {"vin": VIN}}})
+    await _set_up(hass, entry)
+    key = f"{DOMAIN}_{entry.entry_id}_request_log"
+    other = f"{DOMAIN}_another-account_request_log"
+    for name in (key, other):
+        hass_storage[name] = {"version": 1, "key": name, "data": {"timestamps": [time.time()]}}
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert key not in hass_storage
+    assert other in hass_storage
+
+
 async def test_removing_the_account_clears_the_shared_stream(hass: HomeAssistant, no_bmw) -> None:
     entry = _entry(**{VEHICLE_METADATA: {VIN: {"vin": VIN}}})
     entry.add_to_hass(hass)
