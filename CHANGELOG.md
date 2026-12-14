@@ -9,8 +9,23 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Reconnecting after a gap no longer starts a trip that is long over.** When
+  the stream was off while the car drove (a Data Selection reset, say), the
+  catch-up on reconnecting put the car where it had parked since. The trip
+  detection read that jump as a drive happening right now: it showed an
+  active trip for about half an hour, even while charging, then stored a trip
+  with no duration. BMW's stored copy now only says where the car is parked,
+  and the next drive starts from there. Thanks to @ralphster1 for the
+  report (#518).
+- **The card no longer shows the minimum charge level as the target.** A car
+  that reports its minimum charge level but no target (an iX4 in #519) showed
+  *Target 20 %* whatever was set in the car. The card now takes only the real
+  target, and shows none when the car doesn't report it. Thanks to
+  @ralphster1 (#519).
+
 ### Added
-- **Fuel consumption in km/l:** Configure → Units → Fuel has a new choice,
+- **Fuel consumption in km/l** (#516, thanks @matthijsln): Configure → Units → Fuel has a new choice,
   **Liters, km/l**, which shows consumption as kilometers per liter in every
   card view, the trip list and the Units screen. Automatic never picks it.
 

@@ -953,8 +953,11 @@ class BavarianDataCard extends CardParts {
       target:
         cfg.target_soc ||
         // Not by the battery class: a target is a setting, not a level, and
-        // has none. The same three "%"-and-"target" fields are the candidates.
-        this._pick(entities, { unit: "%", prefer: ["target"] }),
+        // has none. Three "%"-and-"target" fields exist, and only one is where
+        // the charge stops: `targetMin` is the floor the car always charges to
+        // (20 % on #519's iX4, which sent no real target), and the professional
+        // mode's is a fleet setting. Without the real one, show no target.
+        this._pick(entities, { unit: "%", prefer: ["target"], avoid: ["targetmin", "professional"] }),
       timeToFull:
         cfg.time_to_full ||
         // The integration's own figure while it has one: at home it follows
