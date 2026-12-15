@@ -153,6 +153,30 @@ def test_bmws_minus_thousand_is_no_average_consumption(h):
     assert AVG_CONSUMPTION not in h.coordinator.seen_descriptors(h.vin)
 
 
+@pytest.mark.parametrize("marker", [999.99976, 1000, 500])
+def test_bmws_plus_thousand_is_no_average_consumption(h, marker):
+    # #521 again: after the -1000 fix the same iX4 sent +1000 over REST.
+    h.send(10, extra={AVG_CONSUMPTION: marker}, step=str(marker))
+
+    assert _state(h, AVG_CONSUMPTION) is None
+    assert AVG_CONSUMPTION not in h.coordinator.seen_descriptors(h.vin)
+
+
+def test_a_held_average_consumption_clears_on_plus_thousand(h):
+    h.send(10, extra={AVG_CONSUMPTION: 18.7}, step="18.7")
+    assert _state(h, AVG_CONSUMPTION).value == 18.7
+
+    h.send(10, extra={AVG_CONSUMPTION: 999.99976}, step="+1000")
+
+    assert _state(h, AVG_CONSUMPTION).value is None
+
+
+def test_a_high_but_real_average_consumption_stays(h):
+    h.send(10, extra={AVG_CONSUMPTION: 499.9}, step="499.9")
+
+    assert _state(h, AVG_CONSUMPTION).value == 499.9
+
+
 @NEGATIVES
 def test_a_negative_lifetime_counter_creates_no_entity(h, descriptor, real, unit):
     h.send(10, extra={descriptor: -5}, step="-5")

@@ -10,6 +10,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 ## [Unreleased]
 
 ### Fixed
+- **Average electric consumption no longer shows +1000.** BMW's "no value"
+  marker for it comes in both signs: after 0.9.39 stopped showing −1000, the
+  same iX4 sent +1000. From 500 up the sensor now stays unknown too, and an
+  install that shows +1000 clears it on the next restart. Thanks again to
+  @ralphster1 (#521).
 - **Removing an account leaves nothing of it in `.storage`.** The count of
   requests behind the API quota sensor stayed behind; it is now deleted with
   the account's history and other files.
