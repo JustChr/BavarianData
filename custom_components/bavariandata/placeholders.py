@@ -24,6 +24,9 @@ there stays a reading: a new car's counter starts at 0.
 electric consumption. An iX4 50 (issue #521) sent it once over REST as
 ``-999.99976`` (BMW's ``-1000``, as a 32-bit float) and never streamed it. A
 car does not average below zero, so a negative value there is the stand-in too.
+After that fix the same car sent ``+1000``: BMW's marker comes in both signs.
+A real average is some 12-35 kWh/100 km, or 2-6 mi/kWh (BMW sends either), so
+from 500 up the value is the stand-in as well.
 
 A placeholder clears the value rather than being skipped: an entity that
 already holds the zero (restored, or from before this rule) must go to unknown,
@@ -54,6 +57,9 @@ NEGATIVE_MEANS_NONE: frozenset[str] = frozenset(
     if meta.get("state_class") == "total_increasing"
 ) | {AVG_ELECTRIC_CONSUMPTION}
 
+# Descriptors with a ceiling: from this value up, BMW means "no reading".
+CEILING: dict[str, float] = {AVG_ELECTRIC_CONSUMPTION: 500.0}
+
 
 def is_placeholder(descriptor: str, value: Any) -> bool:
     """Whether ``value`` is BMW's stand-in for no reading of ``descriptor``.
@@ -63,10 +69,15 @@ def is_placeholder(descriptor: str, value: Any) -> bool:
 
     zero = descriptor in ZERO_MEANS_NONE
     negative = descriptor in NEGATIVE_MEANS_NONE
-    if not (zero or negative) or isinstance(value, bool):
+    ceiling = CEILING.get(descriptor)
+    if not (zero or negative or ceiling) or isinstance(value, bool):
         return False
     try:
         number = float(value)
     except TypeError, ValueError:
         return False
-    return (zero and number == 0) or (negative and number < 0)
+    return (
+        (zero and number == 0)
+        or (negative and number < 0)
+        or (ceiling is not None and number >= ceiling)
+    )
