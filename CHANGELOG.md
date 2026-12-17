@@ -15,6 +15,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   same iX4 sent +1000. From 500 up the sensor now stays unknown too, and an
   install that shows +1000 clears it on the next restart. Thanks again to
   @ralphster1 (#521).
+- **The Fuel view no longer misses refuels.** A car that sends both liters and
+  a percentage had its refuels decided by the liters alone, and some cars send
+  their liters only now and then: an X5 xDrive50e's stood at 42 L all day while
+  its tank went from 40 % to 100 % at the pump, and the refuel was never
+  listed. Now either one rising counts, and a refuel shows only what actually
+  rose (no more "+0 L"). A refuel the car first reports more than 25 km from
+  the pump counts too, a fill that arrives in steps is one refuel from the
+  lowest level, and liters from the tank size you entered are never compared
+  with the car's own. Refuels missed before this update stay missing. Thanks to
+  @kerzebrozzer for the charts that showed it (discussion #530).
 - **Removing an account leaves nothing of it in `.storage`.** The count of
   requests behind the API quota sensor stayed behind; it is now deleted with
   the account's history and other files.

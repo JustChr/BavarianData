@@ -43,14 +43,31 @@ def test_a_refuel_is_a_jump_while_parked():
     assert (refuel["before_l"], refuel["after_l"], refuel["km"]) == (15, 62, 10_500)
 
 
-def test_jitter_and_a_drive_are_not_refuels():
+def test_jitter_is_not_a_refuel():
     log = {}
     _drive(log, 0, 40, 10_000)
     _drive(log, 5, 41, 10_003)  # the float wandering by a litre
     _drive(log, 10, 40, 10_006)
-    # A 6 L rise across a 300 km gap is a reading missed around a drive.
-    _drive(log, 400, 46, 10_306)
+    _drive(log, 15, 44, 10_006)  # parked on a slope: 4 L is still the float
     assert log.get("refuels") == []
+
+
+def test_a_rise_reported_far_from_the_pump_is_still_a_refuel():
+    """Fuel never comes back by itself: 6 L more after 300 km means a fill.
+
+    Until D#530 a rise more than 25 km from the reading before was taken for
+    a drive and dropped, and the window across it then counted two tanks as
+    one. The kilometres between stay out of both windows."""
+
+    log = {}
+    _drive(log, 0, 10, 10_000)
+    _drive(log, 10, 60, 10_000)
+    _drive(log, 400, 40, 10_306)
+    _drive(log, 900, 46, 10_606)  # first heard from 300 km after the pump
+    refuel = log["refuels"][-1]
+    assert (refuel["km_before"], refuel["km"], refuel["before_l"]) == (10_306, 10_606, 40)
+    # 20 L over 306 km closes the first window; the gap counts in neither.
+    assert [w["km"] for w in fuel.windows(log)] == [306.0]
 
 
 def test_the_level_settles_after_the_pump():
@@ -61,6 +78,88 @@ def test_the_level_settles_after_the_pump():
     _drive(log, 45, 57, 10_002)  # jitter on the way out
     (refuel,) = log["refuels"]
     assert refuel["after_l"] == 58
+
+
+def test_a_fill_reported_in_steps_is_one_refuel_from_the_lowest_level():
+    # 40 %, then 46 % (below the threshold on its own), then 100 %.
+    log = {}
+    _drive(log, 0, None, 16_215, percent=40)
+    _drive(log, 2, None, 16_215, percent=46)
+    _drive(log, 4, None, 16_215, percent=100)
+    (refuel,) = log["refuels"]
+    assert (refuel["before_pct"], refuel["after_pct"]) == (40, 100)
+    # A stop's lowest level is forgotten once the car drives on.
+    log = {}
+    _drive(log, 0, None, 16_000, percent=40)
+    _drive(log, 2, None, 16_000, percent=46)
+    _drive(log, 20, None, 16_030, percent=44)
+    _drive(log, 22, None, 16_030, percent=51)
+    assert log["refuels"] == []
+
+
+def test_either_signal_is_a_refuel_but_keeps_only_what_saw_it():
+    # The level saw the fill, the litres stood still: no "+0 L" refuel.
+    log = {}
+    _drive(log, 0, 42, 16_215, percent=40)
+    _drive(log, 5, 42, 16_215, percent=100)
+    (refuel,) = log["refuels"]
+    assert (refuel["before_l"], refuel["after_l"]) == (None, None)
+    assert (refuel["before_pct"], refuel["after_pct"]) == (40, 100)
+    # Settling doesn't bring the litres back in.
+    _drive(log, 10, 44, 16_215, percent=100)
+    assert log["refuels"][0]["after_l"] is None
+    # The litres saw it, the level stood still: the litres decide.
+    log = {}
+    _drive(log, 0, 20, 10_000, percent=30)
+    _drive(log, 5, 60, 10_000, percent=30)
+    (refuel,) = log["refuels"]
+    assert (refuel["before_l"], refuel["after_l"], refuel["before_pct"]) == (20, 60, None)
+
+
+def test_a_window_needs_litres_that_saw_both_its_refuels():
+    log = {}
+    _drive(log, 0, 10, 10_000, percent=15)
+    _drive(log, 5, 60, 10_000, percent=100)  # both signals saw it
+    _drive(log, 600, 42, 10_500, percent=40)
+    _drive(log, 605, 42, 10_500, percent=100)  # only the level did
+    assert fuel.windows(log) == []
+    report = fuel.report(log, START + timedelta(days=1))
+    assert [r["added_l"] for r in report["refuels"]] == [None, 50.0]
+    assert report["refuels"][0]["added_percent"] == 60.0
+
+
+def test_litres_from_the_tank_size_and_from_the_car_are_never_compared():
+    """#240's litres disagree with the level by several litres. A switch
+    between them, parked, is no refuel, and no window spans it."""
+
+    log = {}
+    t = fuel.SOURCE_TANK
+    c = fuel.SOURCE_CAR
+    fuel.note_reading(log, START, litres=26.9, percent=39, km=15_980, source=t)
+    fuel.note_reading(
+        log, START + timedelta(minutes=60), litres=38.0, percent=39, km=15_980, source=c
+    )
+    assert log["refuels"] == []
+    # A fill seen in the tank-size litres, then the car's own figure later on.
+    fuel.note_reading(log, START + timedelta(days=1), litres=10, percent=15, km=16_000, source=t)
+    fuel.note_reading(
+        log, START + timedelta(days=1, minutes=5), litres=66, percent=100, km=16_000, source=t
+    )
+    fuel.note_reading(log, START + timedelta(days=3), litres=30, percent=45, km=16_500, source=c)
+    since = fuel.report(log, START + timedelta(days=3))["since_refuel"]
+    assert (since["km"], since["litres"], since["l_per_100km"]) == (500.0, None, None)
+
+
+def test_a_zero_or_impossible_tank_is_no_reading():
+    # An empty tank doesn't drive to the pump: zero is BMW's "no reading", and
+    # the next real level must not look like a fill.
+    log = {}
+    _drive(log, 0, None, 10_000, percent=55)
+    assert _drive(log, 5, None, 10_000, percent=0) is None
+    assert _drive(log, 6, 0, 10_000) is None
+    assert _drive(log, 7, None, 10_000, percent=255) is None
+    _drive(log, 10, None, 10_000, percent=55)
+    assert log["refuels"] == []
 
 
 def test_a_replay_and_a_stale_odometer_change_nothing():
@@ -307,6 +406,25 @@ def test_a_tank_size_turns_the_level_into_litres_while_bmws_are_stale():
         h.close()
 
 
+def test_the_cars_own_litres_arriving_parked_are_no_refuel():
+    """#240: with a tank size entered, the level stands in for stale litres.
+    When the car's own figure comes back higher (30 L where 20 % of 60 L is
+    12 L), that is the other source, not a fill."""
+
+    h = CoordinatorHarness(capacity_kwh=None)
+    try:
+        h.coordinator.car_details = {h.vin: {"fuel_tank_l": 60.0}}
+        h.send(0, odometer=10_000, extra={FUEL: 12, LEVEL: 30, ENGINE: 20})
+        h.advance_to(3 * 24 * 60)
+        h.send(odometer=10_000, extra={LEVEL: 20})
+        h.send(h.minute + 30, odometer=10_000, extra={FUEL: 30})
+        report = h.coordinator.fuel_report(h.vin)
+        assert report["refuels"] == []
+        assert report["tank"]["litres"] == 30
+    finally:
+        h.close()
+
+
 def test_a_plug_in_hybrid_shows_its_low_consumption():
     """#240: Rob's 530e, level only with a 60 L tank, 1.9 l/100 km between refuels."""
 
@@ -322,6 +440,33 @@ def test_a_plug_in_hybrid_shows_its_low_consumption():
         # 57 L down to 37.8 L over 1 000 km.
         assert report["refuels"][0]["l_per_100km"] == 1.9
         assert report["average"]["l_per_100km"] == 1.9
+    finally:
+        h.close()
+
+
+def test_litres_that_stood_still_do_not_hide_a_jump_in_the_level():
+    """D#530: kerzebrozzer's X5 xDrive50e on 11 Dec.
+
+    Its litres arrived once that morning (63 L, then 42 L at 09:15) and then
+    stood at 42 L all day, while the level fell from 78 % to 40 % on the drive
+    and jumped to 100 % at the pump at 11:45. The litres were hours old, so
+    still "current", and the log compared them alone: 42 L to 42 L, no rise,
+    and the refuel was never listed.
+    """
+
+    h = CoordinatorHarness()
+    try:
+        h.coordinator.apply_basic_data(h.vin, {"driveTrain": "PHEV"})
+        h.send(0, soc=50, odometer=15_980, extra={FUEL: 63, LEVEL: 78, ENGINE: 20})
+        h.send(75, soc=50, odometer=16_020, extra={FUEL: 42, LEVEL: 70})
+        h.send(150, soc=50, odometer=16_150, extra={LEVEL: 52})
+        h.send(220, soc=50, odometer=16_215, extra={LEVEL: 40})
+        h.send(225, soc=50, odometer=16_215, extra={LEVEL: 100})
+        report = h.coordinator.fuel_report(h.vin)
+        (refuel,) = report["refuels"]
+        # The litres never saw the fill, so the refuel doesn't claim "+0 L".
+        assert (refuel["added_percent"], refuel["added_l"]) == (60.0, None)
+        assert refuel["km"] == 16_215
     finally:
         h.close()
 

@@ -573,6 +573,7 @@ class HistoryStore:
         litres: float | None,
         percent: float | None,
         km: float | None,
+        source: str | None = None,
     ) -> None:
         """Feed one tank reading to the fuel log.
 
@@ -583,7 +584,12 @@ class HistoryStore:
         """
 
         changed = note_fuel_reading(
-            self._fuel.setdefault(vin, {}), when, litres=litres, percent=percent, km=km
+            self._fuel.setdefault(vin, {}),
+            when,
+            litres=litres,
+            percent=percent,
+            km=km,
+            source=source,
         )
         if changed is None:
             return

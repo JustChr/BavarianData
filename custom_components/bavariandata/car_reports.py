@@ -23,7 +23,7 @@ from .const import (
 )
 from .history.efficiency import TREND_MONTHS, efficiency_profile
 from .history.weather_consumption import consumption_by_temperature
-from .history.fuel import litres_current
+from .history.fuel import SOURCE_CAR, SOURCE_TANK, litres_current
 from .history.health import usable_capacity
 from .history.obfcm import lifetime as obfcm_lifetime
 from .history.pricing import (
@@ -111,21 +111,31 @@ class CarReports:
         size under Car details, the fill level stands in for them instead.
         """
 
+        return self._fuel_reading(vin)[0]
+
+    def _fuel_reading(self, vin: str) -> tuple[float | None, str | None]:
+        """The litres :meth:`_fuel_litres` gives, and where they came from.
+
+        The car's own figure (``SOURCE_CAR``) and the level times the tank size
+        (``SOURCE_TANK``) can differ by several litres for the same tank (#240),
+        so the fuel log never compares one with the other.
+        """
+
         state = self.get_state(vin, DESC_FUEL_L)
         level = self.get_state(vin, DESC_FUEL_LEVEL)
-        litres = None
         if litres_current(state.at if state else None, level.at if level else None):
             litres = self._numeric(vin, DESC_FUEL_L)
-            if litres is not None and state is not None and state.unit == "gal":
-                litres *= LITRES_PER_GALLON
-        if litres is None:
-            # No current litres: the fill level times the tank size the user
-            # entered under Car details (#240), when there is one.
-            tank = self.car_details.get(vin, {}).get(OPTION_FUEL_TANK_L)
-            percent = self._numeric(vin, DESC_FUEL_LEVEL)
-            if tank and percent is not None and 0 <= percent <= 100:
-                litres = round(tank * percent / 100, 1)
-        return litres
+            if litres is not None:
+                if state is not None and state.unit == "gal":
+                    litres *= LITRES_PER_GALLON
+                return litres, SOURCE_CAR
+        # No current litres: the fill level times the tank size the user
+        # entered under Car details (#240), when there is one.
+        tank = self.car_details.get(vin, {}).get(OPTION_FUEL_TANK_L)
+        percent = self._numeric(vin, DESC_FUEL_LEVEL)
+        if tank and percent is not None and 0 <= percent <= 100:
+            return round(tank * percent / 100, 1), SOURCE_TANK
+        return None, None
 
     def fuel_report(self, vin: str) -> dict[str, Any]:
         """The Fuel view: tank now, refuels, consumption, BMW's lifetime figures."""
