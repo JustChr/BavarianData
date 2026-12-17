@@ -485,7 +485,11 @@ der Verbrauch auf der Strecke, die er abgeschlossen hat.
 
 Es gibt keinen Tankbeleg zum Ablesen, deshalb erkennt die Karte einen Tankvorgang am
 Tank selbst: ein Anstieg um mindestens 5 L (8 % bei einem Auto, das nur Prozent
-streamt), während das Auto steht. Zwischen zwei Tankvorgängen ist das, was der Tank
+streamt), während das Auto steht. Oft meldet sich das Auto erst wieder, wenn es
+losgefahren ist, deshalb zählt ein Anstieg noch, wenn er innerhalb von 25 km nach
+der letzten Meldung vor dem Halt ankommt. Sendet das Auto erst mehr als 25 km nach
+der Zapfsäule wieder etwas, lässt sich der Anstieg nicht von einer Fahrt
+unterscheiden, und dieser Tankvorgang fehlt in der Liste. Zwischen zwei Tankvorgängen ist das, was der Tank
 über die Kilometer des Zählers verloren hat, der Verbrauch, gezeigt für Strecken ab
 150 km. Das Auto meldet seinen Tankinhalt auf ein paar Liter genau, eine einzelne
 Strecke kann also um etwa einen Liter pro 100 km danebenliegen; verlässlich ist der
