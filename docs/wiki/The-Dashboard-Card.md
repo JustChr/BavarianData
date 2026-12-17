@@ -452,11 +452,13 @@ stretch it closed.
 </p>
 
 There is no pump receipt to read, so a refuel is recognised by the tank itself:
-a rise of at least 5 L (8 % on a car that only streams a percentage) while the
-car stands still. The car often reports again only once it has driven off, so a
-rise still counts if it arrives within 25 km of the last reading before the stop.
-If the car sends nothing until more than 25 km after the pump, the rise can't be
-told apart from a drive, and that refuel is missing from the list. Between two refuels, what the tank lost over the odometer's
+a rise of at least 5 L or 8 %. A car that sends both counts either one, since
+some cars send their liters only now and then and they can stand still through a
+fill. Fuel never comes back on its own, so a rise counts even when the car first
+reports it far from the pump; the refuel is then listed where the car first
+reported the fuller tank. What the list can't show is a fill the car never
+reported before burning the tank back down, or a top-up smaller than that.
+Between two refuels, what the tank lost over the odometer's
 kilometers is the consumption, shown for stretches of at least 150 km. The car
 reports its tank to within a few liters, so one stretch can be off by a liter or
 so per 100 km; the average over several is the figure to trust. A car that sends

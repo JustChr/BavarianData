@@ -7,18 +7,29 @@ BMW streams it every few minutes while the car is awake -- in litres
 on many cars (#130: an X5 40d and a 118i send none).
 
 So the log watches the tank for the one event that cannot be mistaken: a
-**refuel**, a jump of several litres while the car stands still. Between two
-refuels, what the tank lost over the odometer's kilometres is the consumption.
-That is the brim-to-brim method drivers use with a pump receipt, with the tank
-reading standing in for the receipt.
+**refuel**, a rise of several litres or percent. Fuel never comes back on its
+own, so a rise is a fill however far the car drove before reporting it; the
+log then knows the fill only by where the car first reported the fuller tank.
+Between two refuels, what the tank lost over the odometer's kilometres is the
+consumption. That is the brim-to-brim method drivers use with a pump receipt,
+with the tank reading standing in for the receipt.
+
+The litres and the level are two signals, and either one rising is a refuel.
+Some cars send their litres only now and then (#240's 530e, D#530's X5 50e):
+a litres figure that stood still through the fill must not outvote the level
+that saw it, so a refuel keeps only the signals that rose with it.
 
 A single reading is coarse: BMW calls the litres accurate to about 6 L (the
 float), and #130 saw them jitter by 1 L mid-trip. Two things keep that out of
 the figure. A window must cover :data:`MIN_WINDOW_KM`, so 6 L of error is at
 most a few tenths of a litre per 100 km; and a refuel only counts as one when
 the rise is far beyond the jitter (:data:`REFUEL_MIN_LITRES`). A window whose
-figure is still implausible (a refuel missed while the car was offline makes
-it negative or absurd) is dropped, not shown.
+figure is implausible is dropped, not shown.
+
+What the log cannot see: a fill the tank burned back below the last reading
+before the car reported again, and a top-up smaller than the thresholds. Both
+leave a window that reads too low, and on a plug-in hybrid, which has no floor,
+that figure is shown.
 
 Home Assistant-free on purpose; ``store.py`` persists the log and the
 coordinator feeds it.
@@ -35,18 +46,23 @@ from ..readings import parse_time
 # A rise this large between two readings is a refuel. Far beyond the ±1 L the
 # float wanders by, and below any refuel worth the stop.
 REFUEL_MIN_LITRES = 5.0
-# The same for a car that streams only a percentage: 8 % of a 50-60 L tank.
+# The same for the level: 8 % of a 50-60 L tank.
 REFUEL_MIN_PERCENT = 8.0
+# A refuel keeps a signal's before and after only if that signal rose by at
+# least half its threshold: litres that stood still through the fill (D#530)
+# are not the tank, and "+0 L" is not what went in.
+SAW_FILL_LITRES = REFUEL_MIN_LITRES / 2
+SAW_FILL_PERCENT = REFUEL_MIN_PERCENT / 2
 # A refuel happens standing still, but the car may not report again until it
-# has driven off. A rise within this many kilometres still counts: the refuel
-# keeps the odometer of the reading before it (where the old window ends) and
-# of the one after (where the next begins), so the few kilometres between are
-# left out of both rather than credited to the wrong tank. Beyond it, the gap
-# is a drive, and the rise is not trusted as a refuel.
-REFUEL_MAX_KM = 25.0
+# has driven off, sometimes far off. The refuel keeps the odometer of the
+# reading before it (where the old window ends) and of the one after (where the
+# next begins), so the kilometres between are left out of both windows rather
+# than credited to the wrong tank.
+#
 # After the pump the float settles upward for a while, and BMW may report the
 # level in steps. Readings this soon after a refuel, before the car has moved,
-# raise its "after" level instead of starting anything new.
+# raise its "after" level instead of starting anything new; and readings this
+# soon before one, standing, lend it their lowest level as its "before".
 SETTLE = timedelta(minutes=30)
 SETTLE_KM = 2.0
 
@@ -70,6 +86,12 @@ FuelLog = MutableMapping[str, Any]
 
 CHANGED_READING = "reading"
 CHANGED_REFUEL = "refuel"
+
+# Where a reading's litres came from: the car's own figure, or the level times
+# the tank size entered under Car details. The two can differ by several litres
+# for the same tank (#240), so litres are only ever compared within one source.
+SOURCE_CAR = "car"
+SOURCE_TANK = "tank"
 
 
 # Litres stamped this much before the fill level are not following the tank.
@@ -101,18 +123,20 @@ def note_reading(
     litres: float | None = None,
     percent: float | None = None,
     km: float | None = None,
+    source: str | None = None,
 ) -> str | None:
     """Feed one tank reading; what changed, or ``None`` when it was ignored.
 
     ``when`` is the car's own timestamp for the reading, ``km`` the odometer
-    at the time (``None`` when unknown). A reading older than the last one is a
-    replay (a REST catch-up, a restored state) and is ignored. Answers
-    :data:`CHANGED_REFUEL` when a refuel was added or settled, which is worth
-    saving at once, else :data:`CHANGED_READING`.
+    at the time (``None`` when unknown), ``source`` where the litres came from
+    (:data:`SOURCE_CAR` or :data:`SOURCE_TANK`; ``None`` when unknown). A
+    reading older than the last one is a replay (a REST catch-up, a restored
+    state) and is ignored. Answers :data:`CHANGED_REFUEL` when a refuel was
+    added or settled, which is worth saving at once, else
+    :data:`CHANGED_READING`.
     """
 
-    litres = _num(litres)
-    percent = _num(percent)
+    litres, percent = _tank_value(litres, upper=None), _tank_value(percent, upper=100.0)
     km = _num(km)
     if litres is None and percent is None:
         return None
@@ -129,7 +153,13 @@ def note_reading(
     if km is None:
         km = last_km
 
-    reading = {"t": when.isoformat(), "litres": litres, "percent": percent, "km": km}
+    reading: dict[str, Any] = {
+        "t": when.isoformat(),
+        "litres": litres,
+        "percent": percent,
+        "km": km,
+        "src": source if litres is not None else None,
+    }
     refuels = log.setdefault("refuels", [])
     if not isinstance(refuels, list):
         refuels = log["refuels"] = []
@@ -138,30 +168,105 @@ def note_reading(
     if last is not None and _settles(refuels, reading, when):
         changed = CHANGED_REFUEL
     elif last is not None:
-        rise_l = _rise(last.get("litres"), litres)
-        rise_pct = _rise(last.get("percent"), percent)
-        moved = (km - last_km) if (km is not None and last_km is not None) else 0.0
-        jumped = (rise_l is not None and rise_l >= REFUEL_MIN_LITRES) or (
-            rise_l is None and rise_pct is not None and rise_pct >= REFUEL_MIN_PERCENT
-        )
-        if jumped and moved <= REFUEL_MAX_KM:
-            refuels.append(
-                {
-                    "t": reading["t"],
-                    "km": km,
-                    "km_before": last_km,
-                    "before_l": _num(last.get("litres")),
-                    "after_l": litres,
-                    "before_pct": _num(last.get("percent")),
-                    "after_pct": percent,
-                }
-            )
+        base = _base(last, when, km)
+        refuel = _refuel(base, reading)
+        if refuel is not None:
+            refuels.append(refuel)
             if len(refuels) > MAX_REFUELS:
                 del refuels[: len(refuels) - MAX_REFUELS]
             changed = CHANGED_REFUEL
+        elif _standing(base, when, km):
+            reading["low"] = _lowest(base, last)
 
     log["last"] = reading
     return changed
+
+
+def _tank_value(value: Any, *, upper: float | None) -> float | None:
+    """A tank reading, or ``None`` for one no tank can hold.
+
+    An empty tank does not drive to the pump, so a zero is BMW's "no reading";
+    left in, the next real value would look like a fill.
+    """
+
+    number = _num(value)
+    if number is None or number <= 0 or (upper is not None and number > upper):
+        return None
+    return number
+
+
+def _same_source(a: Any, b: Any) -> bool:
+    """Whether two litres can be compared (an unknown source is any source)."""
+
+    return a is None or b is None or a == b
+
+
+def _standing(base: Mapping[str, Any], when: datetime, km: float | None) -> bool:
+    """Whether ``base`` is a reading from this same stop, moments ago."""
+
+    at = parse_time(base.get("t"))
+    if at is None or when - at > SETTLE:
+        return False
+    base_km = _num(base.get("km"))
+    return km is None or base_km is None or km - base_km <= SETTLE_KM
+
+
+def _base(last: Mapping[str, Any], when: datetime, km: float | None) -> Mapping[str, Any]:
+    """What a rise is measured from: the lowest reading of this stop, else the last.
+
+    BMW may report a fill in steps (40 %, 46 %, 100 %); measured from the
+    step before, the refuel would start at 46 %.
+    """
+
+    low = last.get("low")
+    if isinstance(low, dict) and _standing(low, when, km):
+        return low
+    return last
+
+
+def _lowest(base: Mapping[str, Any], last: Mapping[str, Any]) -> dict[str, Any]:
+    """The lowest tank of a stop so far, for a fill that arrives in steps."""
+
+    low = {key: base.get(key) for key in ("t", "km", "litres", "percent", "src")}
+    for key in ("litres", "percent"):
+        if key == "litres" and not _same_source(base.get("src"), last.get("src")):
+            continue
+        value, current = _num(last.get(key)), _num(low.get(key))
+        if value is not None and (current is None or value < current):
+            low[key] = value
+    return low
+
+
+def _refuel(base: Mapping[str, Any], reading: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The refuel between ``base`` and ``reading``, or ``None`` for none.
+
+    Either signal rising past its threshold is a refuel. The refuel keeps a
+    signal's before and after only where that signal saw the fill.
+    """
+
+    rise_l = (
+        _rise(base.get("litres"), reading["litres"])
+        if _same_source(base.get("src"), reading["src"])
+        else None
+    )
+    rise_pct = _rise(base.get("percent"), reading["percent"])
+    if not (
+        (rise_l is not None and rise_l >= REFUEL_MIN_LITRES)
+        or (rise_pct is not None and rise_pct >= REFUEL_MIN_PERCENT)
+    ):
+        return None
+    saw_l = rise_l is not None and rise_l >= SAW_FILL_LITRES
+    saw_pct = rise_pct is not None and rise_pct >= SAW_FILL_PERCENT
+    return {
+        "t": reading["t"],
+        "km": reading["km"],
+        "km_before": _num(base.get("km")),
+        "before_l": _num(base.get("litres")) if saw_l else None,
+        "after_l": reading["litres"] if saw_l else None,
+        "src": reading["src"] if saw_l else None,
+        "before_pct": _num(base.get("percent")) if saw_pct else None,
+        "after_pct": reading["percent"] if saw_pct else None,
+    }
 
 
 def _rise(before: Any, after: float | None) -> float | None:
@@ -172,7 +277,11 @@ def _rise(before: Any, after: float | None) -> float | None:
 
 
 def _settles(refuels: list[dict[str, Any]], reading: dict[str, Any], when: datetime) -> bool:
-    """Raise the newest refuel's "after" level if this reading is its settling."""
+    """Raise the newest refuel's "after" level if this reading is its settling.
+
+    Only a signal the refuel kept: litres that missed the fill stay missing,
+    and litres from the other source are not this tank's.
+    """
 
     if not refuels:
         return False
@@ -184,9 +293,11 @@ def _settles(refuels: list[dict[str, Any]], reading: dict[str, Any], when: datet
     if km is not None and refuel_km is not None and km - refuel_km > SETTLE_KM:
         return False
     for key, field in (("litres", "after_l"), ("percent", "after_pct")):
+        if key == "litres" and not _same_source(newest.get("src"), reading["src"]):
+            continue
         value = _num(reading[key])
         current = _num(newest.get(field))
-        if value is not None and (current is None or value > current):
+        if value is not None and current is not None and value > current:
             newest[field] = value
     return True
 
@@ -203,15 +314,25 @@ def windows(log: Mapping[str, Any], *, hybrid: bool = False) -> list[dict[str, A
     out: list[dict[str, Any]] = []
     for start, end in zip(refuels, refuels[1:], strict=False):
         km_end = end.get("km_before") if end.get("km_before") is not None else end.get("km")
-        window = _window(start, end.get("before_l"), km_end, end.get("t"), hybrid=hybrid)
+        window = _window(
+            start, end.get("before_l"), km_end, end.get("t"), end.get("src"), hybrid=hybrid
+        )
         if window is not None:
             out.append(window)
     return out
 
 
 def _window(
-    start: Mapping[str, Any], litres_now: Any, km_now: Any, until: Any, *, hybrid: bool = False
+    start: Mapping[str, Any],
+    litres_now: Any,
+    km_now: Any,
+    until: Any,
+    source: Any,
+    *,
+    hybrid: bool = False,
 ) -> dict[str, Any] | None:
+    if not _same_source(start.get("src"), source):
+        return None
     after, before = _num(start.get("after_l")), _num(litres_now)
     km_from, km_to = _num(start.get("km")), _num(km_now)
     if after is None or before is None or km_from is None or km_to is None:
@@ -283,6 +404,8 @@ def report(log: Mapping[str, Any], now: datetime, *, hybrid: bool = False) -> di
         newest = refuels[-1]
         km_from, km_to = _num(newest.get("km")), _num(last.get("km"))
         after, current = _num(newest.get("after_l")), _num(last.get("litres"))
+        if not _same_source(newest.get("src"), last.get("src")):
+            current = None
         since = {
             "km": (
                 round(km_to - km_from, 1) if km_from is not None and km_to is not None else None
@@ -293,7 +416,12 @@ def report(log: Mapping[str, Any], now: datetime, *, hybrid: bool = False) -> di
             "l_per_100km": None,
         }
         open_window = _window(
-            newest, last.get("litres"), last.get("km"), last.get("t"), hybrid=hybrid
+            newest,
+            last.get("litres"),
+            last.get("km"),
+            last.get("t"),
+            last.get("src"),
+            hybrid=hybrid,
         )
         if open_window is not None:
             since["l_per_100km"] = open_window["l_per_100km"]
@@ -302,5 +430,7 @@ def report(log: Mapping[str, Any], now: datetime, *, hybrid: bool = False) -> di
         "refuels": listed,
         "average": average,
         "since_refuel": since,
-        "last": dict(last) if last else None,
+        # The reading as the service has always shown it; the source and the
+        # stop's lowest level are the log's own bookkeeping.
+        "last": {k: v for k, v in last.items() if k not in ("src", "low")} if last else None,
     }

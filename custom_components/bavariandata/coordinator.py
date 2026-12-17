@@ -1025,12 +1025,14 @@ class CardataCoordinator(CarReports):
             parsed = _state_time(self.get_state(vin, descriptor))
             if parsed is not None:
                 stamps.append(parsed)
+        litres, source = self._fuel_reading(vin)
         self.history.async_note_fuel(
             vin,
             max(stamps) if stamps else now,
-            litres=self._fuel_litres(vin),
+            litres=litres,
             percent=self._numeric(vin, DESC_FUEL_LEVEL),
             km=self.odometer_km(vin),
+            source=source,
         )
 
     def _note_odometer_day(self, vin: str, now: datetime) -> None:
