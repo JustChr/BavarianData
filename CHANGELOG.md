@@ -9,6 +9,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.40] - 2026-12-17
+
+A small release of fixes: the Fuel view finds refuels it used to miss, the
+average electric consumption no longer shows +1000, and removing an account
+cleans up after itself.
+
 ### Fixed
 - **Average electric consumption no longer shows +1000.** BMW's "no value"
   marker for it comes in both signs: after 0.9.39 stopped showing −1000, the
