@@ -23,7 +23,7 @@ from .const import (
 )
 from .history.efficiency import TREND_MONTHS, efficiency_profile
 from .history.weather_consumption import consumption_by_temperature
-from .history.fuel import SOURCE_CAR, SOURCE_TANK, litres_current
+from .history.fuel import SOURCE_CAR, SOURCE_TANK, litres_current, litres_follow_level
 from .history.health import usable_capacity
 from .history.obfcm import lifetime as obfcm_lifetime
 from .history.pricing import (
@@ -106,7 +106,7 @@ class CarReports:
         """The fuel in the tank, in litres, or ``None``.
 
         ``None`` too for litres that stopped following the fill level
-        (``history.fuel.litres_current``): a stale figure would show a tank
+        (``history.fuel.litres_current``, ``litres_follow_level``): a stale figure would show a tank
         that never changes and hide every refuel the level sees. With a tank
         size under Car details, the fill level stands in for them instead.
         """
@@ -123,7 +123,15 @@ class CarReports:
 
         state = self.get_state(vin, DESC_FUEL_L)
         level = self.get_state(vin, DESC_FUEL_LEVEL)
-        if litres_current(state.at if state else None, level.at if level else None):
+        anchor = self._peek(vin).fuel_anchor
+        level_then = (
+            anchor[1]
+            if anchor is not None and state is not None and anchor[0] == state.at
+            else None
+        )
+        if litres_current(
+            state.at if state else None, level.at if level else None
+        ) and litres_follow_level(level_then, self._numeric(vin, DESC_FUEL_LEVEL)):
             litres = self._numeric(vin, DESC_FUEL_L)
             if litres is not None:
                 if state is not None and state.unit == "gal":

@@ -15,7 +15,7 @@ REGISTRY_FIELDS = ("name", "manufacturer", "model", "sw_version", "hw_version", 
 def test_untyped_basic_data_reaches_the_registry_as_text() -> None:
     with CoordinatorHarness() as h:
         metadata = h.coordinator.apply_basic_data(
-            VIN, {"modelName": 5, "brand": "BMW", "puStep": 723, "bodyType": 60}
+            VIN, {"modelName": 5, "brand": "BMW", "puStep": 723, "headUnit": 60}
         )
 
     for field in REGISTRY_FIELDS:
@@ -27,12 +27,18 @@ def test_untyped_basic_data_reaches_the_registry_as_text() -> None:
 def test_text_basic_data_is_left_as_it_is() -> None:
     with CoordinatorHarness() as h:
         metadata = h.coordinator.apply_basic_data(
-            VIN, {"modelName": "i5 eDrive40", "puStep": "0723", "bodyType": "G60"}
+            VIN,
+            {
+                "modelName": "i5 eDrive40",
+                "puStep": "0723",
+                "bodyType": "Touring",
+                "headUnit": "MGU_02_L",
+            },
         )
 
     assert metadata["model"] == "i5 eDrive40"
     assert metadata["sw_version"] == "0723"
-    assert metadata["hw_version"] == "G60"
+    assert metadata["hw_version"] == "MGU_02_L"
 
 
 def test_the_older_spelling_of_paint_and_options_reaches_the_attributes() -> None:

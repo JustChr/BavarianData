@@ -110,6 +110,48 @@ def litres_current(litres_at: datetime | None, percent_at: datetime | None) -> b
     return percent_at - litres_at <= LITRES_STALE
 
 
+# The level moving this far while the litres stand still means the litres
+# stopped following the tank, however recent they are. An X5 50e sent 42 L once
+# in the morning and then a refuel from 40 to 100 % in the level only (D#530);
+# trips and the tank read the 42 L all day. Five points is 3 L on a 60 L tank,
+# a step a car that follows its tank in litres would have sent.
+LITRES_LEVEL_DRIFT = 5.0
+
+# A level stamped this close to the litres was measured with them: a car may
+# send the two in neighbouring batches.
+LITRES_ANCHOR_WINDOW = timedelta(minutes=10)
+
+
+def litres_follow_level(level_then: float | None, level_now: float | None) -> bool:
+    """Whether litres read at ``level_then`` still describe a tank at ``level_now``."""
+
+    if level_then is None or level_now is None:
+        return True
+    return abs(level_now - level_then) < LITRES_LEVEL_DRIFT
+
+
+def fuel_anchor(
+    anchor: tuple[datetime, float] | None,
+    litres_at: datetime | None,
+    level_at: datetime | None,
+    level: float | None,
+) -> tuple[datetime, float] | None:
+    """The level the latest litres were measured at, given the newest readings.
+
+    New litres take the level as it stands; a level stamped within
+    :data:`LITRES_ANCHOR_WINDOW` of them was measured with them and replaces it.
+    A later level never does: that is the drift the anchor is there to see.
+    """
+
+    if litres_at is None or level_at is None or level is None:
+        return anchor
+    if anchor is None or anchor[0] != litres_at:
+        return (litres_at, level)
+    if abs(level_at - litres_at) <= LITRES_ANCHOR_WINDOW:
+        return (litres_at, level)
+    return anchor
+
+
 def _num(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None

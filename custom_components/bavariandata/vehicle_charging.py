@@ -277,7 +277,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         The wallbox meter exists for the cars that stream no charging power
         (#197's i3s, D#180's MINI), so its rules can't wait for a power reading:
         each tick bills its step, notes another car on the meter, reads AC or
-        DC, and keeps the snapshot fresh, so a restart compares the meter with
+        DC and the SoC, and keeps the snapshot fresh, so a restart compares the meter with
         where it really stood. Not for a restored run the stream hasn't
         confirmed: whether the meter moved past its snapshot is the evidence
         that decides it, and noting the meter here would erase it.
@@ -295,6 +295,10 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             # The meter counting is the run seen running, as a power sample
             # is: a run the restart cuts ends here, not where it opened.
             builder.note_running(datetime.now(UTC))
+        # The SoC too, as a power sample notes it: a reading that landed on the
+        # same instant as the last integration step (zero seconds to integrate)
+        # would otherwise reach neither the run nor the stop flush's snapshot.
+        builder.note_soc(self._session_soc_percent(vin))
         self._note_charge_method(vin, builder)
         self._snapshot_open_session(vin)
 

@@ -471,6 +471,43 @@ def test_litres_that_stood_still_do_not_hide_a_jump_in_the_level():
         h.close()
 
 
+def test_litres_the_level_left_behind_are_not_the_tank():
+    """D#530 again: the 42 L stood while the level fell 30 points on the drive.
+
+    Trips, vehicle reports and the tank read those litres, so a whole morning's
+    drive used no fuel. Litres the level has moved away from are not the tank:
+    with no tank size there is no figure, with one the level stands in.
+    """
+
+    h = CoordinatorHarness()
+    try:
+        h.coordinator.apply_basic_data(h.vin, {"driveTrain": "PHEV"})
+        h.send(0, soc=50, odometer=15_980, extra={FUEL: 63, LEVEL: 78, ENGINE: 20})
+        h.send(75, soc=50, odometer=16_020, extra={FUEL: 42, LEVEL: 70})
+        h.send(100, soc=50, odometer=16_060, extra={LEVEL: 67})
+        assert h.coordinator.fuel_report(h.vin)["tank"]["litres"] == 42, "3 points: still 42 L"
+        h.send(150, soc=50, odometer=16_150, extra={LEVEL: 52})
+        assert h.coordinator.fuel_report(h.vin)["tank"]["litres"] is None
+        h.coordinator.car_details = {h.vin: {"fuel_tank_l": 60.0}}
+        assert h.coordinator.fuel_report(h.vin)["tank"]["litres"] == 31.2
+    finally:
+        h.close()
+
+
+def test_litres_and_level_in_neighbouring_batches_are_one_reading():
+    # A fill whose litres arrive a batch before its level: still the same tank.
+    t = START
+    anchor = fuel.fuel_anchor(None, t, t - timedelta(hours=3), 40.0)
+    assert anchor == (t, 40.0)
+    anchor = fuel.fuel_anchor(anchor, t, t + timedelta(minutes=2), 100.0)
+    assert anchor == (t, 100.0)
+    # A level hours later is the drift the anchor is there to see.
+    assert fuel.fuel_anchor(anchor, t, t + timedelta(hours=2), 70.0) == (t, 100.0)
+    assert fuel.litres_follow_level(100.0, 96.0)
+    assert not fuel.litres_follow_level(100.0, 95.0)
+    assert fuel.litres_follow_level(None, 50.0)
+
+
 def test_litres_that_lag_the_level_by_hours_still_count():
     # The stream sends only what changed: whole litres can trail a level.
     stamp = START

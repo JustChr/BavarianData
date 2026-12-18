@@ -321,6 +321,10 @@ class Vehicle:
     # with route weather on): ``date``, ``temp_c``, ``temp_min_c``,
     # ``temp_max_c``, ``source`` (``car`` or ``home``). Never a position.
     outside: dict[str, Any] | None = None
+    # The tank's fill level when the car last measured its litres: the car's
+    # stamp of those litres, and the level beside them (``history.fuel``'s
+    # ``litres_follow_level``). In memory only.
+    fuel_anchor: tuple[datetime, float] | None = None
     # Descriptors the stream delivered since this instance started --
     # situations are judged on these alone, never on a value restored after a
     # restart (``vehicle_triggers``).

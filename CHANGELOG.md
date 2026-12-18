@@ -9,6 +9,28 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Trips and the tank no longer read liters the car stopped updating.** The
+  same X5 xDrive50e that hid a refuel sent its liters once in the morning and
+  then only its percentage: trips, vehicle reports and the Fuel view's tank kept
+  reading 42 L while the level fell 30 points. Once the level moves 5 points
+  away from the last liters reading, those liters no longer count: the tank
+  size under *Car details* stands in, or there is no liters figure at all.
+  Thanks to @kerzebrozzer (D#530).
+- **A fast charge the car names only as it ends is filed as DC.** A car that
+  sent its charging method (or BMW's reason for ending) only in the same
+  message as the end of the charge had it ignored: the record had no AC/DC and
+  the *interrupted* event no reason.
+- **A charge cut by a restart keeps its last battery level.** When the last
+  level reading arrived at the same moment Home Assistant stopped, and the
+  restart came too late to resume the charge, the record ended on the reading
+  before it.
+
+### Changed
+- **The car's device page shows the head unit under Hardware** (for example
+  `MGU_02_L`). It used to show BMW's body type, which reads oddly there: a
+  5 Series says "Touring", an i3s "Clubman". Thanks to @BTCDACH21 (D#473).
+
 ## [0.9.40] - 2026-12-17
 
 A small release of fixes: the Fuel view finds refuels it used to miss, the

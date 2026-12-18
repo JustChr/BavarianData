@@ -90,7 +90,13 @@ async def test_the_device_carries_basic_data_and_new_fields_get_a_name(
 ) -> None:
     entry = _entry(
         vehicle_metadata={
-            VIN: {"brand": "BMW", "modelName": "i5 eDrive40", "puStep": "0724", "bodyType": "G60"}
+            VIN: {
+                "brand": "BMW",
+                "modelName": "i5 eDrive40",
+                "puStep": "0724",
+                "bodyType": "Touring",
+                "headUnit": "MGU_02_L",
+            }
         }
     )
     await _set_up(hass, entry)
@@ -114,7 +120,7 @@ async def test_the_device_carries_basic_data_and_new_fields_get_a_name(
         for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         if (DOMAIN, VIN) in d.identifiers
     ]
-    assert (device.sw_version, device.hw_version) == ("0724", "G60")
+    assert (device.sw_version, device.hw_version) == ("0724", "MGU_02_L")
     sensor = er.async_get(hass).async_get_entity_id(
         "sensor", DOMAIN, f"{VIN}_vehicle.body.madeUp.newField"
     )
