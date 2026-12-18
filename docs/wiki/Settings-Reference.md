@@ -450,7 +450,7 @@ enter it once more.
 Screen: **Configure → Units**. How values are shown, for the whole account.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-units.png" alt="The Units screen: what the car is shown in now, then Distance, Temperature and Tire pressure, each on Automatic" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-units.png" alt="The Units screen: what the car is shown in now, then Distance, Electric consumption, Temperature and Tire pressure" width="460" />
 </p>
 
 

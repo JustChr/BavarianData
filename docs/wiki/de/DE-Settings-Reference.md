@@ -486,7 +486,7 @@ einmal neu ein.
 Bildschirm: **Konfigurieren → Einheiten**. Wie Werte angezeigt werden, für das ganze Konto.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-units.png" alt="Der Bildschirm Einheiten: worin das Auto gerade angezeigt wird, dann Strecke, Temperatur und Reifendruck, jeweils auf Automatisch" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-units.png" alt="Der Bildschirm Einheiten: worin das Auto gerade angezeigt wird, dann Strecke, Elektrischer Verbrauch, Temperatur und Reifendruck" width="460" />
 </p>
 
 
