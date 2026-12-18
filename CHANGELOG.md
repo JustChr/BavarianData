@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.41-beta.2] - 2026-12-18
+
 ### Added
 - **Electric consumption in km/kWh or mi/kWh.** *Configure → Units* has a new
   *Electric consumption* choice beside *Fuel*: *Automatic* stays kWh per 100 km
