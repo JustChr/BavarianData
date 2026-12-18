@@ -18,8 +18,11 @@ BavarianData mit diesem Auto.
 **Keine Kachel, weil die Seite deines Landes keine hat?** Schau mit demselben
 Login in der UK-Fahrzeugübersicht nach
 ([so geht's](DE-Getting-Started-1-BMW-Portal-Setup#open-the-cardata-portal)).
-Autos in Australien funktionieren so. Andere Märkte außerhalb Europas wurden noch
-nicht gemeldet; wenn deiner funktioniert, schreib es in die
+Autos in Australien funktionieren so. **Autos aus den USA nicht:** Die europäische
+Seite nimmt keinen US-Login an, und ein US-Auto lässt sich dort auch nicht zu einem
+neuen Konto hinzufügen
+([D#531](https://github.com/JustChr/BavarianData/discussions/531)). Andere Märkte
+außerhalb Europas wurden noch nicht gemeldet; wenn deiner funktioniert, schreib es in die
 [Diskussionen](https://github.com/JustChr/BavarianData/discussions).
 
 Die einzige Ausnahme ist **BMW Motorrad**: Motorräder werden in CarData geführt,

@@ -14,8 +14,10 @@ Open your car in the BMW or MINI portal (**My Vehicles → Vehicle overview**, s
 
 **No tile because your country's site has none?** Look on the UK vehicle overview
 with the same login ([how](Getting-Started-1-BMW-Portal-Setup#open-the-cardata-portal)).
-Cars in Australia work that way. Other markets outside Europe haven't been
-reported yet; if yours works, say so in
+Cars in Australia work that way. **Cars in the US don't:** the European site
+doesn't accept a US login, and a US car can't be added to a new account there
+([D#531](https://github.com/JustChr/BavarianData/discussions/531)). Other markets
+outside Europe haven't been reported yet; if yours works, say so in
 [Discussions](https://github.com/JustChr/BavarianData/discussions).
 
 The one exception is **BMW Motorrad**: motorcycles are listed in CarData, but BMW
