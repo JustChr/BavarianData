@@ -916,7 +916,6 @@ def test_fixes_without_bmw_s_timestamp_still_make_the_trip(h):
     from .harness import DESCRIPTORS
 
     lat, lon = DESCRIPTORS["lat"][0], DESCRIPTORS["lon"][0]
-    here = HOME
     records = []
     for i in range(1, 7):
         here = (HOME[0] + min(i, 5) * STEP, HOME[1] + min(i, 5) * STEP)

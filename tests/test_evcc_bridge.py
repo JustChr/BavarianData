@@ -587,8 +587,6 @@ def test_every_plug_source_is_streamed() -> None:
     cause, so every source in the chain has to arrive over the stream.
     """
 
-    import pathlib
-
     catalogue = json.loads(
         (
             pathlib.Path(__file__).resolve().parents[1]

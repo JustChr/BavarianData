@@ -356,10 +356,10 @@ def main() -> int:
         if not args.no_fetch:
             run("git", "fetch", "-q", "--prune", "origin", check=True)
         for title, fn in (
-            ("git", lambda r: check_git(r)),
+            ("git", check_git),
             ("session", lambda r: check_session(r, memory)),
-            ("release", lambda r: check_release(r)),
-            ("wiki", None if args.no_fetch else (lambda r: check_wiki(r))),
+            ("release", check_release),
+            ("wiki", None if args.no_fetch else check_wiki),
             ("memory", lambda r: check_memory(r, memory)),
         ):
             if fn is None:
