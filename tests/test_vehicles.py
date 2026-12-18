@@ -164,7 +164,6 @@ def test_discover_vehicles_adopts_unknown_cars() -> None:
     could never add a car (#44)."""
 
     import ast
-    import pathlib
 
     path = (
         pathlib.Path(__file__).resolve().parents[1]

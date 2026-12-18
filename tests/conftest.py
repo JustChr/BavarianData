@@ -158,8 +158,6 @@ SENSOR_FILES = (
 def sensor_source() -> str:
     """The sensor modules' source, one after another (``ast.parse`` takes it whole)."""
 
-    import pathlib
-
     package = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "bavariandata"
     sources = [(package / name).read_text(encoding="utf-8") for name in SENSOR_FILES]
     return "\n".join(sources)
