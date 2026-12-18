@@ -113,6 +113,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
   _paintTrips(deviceId, entities) {
     const name = this._config.title || this._deviceName(deviceId);
     const unit = this._distUnit(deviceId, entities);
+    const cons = this._consUnit(deviceId, entities);
     const state = this._trp || {};
     const trips = state.trips;
     const summary = state.summary;
@@ -126,6 +127,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       lang: _lang(this._hass),
       name,
       unit,
+      cons,
       month,
       loading: state.loading && !trips,
       error: state.error,
@@ -201,6 +203,10 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     if (!summary || !summary.total_km) return "";
     const km = (v) => this._distance(v, unit);
     const per = (v) => this._dec(this._perDist(v, unit), 1);
+    // Consumption as Configure → Units → Electric consumption says; the
+    // recuperation stays per 100 km or mi (energy won back, not used).
+    const cons = this._consUnit(this._resolveDeviceId());
+    const perCons = (/** @type {unknown} */ v) => this._dec(this._consIn(v, cons), 1);
     const split = summary.split || {};
 
     // Headline tiles: distance with a month-over-month arrow, and trip count.
@@ -241,21 +247,21 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
           loss >= 3 && loss <= 30
             ? " · " + this._t("tr_charge_loss", { n: this._dec(loss, 0) })
             : "";
-        foot = `<span class="tr__tile-sub">${per(battSide)} ${this._t(
+        foot = `<span class="tr__tile-sub">${perCons(battSide)} ${this._t(
           "tr_at_battery"
         )}${lossTxt}</span>`;
       }
       tiles.push(
-        `<div class="tr__tile"><span class="tr__tile-val">${per(
+        `<div class="tr__tile"><span class="tr__tile-val">${perCons(
           balance.kwh_per_100km
-        )} <i>${this._kwhPer(unit)}</i></span><span class="tr__tile-lbl">${this._t(
+        )} <i>${this._consLabel(cons)}</i></span><span class="tr__tile-lbl">${this._t(
           "tr_consumption"
         )} · ${this._t(isGrid ? "tr_at_plug" : "tr_at_battery")}</span>${foot}</div>`
       );
     } else if (battSide != null) {
       tiles.push(
-        `<div class="tr__tile"><span class="tr__tile-val">${per(battSide)} <i>${this._kwhPer(
-          unit
+        `<div class="tr__tile"><span class="tr__tile-val">${perCons(battSide)} <i>${this._consLabel(
+          cons
         )}</i></span><span class="tr__tile-lbl">${this._t(
           "tr_consumption"
         )}</span></div>`
@@ -476,7 +482,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     const fuelRate = trip.fuel_l_per_100km;
     const consTxt =
       cons != null
-        ? `<span class="chg__cost-sub${tone}">${this._dec(this._perDist(cons, unit), 1)} ${this._kwhPer(unit)}</span>`
+        ? `<span class="chg__cost-sub${tone}">${this._cons(cons, this._consUnit(this._resolveDeviceId()))}</span>`
         : fuelRate != null
         ? `<span class="chg__cost-sub">${this._esc(this._fuelRate(fuelRate, this._fuelUnit(this._resolveDeviceId())))}</span>`
         : "";
@@ -506,10 +512,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     // dividing energy by distance in the card would print it anyway.
     const cons = trip.consumption_kwh_per_100km;
     if (cons != null) {
-      facts.push([
-        this._t("tr_consumption"),
-        `${this._dec(this._perDist(cons, unit), 1)} ${this._kwhPer(unit)}`,
-      ]);
+      facts.push([this._t("tr_consumption"), this._cons(cons, this._consUnit(this._resolveDeviceId()))]);
     }
     const st = trip.stats || {};
     // The tank's fall over the drive (D#427). Its rate only from the record,

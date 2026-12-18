@@ -65,6 +65,7 @@ _DEVICE_CLASS_MAP = {
     "power": SensorDeviceClass.POWER,
     "energy": SensorDeviceClass.ENERGY,
     "energy_storage": SensorDeviceClass.ENERGY_STORAGE,
+    "energy_distance": SensorDeviceClass.ENERGY_DISTANCE,
     "distance": SensorDeviceClass.DISTANCE,
     "speed": SensorDeviceClass.SPEED,
     "pressure": SensorDeviceClass.PRESSURE,

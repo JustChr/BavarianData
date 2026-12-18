@@ -850,6 +850,12 @@ EFFICIENCY = {
 }
 
 UNITS = {"km": None, "mi": {"distance": "mi", "fuel": "auto"}}
+# Configure -> Units -> Electric consumption (D#536): distance per kWh.
+CONS_UNITS = {
+    **UNITS,
+    "mi_kwh": {"distance": "mi", "fuel": "auto", "electric": "mi_kwh"},
+    "km_kwh": {"distance": "auto", "fuel": "auto", "electric": "km_kwh"},
+}
 
 # Route weather on: consumption per outside-temperature band and the cold penalty.
 BY_TEMPERATURE = {
@@ -873,9 +879,9 @@ BY_TEMPERATURE = {
 TEMP_UNITS = {"c": None, "f": {"distance": "mi", "fuel": "auto", "temperature": "f"}}
 
 
-@pytest.mark.parametrize("unit", sorted(UNITS))
+@pytest.mark.parametrize("unit", sorted(CONS_UNITS))
 def test_the_trips_view_with_figures(unit: str, snapshot) -> None:
-    extra = {"display_units": UNITS[unit]} if UNITS[unit] else {}
+    extra = {"display_units": CONS_UNITS[unit]} if CONS_UNITS[unit] else {}
     html = _render(
         I5,
         SCREENS["trips"],
@@ -884,8 +890,11 @@ def test_the_trips_view_with_figures(unit: str, snapshot) -> None:
         **extra,
     )
     assert html == snapshot
-    assert ("kWh/100 mi" in html) == (unit == "mi")
-    assert ("kWh/100 km" in html) == (unit == "km")
+    # Recuperation stays per 100 of the distance unit: energy won back.
+    assert ("kWh/100 mi" in html) == (unit in ("mi", "mi_kwh"))
+    assert ("kWh/100 km" in html) == (unit in ("km", "km_kwh"))
+    assert ("mi/kWh" in html) == (unit == "mi_kwh")
+    assert ("km/kWh" in html) == (unit == "km_kwh")
 
 
 # A fuel car's month (D#427): no kWh anywhere, the tank's fall per trip instead.
@@ -998,10 +1007,12 @@ def test_the_efficiency_view_waits_for_cold_and_mild_trips() -> None:
     assert "needs 100 km of trips below 5 °C" in html
 
 
-@pytest.mark.parametrize("unit", sorted(UNITS))
+@pytest.mark.parametrize("unit", sorted(CONS_UNITS))
 def test_the_efficiency_view_with_figures(unit: str, snapshot) -> None:
-    extra = {"display_units": UNITS[unit]} if UNITS[unit] else {}
+    extra = {"display_units": CONS_UNITS[unit]} if CONS_UNITS[unit] else {}
     html = _render(I5, SCREENS["efficiency"], efficiency=EFFICIENCY, **extra)
     assert html == snapshot
     assert ("kWh/100 mi" in html) == (unit == "mi")
     assert ("kWh/100 km" in html) == (unit == "km")
+    assert ("mi/kWh" in html) == (unit == "mi_kwh")
+    assert ("km/kWh" in html) == (unit == "km_kwh")

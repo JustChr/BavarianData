@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Afstand",
           "unit_fuel": "Brandstof",
+          "unit_electric": "Elektrisch verbruik",
           "unit_temperature": "Temperatuur",
           "unit_pressure": "Bandenspanning"
         },
         "data_description": {
           "unit_distance": "Verbruik en snelheid volgen mee. Automatisch neemt de eenheid van je kilometerstandsensor, dan de instelling van de auto, dan het eenhedenstelsel van Home Assistant.",
           "unit_fuel": "Tank, tankbeurten en brandstofverbruik. Automatisch volgt de afstand: mpg (UK) voor een auto in mijlen, US-gallons bij het Amerikaanse stelsel, anders liters.",
+          "unit_electric": "Automatisch toont kWh per 100 km of mi, volgens de afstand. km/kWh en mi/kWh tonen hoe ver de auto met één kWh komt: hoger is beter.",
           "unit_temperature": "Automatisch laat het aan Home Assistant over.",
           "unit_pressure": "Automatisch laat het aan Home Assistant over."
         }
@@ -743,6 +745,13 @@
         "km_l": "Liters, km/l",
         "l_mpg_uk": "Liters, mpg (UK)",
         "gal_us": "US-gallons, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatisch",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

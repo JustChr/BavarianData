@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Távolság",
           "unit_fuel": "Üzemanyag",
+          "unit_electric": "Elektromos fogyasztás",
           "unit_temperature": "Hőmérséklet",
           "unit_pressure": "Guminyomás"
         },
         "data_description": {
           "unit_distance": "A fogyasztás és a sebesség ezt követi. Az Automatikus a kilométeróra-szenzor mértékegységét használja, utána az autó saját beállítását, végül a Home Assistant mértékegységrendszerét.",
           "unit_fuel": "Tank, tankolások és üzemanyag-fogyasztás. Az Automatikus a távolságot követi: mpg (UK) mérföldes autónál, US gallon az amerikai rendszerben, egyébként liter.",
+          "unit_electric": "Az Automatikus kWh/100 km vagy mi értéket mutat, a távolság szerint. A km/kWh és a mi/kWh azt mutatja, milyen messzire jut az autó egy kWh-val: a magasabb a jobb.",
           "unit_temperature": "Az Automatikus a Home Assistantra bízza.",
           "unit_pressure": "Az Automatikus a Home Assistantra bízza."
         }
@@ -743,6 +745,13 @@
         "km_l": "Liter, km/l",
         "l_mpg_uk": "Liter, mpg (UK)",
         "gal_us": "US gallon, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatikus",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

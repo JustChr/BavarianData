@@ -299,9 +299,9 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
   }
 
   /** A plug-in hybrid's consumption, from BMW's lifetime counters. */
-  _efHybridLifetime(life, unit, fuel) {
+  _efHybridLifetime(life, unit, fuel, cons = unit === "mi" ? "100mi" : "100km") {
     const dist = (km) => this._distance(km, unit);
-    const per = (v) => `${this._dec(this._perDist(v, unit), 1)} ${this._kwhPer(unit)}`;
+    const per = (v) => this._cons(v, cons);
     const facts = [];
     if (life.electric_kwh_per_100km != null) {
       facts.push([
@@ -345,6 +345,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     const name = this._config.title || this._deviceName(deviceId);
     const unit = this._distUnit(deviceId);
     const fuel = this._fuelUnit(deviceId);
+    const cons = this._consUnit(deviceId);
     const tempUnit = this._tempUnit(deviceId);
     const state = this._eff || {};
     const profile = state.data;
@@ -358,6 +359,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       name,
       unit,
       fuel,
+      cons,
       loading: state.loading && !profile && !st,
       error: state.error,
       f,
@@ -385,7 +387,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       // where the car sends them they are the figure instead.
       const life = profile && profile.bmw_lifetime;
       body = life
-        ? this._efHybridLifetime(life, unit, fuel)
+        ? this._efHybridLifetime(life, unit, fuel, cons)
         : `<div class="empty">${this._t("ef_hybrid")}</div>`;
     } else if (f.consumption == null) {
       // "50 km or so", in round miles where the car counts in them.
@@ -397,7 +399,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       // missing rather than showing the same "no data yet" as an empty ledger.
       body = `<div class="empty">${this._t("ef_no_capacity")}</div>`;
     } else {
-      body = this._efBody(f, trend, profile || {}, unit, tempUnit, today);
+      body = this._efBody(f, trend, profile || {}, unit, tempUnit, today, cons);
     }
 
     this.shadowRoot.innerHTML = `
@@ -415,7 +417,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     `;
   }
 
-  _efBody(f, trend, profile, unit, tempUnit = "c", today = null) {
+  _efBody(f, trend, profile, unit, tempUnit = "c", today = null, cons = unit === "mi" ? "100mi" : "100km") {
     const unitLabel = unit === "mi" ? "mi" : "km";
     const hero =
       f.nowKm != null
@@ -450,7 +452,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     const facts = [
       [
         this._t("ef_consumption"),
-        `${this._dec(this._perDist(f.consumption, unit), 1)} ${this._kwhPer(unit)}`,
+        this._cons(f.consumption, cons),
         `${sideLabel} · ${windowLabel}`,
       ],
     ];
@@ -458,7 +460,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       facts.push([
         this._t("ef_loss"),
         `${this._dec(f.loss, 0)}%`,
-        `${this._dec(this._perDist(f.gridConsumption, unit), 1)} ${this._kwhPer(unit)} ${this._t(
+        `${this._cons(f.gridConsumption, cons)} ${this._t(
           "ef_side_grid"
         )}`,
       ]);
@@ -495,7 +497,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       )
       .join("");
 
-    const chart = this._efTrendSvg(trend, unit);
+    const chart = this._efTrendSvg(trend, cons);
     return `
       <div class="ef">
         <div class="ef__hero">
@@ -511,7 +513,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
               )}</span>${chart}</div>`
             : ""
         }
-        ${this._efTemperature(profile.by_temperature, unit, tempUnit, today)}
+        ${this._efTemperature(profile.by_temperature, unit, tempUnit, today, cons)}
         <span class="ef__note">${this._t("ef_footnote")}</span>
       </div>
     `;
@@ -563,7 +565,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     return a.outside_temp_date === day ? t : null;
   }
 
-  _efTemperature(byTemp, unit, tempUnit, today = null) {
+  _efTemperature(byTemp, unit, tempUnit, today = null, cons = unit === "mi" ? "100mi" : "100km") {
     if (!byTemp || byTemp.status !== "ok" || !Array.isArray(byTemp.bands)) return "";
     // Empty bands are trimmed off the ends only: one missing in the middle
     // stays as a stub, or the axis would skip it without saying so.
@@ -574,9 +576,14 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
     const edge = (c) => this._dec(tempUnit === "f" ? c * 1.8 + 32 : c, 0);
     const label = (b) =>
       b.from_c == null ? `< ${edge(b.to_c)}` : b.to_c == null ? `≥ ${edge(b.from_c)}` : `${edge(b.from_c)}–${edge(b.to_c)}`;
-    const values = bands.map((b) => (b.kwh_per_100km == null ? null : this._perDist(b.kwh_per_100km, unit)));
+    // A band with no figure (or none to invert into distance per kWh) is a stub.
+    const shown = (/** @type {unknown} */ v) => {
+      const n = v == null ? NaN : this._consIn(v, cons);
+      return Number.isFinite(n) ? n : null;
+    };
+    const values = bands.map((b) => shown(b.kwh_per_100km));
     // Mild weather as a dashed line across: each band reads against it.
-    const mildV = byTemp.mild_kwh_per_100km == null ? null : this._perDist(byTemp.mild_kwh_per_100km, unit);
+    const mildV = shown(byTemp.mild_kwh_per_100km);
     const chart = this._barsHtml(
       bands.map((b, i) => {
         // Today's band, where the car is parked, stands out from the rest.
@@ -585,7 +592,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
         // A band with too few km behind it gets a stub, not a figure.
         return { label: label(b), value: values[i], stub: values[i] == null, today: now };
       }),
-      { unit: this._kwhPer(unit), line: mildV }
+      { unit: this._consLabel(cons), line: mildV }
     );
     const cold = this._temp(5, tempUnit);
     const mild = `${edge(15)}–${this._temp(25, tempUnit)}`;
@@ -604,16 +611,18 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
   /** Monthly consumption as bars. Zero-based on purpose, unlike the capacity
    * trend: the summer-to-winter difference is large and real, and a zoomed axis
    * would make a 1 kWh/100 km wobble look like a season. */
-  _efTrendSvg(trend, unit) {
+  /** @param {Array<{month?: string, kwh_per_100km?: number | null}>} trend @param {string} cons */
+  _efTrendSvg(trend, cons) {
     if (!Array.isArray(trend) || trend.length < 2) return "";
     return this._barsHtml(
       trend.map((entry) => ({
         // "2026-09" -> "09": a bare month number reads the same in every
         // language, which a translated abbreviation would not.
         label: String(entry.month || "").slice(5),
-        value: this._perDist(entry.kwh_per_100km, unit),
+        // Distance per kWh has nothing to show for no consumption: no bar.
+        value: Number.isFinite(this._consIn(entry.kwh_per_100km, cons)) ? this._consIn(entry.kwh_per_100km, cons) : null,
       })),
-      { unit: this._kwhPer(unit) }
+      { unit: this._consLabel(cons) }
     );
   }
 

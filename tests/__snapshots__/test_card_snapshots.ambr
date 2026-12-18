@@ -4215,6 +4215,103 @@
         </ha-card>
   '''
 # ---
+# name: test_the_efficiency_view_with_figures[km_kwh]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:map-marker-distance">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Efficiency &amp; range</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__hero">
+            <div class="ef__hero-text">
+  <span class="ef__hero-val">311 <i>km</i>
+  </span>
+             <span class="ef__hero-lbl">Real range now · at 75% charge</span>
+  </div>
+            <span class="ef__vs ef__vs--over">4% further than the car predicts (395 km)</span>
+          </div>
+          <div class="cmp" role="img" aria-label="The way you drive 311 km, Car's estimate 395 km">
+  <div class="cmp__row">
+  <span class="cmp__lbl">The way you drive</span>
+  <span class="cmp__track">
+  <span style="width:78.7%;background:var(--bmw-charge)">
+  </span>
+  </span>
+  <span class="cmp__v">311 km</span>
+  </div>
+  <div class="cmp__row cmp__row--quiet">
+  <span class="cmp__lbl">Car's estimate</span>
+  <span class="cmp__track">
+  <span style="width:100.0%;background:var(--bd-grid)">
+  </span>
+  </span>
+  <span class="cmp__v">395 km</span>
+  </div>
+  </div>
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Measured consumption</span>
+               <span class="ef__fact-val">5.5 km/kWh</span>
+               <span class="ef__fact-note">at the plug · last 90 days</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Charging loss</span>
+               <span class="ef__fact-val">9%</span>
+               <span class="ef__fact-note">5 km/kWh at the plug</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Usable capacity</span>
+               <span class="ef__fact-val">75 kWh</span>
+               <span class="ef__fact-note">measured</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Cost per 100 km</span>
+               <span class="ef__fact-val">4.1 EUR</span>
+               
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Consumption by month</span>
+  <div class="bars" role="img" aria-label="07 6.1, 08 5.9, 09 5.5 (km/kWh)">
+          <span class="chart__lbl">km/kWh</span>
+          <div class="bars__plot">
+            
+            <span class="bars__col">
+  <span class="bars__val">6.1</span>
+  <span class="bars__bar" style="height:76.9%">
+  </span>
+  </span>
+  <span class="bars__col">
+  <span class="bars__val">5.9</span>
+  <span class="bars__bar" style="height:74.2%">
+  </span>
+  </span>
+  <span class="bars__col">
+  <span class="bars__val">5.5</span>
+  <span class="bars__bar" style="height:69.3%">
+  </span>
+  </span>
+          </div>
+          <div class="bars__axis">
+  <span>07</span>
+  <span>08</span>
+  <span>09</span>
+  </div>
+        </div>
+  </div>
+          
+          <span class="ef__note">Measured from the charging ledger: the distance between two charges and the energy that went in, not the car's own estimate. It counts everything the battery gave between two charges, parked hours and preconditioning included, so it reads higher than the figures of single trips, which count only the drives.</span>
+        </div>
+      
+        </ha-card>
+  '''
+# ---
 # name: test_the_efficiency_view_with_figures[mi]
   '''
   <ha-card>
@@ -4295,6 +4392,103 @@
   <span class="bars__col">
   <span class="bars__val">29.3</span>
   <span class="bars__bar" style="height:76.9%">
+  </span>
+  </span>
+          </div>
+          <div class="bars__axis">
+  <span>07</span>
+  <span>08</span>
+  <span>09</span>
+  </div>
+        </div>
+  </div>
+          
+          <span class="ef__note">Measured from the charging ledger: the distance between two charges and the energy that went in, not the car's own estimate. It counts everything the battery gave between two charges, parked hours and preconditioning included, so it reads higher than the figures of single trips, which count only the drives.</span>
+        </div>
+      
+        </ha-card>
+  '''
+# ---
+# name: test_the_efficiency_view_with_figures[mi_kwh]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:map-marker-distance">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Efficiency &amp; range</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__hero">
+            <div class="ef__hero-text">
+  <span class="ef__hero-val">193 <i>mi</i>
+  </span>
+             <span class="ef__hero-lbl">Real range now · at 75% charge</span>
+  </div>
+            <span class="ef__vs ef__vs--over">4% further than the car predicts (245 mi)</span>
+          </div>
+          <div class="cmp" role="img" aria-label="The way you drive 193 mi, Car's estimate 245 mi">
+  <div class="cmp__row">
+  <span class="cmp__lbl">The way you drive</span>
+  <span class="cmp__track">
+  <span style="width:78.7%;background:var(--bmw-charge)">
+  </span>
+  </span>
+  <span class="cmp__v">193 mi</span>
+  </div>
+  <div class="cmp__row cmp__row--quiet">
+  <span class="cmp__lbl">Car's estimate</span>
+  <span class="cmp__track">
+  <span style="width:100.0%;background:var(--bd-grid)">
+  </span>
+  </span>
+  <span class="cmp__v">245 mi</span>
+  </div>
+  </div>
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Measured consumption</span>
+               <span class="ef__fact-val">3.4 mi/kWh</span>
+               <span class="ef__fact-note">at the plug · last 90 days</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Charging loss</span>
+               <span class="ef__fact-val">9%</span>
+               <span class="ef__fact-note">3.1 mi/kWh at the plug</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Usable capacity</span>
+               <span class="ef__fact-val">75 kWh</span>
+               <span class="ef__fact-note">measured</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Cost per 100 mi</span>
+               <span class="ef__fact-val">6.6 EUR</span>
+               
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Consumption by month</span>
+  <div class="bars" role="img" aria-label="07 3.8, 08 3.7, 09 3.4 (mi/kWh)">
+          <span class="chart__lbl">mi/kWh</span>
+          <div class="bars__plot">
+            
+            <span class="bars__col">
+  <span class="bars__val">3.8</span>
+  <span class="bars__bar" style="height:76.9%">
+  </span>
+  </span>
+  <span class="bars__col">
+  <span class="bars__val">3.7</span>
+  <span class="bars__bar" style="height:74.2%">
+  </span>
+  </span>
+  <span class="bars__col">
+  <span class="bars__val">3.4</span>
+  <span class="bars__bar" style="height:69.3%">
   </span>
   </span>
           </div>
@@ -5441,6 +5635,153 @@
         </ha-card>
   '''
 # ---
+# name: test_the_trips_view_with_figures[km_kwh]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Car · 1 trip</span>
+            </div>
+            
+        <div class="xbar">
+          <button class="xbtn" data-export="csv" data-kind="trips"
+                  title="Download this month as a spreadsheet">
+            <ha-icon icon="mdi:file-delimited-outline">
+  </ha-icon>CSV
+          </button>
+          <button class="xbtn" data-export="html" data-kind="both"
+                  title="Open a printable month report (print it to get a PDF)">
+            <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>Report
+          </button>
+        </div>
+          </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <span class="mnav__label">September 2026</span>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month"
+                  disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">5.2 <i>km/kWh</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">5.8 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>23 km</span>
+  </div>
+        <div class="chg__session is-open">
+          <button class="chg__row" data-trip="2026-09-08T06:10:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">4 km/kWh</span>
+            </span>
+          </button>
+          
+        <div class="chg__detail">
+          
+          <div class="chg__facts">
+  <span class="chg__soc">74→67%</span>
+  </div>
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Avg consumption</span>
+  <span class="chg__fact-val">4 km/kWh</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Recuperated</span>
+  <span class="chg__fact-val">2.4 kWh/100 km</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">3 °C (1–5 °C)</span>
+  </div>
+  </div>
+          <div class="tr__classify">
+            <span class="tr__classify-lbl">Classify</span>
+            <span class="tr__cls-btns">
+  <button class="tr__cls-btn tr__badge--business" data-trip-class="2026-09-08T06:10:00+00:00" data-class="business">Business</button>
+  <button class="tr__cls-btn tr__badge--private" data-trip-class="2026-09-08T06:10:00+00:00" data-class="private">Private</button>
+  <button class="tr__cls-btn tr__badge--commute is-active" data-trip-class="2026-09-08T06:10:00+00:00" data-class="commute">Commute</button>
+  </span>
+          </div>
+        </div>
+      
+        </div>
+      </div>
+        </ha-card>
+  '''
+# ---
 # name: test_the_trips_view_with_figures[mi]
   '''
   <ha-card>
@@ -5563,6 +5904,153 @@
   <div class="chg__fact">
   <span class="chg__fact-lbl">Avg consumption</span>
   <span class="chg__fact-val">40.1 kWh/100 mi</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Recuperated</span>
+  <span class="chg__fact-val">3.9 kWh/100 mi</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">3 °C (1–5 °C)</span>
+  </div>
+  </div>
+          <div class="tr__classify">
+            <span class="tr__classify-lbl">Classify</span>
+            <span class="tr__cls-btns">
+  <button class="tr__cls-btn tr__badge--business" data-trip-class="2026-09-08T06:10:00+00:00" data-class="business">Business</button>
+  <button class="tr__cls-btn tr__badge--private" data-trip-class="2026-09-08T06:10:00+00:00" data-class="private">Private</button>
+  <button class="tr__cls-btn tr__badge--commute is-active" data-trip-class="2026-09-08T06:10:00+00:00" data-class="commute">Commute</button>
+  </span>
+          </div>
+        </div>
+      
+        </div>
+      </div>
+        </ha-card>
+  '''
+# ---
+# name: test_the_trips_view_with_figures[mi_kwh]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Car · 1 trip</span>
+            </div>
+            
+        <div class="xbar">
+          <button class="xbtn" data-export="csv" data-kind="trips"
+                  title="Download this month as a spreadsheet">
+            <ha-icon icon="mdi:file-delimited-outline">
+  </ha-icon>CSV
+          </button>
+          <button class="xbtn" data-export="html" data-kind="both"
+                  title="Open a printable month report (print it to get a PDF)">
+            <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>Report
+          </button>
+        </div>
+          </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <span class="mnav__label">September 2026</span>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month"
+                  disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">300 <i>mi</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.2 <i>mi/kWh</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">3.6 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">5 <i>kWh/100 mi</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>75 mi</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>186 mi</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>39 mi</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>14 mi</span>
+  </div>
+        <div class="chg__session is-open">
+          <button class="chg__row" data-trip="2026-09-08T06:10:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">14 mi</span>
+              <span class="chg__cost-sub t-warn">2.5 mi/kWh</span>
+            </span>
+          </button>
+          
+        <div class="chg__detail">
+          
+          <div class="chg__facts">
+  <span class="chg__soc">74→67%</span>
+  </div>
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Avg consumption</span>
+  <span class="chg__fact-val">2.5 mi/kWh</span>
   </div>
   <div class="chg__fact">
   <span class="chg__fact-lbl">Recuperated</span>

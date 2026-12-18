@@ -310,6 +310,35 @@ def test_report_shows_miles_when_the_account_counts_in_them():
     assert trip.distance_km == 40.0
 
 
+def test_report_shows_consumption_per_kwh_when_the_account_asks_for_it():
+    # Configure -> Units -> Electric consumption (D#536): distance per kWh, the
+    # inverse; the cost and the recuperation stay per 100 of the distance unit.
+    trip = _trip(distance_km=40.0, energy_kwh=8.0, soc_start=80.0, soc_end=70.0)
+    ledger = {**summary.summarise([_session()]), "cost_per_100km": 5.0}
+    html = export.month_report_html(
+        month="2026-07",
+        vehicle="i4",
+        sessions=[_session()],
+        trips=[trip],
+        charging_summary=ledger,
+        driving=summary.driving_summary([trip]),
+        distance_unit="mi",
+        electric_unit="mi_kwh",
+    )
+    assert trip.consumption_kwh_per_100km == 20.0
+    assert "Consumption (mi/kWh)" in html
+    assert ">3.1<" in html  # 20 kWh/100 km
+    assert "kWh/100 mi" not in html.replace("Cost per 100 mi", "")
+    assert "Cost per 100 mi" in html and "8.05" in html
+    km = export.month_report_html(
+        month="2026-07", vehicle="i4", sessions=[], trips=[trip], electric_unit="km_kwh"
+    )
+    assert "Consumption (km/kWh)" in km and ">5.0<" in km
+    # Automatic is what it always was.
+    auto = export.month_report_html(month="2026-07", vehicle="i4", sessions=[], trips=[trip])
+    assert "Consumption (kWh/100 km)" in auto and ">20.0<" in auto
+
+
 def test_report_shows_the_odometer_when_a_trip_has_one():
     # #367: a mileage log's start and end readings, whole units.
     trip = _trip(odometer_start_km=12345.4, odometer_end_km=12378.6)

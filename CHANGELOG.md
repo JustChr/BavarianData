@@ -9,6 +9,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Electric consumption in km/kWh or mi/kWh.** *Configure → Units* has a new
+  *Electric consumption* choice beside *Fuel*: *Automatic* stays kWh per 100 km
+  or mi, *km/kWh* and *mi/kWh* show how far one kWh takes the car. It applies to
+  the card (trips, efficiency, the overview), the month report, Assist and
+  BMW's *Average electric consumption* sensor, which Home Assistant can now
+  convert as an energy-per-distance sensor. Display only: every consumption is
+  still recorded in kWh/100 km, so switching changes no history. Recuperation
+  and the cost per distance stay per 100 km or mi. Thanks to @derekPrivate
+  (D#536).
+
 ## [0.9.41-beta.1] - 2026-12-18
 
 ### Fixed

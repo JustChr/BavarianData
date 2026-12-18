@@ -77,6 +77,34 @@ def test_in_unit_turns_money_per_km_into_money_per_mile():
     assert assist.in_unit(profile, "mi") == {"consumption": {"kwh_per_100mi": 16.1}}
 
 
+def test_in_unit_turns_consumption_into_distance_per_kwh_when_chosen():
+    """Configure -> Units -> Electric consumption (D#536): the model reads the
+    figure the user reads, named so it can't mistake one for the other."""
+
+    value = {
+        "kwh_per_100km": 20.0,
+        "grid_consumption_kwh_per_100km": 25.0,
+        "recuperation_kwh_per_100km": 4.0,
+        "cost_per_100km": 5.0,
+        "range_km": 160.9344,
+        "best_trip": {"distance_km": 16.09344, "consumption": 0},
+    }
+    assert assist.in_unit(value, "mi", "mi_kwh") == {
+        "mi_per_kwh": 3.1,
+        "grid_consumption_mi_per_kwh": 2.5,
+        # Energy won back is not a distance per kWh: it stays per 100.
+        "recuperation_kwh_per_100mi": 6.4,
+        "cost_per_100mi": 8.0,
+        "range_mi": 100.0,
+        # No consumption at all has no distance per kWh.
+        "best_trip": {"distance_mi": 10.0, "mi_per_kwh": None},
+    }
+    km = assist.in_unit({"consumption": {"kwh_per_100km": 20.0}, "range_km": 100}, "km", "km_kwh")
+    assert km == {"consumption": {"km_per_kwh": 5.0}, "range_km": 100}
+    # Automatic leaves the figures as they were.
+    assert assist.in_unit(value, "km", "auto") is value
+
+
 def test_open_items_names_what_is_open_in_plain_words():
     readings = {
         "vehicle.cabin.door.status": "SELECTIVE-LOCKED",

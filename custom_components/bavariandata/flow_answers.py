@@ -50,6 +50,7 @@ from .mileage import (
     yearly_period,
 )
 from .service_calendar import KM_PER_MILE
+from .units import CONSUMPTION_LABELS
 
 # The section holding the settings every car shares, on a screen with per-car
 # settings (Trips, Charging costs, evcc bridge) of an account with two cars.
@@ -371,16 +372,21 @@ def evcc_vehicles(blocks: list[str]) -> str:
     return joined.strip()
 
 
-def units_line(cars: Iterable[tuple[str, str, str | None]]) -> str:
-    """What each car is shown in right now: ``i5 eDrive40: mi · l/100 km``.
+def units_line(cars: Iterable[tuple[str, str, str | None, str | None]]) -> str:
+    """What each car is shown in right now: ``i5 eDrive40: mi · kWh/100 mi``.
 
-    ``cars`` holds ``(label, distance unit, fuel unit or None)``; the fuel unit
-    is left out when no car on the account burns fuel.
+    ``cars`` holds ``(label, distance unit, fuel unit or None, consumption unit
+    or None)``; the fuel unit is left out when no car on the account burns fuel,
+    the consumption unit when none has a battery to drive on.
     """
 
     lines = []
-    for label, distance, fuel in cars:
-        parts = [distance] if fuel is None else [distance, _FUEL_LABELS[fuel]]
+    for label, distance, fuel, electric in cars:
+        parts = [distance]
+        if fuel is not None:
+            parts.append(_FUEL_LABELS[fuel])
+        if electric is not None:
+            parts.append(CONSUMPTION_LABELS[electric])
         lines.append(f"{label}: {' · '.join(parts)}")
     return "\n".join(lines) or "—"
 

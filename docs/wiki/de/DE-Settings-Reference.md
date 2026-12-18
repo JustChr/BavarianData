@@ -492,8 +492,9 @@ Bildschirm: **Konfigurieren → Einheiten**. Wie Werte angezeigt werden, für da
 
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
-| **Strecke** | Automatisch / Kilometer / Meilen | Strecken überall, und was daraus folgt: Verbrauch (kWh/100 km oder kWh/100 mi), Kosten pro 100 km oder mi, Geschwindigkeit (km/h oder mph). **Automatisch** ist die bisherige Regel: die Einheit, in der dein Kilometerstand-Sensor angezeigt wird, sonst die Anzeige-Einstellung des Autos, wenn BMW sie streamt, sonst das Einheitensystem von Home Assistant. |
+| **Strecke** | Automatisch / Kilometer / Meilen | Strecken überall, und was daraus folgt: Verbrauch (kWh/100 km oder kWh/100 mi, außer **Elektrischer Verbrauch** nennt eine andere Einheit), Kosten pro 100 km oder mi, Geschwindigkeit (km/h oder mph). **Automatisch** ist die bisherige Regel: die Einheit, in der dein Kilometerstand-Sensor angezeigt wird, sonst die Anzeige-Einstellung des Autos, wenn BMW sie streamt, sonst das Einheitensystem von Home Assistant. |
 | **Kraftstoff** | Automatisch / Liter, l/100 km / Liter, km/l / Liter, mpg (UK) / US-Gallonen, mpg (US) | Nur bei einem Konto mit Benziner, Diesel oder Plug-in-Hybrid. Tank, Tankvorgänge und Kraftstoffverbrauch. **Automatisch** folgt der Strecke: US-Gallonen beim US-Einheitensystem, Liter mit britischen mpg für ein Auto in Meilen (Großbritannien), sonst Liter und l/100 km. **Liter, km/l** (Kilometer pro Liter, mehr ist besser) wählt Automatisch nie; der Tank bleibt in Litern, Strecken in der Streckeneinheit. |
+| **Elektrischer Verbrauch** | Automatisch / km/kWh / mi/kWh | Nur bei einem Konto mit Elektroauto oder Plug-in-Hybrid. Wie der elektrische Verbrauch angezeigt wird: Fahrten, Effizienz, Monatsbericht, Assist und BMWs Sensor *Durchschnittlicher elektrischer Verbrauch*. **Automatisch** ist kWh pro 100 km oder mi, je nach Strecke. **km/kWh** und **mi/kWh** sagen, wie weit das Auto mit einer kWh kommt (mehr ist besser), und wählt Automatisch nie. Rekuperation und Kosten pro Strecke bleiben pro 100 km oder mi. |
 | **Temperatur** | Automatisch / °C / °F | **Automatisch** überlässt es Home Assistant. |
 | **Reifendruck** | Automatisch / bar / kPa / psi | **Automatisch** überlässt es Home Assistant. |
 
@@ -502,7 +503,8 @@ sofort für die Dashboard-Karte (jede Ansicht), die Einstellungsbildschirme, den
 Service-Kalender, den [Monatsbericht](DE-Feature-Export) und
 [Assist](DE-Feature-Assist-and-AI), und auch für die Anzeigeeinheit der Sensoren
 des Autos in Home Assistant (Kilometerstand, Reichweiten, Geschwindigkeit,
-Temperaturen, Reifendrücke, Tank), damit Home Assistants eigene Seiten und
+Temperaturen, Reifendrücke, Tank, und BMWs durchschnittlicher elektrischer
+Verbrauch in km/kWh oder mi/kWh; kWh/100 mi kennt Home Assistant nicht), damit Home Assistants eigene Seiten und
 Verläufe zur Karte passen. **Automatisch** nimmt eine Einheit zurück, die dieser
 Bildschirm gesetzt hat, aber nie eine, die du selbst an einer Entität gewählt hast.
 

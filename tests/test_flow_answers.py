@@ -193,11 +193,12 @@ def test_no_car_seen_yet_says_so() -> None:
     assert answers.evcc_vehicles([]).startswith("(no vehicle seen yet")
 
 
-def test_the_units_line_names_fuel_only_when_asked() -> None:
-    assert answers.units_line([("i5", "km", None), ("530e", "mi", "l_mpg_uk")]) == (
-        "i5: km\n530e: mi · mpg (UK)"
-    )
-    assert answers.units_line([("M2", "km", "km_l")]) == "M2: km · km/l"
+def test_the_units_line_names_fuel_and_consumption_only_when_asked() -> None:
+    assert answers.units_line(
+        [("i5", "km", None, "100km"), ("530e", "mi", "l_mpg_uk", "mi_kwh")]
+    ) == ("i5: km · kWh/100 km\n530e: mi · mpg (UK) · mi/kWh")
+    assert answers.units_line([("M2", "km", "km_l", None)]) == "M2: km · km/l"
+    assert answers.units_line([("i4", "mi", None, None)]) == "i4: mi"
     assert answers.units_line([]) == "—"
 
 

@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Strecke",
           "unit_fuel": "Kraftstoff",
+          "unit_electric": "Elektrischer Verbrauch",
           "unit_temperature": "Temperatur",
           "unit_pressure": "Reifendruck"
         },
         "data_description": {
           "unit_distance": "Verbrauch und Geschwindigkeit folgen ihr. Automatisch nimmt die Einheit deines Kilometerstand-Sensors, dann die Einstellung des Fahrzeugs, dann das Einheitensystem von Home Assistant.",
           "unit_fuel": "Tank, Tankvorgänge und Kraftstoffverbrauch. Automatisch folgt der Strecke: mpg (UK) bei einem Fahrzeug in Meilen, US-Gallonen beim US-Einheitensystem, sonst Liter.",
+          "unit_electric": "Automatisch zeigt kWh pro 100 km oder mi, je nach Strecke. km/kWh und mi/kWh zeigen, wie weit das Auto mit einer kWh kommt: mehr ist besser.",
           "unit_temperature": "Automatisch überlässt es Home Assistant.",
           "unit_pressure": "Automatisch überlässt es Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Liter, km/l",
         "l_mpg_uk": "Liter, mpg (UK)",
         "gal_us": "US-Gallonen, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatisch",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

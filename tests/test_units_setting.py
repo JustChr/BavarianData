@@ -30,6 +30,7 @@ def test_everything_is_automatic_until_the_user_picks_a_unit():
     assert units.unit_choices({}) == {
         "distance": "auto",
         "fuel": "auto",
+        "electric": "auto",
         "temperature": "auto",
         "pressure": "auto",
     }
@@ -38,12 +39,14 @@ def test_everything_is_automatic_until_the_user_picks_a_unit():
     stored = {
         const.OPTION_UNIT_DISTANCE: "mi",
         const.OPTION_UNIT_FUEL: "l_mpg_uk",
+        const.OPTION_UNIT_ELECTRIC: "mi_kwh",
         const.OPTION_UNIT_TEMPERATURE: "f",
         const.OPTION_UNIT_PRESSURE: "psi",
     }
     assert units.unit_choices(stored) == {
         "distance": "mi",
         "fuel": "l_mpg_uk",
+        "electric": "mi_kwh",
         "temperature": "f",
         "pressure": "psi",
     }
@@ -84,6 +87,40 @@ def test_fuel_follows_the_distance_unless_chosen(choice, distance, system, expec
     assert units.fuel_unit(choice, distance, system) == expected
 
 
+@pytest.mark.parametrize(
+    ("choice", "distance", "expected"),
+    [
+        ("auto", "km", "100km"),  # the rule from before the setting
+        ("auto", "mi", "100mi"),
+        (None, "mi", "100mi"),
+        ("km_kwh", "mi", "km_kwh"),  # an explicit choice wins over the distance
+        ("mi_kwh", "km", "mi_kwh"),
+        ("furlong", "km", "100km"),
+    ],
+)
+def test_consumption_follows_the_distance_unless_chosen(choice, distance, expected):
+    assert units.consumption_unit(choice, distance) == expected
+
+
+@pytest.mark.parametrize(
+    ("kwh_per_100km", "unit", "expected"),
+    [
+        (20.0, "100km", 20.0),
+        (20.0, "100mi", 32.18688),  # more per longer unit
+        (20.0, "km_kwh", 5.0),  # the inverse: higher is better
+        (20.0, "mi_kwh", 3.106856),
+        (0, "km_kwh", None),  # no consumption has no distance per kWh
+        (-1, "mi_kwh", None),
+        (None, "100km", None),
+        ("x", "km_kwh", None),
+        (True, "100km", None),
+    ],
+)
+def test_consumption_is_converted_for_display_only(kwh_per_100km, unit, expected):
+    shown = units.consumption_in(kwh_per_100km, unit)
+    assert shown == (None if expected is None else pytest.approx(expected, rel=1e-6))
+
+
 def test_each_sensor_kind_takes_the_unit_its_choice_names():
     choices = {"distance": "mi", "fuel": "gal_us", "temperature": "f", "pressure": "psi"}
     assert units.sensor_display_unit("distance", choices) == "mi"
@@ -95,6 +132,12 @@ def test_each_sensor_kind_takes_the_unit_its_choice_names():
     assert units.sensor_display_unit("volume_storage", {"fuel": "l_mpg_uk"}) == "L"
     # km/l rates the consumption only: the tank stays in litres.
     assert units.sensor_display_unit("volume_storage", {"fuel": "km_l"}) == "L"
+    # BMW's average consumption, as energy distance (D#536).
+    assert units.sensor_display_unit("energy_distance", {"electric": "mi_kwh"}) == "mi/kWh"
+    assert units.sensor_display_unit("energy_distance", {"electric": "km_kwh"}) == "km/kWh"
+    # Home Assistant has no kWh/100 mi: Automatic leaves the sensor as BMW sent it.
+    assert units.sensor_display_unit("energy_distance", {"electric": "auto"}) is None
+    assert units.sensor_display_unit("energy_distance", choices) is None
     # Automatic, or a kind the setting does not cover, leaves the sensor alone.
     assert units.sensor_display_unit("distance", {"distance": "auto"}) is None
     assert units.sensor_display_unit("energy", choices) is None
@@ -147,8 +190,10 @@ globalThis.customElements = { define() {}, get() {}, whenDefined() {} };
 globalThis.window = globalThis;
 console.info = () => {};
 const src = fs.readFileSync(process.argv[1], "utf8");
-const Card = new Function(src + "\nreturn [BavarianDataCard, _fuelUnitRule];")();
-const [CardClass, fuelRule] = Card;
+const Card = new Function(
+  src + "\nreturn [BavarianDataCard, _fuelUnitRule, _consumptionUnitRule, _consumptionIn];"
+)();
+const [CardClass, fuelRule, consRule, consInRule] = Card;
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const fuel = input.fuel.map(([choice, distance, system]) => fuelRule(choice, distance, system));
 const card = Object.create(CardClass.prototype);
@@ -166,7 +211,13 @@ const distance = input.distance.map(([choice, system]) => {
 });
 card._hass = { config: { unit_system: { length: "km" } }, locale: { number_format: "none" } };
 const rates = (input.rates || []).map(([rate, unit]) => card._fuelRate(rate, unit));
-process.stdout.write(JSON.stringify({ fuel, distance, rates }));
+const cons = (input.cons || []).map(([choice, dist]) => consRule(choice, dist));
+const consIn = (input.consIn || []).map(([v, unit]) => {
+  const n = consInRule(v, unit);
+  return Number.isFinite(n) ? n : null;
+});
+const consShown = (input.consIn || []).map(([v, unit]) => card._cons(v, unit));
+process.stdout.write(JSON.stringify({ fuel, distance, rates, cons, consIn, consShown }));
 """
 
 FUEL_CASES = [
@@ -226,3 +277,42 @@ def test_the_card_shows_consumption_in_each_fuel_unit():
         timeout=60,
     )
     assert json.loads(result.stdout)["rates"] == [shown for _, shown in RATES]
+
+
+CONS_CASES = [
+    [choice, distance] for choice in ("auto", "km_kwh", "mi_kwh", None) for distance in ("km", "mi")
+]
+CONS_IN = [[20.0, unit] for unit in ("100km", "100mi", "km_kwh", "mi_kwh")] + [
+    [0, "km_kwh"],
+    [-2, "mi_kwh"],
+    [None, "mi_kwh"],
+]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_card_converts_consumption_like_the_integration():
+    """Configure -> Units -> Electric consumption (D#536), display only."""
+
+    result = subprocess.run(
+        [NODE, "-e", _HARNESS, str(_CARD)],
+        input=json.dumps({"fuel": [], "distance": [], "cons": CONS_CASES, "consIn": CONS_IN}),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=60,
+    )
+    card = json.loads(result.stdout)
+    assert card["cons"] == [units.consumption_unit(*case) for case in CONS_CASES]
+    for shown, case in zip(card["consIn"], CONS_IN, strict=True):
+        expected = units.consumption_in(*case)
+        assert shown == (None if expected is None else pytest.approx(expected))
+    assert card["consShown"] == [
+        "20 kWh/100 km",
+        "32.2 kWh/100 mi",
+        "5 km/kWh",
+        "3.1 mi/kWh",
+        "— km/kWh",
+        "— mi/kWh",
+        "— mi/kWh",
+    ]

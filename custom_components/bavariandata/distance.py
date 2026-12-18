@@ -1,7 +1,7 @@
 """Which units one car's values are entered and shown in, read off Home Assistant.
 
-The rules themselves are :func:`units.distance_unit` and :func:`units.fuel_unit`
-(HA-free and unit-tested); this gathers their inputs for a car: the account's
+The rules themselves are :func:`units.distance_unit`, :func:`units.fuel_unit`
+and :func:`units.consumption_unit` (HA-free and unit-tested); this gathers their inputs for a car: the account's
 Units setting, the units its distance sensors are displayed in (odometer first),
 the car's own display setting, and Home Assistant's unit system. The settings
 screens, the service calendar, the month report and Assist ask here, so they
@@ -22,7 +22,13 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN
 from .car_signals import DESC_ODOMETER
-from .units import DESC_DISPLAY_DISTANCE, distance_unit, fuel_unit, sensor_unit_update
+from .units import (
+    DESC_DISPLAY_DISTANCE,
+    consumption_unit,
+    distance_unit,
+    fuel_unit,
+    sensor_unit_update,
+)
 
 # Marks a display unit this integration set (in the entity's registry options
 # under our domain), so returning to Automatic can take back exactly what we
@@ -80,6 +86,15 @@ def car_fuel_unit(hass: HomeAssistant, coordinator: Any, vin: str | None) -> str
         _choices(coordinator).get("fuel"),
         car_distance_unit(hass, coordinator, vin),
         hass.config.units.length_unit,
+    )
+
+
+def car_consumption_unit(hass: HomeAssistant, coordinator: Any, vin: str | None) -> str:
+    """``"100km"``, ``"100mi"``, ``"km_kwh"`` or ``"mi_kwh"`` for ``vin``: see :func:`units.consumption_unit`."""
+
+    return consumption_unit(
+        _choices(coordinator).get("electric"),
+        car_distance_unit(hass, coordinator, vin),
     )
 
 

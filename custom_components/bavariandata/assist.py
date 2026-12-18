@@ -102,29 +102,63 @@ def _mile_key(key: str) -> tuple[str, float | None]:
     return "_".join("mi" if part == "km" else part for part in parts), 1 / KM_PER_MILE
 
 
-def in_unit(value: Any, unit: str) -> Any:
+def _per_kwh_key(key: str, electric: str) -> str | None:
+    """The name a consumption key takes as distance per kWh, or ``None``.
+
+    Recuperation stays per 100 km or mi: it is energy won back, and "km per
+    kWh recuperated" means nothing.
+    """
+
+    per = "mi_per_kwh" if electric == "mi_kwh" else "km_per_kwh"
+    if "recuperation" in key:
+        return None
+    if "kwh_per_100km" in key:
+        return key.replace("kwh_per_100km", per)
+    if key == "consumption":
+        # A trip's bare kWh/100 km (``summary.best_trip``).
+        return per
+    return None
+
+
+def _per_kwh(value: float, electric: str) -> float | None:
+    """kWh/100 km as km or mi per kWh; none for no consumption at all."""
+
+    if value <= 0:
+        return None
+    per = 100 / value
+    return round(per / KM_PER_MILE if electric == "mi_kwh" else per, 1)
+
+
+def in_unit(value: Any, unit: str, electric: str = "auto") -> Any:
     """``value`` with every distance figure in ``unit`` ("km" or "mi").
 
     The keys say the unit (``range_km`` becomes ``range_mi``), so the model
-    never has to guess what a bare number means.
+    never has to guess what a bare number means. ``electric`` is the account's
+    choice for electric consumption: ``km_kwh`` or ``mi_kwh`` turns each
+    consumption into distance per kWh (``km_per_kwh``, ``mi_per_kwh``).
     """
 
-    if unit != "mi":
+    per_kwh = electric in ("km_kwh", "mi_kwh")
+    if unit != "mi" and not per_kwh:
         return value
     if isinstance(value, Mapping):
         converted: dict[str, Any] = {}
         for key, item in value.items():
-            new_key, factor = _mile_key(str(key))
             numeric = isinstance(item, (int, float)) and not isinstance(item, bool)
+            renamed = _per_kwh_key(str(key), electric) if per_kwh and numeric else None
+            if renamed is not None:
+                converted[renamed] = _per_kwh(item, electric)
+                continue
+            new_key, factor = _mile_key(str(key)) if unit == "mi" else (str(key), None)
             if factor is not None and numeric:
                 # Cents per mile are lost at one decimal (0.05 €/km read 0.0).
                 item = round(item * factor, 3 if new_key.endswith("per_mi") else 1)
             elif key == "consumption":
                 new_key = key  # the efficiency's, a dict of its own named figures
-            converted[new_key] = in_unit(item, unit)
+            converted[new_key] = in_unit(item, unit, electric)
         return converted
     if isinstance(value, list):
-        return [in_unit(item, unit) for item in value]
+        return [in_unit(item, unit, electric) for item in value]
     return value
 
 

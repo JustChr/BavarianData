@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Vzdálenost",
           "unit_fuel": "Palivo",
+          "unit_electric": "Spotřeba elektřiny",
           "unit_temperature": "Teplota",
           "unit_pressure": "Tlak v pneumatikách"
         },
         "data_description": {
           "unit_distance": "Spotřeba a rychlost se řídí jí. Automaticky použije jednotku senzoru stavu tachometru, pak nastavení vozu, pak systém jednotek Home Assistant.",
           "unit_fuel": "Nádrž, tankování a spotřeba paliva. Automaticky se řídí vzdáleností: mpg (UK) pro vůz v mílích, americké galony v americkém systému, jinak litry.",
+          "unit_electric": "Automaticky zobrazuje kWh na 100 km nebo mi podle vzdálenosti. km/kWh a mi/kWh ukazují, jak daleko auto dojede na jednu kWh: vyšší je lepší.",
           "unit_temperature": "Automaticky to nechá na Home Assistant.",
           "unit_pressure": "Automaticky to nechá na Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Litry, km/l",
         "l_mpg_uk": "Litry, mpg (UK)",
         "gal_us": "Americké galony, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automaticky",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {
