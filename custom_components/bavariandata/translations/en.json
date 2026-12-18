@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Distance",
           "unit_fuel": "Fuel",
+          "unit_electric": "Electric consumption",
           "unit_temperature": "Temperature",
           "unit_pressure": "Tire pressure"
         },
         "data_description": {
           "unit_distance": "Consumption and speed follow it. Automatic uses your odometer sensor's unit, then the car's own setting, then Home Assistant's unit system.",
           "unit_fuel": "Tank, refuels and fuel consumption. Automatic follows the distance: mpg (UK) for a car in miles, US gallons on US customary, otherwise liters.",
+          "unit_electric": "Automatic shows kWh per 100 km or mi, following the distance. km/kWh and mi/kWh show how far one kWh takes the car: higher is better.",
           "unit_temperature": "Automatic leaves it to Home Assistant.",
           "unit_pressure": "Automatic leaves it to Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Liters, km/l",
         "l_mpg_uk": "Liters, mpg (UK)",
         "gal_us": "US gallons, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatic",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

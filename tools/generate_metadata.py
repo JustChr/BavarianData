@@ -136,6 +136,13 @@ _OVERRIDES: dict[str, tuple[str | None, str | None, str | None]] = {
     # shows a date; sensor_values.timestamp_state turns the seconds into one.
     # The other "...Time" fields are strings in the catalogue and stay as sent.
     "vehicle.trip.segment.end.time": ("timestamp", None, None),
+    # The car's average electric consumption. The catalogue gives no unit; the
+    # stream sends ``kWh/100km`` (an i4 M60), Home Assistant's own symbol. As
+    # energy distance, HA can show it in km/kWh or mi/kWh (Configure -> Units ->
+    # Electric consumption, display only). The unit is deliberately not pinned,
+    # as with the fuel volume: a car that sends mi/kWh must not be labelled
+    # kWh/100 km. No state class, as before, so no statistics to split.
+    "vehicle.drivetrain.avgElectricRangeConsumption": ("energy_distance", None, None),
 }
 
 

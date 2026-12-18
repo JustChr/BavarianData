@@ -194,6 +194,35 @@ function _fuelUnitRule(choice, distance, systemLength) {
   return distance === "mi" ? "l_mpg_uk" : "l";
 }
 
+/** "100km", "100mi", "km_kwh" or "mi_kwh": how electric consumption is shown.
+ * The same rule as the integration's `units.consumption_unit`: distance per
+ * kWh only when chosen, otherwise kWh per 100 of the car's distance unit.
+ * @param {unknown} choice @param {string} distance @returns {string} */
+function _consumptionUnitRule(choice, distance) {
+  if (choice === "km_kwh" || choice === "mi_kwh") return choice;
+  return distance === "mi" ? "100mi" : "100km";
+}
+
+/** A consumption recorded in kWh/100 km, as a number in `unit`
+ * (`units.consumption_in`). Distance per kWh is the inverse, so none at all
+ * (or a negative) has nothing to show: NaN, which `_dec` prints as a dash.
+ * @param {unknown} kwhPer100km @param {string} unit @returns {number} */
+function _consumptionIn(kwhPer100km, unit) {
+  const n = Number(kwhPer100km);
+  if (unit === "km_kwh" || unit === "mi_kwh") {
+    if (kwhPer100km == null || !(n > 0)) return NaN;
+    return unit === "mi_kwh" ? 100 / n / KM_PER_MILE : 100 / n;
+  }
+  return unit === "100mi" ? n * KM_PER_MILE : n;
+}
+
+const CONSUMPTION_LABELS = {
+  "100km": "kWh/100 km",
+  "100mi": "kWh/100 mi",
+  km_kwh: "km/kWh",
+  mi_kwh: "mi/kWh",
+};
+
 // BMW reports these charging-status values when nothing is actively charging
 // (e.g. `invalid` when no cable is connected). Show a clean localized "not
 // charging" for them instead of the raw state translation ("Ungültig", …).
@@ -1330,6 +1359,31 @@ class BavarianDataCard extends CardParts {
   /** "kWh/100 km" or "kWh/100 mi". */
   _kwhPer(unit) {
     return `kWh/${this._per100(unit)}`;
+  }
+
+  /** "100km", "100mi", "km_kwh" or "mi_kwh" for a car: Configure → Units →
+   * Electric consumption, else kWh per 100 of the car's distance unit.
+   * @param {string | null | undefined} deviceId @param {string[]} [entities] @returns {string} */
+  _consUnit(deviceId, entities) {
+    return _consumptionUnitRule(this._unitChoices(deviceId).electric, this._distUnit(deviceId, entities));
+  }
+
+  /** A consumption recorded in kWh/100 km, as a bare number in `cons` (a `_consUnit`).
+   * @param {unknown} kwhPer100km @param {string} cons @returns {number} */
+  _consIn(kwhPer100km, cons) {
+    return _consumptionIn(kwhPer100km, cons);
+  }
+
+  /** "kWh/100 km", "kWh/100 mi", "km/kWh" or "mi/kWh".
+   * @param {string} cons @returns {string} */
+  _consLabel(cons) {
+    return CONSUMPTION_LABELS[/** @type {keyof typeof CONSUMPTION_LABELS} */ (cons)] || CONSUMPTION_LABELS["100km"];
+  }
+
+  /** A consumption recorded in kWh/100 km, with its unit, as `cons` says.
+   * @param {unknown} kwhPer100km @param {string} cons @returns {string} */
+  _cons(kwhPer100km, cons, digits = 1) {
+    return `${this._dec(this._consIn(kwhPer100km, cons), digits)} ${this._consLabel(cons)}`;
   }
 
   _per100(unit) {

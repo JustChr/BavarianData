@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Distanza",
           "unit_fuel": "Carburante",
+          "unit_electric": "Consumo elettrico",
           "unit_temperature": "Temperatura",
           "unit_pressure": "Pressione pneumatici"
         },
         "data_description": {
           "unit_distance": "Consumo e velocità la seguono. Automatico usa l'unità del sensore del contachilometri, poi l'impostazione dell'auto, poi il sistema di unità di Home Assistant.",
           "unit_fuel": "Serbatoio, rifornimenti e consumo di carburante. Automatico segue la distanza: mpg (UK) per un'auto in miglia, galloni USA con il sistema statunitense, altrimenti litri.",
+          "unit_electric": "Automatico mostra i kWh per 100 km o mi, secondo la distanza. km/kWh e mi/kWh indicano quanta strada fa l'auto con un kWh: più alto è meglio.",
           "unit_temperature": "Automatico lascia decidere a Home Assistant.",
           "unit_pressure": "Automatico lascia decidere a Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Litri, km/l",
         "l_mpg_uk": "Litri, mpg (UK)",
         "gal_us": "Galloni USA, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatico",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

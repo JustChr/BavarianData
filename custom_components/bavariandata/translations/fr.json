@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Distance",
           "unit_fuel": "Carburant",
+          "unit_electric": "Consommation électrique",
           "unit_temperature": "Température",
           "unit_pressure": "Pression des pneus"
         },
         "data_description": {
           "unit_distance": "La consommation et la vitesse suivent. Automatique reprend l'unité de votre capteur de kilométrage, puis le réglage du véhicule, puis le système d'unités de Home Assistant.",
           "unit_fuel": "Réservoir, pleins et consommation de carburant. Automatique suit la distance : mpg (UK) pour un véhicule en miles, gallons US avec le système américain, sinon litres.",
+          "unit_electric": "Automatique affiche des kWh aux 100 km ou mi, selon la distance. km/kWh et mi/kWh indiquent la distance parcourue avec un kWh : plus c'est élevé, mieux c'est.",
           "unit_temperature": "Automatique laisse Home Assistant décider.",
           "unit_pressure": "Automatique laisse Home Assistant décider."
         }
@@ -743,6 +745,13 @@
         "km_l": "Litres, km/l",
         "l_mpg_uk": "Litres, mpg (UK)",
         "gal_us": "Gallons US, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatique",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

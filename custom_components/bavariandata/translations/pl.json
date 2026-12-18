@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Odległość",
           "unit_fuel": "Paliwo",
+          "unit_electric": "Zużycie energii elektrycznej",
           "unit_temperature": "Temperatura",
           "unit_pressure": "Ciśnienie w oponach"
         },
         "data_description": {
           "unit_distance": "Zużycie i prędkość podążają za nią. Automatycznie bierze jednostkę czujnika licznika kilometrów, potem ustawienie auta, potem system jednostek Home Assistant.",
           "unit_fuel": "Zbiornik, tankowania i zużycie paliwa. Automatycznie podąża za odległością: mpg (UK) dla auta w milach, galony USA w systemie amerykańskim, w innym razie litry.",
+          "unit_electric": "Automatycznie pokazuje kWh na 100 km lub mi, zgodnie z odległością. km/kWh i mi/kWh pokazują, jak daleko auto przejedzie na jednej kWh: im więcej, tym lepiej.",
           "unit_temperature": "Automatycznie zostawia to Home Assistant.",
           "unit_pressure": "Automatycznie zostawia to Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Litry, km/l",
         "l_mpg_uk": "Litry, mpg (UK)",
         "gal_us": "Galony USA, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatycznie",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

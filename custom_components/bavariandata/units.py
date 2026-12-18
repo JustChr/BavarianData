@@ -53,6 +53,11 @@ CANONICAL_UNITS: frozenset[str] = frozenset(
         "weeks",
         "months",
         "stars",
+        # Electric consumption, as Home Assistant spells it. BMW streams the
+        # car's average as ``kWh/100km`` (an i4 M60's capture).
+        "kWh/100km",
+        "km/kWh",
+        "mi/kWh",
     }
 )
 
@@ -225,6 +230,9 @@ def distance_unit(
 UNIT_CHOICES: dict[str, tuple[str, ...]] = {
     "distance": ("auto", "km", "mi"),
     "fuel": ("auto", "l", "km_l", "l_mpg_uk", "gal_us"),
+    # Automatic is kWh per 100 of the distance unit; the other two are the
+    # inverse, distance per kWh (higher is better). Never chosen automatically.
+    "electric": ("auto", "km_kwh", "mi_kwh"),
     "temperature": ("auto", "c", "f"),
     "pressure": ("auto", "bar", "kpa", "psi"),
 }
@@ -261,6 +269,48 @@ def fuel_unit(choice: Any, distance: str, system_unit: Any) -> str:
     return "l_mpg_uk" if distance == "mi" else "l"
 
 
+def consumption_unit(choice: Any, distance: str) -> str:
+    """``"100km"``, ``"100mi"``, ``"km_kwh"`` or ``"mi_kwh"``: how electric consumption shows.
+
+    An explicit choice (distance per kWh) wins; Automatic is kWh per 100 of the
+    car's distance unit, the rule from before the setting existed. Display only:
+    every consumption is recorded and computed in kWh/100 km.
+    """
+
+    if choice in UNIT_CHOICES["electric"][1:]:
+        return cast(str, choice)
+    return "100mi" if distance == "mi" else "100km"
+
+
+CONSUMPTION_LABELS: dict[str, str] = {
+    "100km": "kWh/100 km",
+    "100mi": "kWh/100 mi",
+    "km_kwh": "km/kWh",
+    "mi_kwh": "mi/kWh",
+}
+
+
+def consumption_in(kwh_per_100km: Any, unit: str) -> float | None:
+    """A consumption recorded in kWh/100 km, as a number in ``unit``.
+
+    Per 100 mi grows by the mile's length. Distance per kWh is the inverse, so
+    none at all (or a negative) has nothing to show and comes back ``None``.
+    """
+
+    if kwh_per_100km is None or isinstance(kwh_per_100km, bool):
+        return None
+    try:
+        value = float(kwh_per_100km)
+    except TypeError, ValueError:
+        return None
+    if unit in ("km_kwh", "mi_kwh"):
+        if value <= 0:
+            return None
+        km_per_kwh = 100 / value
+        return km_per_kwh / KM_PER_MILE if unit == "mi_kwh" else km_per_kwh
+    return value * KM_PER_MILE if unit == "100mi" else value
+
+
 # The display unit an explicit choice gives a sensor of each device class. A
 # sensor keeps storing its native unit; Home Assistant converts what it shows
 # and keeps its statistics in one unit, so switching never splits a history.
@@ -271,6 +321,8 @@ _SENSOR_UNITS: dict[str, tuple[str, dict[str, str]]] = {
     "temperature": ("temperature", {"c": "°C", "f": "°F"}),
     "pressure": ("pressure", {"bar": "bar", "kpa": "kPa", "psi": "psi"}),
     "volume_storage": ("fuel", {"l": "L", "km_l": "L", "l_mpg_uk": "L", "gal_us": "gal"}),
+    # Home Assistant has no kWh/100 mi, so Automatic leaves the sensor as sent.
+    "energy_distance": ("electric", {"km_kwh": "km/kWh", "mi_kwh": "mi/kWh"}),
 }
 
 # A distance sensor follows the setting only when it counts road distance. The

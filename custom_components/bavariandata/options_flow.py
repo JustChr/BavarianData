@@ -46,6 +46,7 @@ from .const import (
     OPTION_REFRESH_ON_START,
     OPTION_STREAM_SECTIONS,
     OPTION_UNIT_DISTANCE,
+    OPTION_UNIT_ELECTRIC,
     OPTION_UNIT_FUEL,
     OPTION_UNIT_PRESSURE,
     OPTION_UNIT_TEMPERATURE,
@@ -55,7 +56,12 @@ from .container import KINDS, CardataContainerError
 from .debug import set_debug_enabled
 from .descriptors import default_sections, descriptors_for_sections, section_labels
 from .device_flow import CardataAuthError
-from .distance import async_apply_sensor_units, car_distance_unit, car_fuel_unit
+from .distance import (
+    async_apply_sensor_units,
+    car_consumption_unit,
+    car_distance_unit,
+    car_fuel_unit,
+)
 from .flow_activator import StreamActivatorFlow, schedule_vehicle_discovery
 from .flow_answers import in_catalogue_order, merge_form, solar_price_error, units_line
 from .history.pricing import MODE_ENTITY, MODE_FIXED, solar_mode
@@ -566,6 +572,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
     _UNIT_FIELDS = (
         (OPTION_UNIT_DISTANCE, "distance"),
         (OPTION_UNIT_FUEL, "fuel"),
+        (OPTION_UNIT_ELECTRIC, "electric"),
         (OPTION_UNIT_TEMPERATURE, "temperature"),
         (OPTION_UNIT_PRESSURE, "pressure"),
     )
@@ -580,7 +587,16 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             for vin in self._collect_vins()
         )
 
-    def _units_now(self, fuel: bool) -> str:
+    def _has_electric_car(self) -> bool:
+        """Whether a car on the account drives on a battery (electric or plug-in hybrid)."""
+
+        runtime = self._get_runtime()
+        if runtime is None:
+            return False
+        coordinator = runtime.coordinator
+        return any(not coordinator.is_combustion_only(vin) for vin in self._collect_vins())
+
+    def _units_now(self, fuel: bool, electric: bool) -> str:
         """What each car is shown in right now (``flow_answers.units_line``)."""
 
         runtime = self._get_runtime()
@@ -590,6 +606,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
                 label,
                 car_distance_unit(self.hass, coordinator, vin),
                 car_fuel_unit(self.hass, coordinator, vin) if fuel else None,
+                car_consumption_unit(self.hass, coordinator, vin) if electric else None,
             )
             for vin, label in self._vehicles()
         )
@@ -602,6 +619,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         options = dict(self._config_entry.options)
         current = unit_choices(options)
         fuel = self._has_fuel_car()
+        electric = self._has_electric_car()
         if user_input is not None:
             for key, quantity in self._UNIT_FIELDS:
                 if key in user_input and user_input[key] in UNIT_CHOICES[quantity]:
@@ -617,7 +635,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
             return self.async_create_entry(title="", data=options)
         fields: dict[Any, Any] = {}
         for key, quantity in self._UNIT_FIELDS:
-            if quantity == "fuel" and not fuel:
+            if (quantity == "fuel" and not fuel) or (quantity == "electric" and not electric):
                 continue
             fields[vol.Required(key, default=current[quantity])] = selector.SelectSelector(
                 selector.SelectSelectorConfig(
@@ -629,7 +647,7 @@ class CardataOptionsFlowHandler(StreamActivatorFlow, PerCarScreens, config_entri
         return self.async_show_form(
             step_id="action_units",
             data_schema=vol.Schema(fields),
-            description_placeholders={"now": self._units_now(fuel)},
+            description_placeholders={"now": self._units_now(fuel, electric)},
         )
 
     # --- the car's picture --------------------------------------------------

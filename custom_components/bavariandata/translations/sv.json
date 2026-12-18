@@ -518,12 +518,14 @@
         "data": {
           "unit_distance": "Sträcka",
           "unit_fuel": "Bränsle",
+          "unit_electric": "Elförbrukning",
           "unit_temperature": "Temperatur",
           "unit_pressure": "Däcktryck"
         },
         "data_description": {
           "unit_distance": "Förbrukning och hastighet följer med. Automatiskt använder enheten för din mätarställningssensor, sedan bilens egen inställning, sedan Home Assistants enhetssystem.",
           "unit_fuel": "Tank, tankningar och bränsleförbrukning. Automatiskt följer sträckan: mpg (UK) för en bil i miles, US-gallon med det amerikanska systemet, annars liter.",
+          "unit_electric": "Automatiskt visar kWh per 100 km eller mi, efter avståndet. km/kWh och mi/kWh visar hur långt bilen kommer på en kWh: högre är bättre.",
           "unit_temperature": "Automatiskt överlåter det åt Home Assistant.",
           "unit_pressure": "Automatiskt överlåter det åt Home Assistant."
         }
@@ -743,6 +745,13 @@
         "km_l": "Liter, km/l",
         "l_mpg_uk": "Liter, mpg (UK)",
         "gal_us": "US-gallon, mpg (US)"
+      }
+    },
+    "unit_electric": {
+      "options": {
+        "auto": "Automatiskt",
+        "km_kwh": "km/kWh",
+        "mi_kwh": "mi/kWh"
       }
     },
     "unit_temperature": {

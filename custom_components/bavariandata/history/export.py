@@ -24,7 +24,7 @@ from html import escape
 from typing import Any
 from collections.abc import Callable, Iterable
 
-from ..units import KM_PER_MILE
+from ..units import CONSUMPTION_LABELS, KM_PER_MILE, consumption_in, consumption_unit
 from .models import ChargingSession
 from .trips import Trip
 
@@ -57,7 +57,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "trip_count": "Trips",
         "consumption": "Avg consumption",
         # The table column carries its unit; the tile puts it in the value.
-        "consumption_col": "Consumption (kWh/{per})",
+        "consumption_col": "Consumption ({unit})",
         "odometer_col": "Odometer ({unit})",
         "at_the_plug": "at the plug",
         "at_the_battery": "at the battery",
@@ -108,7 +108,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Strecke",
         "trip_count": "Fahrten",
         "consumption": "Ø Verbrauch",
-        "consumption_col": "Verbrauch (kWh/{per})",
+        "consumption_col": "Verbrauch ({unit})",
         "odometer_col": "Kilometerstand ({unit})",
         "at_the_plug": "ab Steckdose",
         "at_the_battery": "ab Akku",
@@ -159,7 +159,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Distance",
         "trip_count": "Trajets",
         "consumption": "Conso. moyenne",
-        "consumption_col": "Consommation (kWh/{per})",
+        "consumption_col": "Consommation ({unit})",
         "odometer_col": "Kilométrage ({unit})",
         "at_the_plug": "à la prise",
         "at_the_battery": "à la batterie",
@@ -211,7 +211,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Distanza",
         "trip_count": "Viaggi",
         "consumption": "Consumo medio",
-        "consumption_col": "Consumo (kWh/{per})",
+        "consumption_col": "Consumo ({unit})",
         "odometer_col": "Chilometraggio ({unit})",
         "at_the_plug": "alla presa",
         "at_the_battery": "alla batteria",
@@ -263,7 +263,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Distancia",
         "trip_count": "Trayectos",
         "consumption": "Consumo medio",
-        "consumption_col": "Consumo (kWh/{per})",
+        "consumption_col": "Consumo ({unit})",
         "odometer_col": "Kilometraje ({unit})",
         "at_the_plug": "en el enchufe",
         "at_the_battery": "en la batería",
@@ -315,7 +315,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Afstand",
         "trip_count": "Ritten",
         "consumption": "Gem. verbruik",
-        "consumption_col": "Verbruik (kWh/{per})",
+        "consumption_col": "Verbruik ({unit})",
         "odometer_col": "Kilometerstand ({unit})",
         "at_the_plug": "aan de stekker",
         "at_the_battery": "aan de accu",
@@ -366,7 +366,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Dystans",
         "trip_count": "Przejazdy",
         "consumption": "Śr. zużycie",
-        "consumption_col": "Zużycie (kWh/{per})",
+        "consumption_col": "Zużycie ({unit})",
         "odometer_col": "Przebieg ({unit})",
         "at_the_plug": "przy gniazdku",
         "at_the_battery": "przy akumulatorze",
@@ -418,7 +418,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Distância",
         "trip_count": "Viagens",
         "consumption": "Consumo médio",
-        "consumption_col": "Consumo (kWh/{per})",
+        "consumption_col": "Consumo ({unit})",
         "odometer_col": "Quilometragem ({unit})",
         "at_the_plug": "na tomada",
         "at_the_battery": "na bateria",
@@ -470,7 +470,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Vzdálenost",
         "trip_count": "Jízdy",
         "consumption": "Prům. spotřeba",
-        "consumption_col": "Spotřeba (kWh/{per})",
+        "consumption_col": "Spotřeba ({unit})",
         "odometer_col": "Stav kilometrů ({unit})",
         "at_the_plug": "ze zásuvky",
         "at_the_battery": "z baterie",
@@ -521,7 +521,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Sträcka",
         "trip_count": "Resor",
         "consumption": "Snittförbrukning",
-        "consumption_col": "Förbrukning (kWh/{per})",
+        "consumption_col": "Förbrukning ({unit})",
         "odometer_col": "Mätarställning ({unit})",
         "at_the_plug": "vid uttaget",
         "at_the_battery": "vid batteriet",
@@ -572,7 +572,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "distance": "Távolság",
         "trip_count": "Utak",
         "consumption": "Átl. fogyasztás",
-        "consumption_col": "Fogyasztás (kWh/{per})",
+        "consumption_col": "Fogyasztás ({unit})",
         "odometer_col": "Kilométeróra ({unit})",
         "at_the_plug": "a csatlakozónál",
         "at_the_battery": "az akkumulátornál",
@@ -915,13 +915,15 @@ def month_report_html(
     localize: Localizer = _identity,
     now: datetime | None = None,
     distance_unit: str = "km",
+    electric_unit: str = "auto",
 ) -> str:
     """A self-contained month report, styled for the browser's print-to-PDF.
 
     Takes the already-computed summaries rather than recomputing them, so the
     report and the card can never disagree about a month's totals. Distances and
     per-distance figures are shown in ``distance_unit`` ("km" or "mi", the
-    account's Units setting); the summaries themselves stay in km.
+    account's Units setting), electric consumption as ``electric_unit`` says
+    (``units.consumption_unit``); the summaries themselves stay in km.
     """
 
     s = _strings(lang)
@@ -962,6 +964,10 @@ def month_report_html(
         """A per-100 km figure as per 100 of the unit shown (more per longer unit)."""
 
         return None if value is None else value * KM_PER_MILE if miles else value
+
+    # Electric consumption in the unit the Units setting names.
+    consumption = consumption_unit(electric_unit, distance_unit)
+    consumption_label = CONSUMPTION_LABELS[consumption]
 
     parts: list[str] = [
         "<!-- BavarianData month report; print this page to get a PDF -->",
@@ -1087,12 +1093,26 @@ def month_report_html(
             is_grid = balance.get("source") == "grid"
             # The unit rides as the small note: spelled out at tile size it is
             # the one value long enough to wrap onto a second line.
-            note = f"kWh/{per} · " + (s["at_the_plug"] if is_grid else s["at_the_battery"])
+            note = f"{consumption_label} · " + (
+                s["at_the_plug"] if is_grid else s["at_the_battery"]
+            )
             if is_grid and battery_side is not None:
-                note += f" · {num(per_dist(battery_side))} {s['at_the_battery']}"
-            tiles.append(_tile(s["consumption"], num(per_dist(balance["kwh_per_100km"])), note))
+                note += f" · {num(consumption_in(battery_side, consumption))} {s['at_the_battery']}"
+            tiles.append(
+                _tile(
+                    s["consumption"],
+                    num(consumption_in(balance["kwh_per_100km"], consumption)),
+                    note,
+                )
+            )
         elif battery_side is not None:
-            tiles.append(_tile(s["consumption"], num(per_dist(battery_side)), f"kWh/{per}"))
+            tiles.append(
+                _tile(
+                    s["consumption"],
+                    num(consumption_in(battery_side, consumption)),
+                    consumption_label,
+                )
+            )
         if driving.get("recuperation_kwh_per_100km") is not None:
             tiles.append(
                 _tile(
@@ -1132,7 +1152,7 @@ def month_report_html(
                     else ()
                 ),
                 (s["distance"], True),
-                (s["consumption_col"].format(per=per), True),
+                (s["consumption_col"].format(unit=consumption_label), True),
                 (s["class"], False),
             )
         )
@@ -1146,7 +1166,7 @@ def month_report_html(
                 f'<td class="n">{escape(_minutes(trip.duration_s))} min</td>'
                 f"{odometer_cell(trip) if odometer else ''}"
                 f'<td class="n">{escape(dist(trip.distance_km))}</td>'
-                f'<td class="n">{escape(num(per_dist(trip.consumption_kwh_per_100km)) or "—")}</td>'
+                f'<td class="n">{escape(num(consumption_in(trip.consumption_kwh_per_100km, consumption)) or "—")}</td>'
                 f'<td><span class="badge">{escape(_classification(trip, s))}</span></td>'
                 "</tr>"
             )

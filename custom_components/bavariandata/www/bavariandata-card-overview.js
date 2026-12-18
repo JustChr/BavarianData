@@ -753,7 +753,7 @@ export default (Base, { DEVICE_CLASS_ICONS, UNAVAILABLE, _lang }) => class Overv
         title: this._t("hub_efficiency"),
         sub: join([
           this._num(real) != null ? this._t("hub_real", { v: this._fmt(real) }) : null,
-          Number.isFinite(per) && per > 0 ? `${this._dec(this._perDist(per, c.unit), 1)} ${this._kwhPer(c.unit)}` : null,
+          Number.isFinite(per) && per > 0 ? this._cons(per, this._consUnit(c.deviceId, c.entities)) : null,
         ]),
         tone: "",
       });

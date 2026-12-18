@@ -5596,6 +5596,25 @@
         }),
         dict({
           'default': 'auto',
+          'name': 'unit_electric',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'auto',
+                'km_kwh',
+                'mi_kwh',
+              ]),
+              'sort': False,
+              'translation_key': 'unit_electric',
+            }),
+          }),
+        }),
+        dict({
+          'default': 'auto',
           'name': 'unit_temperature',
           'required': True,
           'selector': dict({
@@ -5636,8 +5655,8 @@
       ]),
       'description_placeholders': dict({
         'now': '''
-          i5 eDrive40: km
-          iX1 xDrive30: km
+          i5 eDrive40: km · kWh/100 km
+          iX1 xDrive30: km · kWh/100 km
         ''',
       }),
       'errors': None,
@@ -5667,6 +5686,25 @@
               ]),
               'sort': False,
               'translation_key': 'unit_distance',
+            }),
+          }),
+        }),
+        dict({
+          'default': 'auto',
+          'name': 'unit_electric',
+          'required': True,
+          'selector': dict({
+            'select': dict({
+              'custom_value': False,
+              'mode': 'dropdown',
+              'multiple': False,
+              'options': list([
+                'auto',
+                'km_kwh',
+                'mi_kwh',
+              ]),
+              'sort': False,
+              'translation_key': 'unit_electric',
             }),
           }),
         }),
@@ -5711,7 +5749,7 @@
         }),
       ]),
       'description_placeholders': dict({
-        'now': 'i5 eDrive40: km',
+        'now': 'i5 eDrive40: km · kWh/100 km',
       }),
       'errors': None,
       'last_step': None,
@@ -5721,6 +5759,7 @@
     dict({
       'data': dict({
         'unit_distance': 'mi',
+        'unit_electric': 'auto',
         'unit_pressure': 'psi',
         'unit_temperature': 'f',
       }),
@@ -5750,6 +5789,7 @@
       'data': dict({
         'refresh_on_start': False,
         'unit_distance': 'mi',
+        'unit_electric': 'auto',
         'unit_pressure': 'psi',
         'unit_temperature': 'f',
       }),
@@ -5777,6 +5817,7 @@
         'debug_log': True,
         'refresh_on_start': False,
         'unit_distance': 'mi',
+        'unit_electric': 'auto',
         'unit_pressure': 'psi',
         'unit_temperature': 'f',
       }),

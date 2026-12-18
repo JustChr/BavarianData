@@ -234,6 +234,7 @@ async def async_handle_export_history(ctx: ServiceContext, call: Any) -> dict[st
                     localize=dt_util.as_local,
                     now=dt_util.utcnow(),
                     distance_unit=car_distance_unit(hass, runtime.coordinator, vin),
+                    electric_unit=runtime.coordinator.display_units.get("electric", "auto"),
                 ),
             )
         )

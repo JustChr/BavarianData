@@ -1499,7 +1499,7 @@ DESCRIPTOR_META: dict[str, dict[str, Any]] = {
     'vehicle.drivetrain.avgElectricRangeConsumption': {
         "section": 'electric',
         "category": 'Range EV',
-        "device_class": None,
+        "device_class": 'energy_distance',
         "state_class": None,
         "unit": None,
         "options": [],

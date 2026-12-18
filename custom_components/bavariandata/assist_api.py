@@ -138,7 +138,8 @@ class _CarTool(llm.Tool):
         for car in _picked(self.cars, tool_input.tool_args):
             answer = await self.answer(hass, car, tool_input.tool_args, llm_context)
             unit = car_distance_unit(hass, car.runtime.coordinator, car.vin)
-            answers.append({"car": car.name, **in_unit(scrub(answer), unit)})
+            electric = car.runtime.coordinator.display_units.get("electric", "auto")
+            answers.append({"car": car.name, **in_unit(scrub(answer), unit, electric)})
         return llm.ToolResult(data=_per_car(answers))
 
     async def answer(
