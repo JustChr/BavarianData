@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.41-beta.1] - 2026-12-18
+
 ### Fixed
 - **Trips and the tank no longer read liters the car stopped updating.** The
   same X5 xDrive50e that hid a refuel sent its liters once in the morning and
