@@ -273,6 +273,24 @@ def test_ended_short_of_the_target_is_said_at_once_too(h):
     ]
 
 
+def test_an_end_reason_sent_with_the_end_is_in_the_event(h):
+    """BMW's reason, arriving in the batch that ends the charge, reaches the event."""
+
+    h.send(10, plug="CONNECTED", step="plugged in")
+    h.send(10, target=80, step="target 80")
+    h.send(10, soc=60, status="CHARGINGACTIVE", power=3990)
+    h.send(
+        40,
+        soc=70,
+        status="CHARGINGENDED",
+        power=0,
+        extra={"vehicle.drivetrain.electricEngine.charging.reasonChargingEnd": "STOPPED_BY_USER"},
+    )
+
+    (event,) = h.events("bavariandata_charging_interrupted")
+    assert event[1]["reason"] == "STOPPED_BY_USER"
+
+
 @pytest.mark.parametrize("before", ["CHARGINGPAUSED", "NOCHARGING"])
 def test_ended_after_a_pause_closes_at_once_as_finished(h, before):
     """Review G5: CHARGINGENDED behind a pause or NOCHARGING was ignored.
@@ -734,6 +752,25 @@ def test_charges_found_stale_at_boot_end_where_they_were_last_seen():
         assert not h.coordinator.has_open_session(h.twin_vin)
 
 
+def test_a_last_soc_on_the_instant_ha_stops_is_the_records_end():
+    """The last SoC lands at the same instant as the watchdog's tick, then HA stops.
+
+    The tick sampled the run with the reading before it, and the batch had
+    nothing left to integrate. The stop flush still has to file 49 %, not 45.
+    """
+
+    with CoordinatorHarness() as h:
+        h.send(5, plug="CONNECTED", target=80)
+        h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
+        h.send(40, soc=45)
+        h.send(80, soc=49, power=7000)
+        h.advance_to(80, step="Home Assistant stops")
+        h.restart(downtime_s=30 * 3600)
+
+        (session,) = h.sessions()
+        assert (session.soc_start, session.soc_end) == (40, 49)
+
+
 def test_power_the_car_sent_during_the_outage_resumes_the_charge():
     """BMW hands back a power reading stamped while HA was down: still the same charge."""
 
@@ -979,6 +1016,22 @@ def test_a_dc_charge_with_no_position_is_location_unknown():
         assert session.charge_method == "dc"
         assert session.energy_mix is None
         assert session.cost is None
+
+
+def test_a_dc_method_sent_only_with_the_end_is_kept():
+    """The car names its method only in the batch that ends the charge.
+
+    The close reads the method once more, so it must see what arrived
+    alongside the status that triggered it.
+    """
+
+    with _gpsless_house_harness() as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE")
+        h.send(40, soc=60)
+        h.send(55, soc=80, status="CHARGINGENDED", extra={METHOD: "DC_DYNAMIC"})
+
+        (session,) = h.sessions()
+        assert session.charge_method == "dc"
 
 
 def test_a_charge_too_fast_for_ac_with_no_position_is_location_unknown():

@@ -23,6 +23,7 @@ from .const import (
 from .car_reports import CarReports
 from .debug import debug_enabled, mask_vin
 from .descriptors import container_descriptors, rest_as_streamed
+from .history.fuel import fuel_anchor
 from .history.health import usable_capacity
 from .history.meter_rate import MeterRate, meter_rate
 from .history.pricing import (
@@ -833,6 +834,11 @@ class CardataCoordinator(CarReports):
 
         vin, now, tracking = batch.vin, batch.now, batch.tracking
         batch.profile.finish_batch(now, batch.source)
+        # Live before the status change acts on it: a car that names its
+        # charging method or end reason only alongside the status that ends
+        # the charge must have them read by the close.
+        if batch.seen:
+            self._car(vin).live_descriptors.update(batch.seen)
         if batch.status_change is not None:
             was_charging, status, status_at = batch.status_change
             self.charging.fire_charging_event(
@@ -852,8 +858,6 @@ class CardataCoordinator(CarReports):
         for descriptor in batch.new_binary:
             async_dispatcher_send(self.hass, self.signal_new_binary, vin, descriptor)
 
-        if batch.seen:
-            self._car(vin).live_descriptors.update(batch.seen)
         # After the batch counts as live: the first plug reading since startup
         # is the car's word too (it only began or ended a plug-in after that).
         if any(descriptor in data for descriptor in PLUG_DESCRIPTORS):
@@ -1025,6 +1029,14 @@ class CardataCoordinator(CarReports):
             parsed = _state_time(self.get_state(vin, descriptor))
             if parsed is not None:
                 stamps.append(parsed)
+        litres_state = self.get_state(vin, DESC_FUEL_L)
+        level_state = self.get_state(vin, DESC_FUEL_LEVEL)
+        self._car(vin).fuel_anchor = fuel_anchor(
+            self._peek(vin).fuel_anchor,
+            _state_time(litres_state),
+            _state_time(level_state),
+            self._numeric(vin, DESC_FUEL_LEVEL),
+        )
         litres, source = self._fuel_reading(vin)
         self.history.async_note_fuel(
             vin,
@@ -1541,8 +1553,11 @@ class CardataCoordinator(CarReports):
             metadata["model"] = str(model)
         if raw_payload.get("puStep"):
             metadata["sw_version"] = str(raw_payload["puStep"])
-        if raw_payload.get("bodyType"):
-            metadata["hw_version"] = str(raw_payload["bodyType"])
+        # Hardware is the head unit (``MGU_02_L``), the one piece of hardware
+        # basic data names. Not the body type: BMW sends a body style there
+        # ("Touring", an i3s "Clubman"), which read as a hardware name (D#473).
+        if raw_payload.get("headUnit"):
+            metadata["hw_version"] = str(raw_payload["headUnit"])
         return metadata
 
     def apply_basic_data(self, vin: str, payload: dict[str, Any]) -> dict[str, Any] | None:

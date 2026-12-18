@@ -130,8 +130,9 @@ occasional Teleservice call, while the fuel level in percent
 then sit unchanged for weeks. BMW's own CarData export shows the same old value,
 stamped with the last Teleservice call.
 
-BavarianData ignores litres that are more than a day older than the fuel level.
-The Fuel view then shows the level and finds refuels in it. Consumption between
+BavarianData ignores litres that are more than a day older than the fuel level,
+and litres the level has since moved 5 points away from (an X5 xDrive50e sent
+its litres once in the morning, then only its level). The Fuel view then shows the level and finds refuels in it. Consumption between
 refuels is worked out in litres, so on such a car it stays empty.
 
 ## The car can't be controlled

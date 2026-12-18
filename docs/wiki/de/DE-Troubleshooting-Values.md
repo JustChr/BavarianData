@@ -137,8 +137,9 @@ mit ihrem gelegentlichen Teleservice-Anruf, den Tankfüllstand in Prozent
 dann wochenlang still. BMWs eigener CarData-Export zeigt denselben alten Wert, mit
 dem Zeitstempel des letzten Teleservice-Anrufs.
 
-BavarianData lässt Liter weg, die mehr als einen Tag älter sind als der Füllstand.
-Die Ansicht Kraftstoff zeigt dann den Füllstand und findet Tankstopps darin. Der
+BavarianData lässt Liter weg, die mehr als einen Tag älter sind als der Füllstand,
+und Liter, von denen sich der Füllstand seitdem um 5 Punkte entfernt hat (ein X5
+xDrive50e sandte seine Liter einmal am Morgen, danach nur noch den Füllstand). Die Ansicht Kraftstoff zeigt dann den Füllstand und findet Tankstopps darin. Der
 Verbrauch zwischen Tankstopps wird in Litern berechnet und bleibt bei einem solchen
 Auto leer.
 
