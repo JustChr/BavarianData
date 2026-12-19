@@ -9,6 +9,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Range and odometer miles values correctly converted.**
+  REST answers for a UK X3 G45 (M40i) have the odometer and range presented as
+  a text string (e.g. `"21295.0"`) with the unit `miles`, meaning the
+  miles->km conversion method was being skipped.
+
 ## [0.9.42-beta.2] - 2026-12-19
 
 ### Added
