@@ -187,6 +187,11 @@ class SessionState(_ReadOnlyWhenEmpty):
     # When, and on which status, the charge behind a pending close stopped:
     # the record ends there, and the plugged-in hold counts from it.
     stopped: tuple[datetime, str] | None = None
+    # The SoC the charge had reached when it stopped. A reading in the wait
+    # can raise the record's end (BMW's last step arriving late), never lower
+    # it: a pack settling after a fast charge is not the charge (the i5, 19 Dec
+    # 2026: 42 % filed as 41).
+    stopped_soc: float | None = None
     # The pending close was announced as a pause: its resume is announced too.
     paused: bool = False
     # The cable came out while this run was still open (plugged in, unplugged):
