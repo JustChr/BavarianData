@@ -78,6 +78,7 @@ class ChargingRestart:
             *,
             at: datetime | None = None,
             final_meter_read: bool = True,
+            soc_floor: float | None = None,
         ) -> ChargingSession | None: ...
         def _schedule_charge_close(self, vin: str, delay_s: float) -> None: ...
         def _session_grid_meter_kwh(

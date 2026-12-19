@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A charge's end level is where the charge stopped.** A charge is filed two
+  minutes after it stops, in case it starts again. If the battery's level
+  dipped in those two minutes, as it often does after a fast charge, the
+  record and the *charging stopped* event kept the lower figure: a fast charge
+  that reached 42 % was filed as 41 %. A later reading can still raise the end
+  level, since BMW's last step sometimes arrives after the stop.
+
 ## [0.9.42-beta.1] - 2026-12-19
 
 ### Fixed

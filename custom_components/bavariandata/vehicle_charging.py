@@ -736,6 +736,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             if self._cancel_charge_close_timer(vin):
                 session = self._host._car(vin).session
                 stopped = session.take("stopped")
+                session.stopped_soc = None
                 if session.paused:
                     session.paused = False
                     if stopped is not None and session.builder is not None:
@@ -795,7 +796,12 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         """
 
         self._cancel_charge_close_timer(vin)
-        self._host._car(vin).session.stopped = (datetime.now(UTC), status)
+        session = self._host._car(vin).session
+        if session.stopped is None:
+            # The first stop of the wait: the SoC the charge reached. A repeated
+            # stop restarts the countdown, not what the charge had reached.
+            session.stopped_soc = self._session_soc_percent(vin)
+        session.stopped = (datetime.now(UTC), status)
         self._schedule_charge_close(vin, CHARGE_CLOSE_DEBOUNCE_S)
 
     def _schedule_charge_close(self, vin: str, delay_s: float) -> None:
@@ -907,6 +913,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         """
 
         stopped_at, stopped_status = self._host._peek(vin).session.take("stopped") or (None, None)
+        stopped_soc = self._host._peek(vin).session.take("stopped_soc")
         if self._host._peek(vin).session.paused:
             self._host._car(vin).session.paused = False
         status = status or stopped_status
@@ -918,10 +925,12 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             if tracking.estimated_percent is not None
             else tracking.last_soc_percent
         )
+        if stopped_soc is not None and (soc is None or soc < stopped_soc):
+            soc = stopped_soc
         target = tracking.target_soc_percent
         # Close the record first so its summary can ride along on the event --
         # automations then get the cost without a second lookup.
-        session = self._close_session_record(vin, status, at=stopped_at)
+        session = self._close_session_record(vin, status, at=stopped_at, soc_floor=stopped_soc)
         self._clear_charge_progress(vin)
         payload = ChargingEndEvent(
             vin=vin,
@@ -1006,6 +1015,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         *,
         at: datetime | None = None,
         final_meter_read: bool = True,
+        soc_floor: float | None = None,
     ) -> ChargingSession | None:
         # One last look at the wallbox meter, billed and noted before the settle it
         # may bound. The final energy deltas and the close can be minutes apart on
@@ -1043,9 +1053,14 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         if tracking is not None and tracking.target_soc_percent is not None:
             builder.target_soc = tracking.target_soc_percent
         energy_kwh = self._host.get_session_energy_kwh(vin)
+        # The SoC the charge stopped at, unless a reading since raised it: the
+        # pack settling in the wait is not the charge's end.
+        soc_end = self._session_soc_percent(vin)
+        if soc_floor is not None and (soc_end is None or soc_end < soc_floor):
+            soc_end = soc_floor
         session = builder.close(
             at or datetime.now(UTC),
-            soc_end=self._session_soc_percent(vin),
+            soc_end=soc_end,
             energy_kwh=energy_kwh,
             cost=resolve_cost(accumulated=accumulator.as_cost() if accumulator else None),
             reason=status,

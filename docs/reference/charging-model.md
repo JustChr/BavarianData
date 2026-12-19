@@ -57,6 +57,7 @@ Constants in `car_signals.py`.
 - **Opens** on `CHARGINGACTIVE`, with the location, SoC and target read at that moment (`_open_session_record`).
 - **Its target** is the one it ended at: a target changed mid-charge replaces the opening one at the close. A target that went unknown keeps the last the car gave.
 - **A flap** (stops and comes straight back) is ridden out: the close waits `CHARGE_CLOSE_DEBOUNCE_S` = 120 s.
+- **Its end SoC** is the one it had reached at the stop. A reading during the wait may raise it (BMW's last step can arrive after the stop), never lower it: a pack settling after a fast charge is not the charge (the i5, 19 Dec 2026: 42 % filed as 41). The stopped event's `soc` follows the same rule.
 - **Stopped with the cable in** it waits `CHARGE_PLUGGED_HOLD_S` = 300 s for a resume (#180: a MINI paused 2–3 min mid-charge). An unplug closes it at once.
 - **`CHARGINGPAUSED` with the cable in** (waiting for a start time) keeps it open, rechecked every 300 s, up to `CHARGE_PAUSED_HOLD_MAX_S` = 24 h (#369: 18:20 → 01:00).
 - **`CHARGINGENDED`** closes and announces at once, also after a pause or a `NOCHARGING` left a close pending: the run ends when it stopped, as *finished*, with no *paused* announced.

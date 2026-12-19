@@ -116,6 +116,43 @@ def test_an_unplug_files_the_session_after_the_debounce(h, snapshot):
     assert h.render() == snapshot
 
 
+def test_a_soc_that_settles_after_the_stop_is_not_the_records_end(h):
+    """The i5 on a fast charger, 19 Dec 2026: 13 -> 42 %, filed as 41 %.
+
+    The car read 42 % a second before it stopped. Inside the flap debounce,
+    unplugged and settling, it reported 41 %, and the close took that as the
+    charge's end. A reading after the stop may still carry the charge's last
+    gain, so it can raise the end, never lower it.
+    """
+
+    h.send(10, target=100, step="target 100")
+    h.send(10, soc=13, status="CHARGINGACTIVE", power=149000)
+    h.send(19.6, soc=42, power=114000, step="last reading of the charge")
+    h.send(19.62, status="NOCHARGING", power=0, step="unplugged")
+    h.send(21, soc=41, step="the pack settles")
+    h.advance_to(23)
+
+    (session,) = h.sessions()
+    assert session.soc_start == 13
+    assert session.soc_end == 42
+    stopped = dict(h.events())["bavariandata_charging_stopped"]
+    assert stopped["soc"] == 42
+
+
+def test_a_late_reading_after_the_stop_can_still_raise_the_end(h):
+    """BMW's last SoC of a charge can arrive after the stop that ends it."""
+
+    h.send(10, target=100, step="target 100")
+    h.send(10, soc=13, status="CHARGINGACTIVE", power=149000)
+    h.send(19.6, soc=41, power=114000)
+    h.send(19.62, status="NOCHARGING", power=0, step="unplugged")
+    h.send(20, soc=42, step="the charge's last step, late")
+    h.advance_to(23)
+
+    (session,) = h.sessions()
+    assert session.soc_end == 42
+
+
 def test_every_event_names_the_car(h):
     """With two cars, "Charging complete" alone doesn't say which one."""
 
