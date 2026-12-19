@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.2] - 2026-12-19
+
 ### Added
 - **Any period on the charging and trips views.** Tap the month under the
   header for **Year**, **Last 12 months**, **All time** or **Choose dates**; the
