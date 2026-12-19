@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Charging cost per 100 km no longer counts the month's first charge.** The
+  odometer is read when a charge ends, so the first charge paid for kilometers
+  before the ones the figure divides by, while its cost was still added in. In a
+  month with few charges that read far too high: charges of 9, 2 and 4 EUR over
+  132 km showed 11.36 instead of 4.55 per 100 km. The consumption figure already
+  left that charge's energy out; the cost now follows the same rule. It is the
+  figure on the efficiency view, the *Charging Cost per 100 km* sensor and the
+  trips' estimated cost; the month's total is unchanged. A first charge away
+  from home, without a cost, no longer withholds the figure either.
 ## [0.9.41] - 2026-12-19
 
 Electric consumption can now be shown as km/kWh or mi/kWh, the device page names
