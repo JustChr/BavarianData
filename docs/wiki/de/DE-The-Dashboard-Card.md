@@ -321,6 +321,11 @@ Energie **pro Monat** statt pro Tag. **Bericht** gibt es nur für einen Monat, *
 exportiert jeden Zeitraum. Mit [`page_size`](#a-page-at-a-time) zeigt eine lange
 Liste ihre Ladevorgänge seitenweise, wie die Fahrten-Ansicht.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="Die geöffnete Monatsauswahl: Monat, Jahr, Letzte 12 Monate, Gesamter Zeitraum und Daten wählen, mit Von- und Bis-Feld und einer Schaltfläche Anzeigen (Screenshot englisch)" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Ladeverlauf für 2026: Die Pfeile blättern ein Jahr, geladene kWh und Ladevorgänge, woher die Energie kam und ein Balken je Monat; nur CSV wird angeboten (Screenshot englisch)" width="300" />
+</p>
+
 ```yaml
 type: custom:bavariandata-card
 view: charging
@@ -348,6 +353,10 @@ geladen hat. Tippe auf einen Ort für seinen besten Besuch, Minuten je 10 %,
 vorkonditioniert oder nicht und die Leistungskurven seiner letzten Besuche
 übereinander. Mit **Ladeorte merken** zeigt eine Landkarte, wo die Orte liegen
 ([siehe Ladeorte](DE-Feature-Charging-History-and-Cost#charging-places)).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-places.png" alt="Der Reiter Orte für Dezember: Zuhause mit 9 Besuchen und 224 kWh, andere Orte mit 1 DC-Besuch und 21,6 kWh (Screenshot englisch)" width="300" />
+</p>
 
 Ist **Konfigurieren → Solar & Energiequellen** eingerichtet, trägt ein zuordenbarer
 Ladevorgang zusätzlich ein Etikett **☀ 62 % Solar**, und aufgeklappt kommt eine Zeile

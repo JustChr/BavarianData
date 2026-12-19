@@ -302,6 +302,11 @@ its energy **per month** instead of per day. With [`page_size`](#a-page-at-a-tim
 set, a long list shows its charges a page at a time, the same way as the trips
 view.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="The month label opened: Month, Year, Last 12 months, All time and Choose dates, with From and To date fields and a Show button" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Charging history for 2026: the arrows step a year, the kWh charged and the sessions, where the energy came from, and a bar per month; only CSV is offered" width="300" />
+</p>
+
 ```yaml
 type: custom:bavariandata-card
 view: charging
@@ -329,6 +334,10 @@ visit, minutes per 10 %, preconditioned vs. not, and the power curves of its
 latest visits on top of each other. With **Remember charging locations** on, a
 map shows where the places are
 ([see Charging places](Feature-Charging-History-and-Cost#charging-places)).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-places.png" alt="The Places tab for December: Home with 9 visits and 224 kWh, Other places with 1 DC visit and 21.6 kWh" width="300" />
+</p>
 
 With **Configure → Solar & energy sources** set up, a session that could be
 attributed also carries a **☀ 62 % solar** tag, and expanding it adds an
