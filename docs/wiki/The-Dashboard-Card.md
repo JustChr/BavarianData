@@ -876,6 +876,32 @@ as `device` or `page_size`, apply to every view it shows.
 
 ---
 
+## Switching cars (`car_switch: true`)
+
+With two or more cars, one card can show any of them: turn on **Viewers can
+switch car** in the visual editor, or:
+
+```yaml
+type: custom:bavariandata-card
+view: charging
+car_switch: true
+```
+
+A car picker sits at the top of the card, with every car of the account, and
+the card below it shows the car picked, the same view for each. With
+`view: all` the picker sits beside the view switcher, and the view you are on
+stays when you change car.
+
+The card starts on its own car (`device:`), and each browser remembers the car
+picked last, for every card with the switch: a household member picks their
+car once on their phone. Entity overrides (`soc:`, `image:` and the like) and
+entity tiles name one car's entities, so they apply to the card's own car
+only; another car shows its own. The small sizes (glance, one line, garage)
+have no switch: put one small card per car, or use the garage, which shows
+every car.
+
+---
+
 ## Small cards and the garage (`view: glance`, `view: row`, `view: garage`)
 
 Three compact cards for a dashboard's first screen. They read the car exactly
@@ -958,6 +984,7 @@ New: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `fuel` | Override the fuel-tank entity (a percentage or a volume). |
 | `hub` | `true`: the Overview with the rooms under it (**Rooms under the overview**). See [The hub](#the-hub-hub-true). |
 | `views` | With `view: all`: the views the switcher lists, in order (`overview`, any full `view:`, or a data group such as `tire`). Omit for the car's usual ones. See [All views](#all-views-view-all). |
+| `car_switch` | `true`: a car picker at the top of the card, with every car of the account (**Viewers can switch car**; offered with two or more cars, not on the small sizes). See [Switching cars](#switching-cars-car_switch-true). |
 | `navigation_path` | A dashboard path the `glance`, `row` and `garage` cards open on a tap (**Open on tap**). Omit to open the car's charge or tank. |
 
 With the integration installed, entity overrides are rarely needed — the card

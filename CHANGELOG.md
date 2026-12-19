@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Switch cars on the card.** With two or more cars, turn on **Viewers can
+  switch car** in the card editor (`car_switch: true`): a car picker sits at the
+  top of the card, beside the view switcher on `view: all`, and each browser
+  remembers the car picked last. Not on the glance, row and garage cards.
+  Thanks to @ralphster1 (D#542).
+
 ## [0.9.42-beta.2] - 2026-12-19
 
 ### Added
