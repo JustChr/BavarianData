@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.1] - 2026-12-19
+
 ### Fixed
 - **Charging cost per 100 km counts the same kilometers as the consumption.**
   The odometer is read when a charge ends, so the month's first charge paid for
