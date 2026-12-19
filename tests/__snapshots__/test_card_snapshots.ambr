@@ -1405,6 +1405,50 @@
         </ha-card>
   '''
 # ---
+# name: test_the_car_switch_bar[all]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+              <ha-icon icon="mdi:car-multiple">
+  </ha-icon>
+              <select class="allbar__pick" data-car-pick aria-label="Car">
+  <option value="device" selected>Car</option>
+  <option value="second">Second car</option>
+  </select>
+              <ha-icon icon="mdi:view-carousel-outline">
+  </ha-icon>
+              <select class="allbar__pick" data-all-pick aria-label="View">
+  <option value="overview" selected>Overview</option>
+  <option value="charging">Charging history</option>
+  <option value="trips">Trips</option>
+  <option value="map">Trip map</option>
+  <option value="efficiency">Efficiency &amp; range</option>
+  <option value="health">Battery health</option>
+  <option value="mileage">Mileage</option>
+  <option value="car">Car</option>
+  </select>
+            </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
+# name: test_the_car_switch_bar[charging]
+  '''
+  <ha-card class="all">
+            <div class="allbar">
+  <ha-icon icon="mdi:car-multiple">
+  </ha-icon>
+              <select class="allbar__pick" data-car-pick aria-label="Car">
+  <option value="device" selected>Car</option>
+  <option value="second">Second car</option>
+  </select>
+  </div>
+            <div class="allview">
+  </div>
+          </ha-card>
+  '''
+# ---
 # name: test_the_car_view_says_what_needs_you_first
   '''
   <ha-card>

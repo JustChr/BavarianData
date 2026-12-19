@@ -154,6 +154,10 @@ if (input.periodMenu) {
   card._pdMenu = input.periodMenu.kind;
   card._pdCustom = input.periodMenu.custom ? input.periodMenu.kind : null;
 }
+// A second car of the account, for the car switch (D#542).
+if (input.secondCar) {
+  card._hass.devices.second = { id: "second", name: "Second car", identifiers: [["bavariandata", "WBS2"]] };
+}
 // A hub room is opened the way a tap opens it; the render below repeats it,
 // so an error there is caught and reported like any other.
 if (input.room) { try { card._enterRoom(input.room); } catch (e) {} }
@@ -1103,4 +1107,14 @@ def test_trips_over_the_last_twelve_months(snapshot) -> None:
     # "This month" says the truth of a month only.
     assert "Driven" in html and "This month" not in html
     assert ">Last 12 months<" in html
+    assert html == snapshot
+
+
+@pytest.mark.parametrize("view", ["charging", "all"])
+def test_the_car_switch_bar(view: str, snapshot) -> None:
+    html = _render(I5, {"view": view, "device": "device", "car_switch": True}, secondCar=True)
+    assert 'data-car-pick aria-label="Car"' in html
+    assert '<option value="device" selected>Car</option>' in html
+    assert ">Second car<" in html
+    assert ("data-all-pick" in html) is (view == "all")
     assert html == snapshot
