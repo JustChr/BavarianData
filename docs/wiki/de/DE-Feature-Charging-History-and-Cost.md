@@ -505,8 +505,9 @@ eines falschen Werts, bis die reparierten Ladungen älter als 30 Tage sind.
 
 ## Ladeorte
 
-Der Reiter **Orte** der Karte listet jeden Ort, an dem das Auto geladen hat, die
-meistbesuchten zuerst, gebildet aus den aufgezeichneten Ladevorgängen. Zusätzlich
+Der Reiter **Orte** der Karte listet jeden Ort, an dem das Auto im gezeigten
+Zeitraum geladen hat (ein Monat, ein Jahr, der gesamte Zeitraum oder eigene Daten),
+die meistbesuchten zuerst, gebildet aus den aufgezeichneten Ladevorgängen. Zusätzlich
 gespeichert wird nichts: Löschst du den Verlauf, verschwinden auch die Orte. Je Ort:
 
 - **Besuche**, die **typische Standzeit** (der Median der Ladedauer dort) und die

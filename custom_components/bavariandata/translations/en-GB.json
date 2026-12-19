@@ -249,9 +249,16 @@
       "description": "Fetch the smart-maintenance tyre diagnosis for a VIN and log the response."
     },
     "get_driving_summary": {
+      "description": "Return the month-in-review aggregation for trips: distance, the business/private/commute split, consumption, recuperation, driving-style score, top destinations and (with a tariff) an estimated driving cost. Give from/to instead of a month to summarise any span (without the comparison with the month before). Reads the local store, so it costs no BMW API quota.",
       "fields": {
         "month": {
           "description": "Month to summarise as YYYY-MM. Defaults to the current month."
+        },
+        "from": {
+          "description": "Instead of a month: summarise the trips that started on or after this date."
+        },
+        "to": {
+          "description": "Instead of a month: summarise the trips that started on or before this date."
         }
       }
     }

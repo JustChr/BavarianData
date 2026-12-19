@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Get driving summary",
-      "description": "Return the month-in-review aggregation for trips: distance, the business/private/commute split, consumption, recuperation, driving-style score, top destinations and (with a tariff) an estimated driving cost. Reads the local store, so it costs no BMW API quota.",
+      "description": "Return the month-in-review aggregation for trips: distance, the business/private/commute split, consumption, recuperation, driving-style score, top destinations and (with a tariff) an estimated driving cost. Give from/to instead of a month to summarize any span (without the comparison with the month before). Reads the local store, so it costs no BMW API quota.",
       "fields": {
         "device_id": {
           "name": "Vehicle",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Month",
           "description": "Month to summarize as YYYY-MM. Defaults to the current month."
+        },
+        "from": {
+          "name": "From",
+          "description": "Instead of a month: summarize the trips that started on or after this date."
+        },
+        "to": {
+          "name": "To",
+          "description": "Instead of a month: summarize the trips that started on or before this date."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Export history",
-      "description": "Return one month of recorded charging sessions and/or trips as files: CSV for spreadsheets, or a self-contained HTML report you can print to PDF from the browser. The file contents come back in the response; nothing is written to disk. Reads the local store, so it costs no BMW API quota.",
+      "description": "Return one month of recorded charging sessions and/or trips as files: CSV for spreadsheets, or a self-contained HTML report you can print to PDF from the browser. Give from/to instead of a month to export any span as CSV. The file contents come back in the response; nothing is written to disk. Reads the local store, so it costs no BMW API quota.",
       "fields": {
         "device_id": {
           "name": "Vehicle",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Month",
           "description": "Month to export as YYYY-MM. Defaults to the current month."
+        },
+        "from": {
+          "name": "From",
+          "description": "Instead of a month: export the records that started on or after this date. CSV only."
+        },
+        "to": {
+          "name": "To",
+          "description": "Instead of a month: export the records that started on or before this date. CSV only."
         },
         "type": {
           "name": "Type",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "The start ({start}) is after the end ({end})"
+    },
+    "report_is_monthly": {
+      "message": "The printable report covers one month: pass 'month' instead of 'from' and 'to', or ask for csv"
     },
     "no_attributes": {
       "message": "No attributes to activate; pass 'attributes' or 'sections', or choose streamed-data clusters in the options."

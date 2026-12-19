@@ -311,11 +311,15 @@ angezeigten Monat ([siehe Export](DE-Feature-Export)).
 Eine laufende Ladung steht oben, solange sie läuft, mit dem, was sie bisher
 gebracht und gekostet hat.
 
-**Ein Monat nach dem anderen.** Wie in der Fahrten-Ansicht begrenzt ein Element
+**Ein Monat oder ein beliebiger Zeitraum.** Wie in der Fahrten-Ansicht begrenzt ein Element
 `‹ August 2026 ›` unter der Überschrift Zahlen und Liste auf einen
-Kalendermonat; blättere zurück für ältere Ladevorgänge. Mit
-[`page_size`](#a-page-at-a-time) zeigt ein langer Monat seine Ladevorgänge
-seitenweise, wie die Fahrten-Ansicht.
+Kalendermonat; blättere zurück für ältere Ladevorgänge. Tippe auf den Monat selbst
+für andere Zeiträume: **Monat**, **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum**
+oder **Daten wählen** mit einem Von- und einem Bis-Datum. Die Pfeile blättern einen
+Monat oder ein Jahr weiter; ein Zeitraum von mehr als etwa zwei Monaten zeigt die
+Energie **pro Monat** statt pro Tag. **Bericht** gibt es nur für einen Monat, **CSV**
+exportiert jeden Zeitraum. Mit [`page_size`](#a-page-at-a-time) zeigt eine lange
+Liste ihre Ladevorgänge seitenweise, wie die Fahrten-Ansicht.
 
 ```yaml
 type: custom:bavariandata-card
@@ -337,12 +341,12 @@ die eine Ladung während eines Neustarts von Home Assistant aufgenommen hat, ste
 als *nicht zuordenbar* da, sodass *Woher es kam* die Ladungen des Monats ergibt.
 
 **Orte.** Ein Schalter **Ladevorgänge | Orte** oben zeigt statt der Ladevorgänge
-des Monats jeden Ort, an dem das Auto geladen hat: Besuche, AC oder DC, die
-durchschnittliche Leistung und die typische Standzeit. Tippe auf einen Ort für
-seinen besten Besuch, Minuten je 10 %, vorkonditioniert oder nicht und die
-Leistungskurven seiner letzten Besuche übereinander. Mit **Ladeorte merken** zeigt
-eine Landkarte, wo die Orte liegen. Orte umfassen den ganzen Verlauf, deshalb gibt
-es dort keine Monatsauswahl
+des Zeitraums jeden Ort, an dem das Auto im selben Zeitraum geladen hat: Besuche
+und die dort geladene Energie, AC oder DC, die durchschnittliche Leistung und die
+typische Standzeit. Wähle **Gesamter Zeitraum**, um jeden Ort zu sehen, an dem es je
+geladen hat. Tippe auf einen Ort für seinen besten Besuch, Minuten je 10 %,
+vorkonditioniert oder nicht und die Leistungskurven seiner letzten Besuche
+übereinander. Mit **Ladeorte merken** zeigt eine Landkarte, wo die Orte liegen
 ([siehe Ladeorte](DE-Feature-Charging-History-and-Cost#charging-places)).
 
 Ist **Konfigurieren → Solar & Energiequellen** eingerichtet, trägt ein zuordenbarer
@@ -538,12 +542,16 @@ antippen für alle.
 Ein Schalter **Liste | Karte** oben öffnet die [Fahrtenkarte](#trip-map-view-map)
 in derselben Karte.
 
-**Ein Monat nach dem anderen.** Ein Element `‹ August 2026 ›` unter der Überschrift
+**Ein Monat oder ein beliebiger Zeitraum.** Ein Element `‹ August 2026 ›` unter der Überschrift
 begrenzt Liste, Monatsübersicht und die Schaltflächen **CSV** / **Bericht** auf einen
 Kalendermonat. Blättere zurück für ältere Datensätze — der Verlauf wird standardmäßig
 zwei Jahre aufbewahrt
 ([Aufbewahrung](DE-Settings-Reference#charging-costs--history)), weit mehr, als ein
-Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat.
+Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat. Tippe
+auf den Monat für **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum** oder **Daten
+wählen**, wie in der Lade-Ansicht: Die Übersicht umfasst dann diesen Zeitraum (ohne
+Vergleich mit dem Vormonat), und **CSV** exportiert ihn; den **Bericht** gibt es nur
+für einen Monat.
 
 > Der **Durchschnittsverbrauch** wird aus dem Ladeverlauf und dem Kilometerstand
 > gemessen, nicht aus den Fahrten, und ist mit **ab Akku** oder **ab Steckdose**

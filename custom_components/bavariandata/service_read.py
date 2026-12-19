@@ -90,6 +90,10 @@ GET_DRIVING_SUMMARY_SCHEMA = vol.Schema(
         vol.Optional("device_id"): str,
         vol.Optional("vin"): str,
         vol.Optional("month"): str,  # "YYYY-MM"; defaults to this month
+        # Or any span (the card's period menu, D#543): either bound may be left
+        # open, and then there is no previous month to compare with.
+        vol.Optional("from"): str,
+        vol.Optional("to"): str,
     }
 )
 
@@ -170,25 +174,33 @@ async def async_handle_get_driving_summary(ctx: ServiceContext, call: Any) -> di
     coordinator = runtime.coordinator
     history = runtime.history
 
-    year, month = month_bounds(call.data.get("month"))
-    prev_year, prev_month = service_answers.previous_month(year, month)
-
-    all_trips = history.trips(vin)
-    month_trips = trips_in_month(all_trips, year=year, month=month, localize=dt_util.as_local)
-    prev_trips = trips_in_month(
-        all_trips, year=prev_year, month=prev_month, localize=dt_util.as_local
-    )
-
-    # The month's charging is needed twice over: for the estimated
-    # driving cost (trips × the charging ledger's own cost-per-100km)
-    # and for the plug-side energy balance, which is the headline
-    # consumption figure precisely because it never touches a trip.
-    month_sessions = sessions_in_month(
-        history.sessions(vin),
-        year=year,
-        month=month,
-        localize=dt_util.as_local,
-    )
+    start = service_bound(call, "from")
+    end = service_bound(call, "to", end_of_day=True)
+    span = start is not None or end is not None
+    month_label: str | None = None
+    prev_trips: list[Any] | None = None
+    if span:
+        month_trips = history.trips(vin, start=start, end=end)
+        month_sessions = history.sessions(vin, start=start, end=end)
+    else:
+        year, month = month_bounds(call.data.get("month"))
+        month_label = f"{year:04d}-{month:02d}"
+        prev_year, prev_month = service_answers.previous_month(year, month)
+        all_trips = history.trips(vin)
+        month_trips = trips_in_month(all_trips, year=year, month=month, localize=dt_util.as_local)
+        prev_trips = trips_in_month(
+            all_trips, year=prev_year, month=prev_month, localize=dt_util.as_local
+        )
+        # The month's charging is needed twice over: for the estimated
+        # driving cost (trips × the charging ledger's own cost-per-100km)
+        # and for the plug-side energy balance, which is the headline
+        # consumption figure precisely because it never touches a trip.
+        month_sessions = sessions_in_month(
+            history.sessions(vin),
+            year=year,
+            month=month,
+            localize=dt_util.as_local,
+        )
     hybrid = coordinator.is_plug_in_hybrid(vin)
     cost_per_100km = None
     if coordinator.pricing.enabled:
@@ -207,7 +219,17 @@ async def async_handle_get_driving_summary(ctx: ServiceContext, call: Any) -> di
         battery_capacity_kwh=coordinator.battery_capacity_kwh(vin),
         hybrid=hybrid,
     )
-    return {"summary": summary, "month": f"{year:04d}-{month:02d}"}
+    if span:
+        # No month before a span to compare its distance with.
+        summary["mom_delta_km"] = None
+        summary["mom_delta_percent"] = None
+        return {
+            "summary": summary,
+            "month": None,
+            "from": call.data.get("from"),
+            "to": call.data.get("to"),
+        }
+    return {"summary": summary, "month": month_label}
 
 
 async def async_handle_get_efficiency(ctx: ServiceContext, call: Any) -> dict[str, Any]:

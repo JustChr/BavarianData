@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Obter resumo de condução",
-      "description": "Devolve o resumo mensal das viagens: distância, a divisão profissional/particular/casa-trabalho, consumo, recuperação, pontuação do estilo de condução, destinos principais e (com uma tarifa) um custo de condução estimado. Lê o armazenamento local, por isso não gasta quota da API BMW.",
+      "description": "Devolve o resumo mensal das viagens: distância, a divisão profissional/particular/casa-trabalho, consumo, recuperação, pontuação do estilo de condução, destinos principais e (com uma tarifa) um custo de condução estimado. Lê o armazenamento local, por isso não gasta quota da API BMW. Indique from/to em vez de um mês para resumir qualquer período (sem a comparação com o mês anterior).",
       "fields": {
         "device_id": {
           "name": "Veículo",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Mês",
           "description": "Mês a resumir no formato YYYY-MM. Por predefinição, o mês atual."
+        },
+        "from": {
+          "name": "De",
+          "description": "Em vez de um mês: resume as viagens iniciadas nesta data ou depois."
+        },
+        "to": {
+          "name": "Até",
+          "description": "Em vez de um mês: resume as viagens iniciadas nesta data ou antes."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Exportar histórico",
-      "description": "Devolve um mês de sessões de carregamento e/ou viagens registadas como ficheiros: CSV para folhas de cálculo, ou um relatório HTML autónomo que pode imprimir em PDF a partir do navegador. O conteúdo dos ficheiros regressa na resposta; nada é escrito no disco. Lê o armazenamento local, por isso não gasta quota da API BMW.",
+      "description": "Devolve um mês de sessões de carregamento e/ou viagens registadas como ficheiros: CSV para folhas de cálculo, ou um relatório HTML autónomo que pode imprimir em PDF a partir do navegador. O conteúdo dos ficheiros regressa na resposta; nada é escrito no disco. Lê o armazenamento local, por isso não gasta quota da API BMW. Indique from/to em vez de um mês para exportar qualquer período em CSV.",
       "fields": {
         "device_id": {
           "name": "Veículo",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Mês",
           "description": "Mês a exportar no formato YYYY-MM. Por predefinição, o mês atual."
+        },
+        "from": {
+          "name": "De",
+          "description": "Em vez de um mês: exporta os registos iniciados nesta data ou depois. Apenas CSV."
+        },
+        "to": {
+          "name": "Até",
+          "description": "Em vez de um mês: exporta os registos iniciados nesta data ou antes. Apenas CSV."
         },
         "type": {
           "name": "Tipo",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "O início ({start}) é posterior ao fim ({end})"
+    },
+    "report_is_monthly": {
+      "message": "O relatório para impressão abrange um mês: indique 'month' em vez de 'from' e 'to', ou peça csv"
     },
     "no_attributes": {
       "message": "Nada a ativar; indique 'attributes' ou 'sections', ou escolha os grupos de dados do stream nas opções."

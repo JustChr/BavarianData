@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Pobierz podsumowanie jazdy",
-      "description": "Zwraca miesięczne podsumowanie przejazdów: dystans, podział służbowe/prywatne/dojazdy, zużycie, rekuperację, ocenę stylu jazdy, najczęstsze cele i (przy ustawionej taryfie) szacowany koszt jazdy. Czyta lokalny magazyn, więc nie zużywa limitu API BMW.",
+      "description": "Zwraca miesięczne podsumowanie przejazdów: dystans, podział służbowe/prywatne/dojazdy, zużycie, rekuperację, ocenę stylu jazdy, najczęstsze cele i (przy ustawionej taryfie) szacowany koszt jazdy. Czyta lokalny magazyn, więc nie zużywa limitu API BMW. Podaj from/to zamiast miesiąca, aby podsumować dowolny okres (bez porównania z poprzednim miesiącem).",
       "fields": {
         "device_id": {
           "name": "Pojazd",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Miesiąc",
           "description": "Miesiąc do podsumowania w formacie YYYY-MM. Domyślnie bieżący miesiąc."
+        },
+        "from": {
+          "name": "Od",
+          "description": "Zamiast miesiąca: podsumowuje przejazdy rozpoczęte tego dnia lub później."
+        },
+        "to": {
+          "name": "Do",
+          "description": "Zamiast miesiąca: podsumowuje przejazdy rozpoczęte tego dnia lub wcześniej."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Eksportuj historię",
-      "description": "Zwraca jeden miesiąc zarejestrowanych sesji ładowania i/lub przejazdów jako pliki: CSV dla arkuszy kalkulacyjnych albo samodzielny raport HTML, który możesz wydrukować do PDF z przeglądarki. Zawartość plików wraca w odpowiedzi; nic nie jest zapisywane na dysku. Czyta lokalny magazyn, więc nie zużywa limitu API BMW.",
+      "description": "Zwraca jeden miesiąc zarejestrowanych sesji ładowania i/lub przejazdów jako pliki: CSV dla arkuszy kalkulacyjnych albo samodzielny raport HTML, który możesz wydrukować do PDF z przeglądarki. Zawartość plików wraca w odpowiedzi; nic nie jest zapisywane na dysku. Czyta lokalny magazyn, więc nie zużywa limitu API BMW. Podaj from/to zamiast miesiąca, aby wyeksportować dowolny okres jako CSV.",
       "fields": {
         "device_id": {
           "name": "Pojazd",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Miesiąc",
           "description": "Miesiąc do eksportu w formacie YYYY-MM. Domyślnie bieżący miesiąc."
+        },
+        "from": {
+          "name": "Od",
+          "description": "Zamiast miesiąca: eksportuje wpisy rozpoczęte tego dnia lub później. Tylko CSV."
+        },
+        "to": {
+          "name": "Do",
+          "description": "Zamiast miesiąca: eksportuje wpisy rozpoczęte tego dnia lub wcześniej. Tylko CSV."
         },
         "type": {
           "name": "Typ",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Początek ({start}) jest późniejszy niż koniec ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Raport do druku obejmuje jeden miesiąc: podaj 'month' zamiast 'from' i 'to' albo wybierz csv"
     },
     "no_attributes": {
       "message": "Nie ma czego aktywować; podaj 'attributes' lub 'sections' albo wybierz grupy danych strumienia w opcjach."

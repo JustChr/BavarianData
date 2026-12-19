@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Rijoverzicht opvragen",
-      "description": "Geef het maandoverzicht van ritten terug: afstand, de verdeling zakelijk/privé/woon-werk, verbruik, terugwinning, rijstijlscore, topbestemmingen en (met een tarief) geschatte rijkosten. Leest de lokale opslag, dus kost geen BMW-API-quotum.",
+      "description": "Geef het maandoverzicht van ritten terug: afstand, de verdeling zakelijk/privé/woon-werk, verbruik, terugwinning, rijstijlscore, topbestemmingen en (met een tarief) geschatte rijkosten. Leest de lokale opslag, dus kost geen BMW-API-quotum. Geef from/to in plaats van een maand om elke periode samen te vatten (zonder vergelijking met de vorige maand).",
       "fields": {
         "device_id": {
           "name": "Voertuig",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Maand",
           "description": "Samen te vatten maand als YYYY-MM. Standaard de huidige maand."
+        },
+        "from": {
+          "name": "Van",
+          "description": "In plaats van een maand: de ritten samenvatten die op of na deze datum begonnen."
+        },
+        "to": {
+          "name": "Tot",
+          "description": "In plaats van een maand: de ritten samenvatten die op of vóór deze datum begonnen."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Geschiedenis exporteren",
-      "description": "Geef één maand aan geregistreerde laadsessies en/of ritten terug als bestanden: CSV voor spreadsheets, of een zelfstandig HTML-rapport dat je vanuit de browser als PDF kunt afdrukken. De bestandsinhoud komt terug in het antwoord; er wordt niets naar schijf geschreven. Leest de lokale opslag, dus kost geen BMW-API-quotum.",
+      "description": "Geef één maand aan geregistreerde laadsessies en/of ritten terug als bestanden: CSV voor spreadsheets, of een zelfstandig HTML-rapport dat je vanuit de browser als PDF kunt afdrukken. De bestandsinhoud komt terug in het antwoord; er wordt niets naar schijf geschreven. Leest de lokale opslag, dus kost geen BMW-API-quotum. Geef from/to in plaats van een maand om elke periode als CSV te exporteren.",
       "fields": {
         "device_id": {
           "name": "Voertuig",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Maand",
           "description": "Te exporteren maand als YYYY-MM. Standaard de huidige maand."
+        },
+        "from": {
+          "name": "Van",
+          "description": "In plaats van een maand: de records exporteren die op of na deze datum begonnen. Alleen CSV."
+        },
+        "to": {
+          "name": "Tot",
+          "description": "In plaats van een maand: de records exporteren die op of vóór deze datum begonnen. Alleen CSV."
         },
         "type": {
           "name": "Type",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Het begin ({start}) ligt na het einde ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Het afdrukbare rapport beslaat één maand: geef 'month' in plaats van 'from' en 'to', of vraag om csv"
     },
     "no_attributes": {
       "message": "Niets te activeren; geef 'attributes' of 'sections' op, of kies gegevensgroepen voor de stream in de opties."

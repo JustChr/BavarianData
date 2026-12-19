@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Any period on the charging and trips views.** Tap the month under the
+  header for **Year**, **Last 12 months**, **All time** or **Choose dates**; the
+  arrows step a month or a year. The figures, the list and the CSV follow the
+  period, and a period longer than about two months charts per month. The
+  **Places** tab now covers the same period as the sessions, and each place
+  shows the energy charged there next to its visits. The printable report stays
+  a month's. `get_driving_summary` and `export_history` take `from` / `to`
+  dates for the same. Thanks to @ralphster1 (D#543).
+
 ### Fixed
 - **A charge's end level is where the charge stopped.** A charge is filed two
   minutes after it stops, in case it starts again. If the battery's level

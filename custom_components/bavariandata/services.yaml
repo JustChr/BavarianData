@@ -202,6 +202,14 @@ get_driving_summary:
       example: "2026-07"
       selector:
         text:
+    from:
+      example: "2026-01-01"
+      selector:
+        date:
+    to:
+      example: "2026-12-31"
+      selector:
+        date:
 get_mileage_report:
   fields:
     device_id:
@@ -355,6 +363,14 @@ export_history:
       example: "2026-07"
       selector:
         text:
+    from:
+      example: "2026-01-01"
+      selector:
+        date:
+    to:
+      example: "2026-12-31"
+      selector:
+        date:
     type:
       default: both
       example: both
