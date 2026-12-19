@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.3] - 2026-12-19
+
 ### Added
 - **Switch cars on the card.** With two or more cars, turn on **Viewers can
   switch car** in the card editor (`car_switch: true`): a car picker sits at the
