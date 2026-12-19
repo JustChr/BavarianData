@@ -9,6 +9,44 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.41] - 2026-12-19
+
+Electric consumption can now be shown as km/kWh or mi/kWh, the device page names
+the car's head unit, and a plug-in hybrid's trips stop reading liters the car
+has stopped sending.
+
+### Added
+- **Electric consumption in km/kWh or mi/kWh.** *Configure → Units* has a new
+  *Electric consumption* choice beside *Fuel*: *Automatic* stays kWh per 100 km
+  or mi, *km/kWh* and *mi/kWh* show how far one kWh takes the car. It applies to
+  the card (trips, efficiency, the overview), the month report, Assist and
+  BMW's *Average electric consumption* sensor, which Home Assistant can now
+  convert as an energy-per-distance sensor. Display only: every consumption is
+  still recorded in kWh/100 km, so switching changes no history. Recuperation
+  and the cost per distance stay per 100 km or mi. Thanks to @derekPrivate
+  (D#536).
+
+### Changed
+- **The car's device page shows the head unit under Hardware** (for example
+  `MGU_02_L`). It used to show BMW's body type, which reads oddly there: a
+  5 Series says "Touring", an i3s "Clubman". Thanks to @BTCDACH21 (D#473).
+
+### Fixed
+- **Trips and the tank no longer read liters the car stopped updating.** An
+  X5 xDrive50e sent its liters once in the morning and then only its percentage: trips, vehicle reports and the Fuel view's tank kept
+  reading 42 L while the level fell 30 points. Once the level moves 5 points
+  away from the last liters reading, those liters no longer count: the tank
+  size under *Car details* stands in, or there is no liters figure at all.
+  Thanks to @kerzebrozzer (D#530).
+- **A fast charge the car names only as it ends is filed as DC.** A car that
+  sent its charging method (or BMW's reason for ending) only in the same
+  message as the end of the charge had it ignored: the record had no AC/DC and
+  the *interrupted* event no reason.
+- **A charge cut by a restart keeps its last battery level.** When the last
+  level reading arrived at the same moment Home Assistant stopped, and the
+  restart came too late to resume the charge, the record ended on the reading
+  before it.
+
 ## [0.9.41-beta.2] - 2026-12-18
 
 ### Added
