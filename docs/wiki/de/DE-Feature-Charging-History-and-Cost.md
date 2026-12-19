@@ -364,13 +364,18 @@ Danach bekommst du pro Fahrzeug:
 - **Ladekosten (dieser Monat)** und **Ladekosten (letzter Ladevorgang)** — sobald
   eine Preisquelle gesetzt ist.
 - **Ladekosten pro 100 km** — braucht zusätzlich den Kilometerstand (Datengruppe
-  Fahrzeugstatus) und zwei Ladevorgänge, zwischen denen eine Strecke gemessen
-  werden kann. Die erste Ladung des Monats zählt nicht mit: Der Kilometerstand
+  Fahrzeugstatus), den Ladestand, die Batteriegröße und zwei Ladungen, die
+  mindestens 50 km auseinanderliegen. Der Wert zählt dieselben Kilometer und
+  dieselben Ladungen wie der [Verbrauch](DE-Feature-Efficiency-and-Range) des
+  Monats: Die erste Ladung des Monats zählt nicht mit, denn der Kilometerstand
   wird am Ende einer Ladung gelesen, sie bezahlte also Kilometer vor den
-  gezählten. Jede spätere Ladung braucht Kosten: Die Strecke umfasst jeden
-  Kilometer, also lässt eine Ladung unterwegs, die keine Kosten hat, den Monat
-  ohne diesen Wert. Nicht bei einem Plug-in-Hybrid, dessen Kilometerstand auch die
-  mit Kraftstoff gefahrenen Kilometer zählt
+  gezählten. Ist die Batterie bei der letzten Ladung des Monats leerer als bei
+  der ersten, fuhr der Monat zum Teil mit dieser früheren Ladung; der
+  Unterschied kommt zum Preis pro kWh des Monats dazu, ist sie voller, geht er
+  ab. Jede spätere Ladung braucht Kosten: Die Strecke umfasst jeden Kilometer,
+  also lässt eine Ladung unterwegs, die keine Kosten hat, den Monat ohne diesen
+  Wert. Nicht bei einem Plug-in-Hybrid, dessen Kilometerstand auch die mit
+  Kraftstoff gefahrenen Kilometer zählt
   ([warum](DE-Feature-Efficiency-and-Range#plug-in-hybride)).
 
 ### Eintragen, was eine Ladung gekostet hat

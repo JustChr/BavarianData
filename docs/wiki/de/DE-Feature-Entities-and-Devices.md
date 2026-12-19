@@ -61,7 +61,7 @@ passend).
 | **Geladene Energie (dieser Monat)** | Summe der geladenen Energie im Monat. |
 | **Ladekosten (dieser Monat)** | Kosten im Monat — erst, wenn eine Preisquelle gesetzt ist. |
 | **Ladekosten (letzter Ladevorgang)** | Kosten des letzten Ladevorgangs — nur mit Preisquelle. Entfernst du die Preisquelle, verschwinden die Kosten-Sensoren mit ihr. |
-| **Ladekosten pro 100 km** | Braucht den Kilometerstand und zwei Ladevorgänge, um eine Strecke zu messen. Nicht bei einem [Plug-in-Hybrid](DE-Feature-Efficiency-and-Range#plug-in-hybride). |
+| **Ladekosten pro 100 km** | Braucht den Kilometerstand, Ladestand und Batteriegröße und zwei Ladungen, die mindestens 50 km auseinanderliegen. Nicht bei einem [Plug-in-Hybrid](DE-Feature-Efficiency-and-Range#plug-in-hybride). |
 | **Batteriezustand** | Gelernte nutzbare Kapazität (kWh), mit Prozent vom Neuwert, Zahl der Proben und einem Verlauf der Kapazität über die Laufleistung. |
 | **Reale Reichweite** | Wie weit das Auto mit der aktuellen Ladung wirklich kommt (km), aus gemessenem Verbrauch und nutzbarer Kapazität — mit der Prognose des Autos und der Abweichung als Attribute. Zeigt `unknown`, bis dein Ladeverlauf einen Wert trägt; das Attribut `status` sagt, warum ([Details](DE-Feature-Efficiency-and-Range#the-real-range-sensor)). Nicht bei einem [Plug-in-Hybrid](DE-Feature-Efficiency-and-Range#plug-in-hybride). |
 | **Fahrstrecke (dieser Monat)** | Strecke im Monat plus Aufteilung geschäftlich/privat/Pendeln. |
@@ -389,7 +389,7 @@ Daten:
 | --- | --- |
 | Ein BMW-Feld | Die nächste Meldung des Autos. Gestreamte Felder füllen sich von selbst; ein Ver- oder Entriegeln in der MyBMW App stößt meist eine an. **Nur-REST**-Felder ([welche](DE-Getting-Started-4-Choose-Data#some-fields-never-arrive-on-the-stream)) brauchen die tägliche Aktualisierung oder einen `fetch_*`-Dienst. Ein Feld, das dein Auto nicht hat, bleibt dauerhaft `unbekannt`. |
 | **Reale Reichweite** | Mindestens ~50 km zwischen zwei aufgezeichneten Ladungen und eine Akkukapazität vom Auto. Das Attribut `status` nennt, was fehlt: `not_enough_history` oder `no_capacity`. |
-| **Ladekosten pro 100 km** | Eine [Preisquelle](DE-Feature-Charging-History-and-Cost#setting-up-cost) und zwei Ladungen mit einer Fahrt dazwischen. |
+| **Ladekosten pro 100 km** | Eine [Preisquelle](DE-Feature-Charging-History-and-Cost#setting-up-cost), die Batteriegröße und zwei Ladungen, die mindestens 50 km auseinanderliegen. |
 | **Batteriezustand** | Nicht `unbekannt`: Er zeigt `Lernt (n/10)`, bis er zehn gute Ladungen hat ([warum](DE-Feature-Battery-Health)). |
 | **Vorhergesagte Zeit bis zum Ladeziel** | Eine Ladung zu Hause mit verknüpftem Wallbox-Zähler ([Details](DE-Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target)). |
 

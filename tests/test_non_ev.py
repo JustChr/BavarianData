@@ -283,8 +283,8 @@ def test_the_ledger_balance_is_withheld_on_a_hybrid():
 
 
 def test_a_hybrid_keeps_its_charging_cost_but_not_the_cost_per_distance():
-    electric = summary.summarise(LEDGER)
-    hybrid = summary.summarise(LEDGER, hybrid=True)
+    electric = summary.summarise(LEDGER, battery_capacity_kwh=X3_CAPACITY)
+    hybrid = summary.summarise(LEDGER, hybrid=True, battery_capacity_kwh=X3_CAPACITY)
     # The second charge's cost alone, as the balance above takes its energy
     # alone: the first one ended at the opening odometer reading.
     assert electric["cost_per_100km"] == 3.2

@@ -65,6 +65,7 @@ class CardataChargingSummarySensor(CardataEntity, SensorEntity):
                 localize=dt_util.as_local,
             ),
             hybrid=self._coordinator.is_plug_in_hybrid(self.vin),
+            battery_capacity_kwh=self._coordinator.battery_capacity_kwh(self.vin),
         )
 
     async def async_added_to_hass(self) -> None:

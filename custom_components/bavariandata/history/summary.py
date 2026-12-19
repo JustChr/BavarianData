@@ -76,7 +76,12 @@ def trips_in_month(
     return result
 
 
-def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> dict[str, Any]:
+def summarise(
+    sessions: Iterable[ChargingSession],
+    *,
+    hybrid: bool = False,
+    battery_capacity_kwh: float | None = None,
+) -> dict[str, Any]:
     """Totals for a set of sessions.
 
     ``cost`` is ``None`` unless at least one session carried one. Mixed
@@ -87,7 +92,7 @@ def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> d
     tariff was set) makes the total ``partial``. Inside the odometer window it
     also leaves ``cost_per_100km`` ``None``: that figure divides by every
     kilometre, so it needs every charge that paid for them (see
-    ``_cost_per_100km``).
+    ``_cost_per_100km``, which also needs ``battery_capacity_kwh``).
 
     ``cost_per_100km`` stays ``None`` on a plug-in hybrid (``hybrid``): the
     electricity spread over kilometres partly driven on fuel reads as a running
@@ -156,41 +161,98 @@ def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> d
     if distance:
         summary["distance_km"] = round(distance, 1)
         if summary["cost"] is not None and not hybrid:
-            summary["cost_per_100km"] = _cost_per_100km(sessions, distance)
+            summary["cost_per_100km"] = _cost_per_100km(sessions, battery_capacity_kwh)
 
     return summary
 
 
-def _cost_per_100km(sessions: list[ChargingSession], distance: float) -> float | None:
-    """What the charges inside the odometer window cost, per 100 km of it.
+def _cost_per_100km(
+    sessions: list[ChargingSession], battery_capacity_kwh: float | None
+) -> float | None:
+    """What the driving inside the odometer window cost, per 100 km of it.
 
-    The window opens at the earliest session with an odometer reading, and that
-    reading is taken when the session *ended*: what it delivered, and so what it
-    cost, arrived before any of the window's kilometres were driven. It is left
-    out, as its energy is in :func:`energy_balance`, together with anything
-    charged before it. Counting it spreads one charge too many over the window,
-    which reads far too high in a month with few charges.
+    The same window and the same two corrections as :func:`energy_balance`, so
+    the cost and the consumption always describe the same kilometres:
+
+    - The window runs from the first to the last session that carries both an
+      odometer reading and an SoC. Those readings are taken when a session
+      *ended*, so what the opening session delivered, and cost, arrived before
+      any of the window's kilometres were driven: it is left out, together with
+      anything charged before it, and anything charged after the closing one.
+    - A battery fuller at the close than at the open holds energy that was paid
+      for but not driven on; emptier, the window ran partly on charge bought
+      before it. That difference is valued at the month's price per kWh in the
+      battery and taken off (or added on).
+
+    Without the second correction a month with one big charge at the start and
+    a small top-up later reads near zero; with the opening charge counted, a
+    month with few charges reads far too high.
 
     Every charge inside the window must carry a cost: the distance covers every
     kilometre, so home cost over all of them would read far too cheap for anyone
-    who also charges in public (#97).
+    who also charges in public (#97). ``None`` without a known battery size,
+    as for :func:`energy_balance`.
     """
 
-    opening = min(
-        (session for session in sessions if session.mileage_km is not None),
+    if not battery_capacity_kwh or battery_capacity_kwh <= 0:
+        return None
+    bounded = sorted(
+        (s for s in sessions if s.mileage_km is not None and s.soc_end is not None),
         key=lambda session: session.start,
     )
+    if len(bounded) < 2:
+        return None
+    first, last = bounded[0], bounded[-1]
+    distance = (last.mileage_km or 0.0) - (first.mileage_km or 0.0)
+    if distance < MIN_BALANCE_DISTANCE_KM:
+        return None
+    window = [s for s in sessions if first.start < s.start <= last.start]
+    cost = _window_cost(window)
+    if cost is None:
+        return None
+    stored_kwh = ((last.soc_end or 0.0) - (first.soc_end or 0.0)) / 100.0 * battery_capacity_kwh
+    if stored_kwh:
+        price = _price_per_battery_kwh(sessions)
+        if price is None:
+            return None
+        cost -= stored_kwh * price
+    if cost <= 0:
+        return None
+    return round(cost / distance * 100, 2)
+
+
+def _window_cost(window: list[ChargingSession]) -> float | None:
+    """What the charges inside the window cost; ``None`` if one has no cost."""
+
     cost = 0.0
-    for session in sessions:
-        if session.start <= opening.start:
-            continue
+    for session in window:
         amount = (session.cost or {}).get("amount")
         if amount is None:
             if session.effective_energy_kwh:
                 return None
             continue
         cost += float(amount)
-    return round(cost / distance * 100, 2)
+    return cost
+
+
+def _price_per_battery_kwh(sessions: list[ChargingSession]) -> float | None:
+    """The month's price of one kWh that reached the battery.
+
+    Battery-side, because the SoC difference it values is: a kWh in the battery
+    cost its share of the charging losses too. An imported session carries only
+    its grid figure, which then stands in.
+    """
+
+    cost = 0.0
+    energy = 0.0
+    for session in sessions:
+        amount = (session.cost or {}).get("amount")
+        kwh = session.energy_kwh if session.energy_kwh is not None else session.grid_kwh
+        if amount is None or not kwh:
+            continue
+        cost += float(amount)
+        energy += kwh
+    return cost / energy if energy > 0 else None
 
 
 def _distance_km(sessions: list[ChargingSession]) -> float | None:
