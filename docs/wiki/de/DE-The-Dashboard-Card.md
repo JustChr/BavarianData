@@ -950,6 +950,35 @@ gelten für jede Ansicht, die sie zeigt.
 
 ---
 
+## Autos wechseln (`car_switch: true`)
+
+<a id="switching-cars-car_switch-true"></a>
+
+Mit zwei oder mehr Autos kann eine Karte jedes davon zeigen: Im visuellen
+Editor **Betrachter können das Auto wechseln** einschalten, oder:
+
+```yaml
+type: custom:bavariandata-card
+view: charging
+car_switch: true
+```
+
+Oben in der Karte sitzt eine Autoauswahl mit allen Autos des Kontos, und die
+Karte darunter zeigt das gewählte Auto, für jedes dieselbe Ansicht. Mit
+`view: all` sitzt die Auswahl neben dem Ansichts-Umschalter, und die Ansicht,
+in der du bist, bleibt beim Autowechsel.
+
+Die Karte beginnt mit ihrem eigenen Auto (`device:`), und jeder Browser merkt
+sich das zuletzt gewählte Auto, für jede Karte mit der Auswahl: Wer im Haushalt
+sein Auto einmal auf dem Handy wählt, sieht es danach überall. Entity-Overrides
+(`soc:`, `image:` und Ähnliche) und Entity-Kacheln nennen die Entitäten eines
+Autos und gelten deshalb nur für das eigene Auto der Karte; ein anderes Auto
+zeigt seine eigenen. Die kleinen Größen (Kleine Kachel, Eine Zeile, Garage)
+haben keine Auswahl: eine kleine Karte pro Auto, oder die Garage, die jedes Auto
+zeigt.
+
+---
+
 ## Kleine Karten und die Garage (`view: glance`, `view: row`, `view: garage`)
 
 <a id="small-cards-and-the-garage-view-glance-view-row-view-garage"></a>
@@ -1043,6 +1072,7 @@ Neu: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `fuel` | Überschreibt die Tank-Entität (Prozent oder Volumen). |
 | `hub` | `true`: die Übersicht mit den Bereichen darunter (**Bereiche unter der Übersicht**). Siehe [Der Hub](#the-hub-hub-true). |
 | `views` | Mit `view: all`: die Ansichten, die der Umschalter listet, in ihrer Reihenfolge (`overview`, jede große `view:` oder eine Datengruppe wie `tire`). Weglassen für die üblichen des Autos. Siehe [Alle Ansichten](#all-views-view-all). |
+| `car_switch` | `true`: oben in der Karte eine Autoauswahl mit allen Autos des Kontos (**Betrachter können das Auto wechseln**; mit zwei oder mehr Autos, nicht bei den kleinen Größen). Siehe [Autos wechseln](#switching-cars-car_switch-true). |
 | `navigation_path` | Ein Dashboard-Pfad, den die Karten `glance`, `row` und `garage` beim Antippen öffnen (**Beim Antippen öffnen**). Weglassen, um Ladestand oder Tank des Autos zu öffnen. |
 
 Mit installierter Integration braucht man Entitäts-Überschreibungen selten — die Karte

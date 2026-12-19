@@ -43,6 +43,7 @@ const configs = [];
 let created = 0;
 const child = {
   parentNode: null,
+  dataset: {},
   hassSet: 0,
   setConfig(c) { configs.push(c); },
   set hass(_h) { this.hassSet++; },

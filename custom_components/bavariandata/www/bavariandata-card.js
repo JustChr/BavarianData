@@ -574,6 +574,25 @@ const ROW_VIEW = "row";
 const GARAGE_VIEW = "garage";
 // Every view in one card, a switcher at its top picking which (#523).
 const ALL_VIEW = "all";
+// The sizes the car switch (D#542) never goes on: each is cut for one car's
+// small slot, and the garage is every car already.
+const NO_CAR_SWITCH = new Set([GLANCE_VIEW, ROW_VIEW, GARAGE_VIEW]);
+// Where a browser keeps the car its viewer last switched to: one place for
+// every card, so a household member picks their car once.
+const CAR_SWITCH_KEY = "bavariandata-card:car";
+// The keys that name one car's own entities (the overview's overrides).
+const ENTITY_OVERRIDES = [
+  "title",
+  "image",
+  "soc",
+  "range",
+  "charging",
+  "target_soc",
+  "time_to_full",
+  "odometer",
+  "plug",
+  "fuel",
+];
 
 const VIEW_MODES = new Set([
   CHARGING_VIEW,
@@ -705,8 +724,10 @@ class BavarianDataCard extends CardParts {
   _renderAll() {
     const choices = this._allChoices();
     const pick = this._allPicked(choices);
+    const cars = this._switchCars();
+    const car = cars.length ? this._switchPicked(cars) : null;
     /** @type {string} */
-    const sig = this._signature({ m: "all", lang: _lang(this._hass), choices, pick });
+    const sig = this._signature({ m: "all", lang: _lang(this._hass), choices, pick, ...this._carSig(cars, car) });
     if (sig !== this._sig) {
       this._sig = sig;
       const options = choices
@@ -718,7 +739,7 @@ class BavarianDataCard extends CardParts {
       this.shadowRoot.innerHTML = `
         ${this._styles()}
         <ha-card class="all">
-          <div class="allbar">
+          <div class="allbar">${car ? `\n            ${this._carPicker(cars, car)}` : ""}
             <ha-icon icon="mdi:view-carousel-outline"></ha-icon>
             <select class="allbar__pick" data-all-pick aria-label="${this._attr(this._t("al_pick"))}">${options}</select>
           </div>
@@ -726,7 +747,113 @@ class BavarianDataCard extends CardParts {
         </ha-card>
       `;
     }
-    this._allMount(pick);
+    const config = this._allConfig(pick);
+    this._allMount(car ? this._forCar(config, car) : config, car);
+  }
+
+  /* ---- car switch (D#542) ------------------------------------------------ */
+
+  /** The cars a viewer can switch between: every car of the account, when the
+   * card says `car_switch: true` and there are two or more. Never on the small
+   * sizes.
+   * @returns {string[]} */
+  _switchCars() {
+    const c = this._hubConfig || {};
+    if (c.car_switch !== true || NO_CAR_SWITCH.has(c.view)) return [];
+    const cars = BavarianDataCard._vehicleDevices(this._hass);
+    return cars.length > 1 ? cars : [];
+  }
+
+  /** The car the switch shows: the one picked here, else the one this browser
+   * kept, else the card's own car, else the first.
+   * @param {string[]} cars
+   * @returns {string} */
+  _switchPicked(cars) {
+    /** @type {string | null} */
+    let pick = this._carPick || null;
+    if (pick == null) {
+      try {
+        pick = window.localStorage.getItem(CAR_SWITCH_KEY);
+      } catch {
+        pick = null; // no storage (private mode, the tests)
+      }
+    }
+    if (pick != null && cars.includes(pick)) return pick;
+    const own = this._configuredDevice();
+    return own && cars.includes(own) ? own : cars[0];
+  }
+
+  /** What of the switch changes the bar: the cars, their names, the pick.
+   * @param {string[]} cars
+   * @param {string | null} car */
+  _carSig(cars, car) {
+    return car ? { cars: cars.map((id) => [id, this._deviceName(id)]), car } : {};
+  }
+
+  /** The switch's picker, as it sits in the bar.
+   * @param {string[]} cars
+   * @param {string} car */
+  _carPicker(cars, car) {
+    const options = cars
+      .map(
+        (id) =>
+          `<option value="${this._attr(id)}"${id === car ? " selected" : ""}>${this._esc(this._deviceName(id))}</option>`
+      )
+      .join("");
+    return `<ha-icon icon="mdi:car-multiple"></ha-icon>
+            <select class="allbar__pick" data-car-pick aria-label="${this._attr(this._t("cs_pick"))}">${options}</select>`;
+  }
+
+  /** Any view but `all` behind the switch: the bar, and the picked car's card
+   * under it, configured as the card is but for that car. */
+  _renderSwitch() {
+    const cars = this._switchCars();
+    const car = this._switchPicked(cars);
+    /** @type {string} */
+    const sig = this._signature({ m: "switch", lang: _lang(this._hass), ...this._carSig(cars, car) });
+    if (sig !== this._sig) {
+      this._sig = sig;
+      this.shadowRoot.innerHTML = `
+        ${this._styles()}
+        <ha-card class="all">
+          <div class="allbar">${this._carPicker(cars, car)}</div>
+          <div class="allview"></div>
+        </ha-card>
+      `;
+    }
+    const config = { ...this._hubConfig };
+    delete config.car_switch;
+    this._allMount(this._forCar(config, car), car);
+  }
+
+  /** A card's config for the switch's car. Entity overrides and entity tiles
+   * name the card's own car's entities, so another car goes without them.
+   * @param {Record<string, any>} config
+   * @param {string} car
+   * @returns {Record<string, any>} */
+  _forCar(config, car) {
+    /** @type {Record<string, any>} */
+    const out = { ...config, device: car };
+    delete out.vin;
+    if (car === this._configuredDevice()) return out;
+    for (const key of ENTITY_OVERRIDES) delete out[key];
+    if (Array.isArray(out.tiles)) {
+      out.tiles = out.tiles.filter((/** @type {unknown} */ item) => typeof item === "string" && !item.includes("."));
+      if (!out.tiles.length) delete out.tiles;
+    }
+    return out;
+  }
+
+  /** The switch changed: show that car, and keep it for this browser.
+   * @param {string} value */
+  _carChoose(value) {
+    this._carPick = value;
+    try {
+      window.localStorage.setItem(CAR_SWITCH_KEY, value);
+    } catch {
+      // No storage: the pick lasts until a reload.
+    }
+    this._render();
   }
 
   /** The views the switcher lists: the card's `views:`, else its drivetrain's.
@@ -744,7 +871,9 @@ class BavarianDataCard extends CardParts {
   /** Where this browser keeps the view last picked, per car and list. */
   _allKey() {
     const c = this._hubConfig || {};
-    return `bavariandata-card:all:${c.device || ""}:${this._allChoices().join(",")}`;
+    const cars = this._switchCars();
+    const car = cars.length ? this._switchPicked(cars) : c.device || "";
+    return `bavariandata-card:all:${car}:${this._allChoices().join(",")}`;
   }
 
   /** The view to show: the one picked here, else the one this browser kept,
@@ -780,32 +909,46 @@ class BavarianDataCard extends CardParts {
    * @param {string} pick */
   _allConfig(pick) {
     const config = { ...this._hubConfig };
-    for (const key of ["view", "views", "cluster", "title"]) delete config[key];
+    for (const key of ["view", "views", "cluster", "title", "car_switch"]) delete config[key];
     if (VIEW_MODES.has(pick)) config.view = pick;
     else if (pick !== OVERVIEW) config.cluster = pick;
     return config;
   }
 
   /** Put the picked view's card under the switcher. Created once and kept, so
-   * a hass tick or a repaint of the switcher keeps the view as it was.
-   * @param {string} pick */
-  _allMount(pick) {
+   * a hass tick or a repaint of the switcher keeps the view as it was; another
+   * car gets a fresh card, so nothing the last car's views fetched shows.
+   * @param {Record<string, any>} config
+   * @param {string | null} car the switch's car, or null without the switch */
+  _allMount(config, car) {
     const host = this.shadowRoot.querySelector(".allview");
     // The test harnesses' stand-in shadow roots draw no child card.
     if (!host || typeof document === "undefined") return;
-    if (!this._allCard) {
-      this._allCard = /** @type {BavarianDataCard} */ (
-        /** @type {unknown} */ (document.createElement("bavariandata-card"))
-      );
-      this._allCard.className = "allview__card";
-    }
-    const card = this._allCard;
+    const card = this._allCardFor(car);
     if (card.parentNode !== host) host.appendChild(card);
-    if (this._allShown !== pick) {
-      this._allShown = pick;
-      card.setConfig(this._allConfig(pick));
+    const shown = JSON.stringify(config);
+    if (this._allShown !== shown) {
+      this._allShown = shown;
+      card.setConfig(config);
     }
     card.hass = this._hass;
+  }
+
+  /** The card under the bar, made anew when the switch's car changes.
+   * @param {string | null} car
+   * @returns {BavarianDataCard} */
+  _allCardFor(car) {
+    const kept = this._allCard;
+    if (kept && kept.dataset.car === String(car)) return kept;
+    if (kept && kept.parentNode) kept.parentNode.removeChild(kept);
+    const card = /** @type {BavarianDataCard} */ (
+      /** @type {unknown} */ (document.createElement("bavariandata-card"))
+    );
+    card.className = "allview__card";
+    card.dataset.car = String(car);
+    this._allCard = card;
+    this._allShown = null;
+    return card;
   }
 
   /** Whether this card is the hub: an overview (no `view:`, no `cluster:`)
@@ -844,7 +987,13 @@ class BavarianDataCard extends CardParts {
     // happened in, so nothing in the view's own card lands here.
     this.shadowRoot.addEventListener("change", (/** @type {any} */ ev) => {
       const el = ev.composedPath ? ev.composedPath()[0] : ev.target;
-      if (!el || !el.hasAttribute || !el.hasAttribute("data-all-pick")) return;
+      if (!el || !el.hasAttribute) return;
+      if (el.hasAttribute("data-car-pick")) {
+        ev.stopPropagation();
+        this._carChoose(el.value);
+        return;
+      }
+      if (!el.hasAttribute("data-all-pick")) return;
       ev.stopPropagation();
       this._allChoose(el.value);
     });
@@ -977,7 +1126,14 @@ class BavarianDataCard extends CardParts {
 
   /* ---- discovery -------------------------------------------------------- */
 
+  /** The car this card shows: the switch's pick, else its own. */
   _resolveDeviceId() {
+    const cars = this._switchCars();
+    return cars.length ? this._switchPicked(cars) : this._configuredDevice();
+  }
+
+  /** The car the card names (`device:` or `vin:`), else the first. */
+  _configuredDevice() {
     const hass = this._hass;
     const cfg = this._config || {};
     if (cfg.device) {
@@ -1552,6 +1708,12 @@ class BavarianDataCard extends CardParts {
     // The garage is every car, not one.
     if (this._config.view === GARAGE_VIEW) {
       this._renderGarage();
+      return;
+    }
+    // The car switch: a bar, and the picked car's card under it. `view: all`
+    // puts the picker beside its own switcher instead.
+    if (this._config.view !== ALL_VIEW && this._switchCars().length) {
+      this._renderSwitch();
       return;
     }
     const deviceId = this._resolveDeviceId();
@@ -2427,6 +2589,11 @@ class BavarianDataCardEditor extends HTMLElement {
       { name: "cluster", selector: { select: { mode: "dropdown", options: clusterOptions } } },
       { name: "title", selector: { text: {} } },
     ];
+    // The car switch (D#542): offered only where there is a car to switch to,
+    // and never on the small sizes.
+    if (cars.length > 1 && !NO_CAR_SWITCH.has(this._config && this._config.view)) {
+      schema.push({ name: "car_switch", selector: { boolean: {} } });
+    }
     if (overview) {
       schema.push({
         name: "drivetrain",
@@ -2590,6 +2757,7 @@ class BavarianDataCardEditor extends HTMLElement {
       shape: this._config.shape || "auto",
       pictures: this._config.pictures !== false,
       hub: this._config.hub === true,
+      car_switch: this._config.car_switch === true,
     };
   }
 
@@ -2615,6 +2783,8 @@ class BavarianDataCardEditor extends HTMLElement {
     if (value.pictures !== false || value.view !== EQUIPMENT_VIEW) delete value.pictures;
     // The hub is off by default, and only the overview has one.
     if (value.hub !== true || value.view || value.cluster) delete value.hub;
+    // The car switch is off by default, and the small sizes have none.
+    if (value.car_switch !== true || NO_CAR_SWITCH.has(value.view)) delete value.car_switch;
     if (![GLANCE_VIEW, ROW_VIEW, GARAGE_VIEW].includes(value.view)) delete value.navigation_path;
     // No page size (0) is the whole month on one page, and only the month
     // lists have one.
