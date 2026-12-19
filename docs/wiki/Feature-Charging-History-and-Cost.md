@@ -322,13 +322,17 @@ You then get, per vehicle:
 - **Charging Cost (This Month)** and **Charging Cost (Last Session)** — once a
   price source is set.
 - **Charging Cost per 100 km** — additionally needs the odometer (Vehicle status
-  cluster) and two sessions to measure a distance between. The month's first
-  charge is left out: the odometer is read when a charge ends, so that charge
-  paid for kilometers before the ones counted. Every later charge must have a
-  cost: the distance covers every kilometer, so a charge away from home, which
-  has no cost, leaves the month without one. Not on a
-  plug-in hybrid, whose odometer also counts the kilometers driven on fuel
-  ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
+  cluster), the battery level, the battery size, and two charges at least 50 km
+  apart. It counts the same kilometers and the same charges as the month's
+  [consumption](Feature-Efficiency-and-Range): the month's first charge is left
+  out, since the odometer is read when a charge ends and that charge paid for
+  kilometers before the ones counted. A battery emptier at the month's last
+  charge than at its first means the month ran partly on that earlier charge,
+  so the difference is added at the month's price per kWh; fuller, and it is
+  taken off. Every later charge must have a cost: the distance covers every
+  kilometer, so a charge away from home, which has no cost, leaves the month
+  without one. Not on a plug-in hybrid, whose odometer also counts the
+  kilometers driven on fuel ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
 
 ### Entering what a charge cost
 

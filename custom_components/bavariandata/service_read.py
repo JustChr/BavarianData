@@ -192,7 +192,11 @@ async def async_handle_get_driving_summary(ctx: ServiceContext, call: Any) -> di
     hybrid = coordinator.is_plug_in_hybrid(vin)
     cost_per_100km = None
     if coordinator.pricing.enabled:
-        cost_per_100km = summarise(month_sessions, hybrid=hybrid).get("cost_per_100km")
+        cost_per_100km = summarise(
+            month_sessions,
+            hybrid=hybrid,
+            battery_capacity_kwh=coordinator.battery_capacity_kwh(vin),
+        ).get("cost_per_100km")
 
     summary = driving_summary(
         month_trips,
@@ -232,6 +236,7 @@ async def async_handle_get_efficiency(ctx: ServiceContext, call: Any) -> dict[st
             localize=dt_util.as_local,
         ),
         hybrid=coordinator.is_plug_in_hybrid(vin),
+        battery_capacity_kwh=coordinator.battery_capacity_kwh(vin),
     )
     profile["cost_per_100km"] = month_summary.get("cost_per_100km")
     profile["currency"] = coordinator.pricing.currency if coordinator.pricing.enabled else None

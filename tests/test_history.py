@@ -267,10 +267,19 @@ def _costed(start: datetime, amount: float, **overrides) -> ChargingSession:
         "start": start,
         "end": start + timedelta(hours=1),
         "energy_kwh": 10.0,
+        "soc_end": 80.0,
         "cost": {"amount": amount, "currency": "EUR", "source": "tariff"},
     }
     data.update(overrides)
     return ChargingSession(**data)
+
+
+# The battery size the cost per distance values an SoC difference with.
+CAPACITY = 80.0
+
+
+def _per_100km(sessions, capacity=CAPACITY):
+    return summary.summarise(sessions, battery_capacity_kwh=capacity)["cost_per_100km"]
 
 
 def test_month_bucketing_uses_local_time_not_utc():
@@ -350,17 +359,21 @@ def test_a_charge_away_from_home_leaves_no_cost_per_distance():
 
     home = _costed(START, 3.0, mileage_km=1000.0, location={"zone": "Home"})
     public = _session(
-        start=START + timedelta(days=1), energy_kwh=40.0, mileage_km=1300.0, location={"zone": None}
+        start=START + timedelta(days=1),
+        energy_kwh=40.0,
+        mileage_km=1300.0,
+        soc_end=80.0,
+        location={"zone": None},
     )
     later = _costed(START + timedelta(days=2), 3.0, mileage_km=1400.0)
-    result = summary.summarise([home, public, later])
+    result = summary.summarise([home, public, later], battery_capacity_kwh=CAPACITY)
     assert result["cost"] == 6.0
     assert result["partial"] is True
     assert result["distance_km"] == 400.0
     assert result["cost_per_100km"] is None
     # Every charge priced: the figure comes back. The opening charge paid for
     # kilometers before the window, so only the later one is spread over it.
-    assert summary.summarise([home, later])["cost_per_100km"] == 0.75
+    assert _per_100km([home, later]) == 0.75
 
 
 def test_summary_counts_grid_only_imported_sessions():
@@ -387,7 +400,8 @@ def test_cost_per_distance_needs_two_odometer_readings():
         [
             _costed(START, 3.0, mileage_km=1000.0),
             _costed(START + timedelta(days=5), 7.0, mileage_km=1400.0),
-        ]
+        ],
+        battery_capacity_kwh=CAPACITY,
     )
     assert two["distance_km"] == 400.0
     # The 3.0 charge ended at the first odometer reading, before the 400 km.
@@ -404,7 +418,7 @@ def test_cost_per_distance_leaves_out_the_opening_charge():
     opening = _costed(START, 9.0, mileage_km=1000.0)
     first_half = _costed(START + timedelta(days=2), 2.0, mileage_km=1132.0)
     second_half = _costed(START + timedelta(days=2, hours=3), 4.0, mileage_km=1132.0)
-    result = summary.summarise([second_half, opening, first_half])
+    result = summary.summarise([second_half, opening, first_half], battery_capacity_kwh=CAPACITY)
     # The month's total still counts every charge.
     assert result["cost"] == 15.0
     assert result["distance_km"] == 132.0
@@ -415,7 +429,7 @@ def test_a_charge_before_the_window_without_an_odometer_reading_is_left_out_too(
     early = _costed(START - timedelta(days=1), 5.0)
     opening = _costed(START, 9.0, mileage_km=1000.0)
     later = _costed(START + timedelta(days=2), 4.0, mileage_km=1200.0)
-    assert summary.summarise([early, opening, later])["cost_per_100km"] == 2.0
+    assert _per_100km([early, opening, later]) == 2.0
 
 
 def test_an_unpriced_opening_charge_does_not_withhold_cost_per_distance():
@@ -423,12 +437,61 @@ def test_an_unpriced_opening_charge_does_not_withhold_cost_per_distance():
     charge away from home paid for kilometers before the window.
     """
 
-    public = _session(start=START, energy_kwh=40.0, mileage_km=1000.0, location={"zone": None})
+    public = _session(
+        start=START, energy_kwh=40.0, mileage_km=1000.0, soc_end=80.0, location={"zone": None}
+    )
     later = _costed(START + timedelta(days=2), 3.0, mileage_km=1200.0)
-    result = summary.summarise([public, later])
+    result = summary.summarise([public, later], battery_capacity_kwh=CAPACITY)
     # The month's total is still a floor.
     assert result["partial"] is True
     assert result["cost_per_100km"] == 1.5
+
+
+def test_cost_per_distance_adds_what_the_window_drew_from_the_battery():
+    """A big charge at the start and a small top-up later: the window ran on
+    the opening charge, so leaving it out without the SoC difference would
+    read near zero (0.13 per 100 km here). As energy_balance does, the drop in
+    the battery is added back, at the month's price per kWh in the battery.
+    """
+
+    opening = _costed(START, 12.0, energy_kwh=60.0, mileage_km=1000.0, soc_end=80.0)
+    topup = _costed(
+        START + timedelta(days=19), 0.40, energy_kwh=2.0, mileage_km=1300.0, soc_end=23.0
+    )
+    # 0.40 + 45.6 kWh drawn at 12.40 / 62 kWh = 9.52 over 300 km.
+    assert _per_100km([opening, topup]) == 3.17
+    # The same window as the consumption figure: 15.9 kWh/100 km at 0.20.
+    balance = summary.energy_balance([opening, topup], battery_capacity_kwh=CAPACITY)
+    assert balance["kwh_per_100km"] == 15.9
+
+
+def test_cost_per_distance_takes_off_what_is_still_in_the_battery():
+    opening = _costed(START, 3.0, energy_kwh=10.0, mileage_km=1000.0, soc_end=50.0)
+    later = _costed(
+        START + timedelta(days=9), 15.0, energy_kwh=50.0, mileage_km=1400.0, soc_end=90.0
+    )
+    # 15.00 - 32 kWh still aboard at 18 / 60 kWh = 5.40 over 400 km.
+    assert _per_100km([opening, later]) == 1.35
+
+
+def test_cost_per_distance_leaves_out_a_charge_after_the_window():
+    opening = _costed(START, 3.0, mileage_km=1000.0)
+    closing = _costed(START + timedelta(days=4), 4.0, mileage_km=1200.0)
+    after = _costed(START + timedelta(days=6), 5.0)
+    assert _per_100km([opening, closing, after]) == 2.0
+
+
+def test_cost_per_distance_needs_the_battery_size_and_a_real_distance():
+    sessions = [
+        _costed(START, 3.0, mileage_km=1000.0),
+        _costed(START + timedelta(days=4), 4.0, mileage_km=1200.0),
+    ]
+    assert _per_100km(sessions, capacity=None) is None
+    short = [
+        _costed(START, 3.0, mileage_km=1000.0),
+        _costed(START + timedelta(days=1), 4.0, mileage_km=1030.0),
+    ]
+    assert _per_100km(short) is None
 
 
 def test_a_stationary_odometer_yields_no_distance():

@@ -208,7 +208,11 @@ async def async_handle_export_history(ctx: ServiceContext, call: Any) -> dict[st
         # Same aggregations the card renders, so a printed report and
         # the dashboard can never disagree about a month's totals.
         hybrid = bool(vin) and runtime.coordinator.is_plug_in_hybrid(vin)
-        ledger = summarise(sessions, hybrid=hybrid)
+        ledger = summarise(
+            sessions,
+            hybrid=hybrid,
+            battery_capacity_kwh=runtime.coordinator.battery_capacity_kwh(vin) if vin else None,
+        )
         vehicle = runtime.coordinator.device_metadata.get(vin or "", {}).get("name") or vin or "BMW"
         files.append(
             service_answers.html_file(
