@@ -358,8 +358,9 @@ def test_a_charge_away_from_home_leaves_no_cost_per_distance():
     assert result["partial"] is True
     assert result["distance_km"] == 400.0
     assert result["cost_per_100km"] is None
-    # Every charge priced: the figure comes back.
-    assert summary.summarise([home, later])["cost_per_100km"] == 1.5
+    # Every charge priced: the figure comes back. The opening charge paid for
+    # kilometers before the window, so only the later one is spread over it.
+    assert summary.summarise([home, later])["cost_per_100km"] == 0.75
 
 
 def test_summary_counts_grid_only_imported_sessions():
@@ -389,7 +390,45 @@ def test_cost_per_distance_needs_two_odometer_readings():
         ]
     )
     assert two["distance_km"] == 400.0
-    assert two["cost_per_100km"] == 2.5
+    # The 3.0 charge ended at the first odometer reading, before the 400 km.
+    assert two["cost_per_100km"] == 1.75
+
+
+def test_cost_per_distance_leaves_out_the_opening_charge():
+    """The odometer is read when a charge ends, so what the opening charge
+    delivered, and cost, arrived before any of the kilometers it would be
+    divided by -- the same reason energy_balance leaves its energy out. A
+    night's charge split into two sessions counts whole.
+    """
+
+    opening = _costed(START, 9.0, mileage_km=1000.0)
+    first_half = _costed(START + timedelta(days=2), 2.0, mileage_km=1132.0)
+    second_half = _costed(START + timedelta(days=2, hours=3), 4.0, mileage_km=1132.0)
+    result = summary.summarise([second_half, opening, first_half])
+    # The month's total still counts every charge.
+    assert result["cost"] == 15.0
+    assert result["distance_km"] == 132.0
+    assert result["cost_per_100km"] == 4.55
+
+
+def test_a_charge_before_the_window_without_an_odometer_reading_is_left_out_too():
+    early = _costed(START - timedelta(days=1), 5.0)
+    opening = _costed(START, 9.0, mileage_km=1000.0)
+    later = _costed(START + timedelta(days=2), 4.0, mileage_km=1200.0)
+    assert summary.summarise([early, opening, later])["cost_per_100km"] == 2.0
+
+
+def test_an_unpriced_opening_charge_does_not_withhold_cost_per_distance():
+    """Only the charges inside the window must carry a cost (#97): an opening
+    charge away from home paid for kilometers before the window.
+    """
+
+    public = _session(start=START, energy_kwh=40.0, mileage_km=1000.0, location={"zone": None})
+    later = _costed(START + timedelta(days=2), 3.0, mileage_km=1200.0)
+    result = summary.summarise([public, later])
+    # The month's total is still a floor.
+    assert result["partial"] is True
+    assert result["cost_per_100km"] == 1.5
 
 
 def test_a_stationary_odometer_yields_no_distance():

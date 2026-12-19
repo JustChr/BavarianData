@@ -84,8 +84,10 @@ def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> d
     would be worse than showing nothing.
 
     A session with energy but no cost (charged away from home, or before a
-    tariff was set) makes the total ``partial`` and leaves ``cost_per_100km``
-    ``None``: that figure divides by every kilometre, so it needs every charge.
+    tariff was set) makes the total ``partial``. Inside the odometer window it
+    also leaves ``cost_per_100km`` ``None``: that figure divides by every
+    kilometre, so it needs every charge that paid for them (see
+    ``_cost_per_100km``).
 
     ``cost_per_100km`` stays ``None`` on a plug-in hybrid (``hybrid``): the
     electricity spread over kilometres partly driven on fuel reads as a running
@@ -153,13 +155,42 @@ def summarise(sessions: Iterable[ChargingSession], *, hybrid: bool = False) -> d
     distance = _distance_km(sessions)
     if distance:
         summary["distance_km"] = round(distance, 1)
-        # The distance covers every kilometre, so the cost has to cover every
-        # charge: home cost over all kilometres reads far too cheap for anyone
-        # who also charges in public.
-        if summary["cost"] is not None and not unpriced and not hybrid:
-            summary["cost_per_100km"] = round(summary["cost"] / distance * 100, 2)
+        if summary["cost"] is not None and not hybrid:
+            summary["cost_per_100km"] = _cost_per_100km(sessions, distance)
 
     return summary
+
+
+def _cost_per_100km(sessions: list[ChargingSession], distance: float) -> float | None:
+    """What the charges inside the odometer window cost, per 100 km of it.
+
+    The window opens at the earliest session with an odometer reading, and that
+    reading is taken when the session *ended*: what it delivered, and so what it
+    cost, arrived before any of the window's kilometres were driven. It is left
+    out, as its energy is in :func:`energy_balance`, together with anything
+    charged before it. Counting it spreads one charge too many over the window,
+    which reads far too high in a month with few charges.
+
+    Every charge inside the window must carry a cost: the distance covers every
+    kilometre, so home cost over all of them would read far too cheap for anyone
+    who also charges in public (#97).
+    """
+
+    opening = min(
+        (session for session in sessions if session.mileage_km is not None),
+        key=lambda session: session.start,
+    )
+    cost = 0.0
+    for session in sessions:
+        if session.start <= opening.start:
+            continue
+        amount = (session.cost or {}).get("amount")
+        if amount is None:
+            if session.effective_energy_kwh:
+                return None
+            continue
+        cost += float(amount)
+    return round(cost / distance * 100, 2)
 
 
 def _distance_km(sessions: list[ChargingSession]) -> float | None:
