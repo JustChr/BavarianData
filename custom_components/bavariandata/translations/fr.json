@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Obtenir le bilan de conduite",
-      "description": "Renvoie le bilan mensuel des trajets : distance, répartition professionnel/privé/domicile-travail, consommation, récupération, note de style de conduite, destinations principales et (avec un tarif) un coût de conduite estimé. Lit le stockage local ; cela ne consomme donc aucun quota d'API BMW.",
+      "description": "Renvoie le bilan mensuel des trajets : distance, répartition professionnel/privé/domicile-travail, consommation, récupération, note de style de conduite, destinations principales et (avec un tarif) un coût de conduite estimé. Lit le stockage local ; cela ne consomme donc aucun quota d'API BMW. Indiquez from/to au lieu d'un mois pour résumer n'importe quelle période (sans comparaison avec le mois précédent).",
       "fields": {
         "device_id": {
           "name": "Véhicule",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Mois",
           "description": "Mois à résumer au format YYYY-MM. Par défaut, le mois en cours."
+        },
+        "from": {
+          "name": "Du",
+          "description": "Au lieu d'un mois : résumer les trajets commencés à cette date ou après."
+        },
+        "to": {
+          "name": "Au",
+          "description": "Au lieu d'un mois : résumer les trajets commencés à cette date ou avant."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Exporter l'historique",
-      "description": "Renvoie un mois de sessions de recharge et/ou de trajets enregistrés sous forme de fichiers : CSV pour les tableurs, ou un rapport HTML autonome que vous pouvez imprimer en PDF depuis le navigateur. Le contenu des fichiers est renvoyé dans la réponse ; rien n'est écrit sur le disque. Lit le stockage local ; cela ne consomme donc aucun quota d'API BMW.",
+      "description": "Renvoie un mois de sessions de recharge et/ou de trajets enregistrés sous forme de fichiers : CSV pour les tableurs, ou un rapport HTML autonome que vous pouvez imprimer en PDF depuis le navigateur. Le contenu des fichiers est renvoyé dans la réponse ; rien n'est écrit sur le disque. Lit le stockage local ; cela ne consomme donc aucun quota d'API BMW. Indiquez from/to au lieu d'un mois pour exporter n'importe quelle période en CSV.",
       "fields": {
         "device_id": {
           "name": "Véhicule",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Mois",
           "description": "Mois à exporter au format YYYY-MM. Par défaut, le mois en cours."
+        },
+        "from": {
+          "name": "Du",
+          "description": "Au lieu d'un mois : exporter les enregistrements commencés à cette date ou après. CSV uniquement."
+        },
+        "to": {
+          "name": "Au",
+          "description": "Au lieu d'un mois : exporter les enregistrements commencés à cette date ou avant. CSV uniquement."
         },
         "type": {
           "name": "Type",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Le début ({start}) est postérieur à la fin ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Le rapport imprimable couvre un mois : indiquez 'month' au lieu de 'from' et 'to', ou demandez csv"
     },
     "no_attributes": {
       "message": "Rien à activer ; indiquez 'attributes' ou 'sections', ou choisissez les groupes de données du flux dans les options."

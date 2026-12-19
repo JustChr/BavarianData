@@ -89,9 +89,12 @@ first, worked out from the stored sessions, and **`locations_remembered`** (whet
 See [Charging places](Feature-Charging-History-and-Cost#charging-places).
 
 ### `get_driving_summary`
-`vin`, `month` (`YYYY-MM`, defaults to current). Returns distance, the
+`vin`, `month` (`YYYY-MM`, defaults to current), or `from` / `to` (dates) for any
+other span, either end left open. Returns distance, the
 business/private/commute split, consumption, recuperation, driving-style score,
-top destinations, and (with a tariff) estimated driving cost.
+top destinations, and (with a tariff) estimated driving cost. A span has no
+month before it, so its `mom_delta_km` and `mom_delta_percent` are `null`; the
+response then carries `from` and `to` instead of `month`.
 
 Consumption comes back as two independent figures, either of which may be absent
 when its inputs don't support one:
@@ -238,9 +241,12 @@ nothing would read it. Writes the local store only. See
 [Trips](Feature-Trips#older-cars-that-report-only-at-the-end-of-a-trip).
 
 ### `export_history`
-`vin`, `month` (`YYYY-MM`), `type` (`charging` · `trips` · `both`), `format`
+`vin`, `month` (`YYYY-MM`), or `from` / `to` (dates, CSV only) for any other span,
+`type` (`charging` · `trips` · `both`), `format`
 (`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv` · `hu`, HTML report only). Returns the file
-contents as response data; nothing is written to disk. See
+contents as response data; nothing is written to disk. A span's files are named
+by its dates (`…-2026-10-01_2026-12-19-trips.csv`); asking for the HTML report
+with `from` / `to` is refused, as the report is a month's. See
 [Export](Feature-Export).
 
 ### `get_coverage_report`

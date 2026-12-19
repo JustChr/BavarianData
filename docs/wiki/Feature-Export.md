@@ -4,8 +4,9 @@
 
 The [Charging](The-Dashboard-Card#charging-history-view-charging) and
 [Trips](The-Dashboard-Card#trips--driving-journal-view-trips) card views each
-carry **CSV** and **Report** buttons that download the current month straight
-from the browser. Both are backed by the **`bavariandata.export_history`**
+carry **CSV** and **Report** buttons that download the period you are viewing
+straight from the browser: **CSV** for any period (a month, a year, the last 12
+months, all time or dates of your own), the **Report** for a month only. Both are backed by the **`bavariandata.export_history`**
 service, so automations can use them too. Nothing is written to disk — the file
 contents come back as service response data — and it spends **no API quota**.
 
@@ -48,5 +49,6 @@ data:
   language: de          # en · de · fr · it · es · nl · pl · pt · cs · sv · hu (HTML report only; defaults to HA's language)
 ```
 
+Instead of `month`, give `from` and `to` (dates) to export any span as CSV.
 See the [Services reference](Services-Reference#export_history) for the full
 field list.

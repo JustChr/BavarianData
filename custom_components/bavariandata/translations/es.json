@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Obtener resumen de conducción",
-      "description": "Devuelve el resumen mensual de los trayectos: distancia, reparto trabajo/privado/desplazamiento, consumo, recuperación, puntuación de estilo de conducción, destinos principales y (con una tarifa) un coste de conducción estimado. Lee el almacenamiento local, así que no consume cuota de la API de BMW.",
+      "description": "Devuelve el resumen mensual de los trayectos: distancia, reparto trabajo/privado/desplazamiento, consumo, recuperación, puntuación de estilo de conducción, destinos principales y (con una tarifa) un coste de conducción estimado. Lee el almacenamiento local, así que no consume cuota de la API de BMW. Indica from/to en lugar de un mes para resumir cualquier periodo (sin la comparación con el mes anterior).",
       "fields": {
         "device_id": {
           "name": "Vehículo",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Mes",
           "description": "Mes a resumir en formato YYYY-MM. Por defecto, el mes actual."
+        },
+        "from": {
+          "name": "Desde",
+          "description": "En lugar de un mes: resume los trayectos que empezaron en esta fecha o después."
+        },
+        "to": {
+          "name": "Hasta",
+          "description": "En lugar de un mes: resume los trayectos que empezaron en esta fecha o antes."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Exportar historial",
-      "description": "Devuelve un mes de sesiones de carga y/o trayectos registrados como archivos: CSV para hojas de cálculo, o un informe HTML autónomo que puedes imprimir en PDF desde el navegador. El contenido de los archivos vuelve en la respuesta; no se escribe nada en el disco. Lee el almacenamiento local, así que no consume cuota de la API de BMW.",
+      "description": "Devuelve un mes de sesiones de carga y/o trayectos registrados como archivos: CSV para hojas de cálculo, o un informe HTML autónomo que puedes imprimir en PDF desde el navegador. El contenido de los archivos vuelve en la respuesta; no se escribe nada en el disco. Lee el almacenamiento local, así que no consume cuota de la API de BMW. Indica from/to en lugar de un mes para exportar cualquier periodo como CSV.",
       "fields": {
         "device_id": {
           "name": "Vehículo",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Mes",
           "description": "Mes a exportar en formato YYYY-MM. Por defecto, el mes actual."
+        },
+        "from": {
+          "name": "Desde",
+          "description": "En lugar de un mes: exporta los registros que empezaron en esta fecha o después. Solo CSV."
+        },
+        "to": {
+          "name": "Hasta",
+          "description": "En lugar de un mes: exporta los registros que empezaron en esta fecha o antes. Solo CSV."
         },
         "type": {
           "name": "Tipo",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "El inicio ({start}) es posterior al final ({end})"
+    },
+    "report_is_monthly": {
+      "message": "El informe imprimible abarca un mes: indica 'month' en lugar de 'from' y 'to', o pide csv"
     },
     "no_attributes": {
       "message": "Nada que activar; indica 'attributes' o 'sections', o elige los grupos de datos del stream en las opciones."

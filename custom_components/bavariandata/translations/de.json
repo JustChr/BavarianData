@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Fahrtenübersicht abfragen",
-      "description": "Die Monatsübersicht der Fahrten zurückgeben: Distanz, Aufteilung nach geschäftlich/privat/Pendeln, Verbrauch, Rekuperation, Fahrstil-Score, häufigste Ziele und (mit hinterlegtem Tarif) geschätzte Fahrtkosten. Liest den lokalen Speicher und verbraucht kein BMW-API-Kontingent.",
+      "description": "Die Monatsübersicht der Fahrten zurückgeben: Distanz, Aufteilung nach geschäftlich/privat/Pendeln, Verbrauch, Rekuperation, Fahrstil-Score, häufigste Ziele und (mit hinterlegtem Tarif) geschätzte Fahrtkosten. Liest den lokalen Speicher und verbraucht kein BMW-API-Kontingent. Mit from/to statt eines Monats wird ein beliebiger Zeitraum zusammengefasst (ohne Vergleich mit dem Vormonat).",
       "fields": {
         "device_id": {
           "name": "Fahrzeug",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Monat",
           "description": "Auszuwertender Monat als JJJJ-MM. Standardmäßig der aktuelle Monat."
+        },
+        "from": {
+          "name": "Von",
+          "description": "Statt eines Monats: die Fahrten zusammenfassen, die an oder nach diesem Datum begannen."
+        },
+        "to": {
+          "name": "Bis",
+          "description": "Statt eines Monats: die Fahrten zusammenfassen, die an oder vor diesem Datum begannen."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Historie exportieren",
-      "description": "Einen Monat aufgezeichneter Ladevorgänge und/oder Fahrten als Dateien zurückgeben: CSV für Tabellenkalkulationen oder ein eigenständiger HTML-Bericht, den sich im Browser als PDF drucken lässt. Der Dateiinhalt kommt in der Antwort zurück; nichts wird auf die Festplatte geschrieben. Liest den lokalen Speicher und verbraucht kein BMW-API-Kontingent.",
+      "description": "Einen Monat aufgezeichneter Ladevorgänge und/oder Fahrten als Dateien zurückgeben: CSV für Tabellenkalkulationen oder ein eigenständiger HTML-Bericht, den sich im Browser als PDF drucken lässt. Der Dateiinhalt kommt in der Antwort zurück; nichts wird auf die Festplatte geschrieben. Liest den lokalen Speicher und verbraucht kein BMW-API-Kontingent. Mit from/to statt eines Monats wird ein beliebiger Zeitraum als CSV exportiert.",
       "fields": {
         "device_id": {
           "name": "Fahrzeug",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Monat",
           "description": "Zu exportierender Monat als JJJJ-MM. Standardmäßig der aktuelle Monat."
+        },
+        "from": {
+          "name": "Von",
+          "description": "Statt eines Monats: die Einträge exportieren, die an oder nach diesem Datum begannen. Nur CSV."
+        },
+        "to": {
+          "name": "Bis",
+          "description": "Statt eines Monats: die Einträge exportieren, die an oder vor diesem Datum begannen. Nur CSV."
         },
         "type": {
           "name": "Typ",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Der Beginn ({start}) liegt nach dem Ende ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Der Druckbericht umfasst einen Monat: Gib 'month' statt 'from' und 'to' an, oder wähle csv"
     },
     "no_attributes": {
       "message": "Nichts zu aktivieren; gib 'attributes' oder 'sections' an oder wähle Datengruppen für den Stream in den Optionen."

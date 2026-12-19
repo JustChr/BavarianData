@@ -173,6 +173,44 @@ async def test_the_month_exports_as_csv_and_html(hass: HomeAssistant, no_bmw) ->
     assert "month report" in page["content"]
 
 
+async def test_a_span_summarizes_and_exports_like_a_month(hass: HomeAssistant, no_bmw) -> None:
+    """D#543: the card's period menu asks for any span, not only a month."""
+
+    await _account(hass)
+    today = dt_util.now().date().isoformat()
+    span = {"from": "2000-01-01", "to": today}
+
+    summary = await _ask(hass, "get_driving_summary", span)
+    assert summary["month"] is None and (summary["from"], summary["to"]) == ("2000-01-01", today)
+    assert summary["summary"]["trip_count"] == 1
+    # No month before a span to compare its distance with.
+    assert summary["summary"]["mom_delta_km"] is None
+    assert summary["summary"]["mom_delta_percent"] is None
+    # An open start is a span too: everything up to the end.
+    assert (await _ask(hass, "get_driving_summary", {"to": today}))["summary"]["trip_count"] == 1
+    empty = await _ask(hass, "get_driving_summary", {"to": "2000-01-31"})
+    assert empty["summary"]["trip_count"] == 0
+
+    csv = await _ask(hass, "export_history", span)
+    assert csv["month"] is None
+    assert [f["filename"] for f in csv["files"]] == [
+        f"bavariandata-{VIN.lower()}-2000-01-01_{today}-charging.csv",
+        f"bavariandata-{VIN.lower()}-2000-01-01_{today}-trips.csv",
+    ]
+    assert [f["rows"] for f in csv["files"]] == [1, 1]
+    trips_only = await _ask(hass, "export_history", {"to": today, "type": "trips"})
+    assert [f["filename"] for f in trips_only["files"]] == [
+        f"bavariandata-{VIN.lower()}-start_{today}-trips.csv"
+    ]
+    charging_only = await _ask(hass, "export_history", {"from": "2000-01-01", "type": "charging"})
+    assert [f["rows"] for f in charging_only["files"]] == [1]
+
+    # The printed report is a month's.
+    with pytest.raises(ServiceValidationError) as err:
+        await _ask(hass, "export_history", {**span, "format": "html"})
+    assert err.value.translation_key == "report_is_monthly"
+
+
 # -- writing them -------------------------------------------------------------
 
 

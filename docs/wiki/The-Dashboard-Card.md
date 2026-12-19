@@ -286,16 +286,21 @@ the energy and, under it, the cost. Tap a session to expand its **power curve**
 included (where it came from is the *Energy source* line). Below them, **Paid** takes what the charge cost from a receipt, which
 replaces BMW's or the tariff's figure until you **Remove** it
 ([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
-**CSV** and **Report** buttons export the month you are viewing
+**CSV** and **Report** buttons export the period you are viewing; the **Report**
+is a month's, so it is shown only while a month is
 ([see Export](Feature-Export)).
 
 A charge in progress sits on top while it runs, with what it has added and cost
 so far.
 
-**One month at a time.** As on the trips view, a `‹ August 2026 ›` control under
+**A month, or any period.** As on the trips view, a `‹ August 2026 ›` control under
 the header scopes the figures and the list to one calendar month; page back for
-older sessions. With [`page_size`](#a-page-at-a-time) set, a long month lists its
-charges a page at a time, the same way as the trips view.
+older sessions. Tap the month itself for other periods: **Month**, **Year**,
+**Last 12 months**, **All time**, or **Choose dates** with a from and a to date. The
+arrows step a month or a year; a period of more than about two months charts
+its energy **per month** instead of per day. With [`page_size`](#a-page-at-a-time)
+set, a long list shows its charges a page at a time, the same way as the trips
+view.
 
 ```yaml
 type: custom:bavariandata-card
@@ -317,11 +322,12 @@ while Home Assistant restarted, shows as *unattributed*, so *Where it came from*
 adds up to the month's charging.
 
 **Places.** A **Sessions | Places** switch at the top shows, instead of the
-month's sessions, every place the car has charged at: visits, AC or DC, the
-average power and the typical stop. Tap a place for its best visit, minutes per
-10 %, preconditioned vs. not, and the power curves of its latest visits on top of
-each other. With **Remember charging locations** on, a map shows where the places
-are. Places span the whole history, so the month control isn't shown there
+period's sessions, every place the car charged at in the same period: visits and
+the energy charged there, AC or DC, the average power and the typical stop. Pick
+**All time** to see every place it ever charged at. Tap a place for its best
+visit, minutes per 10 %, preconditioned vs. not, and the power curves of its
+latest visits on top of each other. With **Remember charging locations** on, a
+map shows where the places are
 ([see Charging places](Feature-Charging-History-and-Cost#charging-places)).
 
 With **Configure → Solar & energy sources** set up, a session that could be
@@ -497,11 +503,14 @@ trips; tap it again for all.
 A **List | Map** switch at the top opens the [trip map](#trip-map-view-map) in
 the same card.
 
-**One month at a time.** A `‹ August 2026 ›` control under the header scopes the
+**A month, or any period.** A `‹ August 2026 ›` control under the header scopes the
 list, the month-in-review and the **CSV** / **Report** buttons to a single
 calendar month. Page back to reach older records — history is kept for two years
 by default ([retention](Settings-Reference#charging-costs--history)), which is far more than any
-one screen should show at once. Forward stops at the current month.
+one screen should show at once. Forward stops at the current month. Tap the
+month for **Year**, **Last 12 months**, **All time** or **Choose dates**, as on the
+charging view: the review then covers that period (with no comparison to the
+month before), and **CSV** exports it; the **Report** is a month's only.
 
 > **Average consumption** is measured from the charging ledger and the odometer,
 > not from the trips, and is labeled **at the battery** or **at the plug**

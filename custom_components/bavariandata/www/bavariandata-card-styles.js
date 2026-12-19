@@ -508,6 +508,42 @@ export default (Base) => class StylesPart extends Base {
         cursor: pointer; font: inherit;
       }
       .mnav__btn > ha-icon { --mdc-icon-size: 18px; }
+      /* The label is the period menu's button (D#543): it reads as the label it
+         always was, with a small arrow saying it opens. */
+      .mnav__pick {
+        display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+        min-height: 28px; padding: 0 6px 0 10px;
+        border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-family: inherit;
+      }
+      .mnav__pick > ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
+      .mnav__pick:hover > ha-icon, .mnav__pick[aria-expanded="true"] > ha-icon { color: var(--primary-color); }
+      .pmenu {
+        margin: 6px 14px 2px; padding: 4px;
+        border-radius: 12px; background: var(--secondary-background-color);
+      }
+      .pmenu__opts { display: flex; flex-wrap: wrap; gap: 2px; }
+      .pmenu__opt {
+        flex: 1 1 auto; min-height: 32px; padding: 0 10px;
+        font: inherit; font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+        color: var(--bd-muted); background: transparent;
+        border: 0; border-radius: 9px; cursor: pointer;
+      }
+      .pmenu__opt.is-active {
+        color: var(--primary-text-color); background: var(--card-background-color);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+      }
+      .pmenu__dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px 6px 4px; }
+      .pmenu__field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 8rem; font-size: 0.72rem; color: var(--bd-muted); }
+      .pmenu__field input {
+        min-height: 32px; padding: 0 8px; font: inherit; font-size: 0.82rem;
+        color: var(--primary-text-color); background: var(--card-background-color);
+        border: 1px solid var(--divider-color); border-radius: 8px;
+      }
+      .pmenu__show {
+        min-height: 32px; padding: 0 14px; font: inherit; font-size: 0.8rem; font-weight: 600;
+        color: var(--text-primary-color, #fff); background: var(--primary-color);
+        border: 0; border-radius: 999px; cursor: pointer;
+      }
       .mnav__btn:hover:not([disabled]) {
         border-color: var(--primary-color); color: var(--primary-color);
       }

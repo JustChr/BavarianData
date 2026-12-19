@@ -133,6 +133,17 @@ def window_holds(start: datetime | None, end: datetime | None, now: datetime) ->
     return (start is None or start <= now) and (end is None or now <= end)
 
 
+def span_label(start: str | None, end: str | None) -> str:
+    """The name part an export of a span goes by: its two dates, an open end
+    said as such ("2026-10-01_2026-12-19", "start_2026-12-19", "2026-10-01_today").
+    Only the date of a date/time is kept: a colon is no file name's."""
+
+    def day(raw: str | None, open_end: str) -> str:
+        return raw.strip()[:10] if raw and raw.strip() else open_end
+
+    return f"{day(start, 'start')}_{day(end, 'today')}"
+
+
 def export_stem(vin: str | None, label: str) -> str:
     """A file name the user can find again after ten monthly exports."""
 

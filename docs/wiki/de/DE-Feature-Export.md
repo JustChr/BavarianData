@@ -4,8 +4,9 @@
 
 Die Kartenansichten [Ladeverlauf](DE-The-Dashboard-Card#charging-history-view-charging)
 und [Fahrten](DE-The-Dashboard-Card#trips--driving-journal-view-trips) haben je
-eine Schaltfläche **CSV** und **Bericht**, die den angezeigten Monat direkt im
-Browser herunterladen. Dahinter steckt der Dienst
+eine Schaltfläche **CSV** und **Bericht**, die den angezeigten Zeitraum direkt im
+Browser herunterladen: **CSV** für jeden Zeitraum (ein Monat, ein Jahr, die letzten
+12 Monate, der gesamte Zeitraum oder eigene Daten), den **Bericht** nur für einen Monat. Dahinter steckt der Dienst
 **`bavariandata.export_history`**, den auch Automationen nutzen können. Auf die
 Festplatte wird nichts geschrieben — der Dateiinhalt kommt als Antwortdaten des
 Dienstes zurück — und es wird **kein API-Kontingent** verbraucht.
@@ -53,5 +54,6 @@ data:
   language: de          # en · de · fr · it · es · nl · pl · pt · cs · sv · hu (nur HTML-Bericht; Standard: Sprache von HA)
 ```
 
+Statt `month` exportieren `from` und `to` (Daten) jeden Zeitraum als CSV.
 Die vollständige Liste der Felder steht unter
 [Dienste](DE-Services-Reference#export_history).

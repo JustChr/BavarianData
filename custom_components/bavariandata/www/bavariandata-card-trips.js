@@ -38,7 +38,8 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       tripSt ? `${tripSt.state}@${tripSt.last_updated}` : "",
     ].join("|");
 
-    const month = this._month("trips");
+    // The period's key; a month's is the month itself.
+    const month = this._periodKey("trips");
     const cache = this._trp;
     const current =
       cache && cache.vin === vin && cache.trigger === trigger && cache.month === month;
@@ -68,13 +69,23 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     const req = this._trp;
     const call = (service, data) =>
       this._hass.callService("bavariandata", service, data, undefined, false, true);
-    const bounds = this._monthBounds(month);
+    const period = this._period("trips");
+    const bounds = this._periodBounds(period);
     Promise.all([
-      // Bounded to the month on the service side rather than fetched wide and
+      // Bounded to the period on the service side rather than fetched wide and
       // sliced here: the store holds two years, and the card should never pull
       // more than it is about to draw.
-      call("get_trips", this._withEntry({ vin, from: bounds.from, to: bounds.to }, entryId)),
-      call("get_driving_summary", this._withEntry({ vin, month }, entryId)),
+      call("get_trips", this._withEntry({ vin, ...bounds }, entryId)),
+      call(
+        "get_driving_summary",
+        this._withEntry(
+          period.mode === "month"
+            ? { vin, month: period.key }
+            : // All time has no bound; a `to` of today still makes it a span.
+              { vin, ...(period.mode === "all" ? { to: this._dayKey(new Date()) } : bounds) },
+          entryId
+        )
+      ),
     ])
       .then(([tripsRes, sumRes]) => {
         if (
@@ -121,7 +132,8 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     const expanded = this._trpExpanded || null;
     const filter = this._trpFilter || null;
 
-    const month = this._month("trips");
+    const period = this._period("trips");
+    const month = this._periodKey("trips");
     const sig = this._signature({
       m: "trp",
       lang: _lang(this._hass),
@@ -129,6 +141,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       unit,
       cons,
       month,
+      menu: this._pdMenu === "trips" ? this._pdCustom || "open" : null,
       loading: state.loading && !trips,
       error: state.error,
       summary,
@@ -156,9 +169,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
     } else if ((!trips || !trips.length) && !open) {
       // Distinguish "nothing yet, ever" from "nothing in the month you paged
       // to" -- the first is onboarding advice, the second just means go back.
-      body = `<div class="empty">${this._t(
-        month === this._monthKey() ? "tr_empty" : "tr_empty_month"
-      )}</div>`;
+      body = `<div class="empty">${this._t(this._emptyKey("tr", period))}</div>`;
     } else {
       const avg = summary && summary.avg_consumption_kwh_per_100km;
       const shown = (trips || []).filter((t) => !filter || (t.classification || "unclassified") === filter);
@@ -224,7 +235,10 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       `<div class="tr__tile"><span class="tr__tile-val">${this._dec(
         this._inUnit(summary.total_km, unit),
         0
-      )} <i>${unit === "mi" ? "mi" : "km"}</i></span><span class="tr__tile-lbl">${this._t("tr_review")}</span>${deltaTxt}</div>`,
+      )} <i>${unit === "mi" ? "mi" : "km"}</i></span><span class="tr__tile-lbl">${this._t(
+        // "This month" only says the truth of a month.
+        this._period("trips").mode === "month" ? "tr_review" : "pd_driven"
+      )}</span>${deltaTxt}</div>`,
     ];
     // Consumption leads with the energy balance: it comes from the charging
     // ledger and the odometer rather than from SoC deltas, so it isn't limited

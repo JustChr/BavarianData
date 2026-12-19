@@ -94,7 +94,10 @@ es der Median. Siehe [Ladeorte](DE-Feature-Charging-History-and-Cost#charging-pl
 
 ### `get_driving_summary`
 
-`vin`, `month` (`YYYY-MM`, Standard: aktueller Monat). Liefert Strecke, die
+`vin`, `month` (`YYYY-MM`, Standard: aktueller Monat) oder `from` / `to` (Daten) für
+jeden anderen Zeitraum, ein Ende darf offen bleiben. Ein Zeitraum hat keinen Vormonat,
+daher sind `mom_delta_km` und `mom_delta_percent` dann `null`, und die Antwort nennt
+`from` und `to` statt `month`. Liefert Strecke, die
 Aufteilung geschäftlich/privat/Pendeln, Verbrauch, Rekuperation, eine
 Fahrstil-Bewertung, die häufigsten Ziele und (mit Tarif) geschätzte Fahrtkosten.
 
@@ -258,9 +261,12 @@ nur den lokalen Speicher. Siehe
 
 ### `export_history`
 
-`vin`, `month` (`YYYY-MM`), `type` (`charging` · `trips` · `both`), `format`
+`vin`, `month` (`YYYY-MM`) oder `from` / `to` (Daten, nur CSV) für jeden anderen
+Zeitraum, `type` (`charging` · `trips` · `both`), `format`
 (`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv` · `hu`, nur HTML-Bericht). Liefert den
-Dateiinhalt als Antwortdaten; auf die Festplatte wird nichts geschrieben. Siehe
+Dateiinhalt als Antwortdaten; auf die Festplatte wird nichts geschrieben. Die Dateien
+eines Zeitraums tragen seine Daten im Namen (`…-2026-10-01_2026-12-19-trips.csv`);
+den HTML-Bericht mit `from` / `to` lehnt der Dienst ab, denn der Bericht gilt einem Monat. Siehe
 [Export](DE-Feature-Export).
 
 ### `get_coverage_report`

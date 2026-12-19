@@ -441,7 +441,8 @@ wrong figure until the repaired charges are older than 30 days.
 
 ## Charging places
 
-The card's **Places** tab lists every place the car has charged at, most visited
+The card's **Places** tab lists every place the car has charged at in the period
+the card shows (a month, a year, all time or dates of your own), most visited
 first, built from the recorded sessions. Nothing extra is stored: delete history
 and the places go with it. For each place:
 

@@ -385,8 +385,10 @@ def test_brand_assets_ship_with_the_integration() -> None:
 # ten languages. The strings went into one file per language at the same time,
 # so a browser downloads the card, its parts and one language (~330 KB), not all.
 # Raised from 640 for the 1280x720 configurator spin (#471): the tar reader and the
-# spin part.
-MAX_WWW_KB = 672
+# spin part. Raised from 672 for the period menu on the charging and trips
+# views (D#543, ~23 KB: the menu, the per-month chart, sixteen strings in eleven
+# languages, of which a browser loads one).
+MAX_WWW_KB = 704
 # Raised from 4096 for the Fuel view (v0.9.21): ten translated service blocks,
 # the card's fuel strings and two history modules took it 2 KB over. The bulk
 # is catalogue.json and the ten translation files, which grow with BMW's

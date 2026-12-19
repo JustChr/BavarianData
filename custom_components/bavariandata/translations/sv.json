@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Hämta körsammanfattning",
-      "description": "Returnera månadssammanställningen för resor: sträcka, fördelningen tjänst/privat/pendling, förbrukning, återvinning, körstilspoäng, vanligaste mål och (med en taxa) en uppskattad körkostnad. Läser det lokala lagret, så det kostar ingen BMW API-kvot.",
+      "description": "Returnera månadssammanställningen för resor: sträcka, fördelningen tjänst/privat/pendling, förbrukning, återvinning, körstilspoäng, vanligaste mål och (med en taxa) en uppskattad körkostnad. Läser det lokala lagret, så det kostar ingen BMW API-kvot. Ange from/to i stället för en månad för att sammanfatta valfri period (utan jämförelse med föregående månad).",
       "fields": {
         "device_id": {
           "name": "Fordon",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Månad",
           "description": "Månad att sammanfatta som YYYY-MM. Standard är innevarande månad."
+        },
+        "from": {
+          "name": "Från",
+          "description": "I stället för en månad: sammanfattar resorna som började detta datum eller senare."
+        },
+        "to": {
+          "name": "Till",
+          "description": "I stället för en månad: sammanfattar resorna som började detta datum eller tidigare."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Exportera historik",
-      "description": "Returnera en månads registrerade laddningssessioner och/eller resor som filer: CSV för kalkylblad, eller en fristående HTML-rapport som du kan skriva ut till PDF från webbläsaren. Filernas innehåll kommer tillbaka i svaret; inget skrivs till disk. Läser det lokala lagret, så det kostar ingen BMW API-kvot.",
+      "description": "Returnera en månads registrerade laddningssessioner och/eller resor som filer: CSV för kalkylblad, eller en fristående HTML-rapport som du kan skriva ut till PDF från webbläsaren. Filernas innehåll kommer tillbaka i svaret; inget skrivs till disk. Läser det lokala lagret, så det kostar ingen BMW API-kvot. Ange from/to i stället för en månad för att exportera valfri period som CSV.",
       "fields": {
         "device_id": {
           "name": "Fordon",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Månad",
           "description": "Månad att exportera som YYYY-MM. Standard är innevarande månad."
+        },
+        "from": {
+          "name": "Från",
+          "description": "I stället för en månad: exporterar posterna som började detta datum eller senare. Endast CSV."
+        },
+        "to": {
+          "name": "Till",
+          "description": "I stället för en månad: exporterar posterna som började detta datum eller tidigare. Endast CSV."
         },
         "type": {
           "name": "Typ",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Början ({start}) ligger efter slutet ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Utskriftsrapporten omfattar en månad: ange 'month' i stället för 'from' och 'to', eller be om csv"
     },
     "no_attributes": {
       "message": "Inget att aktivera; ange 'attributes' eller 'sections', eller välj datagrupper för strömmen i alternativen."

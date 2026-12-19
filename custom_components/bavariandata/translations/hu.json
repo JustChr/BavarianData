@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Vezetési összefoglaló lekérdezése",
-      "description": "Visszaadja az utak havi összesítését: távolság, üzleti/magán/ingázás megoszlás, fogyasztás, visszanyerés, vezetési stílus pontszáma, gyakori célok és (tarifával) becsült vezetési költség. A helyi tárolóból olvas, így nem használ BMW API-keretet.",
+      "description": "Visszaadja az utak havi összesítését: távolság, üzleti/magán/ingázás megoszlás, fogyasztás, visszanyerés, vezetési stílus pontszáma, gyakori célok és (tarifával) becsült vezetési költség. A helyi tárolóból olvas, így nem használ BMW API-keretet. Hónap helyett from/to megadásával bármely időszak összesíthető (az előző hónappal való összevetés nélkül).",
       "fields": {
         "device_id": {
           "name": "Jármű",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Hónap",
           "description": "Az összesítendő hónap YYYY-MM formában. Alapértelmezetten az aktuális hónap."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "Hónap helyett: az ezen a napon vagy később kezdődött utak összesítése."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "Hónap helyett: az ezen a napon vagy korábban kezdődött utak összesítése."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Előzmények exportálása",
-      "description": "Egy hónap rögzített töltéseit és/vagy útjait adja vissza fájlként: CSV-t táblázatkezelőkhöz, vagy önálló HTML-jelentést, amelyet a böngészőből PDF-be nyomtathat. A fájlok tartalma a válaszban érkezik; semmi sem íródik lemezre. A helyi tárolóból olvas, így nem használ BMW API-keretet.",
+      "description": "Egy hónap rögzített töltéseit és/vagy útjait adja vissza fájlként: CSV-t táblázatkezelőkhöz, vagy önálló HTML-jelentést, amelyet a böngészőből PDF-be nyomtathat. A fájlok tartalma a válaszban érkezik; semmi sem íródik lemezre. A helyi tárolóból olvas, így nem használ BMW API-keretet. Hónap helyett from/to megadásával bármely időszak exportálható CSV-ként.",
       "fields": {
         "device_id": {
           "name": "Jármű",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Hónap",
           "description": "Az exportálandó hónap YYYY-MM formában. Alapértelmezetten az aktuális hónap."
+        },
+        "from": {
+          "name": "Ettől",
+          "description": "Hónap helyett: az ezen a napon vagy később kezdődött bejegyzések exportja. Csak CSV."
+        },
+        "to": {
+          "name": "Eddig",
+          "description": "Hónap helyett: az ezen a napon vagy korábban kezdődött bejegyzések exportja. Csak CSV."
         },
         "type": {
           "name": "Típus",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "A kezdet ({start}) későbbi, mint a vég ({end})"
+    },
+    "report_is_monthly": {
+      "message": "A nyomtatható jelentés egy hónapot fed le: 'from' és 'to' helyett adja meg a 'month' értéket, vagy kérjen csv-t"
     },
     "no_attributes": {
       "message": "Nincs aktiválandó attribútum; adja meg az 'attributes' vagy a 'sections' értéket, vagy válasszon adatcsoportokat a beállításokban."

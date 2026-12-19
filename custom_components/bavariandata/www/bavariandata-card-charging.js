@@ -39,13 +39,14 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     const trigger = trigSt ? trigSt.last_changed : "";
 
     // Places is the other tab of this view: where the car charges, over the
-    // whole stored history rather than one month (see _renderPlaces).
+    // same period as the sessions (see _renderPlaces).
     if (this._chgTab === "places") {
       this._renderPlaces(deviceId, entities, vin, entryId, trigger);
       return;
     }
 
-    const month = this._month("charging");
+    // The period's key; a month's is the month itself.
+    const month = this._periodKey("charging");
     const cache = this._chg;
     const current =
       cache && cache.vin === vin && cache.trigger === trigger && cache.month === month;
@@ -67,12 +68,12 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
 
   _fetchCharging(vin, entryId, month) {
     const req = this._chg;
-    const bounds = this._monthBounds(month);
+    const bounds = this._periodBounds(this._period("charging"));
     this._hass
       .callService(
         "bavariandata",
         "get_charging_sessions",
-        this._withEntry({ vin, from: bounds.from, to: bounds.to }, entryId),
+        this._withEntry({ vin, ...bounds }, entryId),
         undefined,
         false,
         true
@@ -103,10 +104,11 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     const name = this._config.title || this._deviceName(deviceId);
     const state = this._chg || {};
     const sessions = state.data;
-    const month = this._month("charging");
-    const isCurrent = month === this._monthKey();
-    // The month's figures come from its own sessions, so every month has them,
-    // not only the one the monthly sensors describe.
+    const period = this._period("charging");
+    const month = this._periodKey("charging");
+    const isCurrent = this._periodHasNow(period);
+    // The period's figures come from its own sessions, so every period has
+    // them, not only the month the monthly sensors describe.
     const figures = sessions && sessions.length ? this._monthFigures(sessions) : null;
     // The charge in progress is not in the history until it ends; the session
     // sensor tells it while it runs.
@@ -118,6 +120,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       lang: _lang(this._hass),
       name,
       month,
+      menu: this._pdMenu === "charging" ? this._pdCustom || "open" : null,
       loading: state.loading && !sessions,
       error: state.error,
       figures,
@@ -135,9 +138,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     } else if (!sessions && state.loading) {
       body = `<div class="empty">${this._t("ch_loading")}</div>`;
     } else if ((!sessions || !sessions.length) && !live) {
-      body = `<div class="empty">${this._t(
-        isCurrent ? "ch_empty" : "ch_empty_month"
-      )}</div>`;
+      body = `<div class="empty">${this._t(this._emptyKey("ch", period))}</div>`;
     } else {
       // Whole days a page (#356); the charge under way leads the newest page only.
       const cut = this._pageByDay(sessions || [], this._chgPage);
@@ -166,7 +167,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         </div>
         ${this._chargingTabs("sessions")}
         ${this._monthNav("charging")}
-        ${figures ? this._monthFiguresHtml(figures, month) : ""}
+        ${figures ? this._monthFiguresHtml(figures, period) : ""}
         ${body}
       </ha-card>
     `;
@@ -201,18 +202,22 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
   /* ---- charging places ---------------------------------------------------
    *
    * The places a car charges at, from `get_charging_places` (worked out from
-   * the stored sessions on the server, history/stations.py). Fetched like the
-   * sessions: once, then again only when the session sensor changes. A map
+   * the stored sessions on the server, history/stations.py), over the period
+   * the Sessions tab shows (D#543). Fetched like the sessions: once, then
+   * again only when the session sensor changes or the period does. A map
    * appears only when places carry coordinates -- which needs the opt-in
    * "Remember charging locations"; without it the list stands alone, with no
    * hint nudging anyone toward storing positions. */
   _renderPlaces(deviceId, entities, vin, entryId, trigger) {
     const cache = this._plc;
-    const current = cache && cache.vin === vin && cache.trigger === trigger;
+    const period = this._periodKey("charging");
+    const current =
+      cache && cache.vin === vin && cache.trigger === trigger && cache.period === period;
     if (!current || this._wantsFetch(cache, "data")) {
       this._plc = {
         vin,
         trigger,
+        period,
         data: current && cache ? cache.data : null,
         loading: true,
         error: false,
@@ -222,13 +227,19 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         .callService(
           "bavariandata",
           "get_charging_places",
-          this._withEntry({ vin }, entryId),
+          this._withEntry({ vin, ...this._periodBounds(this._period("charging")) }, entryId),
           undefined,
           false,
           true
         )
         .then((res) => {
-          if (!this._plc || this._plc.vin !== vin || this._plc.trigger !== req.trigger) return;
+          if (
+            !this._plc ||
+            this._plc.vin !== vin ||
+            this._plc.trigger !== req.trigger ||
+            this._plc.period !== period
+          )
+            return;
           const places = (res && res.response && res.response.places) || [];
           this._plc = { ...this._plc, data: places, loading: false, error: false };
           this._render();
@@ -257,10 +268,12 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       m: "plc",
       lang: _lang(this._hass),
       name,
+      period: this._periodKey("charging"),
+      menu: this._pdMenu === "charging" ? this._pdCustom || "open" : null,
       loading: state.loading && !places,
       error: state.error,
       expanded,
-      rows: (places || []).map((p) => [p.id, p.visits, p.last_visit, p.avg_kw]),
+      rows: (places || []).map((p) => [p.id, p.visits, p.last_visit, p.avg_kw, p.energy_kwh]),
     });
     if (sig === this._sig) return;
     this._sig = sig;
@@ -271,7 +284,8 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     } else if (!places && state.loading) {
       body = `<div class="empty">${this._t("pl_loading")}</div>`;
     } else if (!places || !places.length) {
-      body = `<div class="empty">${this._t("pl_empty")}</div>`;
+      const period = this._period("charging");
+      body = `<div class="empty">${this._t(period.mode === "all" ? "pl_empty" : "pl_empty_period")}</div>`;
     } else {
       const mapped = places.some((p) => p.latitude != null && p.longitude != null);
       body = `${mapped ? '<div class="pl__map"></div>' : ""}<div class="chg__list">${places
@@ -293,11 +307,13 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
           </div>
         </div>
         ${this._chargingTabs("places")}
+        ${this._monthNav("charging")}
         ${body}
       </ha-card>
     `;
     this._placesMapEl = null;
     this._wireChargingTabs();
+    this._wireMonthNav();
     this.shadowRoot.querySelectorAll("[data-place]").forEach((el) => {
       el.addEventListener("click", () => {
         const id = el.getAttribute("data-place");
@@ -385,6 +401,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
           </span>
           <span class="chg__figures">
             <span class="chg__energy chg__energy--lead">${visits}</span>
+            ${place.energy_kwh != null ? `<span class="chg__cost-sub">${this._dec(place.energy_kwh, place.energy_kwh >= 100 ? 0 : 1)} kWh</span>` : ""}
           </span>
         </button>
         ${isOpen ? this._placeDetail(place) : ""}
@@ -596,6 +613,10 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     let precon = 0;
     const mix = { pv: 0, battery: 0, grid: 0, unknown: 0, away: 0 };
     const days = {};
+    /** @type {Record<string, number>} */
+    const byDay = {};
+    /** @type {string | null} */
+    let first = null;
     for (const s of sessions) {
       const e = this._sessionKwh(s) || 0;
       kwh += e;
@@ -616,7 +637,12 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         mix.unknown += e;
       }
       const d = new Date(s.start || "");
-      if (Number.isFinite(d.getTime())) days[d.getDate()] = (days[d.getDate()] || 0) + e;
+      if (Number.isFinite(d.getTime())) {
+        days[d.getDate()] = (days[d.getDate()] || 0) + e;
+        const key = this._dayKey(d);
+        byDay[key] = (byDay[key] || 0) + e;
+        if (first == null || key < first) first = key;
+      }
     }
     return {
       kwh,
@@ -633,10 +659,13 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       perKwhFloor: partial || priced !== sessions.length - away,
       mix,
       days,
+      // By day key, and the oldest day, for a period other than a month.
+      byDay,
+      first,
     };
   }
 
-  _monthFiguresHtml(f, month) {
+  _monthFiguresHtml(f, period) {
     const kpi = (val, lbl) => `<div class="kpi"><span class="kpi__v">${val}</span><span class="kpi__l">${lbl}</span></div>`;
     const kpis = [
       kpi(
@@ -674,8 +703,11 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
             .join("")}</div>
         </div>`
         : "";
+    if (period.mode !== "month") {
+      return `<div class="kpis">${kpis}</div>${mix}${this._periodChart(f.byDay, f.first, period, "kWh", 1)}`;
+    }
     // kWh per day across the month; days still to come stay flat.
-    const [y, m] = month.split("-").map(Number);
+    const [y, m] = String(period.key).split("-").map(Number);
     const daysIn = new Date(y, m, 0).getDate();
     const now = new Date();
     const thisMonth = now.getFullYear() === y && now.getMonth() + 1 === m;

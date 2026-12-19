@@ -108,6 +108,14 @@ def test_an_open_drive_belongs_to_the_window_holding_now() -> None:
     assert not answers.window_holds(now + timedelta(hours=1), None, now)
 
 
+def test_a_span_is_named_by_its_dates() -> None:
+    assert answers.span_label("2026-10-01", "2026-12-19") == "2026-10-01_2026-12-19"
+    assert answers.span_label(None, "2026-12-19") == "start_2026-12-19"
+    assert answers.span_label("2026-10-01", " ") == "2026-10-01_today"
+    # A date/time keeps its date: a colon is no file name's.
+    assert answers.span_label("2026-10-01T08:00:00+02:00", None) == "2026-10-01_today"
+
+
 def test_the_export_files() -> None:
     assert answers.export_stem(VIN, "2026-10") == f"bavariandata-{VIN.lower()}-2026-10"
     assert answers.export_stem(None, "2026-10") == "bavariandata-vehicle-2026-10"

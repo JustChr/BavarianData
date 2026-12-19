@@ -150,6 +150,9 @@ EXPORT_SCHEMA = vol.Schema(
         vol.Optional("device_id"): str,
         vol.Optional("vin"): str,
         vol.Optional("month"): str,  # "YYYY-MM"; defaults to this month
+        # Or any span, for the CSV (the card's period menu, D#543).
+        vol.Optional("from"): str,
+        vol.Optional("to"): str,
         vol.Optional("type", default="both"): vol.In(("charging", "trips", "both")),
         vol.Optional("format", default="csv"): vol.In(("csv", "html")),
         vol.Optional("language"): str,
@@ -179,27 +182,40 @@ async def async_handle_export_history(ctx: ServiceContext, call: Any) -> dict[st
     if runtime.history is None:
         return {"files": [], "month": None}
     history = runtime.history
-    year, month = month_bounds(call.data.get("month"))
-    label = f"{year:04d}-{month:02d}"
     wanted = call.data.get("type", "both")
     fmt = call.data.get("format", "csv")
     lang = call.data.get("language") or hass.config.language or "en"
+    start = service_bound(call, "from")
+    end = service_bound(call, "to", end_of_day=True)
 
-    sessions = (
-        sessions_in_month(
-            history.sessions(vin),
-            year=year,
-            month=month,
-            localize=dt_util.as_local,
+    if start is not None or end is not None:
+        # The printed report is a month's: its figures, its chart and its
+        # comparison all speak of one. A span is a CSV's.
+        if fmt == "html":
+            raise invalid(Refusal("report_is_monthly"))
+        label = service_answers.span_label(call.data.get("from"), call.data.get("to"))
+        sessions = (
+            history.sessions(vin, start=start, end=end) if wanted in ("charging", "both") else []
         )
-        if wanted in ("charging", "both")
-        else []
-    )
-    trips = (
-        trips_in_month(history.trips(vin), year=year, month=month, localize=dt_util.as_local)
-        if wanted in ("trips", "both")
-        else []
-    )
+        trips = history.trips(vin, start=start, end=end) if wanted in ("trips", "both") else []
+    else:
+        year, month = month_bounds(call.data.get("month"))
+        label = f"{year:04d}-{month:02d}"
+        sessions = (
+            sessions_in_month(
+                history.sessions(vin),
+                year=year,
+                month=month,
+                localize=dt_util.as_local,
+            )
+            if wanted in ("charging", "both")
+            else []
+        )
+        trips = (
+            trips_in_month(history.trips(vin), year=year, month=month, localize=dt_util.as_local)
+            if wanted in ("trips", "both")
+            else []
+        )
 
     stem = service_answers.export_stem(vin, label)
     files: list[dict[str, Any]] = []
@@ -245,6 +261,14 @@ async def async_handle_export_history(ctx: ServiceContext, call: Any) -> dict[st
     else:
         files = service_answers.csv_files(stem, sessions, trips, wanted, dt_util.as_local)
 
+    if start is not None or end is not None:
+        return {
+            "month": None,
+            "from": call.data.get("from"),
+            "to": call.data.get("to"),
+            "vin": vin,
+            "files": files,
+        }
     return {"month": label, "vin": vin, "files": files}
 
 

@@ -1713,51 +1713,372 @@ class BavarianDataCard extends CardParts {
     }
   }
 
-  /** ‹ August 2026 › — forward stops at the current month, which is the newest
-   * one that can hold anything. */
+  /* ---- period ------------------------------------------------------------
+   *
+   * A month is the default and keeps its own state (`_chgMonth`, `_trpMonth`).
+   * The month label opens a menu for the other periods (D#543): a year, the
+   * last twelve months, all time, or dates of the viewer's own. Each view kind
+   * has one period: the charging view's Places tab follows its Sessions tab.
+   */
+
+  /** "YYYY-MM-DD" of a Date, in the browser's own time.
+   * @param {Date} d */
+  _dayKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  /** The period a view kind shows: `{mode: "month", key}` unless another was
+   * picked; `year` has a `key` too, `custom` a `from` and `to`.
+   * @param {string} kind
+   * @returns {{mode: string, key?: string, from?: string, to?: string}} */
+  _period(kind) {
+    const picked = kind === "trips" ? this._trpPeriod : this._chgPeriod;
+    if (picked && picked.mode !== "month") return picked;
+    return { mode: "month", key: this._month(kind) };
+  }
+
+  /** One string per period, for caches and signatures: a month is its key, as
+   * it always was.
+   * @param {string} kind */
+  _periodKey(kind) {
+    const p = this._period(kind);
+    if (p.mode === "month") return String(p.key);
+    if (p.mode === "year") return `y:${p.key}`;
+    if (p.mode === "custom") return `c:${p.from}:${p.to}`;
+    return p.mode;
+  }
+
+  /** The `from`/`to` the services take for a period; all time has neither.
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p
+   * @returns {{from?: string, to?: string}} */
+  _periodBounds(p) {
+    if (p.mode === "month") return this._monthBounds(String(p.key));
+    if (p.mode === "year") return { from: `${p.key}-01-01`, to: `${p.key}-12-31` };
+    if (p.mode === "last12") {
+      const now = new Date();
+      return {
+        from: this._dayKey(new Date(now.getFullYear() - 1, now.getMonth(), now.getDate() + 1)),
+        to: this._dayKey(now),
+      };
+    }
+    if (p.mode === "custom") return { from: p.from, to: p.to };
+    return {};
+  }
+
+  /** Whether today lies inside a period: the charge or drive under way belongs
+   * to it, and an empty list there is "nothing yet", not "nothing then".
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p */
+  _periodHasNow(p) {
+    if (p.mode === "month") return p.key === this._monthKey();
+    if (p.mode === "year") return p.key === String(new Date().getFullYear());
+    if (p.mode === "custom") {
+      const today = this._dayKey(new Date());
+      return String(p.from) <= today && today <= String(p.to);
+    }
+    return true;
+  }
+
+  /** A day key as the viewer's language writes a date: "1 Oct 2026".
+   * @param {string} key
+   * @param {boolean} [withYear] */
+  _dayLabel(key, withYear = true) {
+    const [y, m, d] = key.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    try {
+      const lang = _lang(this._hass);
+      /** @type {Intl.DateTimeFormatOptions} */
+      const opts = { day: "numeric", month: "short" };
+      if (withYear) opts.year = "numeric";
+      return date.toLocaleDateString(lang === "en" ? "en-GB" : lang, opts);
+    } catch (_e) {
+      return key;
+    }
+  }
+
+  /** What the period's label says.
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p */
+  _periodLabel(p) {
+    if (p.mode === "month") return this._monthLabel(String(p.key));
+    if (p.mode === "year") return String(p.key);
+    if (p.mode === "last12") return this._t("pd_last12");
+    if (p.mode === "all") return this._t("pd_all");
+    const from = String(p.from);
+    const to = String(p.to);
+    if (from === to) return this._dayLabel(from);
+    // The year once where both ends share it: "1 Oct – 19 Dec 2026".
+    return `${this._dayLabel(from, from.slice(0, 4) !== to.slice(0, 4))} – ${this._dayLabel(to)}`;
+  }
+
+  /** The buckets a period's chart draws: days up to about two months, months
+   * beyond. `first` is the oldest record's day, for all time.
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p
+   * @param {string | null} first
+   * @returns {{unit: string, keys: string[], future: Set<string>}} */
+  _periodBuckets(p, first) {
+    const today = this._dayKey(new Date());
+    const bounds = this._periodBounds(p);
+    const from = bounds.from || first || today;
+    const to = bounds.to || today;
+    const [fy, fm, fd] = from.split("-").map(Number);
+    const [ty, tm, td] = to.split("-").map(Number);
+    const start = new Date(fy, fm - 1, fd);
+    const end = new Date(ty, tm - 1, td);
+    const days = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+    /** @type {string[]} */
+    const keys = [];
+    const future = new Set();
+    if (days <= 62) {
+      for (let i = 0; i < days; i++) {
+        const key = this._dayKey(new Date(fy, fm - 1, fd + i));
+        keys.push(key);
+        if (key > today) future.add(key);
+      }
+      return { unit: "day", keys, future };
+    }
+    const thisMonth = this._monthKey();
+    for (let i = 0; ; i++) {
+      const key = this._monthKey(new Date(fy, fm - 1 + i, 1));
+      if (key > `${ty}-${String(tm).padStart(2, "0")}`) break;
+      keys.push(key);
+      if (key > thisMonth) future.add(key);
+    }
+    return { unit: "month", keys, future };
+  }
+
+  /** A bucket key as its axis writes it: a day of the month, a short date, or
+   * a short month.
+   * @param {string} key
+   * @param {string} unit */
+  _bucketLabel(key, unit) {
+    if (unit === "day") return this._dayLabel(key, false);
+    const [y, m] = key.split("-").map(Number);
+    try {
+      const lang = _lang(this._hass);
+      return new Date(y, m - 1, 1).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
+        month: "short",
+        year: "2-digit",
+      });
+    } catch (_e) {
+      return key;
+    }
+  }
+
+  /** ‹ August 2026 ▾ › — the label opens the period menu; the arrows step a
+   * month or a year, and stop at the current one, the newest that can hold
+   * anything. A rolling or open period has nothing to step to.
+   * @param {string} kind */
   _monthNav(kind) {
-    const key = this._month(kind);
-    const atNewest = key >= this._monthKey();
+    const p = this._period(kind);
+    const steps = p.mode === "month" || p.mode === "year";
+    const atNewest =
+      p.mode === "month"
+        ? String(p.key) >= this._monthKey()
+        : String(p.key) >= String(new Date().getFullYear());
+    const open = this._pdMenu === kind;
+    const arrow = (/** @type {number} */ step, /** @type {string} */ icon, /** @type {string} */ label, off = false) =>
+      steps
+        ? `<button class="mnav__btn" data-month-kind="${kind}" data-month-step="${step}"
+                title="${this._t(label)}" aria-label="${this._t(label)}"${off ? " disabled" : ""}>
+          <ha-icon icon="${icon}"></ha-icon>
+        </button>`
+        : "";
     return `
       <div class="mnav">
-        <button class="mnav__btn" data-month-kind="${kind}" data-month-step="-1"
-                title="${this._t("mn_prev")}" aria-label="${this._t("mn_prev")}">
-          <ha-icon icon="mdi:chevron-left"></ha-icon>
-        </button>
-        <span class="mnav__label">${this._monthLabel(key)}</span>
-        <button class="mnav__btn" data-month-kind="${kind}" data-month-step="1"
-                title="${this._t("mn_next")}" aria-label="${this._t("mn_next")}"
-                ${atNewest ? "disabled" : ""}>
-          <ha-icon icon="mdi:chevron-right"></ha-icon>
-        </button>
+        ${arrow(-1, "mdi:chevron-left", p.mode === "year" ? "pd_prev_year" : "mn_prev")}
+        <button class="mnav__label mnav__pick" data-period-open="${kind}"
+                aria-haspopup="true" aria-expanded="${open}"
+                title="${this._attr(this._t("pd_pick"))}">${this._esc(this._periodLabel(p))}<ha-icon icon="mdi:menu-down"></ha-icon></button>
+        ${arrow(1, "mdi:chevron-right", p.mode === "year" ? "pd_next_year" : "mn_next", atNewest)}
+      </div>${open ? this._periodMenu(kind, p) : ""}`;
+  }
+
+  /** The period menu under the label: the five periods, and for dates of
+   * one's own two date fields and a button.
+   * @param {string} kind
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p */
+  _periodMenu(kind, p) {
+    const custom = this._pdCustom === kind || p.mode === "custom";
+    const option = (/** @type {string} */ mode, /** @type {string} */ label) => {
+      const on = custom ? mode === "custom" : p.mode === mode;
+      return `<button class="pmenu__opt${on ? " is-active" : ""}" data-period-kind="${kind}"
+                data-period-mode="${mode}" aria-pressed="${on}">${this._t(label)}</button>`;
+    };
+    const today = this._dayKey(new Date());
+    const bounds = this._periodBounds(p);
+    const from = bounds.from || this._dayKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+    const to = bounds.to && bounds.to < today ? bounds.to : today;
+    const form = custom
+      ? `<div class="pmenu__dates">
+          <label class="pmenu__field"><span>${this._t("pd_from")}</span>
+            <input type="date" data-period-from value="${this._attr(from)}" max="${today}"></label>
+          <label class="pmenu__field"><span>${this._t("pd_to")}</span>
+            <input type="date" data-period-to value="${this._attr(to)}" max="${today}"></label>
+          <button class="pmenu__show" data-period-show="${kind}">${this._t("pd_show")}</button>
+        </div>`
+      : "";
+    return `
+      <div class="pmenu" role="group" aria-label="${this._attr(this._t("pd_pick"))}">
+        <div class="pmenu__opts">
+          ${option("month", "pd_month")}${option("year", "pd_year")}${option("last12", "pd_last12")}${option("all", "pd_all")}${option("custom", "pd_custom")}
+        </div>
+        ${form}
       </div>`;
   }
 
+  /** Show another period: everything drawn for the old one goes, the open
+   * menu closes. A month is kept where it always was.
+   * @param {string} kind
+   * @param {{mode: string, key?: string, from?: string, to?: string}} p */
+  _setPeriod(kind, p) {
+    /** @type {string | null} the view kind whose period menu is open */
+    this._pdMenu = null;
+    /** @type {string | null} the view kind whose menu shows its date fields */
+    this._pdCustom = null;
+    if (kind === "trips") {
+      if (p.mode === "month") this._trpMonth = p.key;
+      this._trpPeriod = p.mode === "month" ? null : p;
+      // An expanded row belongs to the period it was opened in; carrying the
+      // id across would leave a detail panel open on a trip not in the list.
+      this._trpExpanded = null;
+      this._trp = null;
+      this._trpPage = 0;
+    } else {
+      if (p.mode === "month") this._chgMonth = p.key;
+      this._chgPeriod = p.mode === "month" ? null : p;
+      this._chgExpanded = null;
+      this._chg = null;
+      this._chgPage = 0;
+      // Places follow the same period.
+      /** @type {any} what `get_charging_places` answered, and for which period */
+      this._plc = null;
+      /** @type {string | null} */
+      this._plcExpanded = null;
+    }
+    this._sig = null;
+    this._render();
+  }
+
+  /** A mode picked in the menu, as the period it starts on: the month or
+   * year the view already shows where it can, else the current one.
+   * @param {string} kind
+   * @param {string} mode */
+  _periodFor(kind, mode) {
+    const p = this._period(kind);
+    const bounds = this._periodBounds(p);
+    const today = this._dayKey(new Date());
+    const anchor = bounds.to && bounds.to < today ? bounds.to : today;
+    if (mode === "month") return { mode, key: anchor.slice(0, 7) };
+    if (mode === "year") return { mode, key: anchor.slice(0, 4) };
+    return { mode };
+  }
+
   _wireMonthNav() {
-    this.shadowRoot.querySelectorAll("[data-month-step]").forEach((el) => {
+    const root = this.shadowRoot;
+    root.querySelectorAll("[data-month-step]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         ev.stopPropagation(); // the rows underneath are tappable
         if (el.hasAttribute("disabled")) return;
-        const kind = el.getAttribute("data-month-kind");
+        const kind = String(el.getAttribute("data-month-kind"));
         const step = Number(el.getAttribute("data-month-step"));
-        const next = this._shiftMonth(this._month(kind), step);
-        if (next > this._monthKey()) return;
-        if (kind === "trips") {
-          this._trpMonth = next;
-          // An expanded row belongs to the month it was opened in; carrying the
-          // id across would leave a detail panel open on a trip not in the list.
-          this._trpExpanded = null;
-          this._trp = null;
-          this._trpPage = 0;
-        } else {
-          this._chgMonth = next;
-          this._chgExpanded = null;
-          this._chg = null;
-          this._chgPage = 0;
+        const p = this._period(kind);
+        if (p.mode === "year") {
+          const next = String(Number(p.key) + step);
+          if (next > String(new Date().getFullYear())) return;
+          this._setPeriod(kind, { mode: "year", key: next });
+          return;
         }
+        const next = this._shiftMonth(String(p.key), step);
+        if (next > this._monthKey()) return;
+        this._setPeriod(kind, { mode: "month", key: next });
+      });
+    });
+    root.querySelectorAll("[data-period-open]").forEach((/** @type {Element} */ el) => {
+      el.addEventListener("click", (/** @type {Event} */ ev) => {
+        ev.stopPropagation();
+        const kind = el.getAttribute("data-period-open");
+        this._pdMenu = this._pdMenu === kind ? null : kind;
+        this._pdCustom = null;
+        this._sig = null;
         this._render();
       });
     });
+    root.querySelectorAll("[data-period-mode]").forEach((/** @type {Element} */ el) => {
+      el.addEventListener("click", (/** @type {Event} */ ev) => {
+        ev.stopPropagation();
+        const kind = String(el.getAttribute("data-period-kind"));
+        const mode = String(el.getAttribute("data-period-mode"));
+        if (mode === "custom") {
+          // The dates first; the list changes once they are shown.
+          this._pdCustom = kind;
+          this._sig = null;
+          this._render();
+          return;
+        }
+        this._setPeriod(kind, this._periodFor(kind, mode));
+      });
+    });
+    root.querySelectorAll("[data-period-show]").forEach((/** @type {Element} */ el) => {
+      el.addEventListener("click", (/** @type {Event} */ ev) => {
+        ev.stopPropagation();
+        const kind = String(el.getAttribute("data-period-show"));
+        const fromEl = /** @type {HTMLInputElement | null} */ (root.querySelector("[data-period-from]"));
+        const toEl = /** @type {HTMLInputElement | null} */ (root.querySelector("[data-period-to]"));
+        let from = fromEl ? fromEl.value : "";
+        let to = toEl ? toEl.value : "";
+        if (!from || !to) return;
+        // Dates given the wrong way round are still the span meant.
+        if (from > to) [from, to] = [to, from];
+        this._setPeriod(kind, { mode: "custom", from, to });
+      });
+    });
+  }
+
+  /** Which "nothing here" a list says: "nothing yet" where the period runs
+   * to today (a month) or covers everything, "nothing then" otherwise.
+   * @param {string} prefix "ch" or "tr"
+   * @param {{mode: string, key?: string}} p */
+  _emptyKey(prefix, p) {
+    if (p.mode === "all" || (p.mode === "month" && this._periodHasNow(p))) return `${prefix}_empty`;
+    return p.mode === "month" ? `${prefix}_empty_month` : `${prefix}_empty_period`;
+  }
+
+  /** A period's figures as bars: per day up to about two months, per month
+   * beyond; what is still to come stays flat.
+   * @param {Record<string, number>} byDay values by "YYYY-MM-DD"
+   * @param {string | null} first the oldest day with a value
+   * @param {{mode: string, key?: string, from?: string, to?: string}} period
+   * @param {string} unit
+   * @param {number} dp */
+  _periodChart(byDay, first, period, unit, dp) {
+    const buckets = this._periodBuckets(period, first);
+    /** @type {Record<string, number>} */
+    const sums = {};
+    for (const [day, v] of Object.entries(byDay)) {
+      const key = buckets.unit === "day" ? day : day.slice(0, 7);
+      sums[key] = (sums[key] || 0) + v;
+    }
+    const max = Math.max(...buckets.keys.map((k) => sums[k] || 0), 0.1);
+    const bars = buckets.keys
+      .map((k) => {
+        const v = sums[k] || 0;
+        const h = v ? Math.max(3, Math.round((v / max) * 44)) : 3;
+        const cls = v ? "spark__bar" : buckets.future.has(k) ? "spark__bar is-future" : "spark__bar is-empty";
+        const label = this._bucketLabel(k, buckets.unit);
+        return `<span class="${cls}" style="height:${h}px" title="${this._attr(label)}: ${v ? `${this._dec(v, dp)} ${unit}` : "—"}"></span>`;
+      })
+      .join("");
+    const keys = buckets.keys;
+    const axis = keys.length
+      ? [keys[0], keys[Math.floor((keys.length - 1) / 2)], keys[keys.length - 1]]
+          .map((k) => `<span>${this._esc(this._bucketLabel(k, buckets.unit))}</span>`)
+          .join("")
+      : "";
+    const title = this._t(buckets.unit === "day" ? "ch_per_day" : "pd_per_month");
+    const total = Object.values(sums).reduce((a, b) => a + b, 0);
+    return `
+      <div class="sec"><span class="sec__t">${title}</span><span class="sec__s">${this._esc(unit)}</span></div>
+      <div class="spark" role="img" aria-label="${this._attr(`${title}: ${this._periodLabel(period)}, ${this._dec(total, dp)} ${unit}`)}">${bars}</div>
+      <div class="spark-ax">${axis}</div>`;
   }
 
   /** Entries a page of the charging or trips list holds (`page_size`, #356);
@@ -1856,16 +2177,22 @@ class BavarianDataCard extends CardParts {
 
   /** Header buttons for the charging and trips views. `kind` scopes the CSV. */
   _exportButtons(kind) {
+    // The printed report is a month's; another period exports as CSV only.
+    const monthly = this._period(kind).mode === "month";
     return `
       <div class="xbar">
         <button class="xbtn" data-export="csv" data-kind="${kind}"
                 title="${this._t("ex_csv_hint")}">
           <ha-icon icon="mdi:file-delimited-outline"></ha-icon>${this._t("ex_csv")}
         </button>
-        <button class="xbtn" data-export="html" data-kind="both"
+        ${
+          monthly
+            ? `<button class="xbtn" data-export="html" data-kind="both"
                 title="${this._t("ex_report_hint")}">
           <ha-icon icon="mdi:file-document-outline"></ha-icon>${this._t("ex_report")}
-        </button>
+        </button>`
+            : ""
+        }
       </div>`;
   }
 
@@ -1887,15 +2214,21 @@ class BavarianDataCard extends CardParts {
     this._exporting = true;
     // Export what the user is looking at: paging back to March and hitting CSV
     // must not quietly hand over the current month instead.
-    const month = this._month(
-      this._config.view === "trips" ? "trips" : "charging"
-    );
+    const period = this._period(this._config.view === "trips" ? "trips" : "charging");
+    /** @type {Record<string, string | undefined>} */
+    const span =
+      period.mode === "month"
+        ? { month: period.key }
+        : period.mode === "all"
+          ? // Without a bound the service exports the current month.
+            { to: this._dayKey(new Date()) }
+          : { ...this._periodBounds(period) };
     this._hass
       .callService(
         "bavariandata",
         "export_history",
         this._withEntry(
-          { vin, type: kind, format, month },
+          { vin, type: kind, format, ...span },
           this._deviceEntry(deviceId)
         ),
         undefined,

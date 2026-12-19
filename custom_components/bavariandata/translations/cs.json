@@ -3624,7 +3624,7 @@
     },
     "get_driving_summary": {
       "name": "Získat přehled jízd",
-      "description": "Vrátí měsíční přehled jízd: vzdálenost, rozdělení služební/soukromé/dojíždění, spotřebu, rekuperaci, hodnocení stylu jízdy, nejčastější cíle a (s tarifem) odhadované náklady na jízdu. Čte místní úložiště, takže nespotřebuje kvótu API BMW.",
+      "description": "Vrátí měsíční přehled jízd: vzdálenost, rozdělení služební/soukromé/dojíždění, spotřebu, rekuperaci, hodnocení stylu jízdy, nejčastější cíle a (s tarifem) odhadované náklady na jízdu. Čte místní úložiště, takže nespotřebuje kvótu API BMW. Zadejte from/to místo měsíce a shrnete libovolné období (bez srovnání s předchozím měsícem).",
       "fields": {
         "device_id": {
           "name": "Vozidlo",
@@ -3641,6 +3641,14 @@
         "month": {
           "name": "Měsíc",
           "description": "Měsíc k shrnutí ve formátu YYYY-MM. Výchozí je aktuální měsíc."
+        },
+        "from": {
+          "name": "Od",
+          "description": "Místo měsíce: shrne jízdy, které začaly v tento den nebo později."
+        },
+        "to": {
+          "name": "Do",
+          "description": "Místo měsíce: shrne jízdy, které začaly v tento den nebo dříve."
         }
       }
     },
@@ -3796,7 +3804,7 @@
     },
     "export_history": {
       "name": "Exportovat historii",
-      "description": "Vrátí jeden měsíc zaznamenaných relací nabíjení a/nebo jízd jako soubory: CSV pro tabulkové procesory, nebo samostatný HTML report, který můžete z prohlížeče vytisknout do PDF. Obsah souborů se vrací v odpovědi; nic se nezapisuje na disk. Čte místní úložiště, takže nespotřebuje kvótu API BMW.",
+      "description": "Vrátí jeden měsíc zaznamenaných relací nabíjení a/nebo jízd jako soubory: CSV pro tabulkové procesory, nebo samostatný HTML report, který můžete z prohlížeče vytisknout do PDF. Obsah souborů se vrací v odpovědi; nic se nezapisuje na disk. Čte místní úložiště, takže nespotřebuje kvótu API BMW. Zadejte from/to místo měsíce a exportujete libovolné období jako CSV.",
       "fields": {
         "device_id": {
           "name": "Vozidlo",
@@ -3813,6 +3821,14 @@
         "month": {
           "name": "Měsíc",
           "description": "Měsíc k exportu ve formátu YYYY-MM. Výchozí je aktuální měsíc."
+        },
+        "from": {
+          "name": "Od",
+          "description": "Místo měsíce: exportuje záznamy, které začaly v tento den nebo později. Pouze CSV."
+        },
+        "to": {
+          "name": "Do",
+          "description": "Místo měsíce: exportuje záznamy, které začaly v tento den nebo dříve. Pouze CSV."
         },
         "type": {
           "name": "Typ",
@@ -3945,6 +3961,9 @@
     },
     "date_order": {
       "message": "Začátek ({start}) je později než konec ({end})"
+    },
+    "report_is_monthly": {
+      "message": "Tisknutelný přehled pokrývá jeden měsíc: zadejte 'month' místo 'from' a 'to', nebo zvolte csv"
     },
     "no_attributes": {
       "message": "Není co aktivovat; zadejte 'attributes' nebo 'sections', nebo vyberte skupiny dat streamu v možnostech."

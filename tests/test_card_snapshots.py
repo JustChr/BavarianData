@@ -145,6 +145,15 @@ if (input.efficiency) {
   card._eff = { vin: "WBS1", trigger: "", data: input.efficiency, loading: false };
   card._render = () => { card._sig = null; card._paintEfficiency("device", input.realRange || null); };
 }
+// A period other than a month (D#543), and the period menu open.
+if (input.period) {
+  card._chgPeriod = input.period;
+  card._trpPeriod = input.period;
+}
+if (input.periodMenu) {
+  card._pdMenu = input.periodMenu.kind;
+  card._pdCustom = input.periodMenu.custom ? input.periodMenu.kind : null;
+}
 // A hub room is opened the way a tap opens it; the render below repeats it,
 // so an error there is caught and reported like any other.
 if (input.room) { try { card._enterRoom(input.room); } catch (e) {} }
@@ -1016,3 +1025,82 @@ def test_the_efficiency_view_with_figures(unit: str, snapshot) -> None:
     assert ("kWh/100 km" in html) == (unit == "km")
     assert ("mi/kWh" in html) == (unit == "mi_kwh")
     assert ("km/kWh" in html) == (unit == "km_kwh")
+
+
+# --- the period menu (D#543) ------------------------------------------------
+# The clock stands at 9 September 2026.
+
+
+def test_a_year_of_charging_charts_by_month(snapshot) -> None:
+    html = _render(
+        I5,
+        SCREENS["charging"],
+        sessions=_month_of_charging(),
+        period={"mode": "year", "key": "2026"},
+    )
+    assert "Per month" in html
+    # A bar per month of 2026, the ones still to come flat.
+    assert html.count("spark__bar") == 12 and html.count("is-future") == 3
+    assert 'aria-label="Previous year"' in html
+    # The printed report is a month's: a year exports as CSV only.
+    assert 'data-export="csv"' in html and 'data-export="html"' not in html
+    assert html == snapshot
+
+
+def test_dates_of_ones_own_chart_by_day(snapshot) -> None:
+    html = _render(
+        I5,
+        SCREENS["charging"],
+        sessions=_month_of_charging(),
+        period={"mode": "custom", "from": "2026-08-20", "to": "2026-09-09"},
+    )
+    assert html.count("spark__bar") == 21 and "is-future" not in html
+    # Nothing to step to: the period is the viewer's own.
+    assert "data-month-step" not in html
+    assert "20 Aug – 9 Sept 2026" in html
+    assert html == snapshot
+
+
+def test_the_period_menu_with_its_dates(snapshot) -> None:
+    html = _render(
+        I5,
+        SCREENS["charging"],
+        sessions=_month_of_charging(),
+        periodMenu={"kind": "charging", "custom": True},
+    )
+    assert 'aria-expanded="true"' in html
+    for label in (
+        "Month",
+        "Year",
+        "Last 12 months",
+        "All time",
+        "Choose dates",
+        "From",
+        "To",
+        "Show",
+    ):
+        assert f">{label}<" in html or f"<span>{label}</span>" in html
+    assert 'type="date"' in html
+    assert html == snapshot
+
+
+def test_a_period_with_no_charging_says_so() -> None:
+    html = _render(I5, SCREENS["charging"], sessions=[], period={"mode": "year", "key": "2025"})
+    assert "No charging in this period." in html
+
+
+def test_places_over_all_time(snapshot) -> None:
+    html = _render(I5, SCREENS["charging"], places=_places(False), period={"mode": "all"})
+    assert ">All time<" in html and "data-month-step" not in html
+    assert html == snapshot
+
+
+def test_trips_over_the_last_twelve_months(snapshot) -> None:
+    summary = {**TRIPS["summary"], "mom_delta_percent": None}
+    html = _render(
+        I5, SCREENS["trips"], trips={**TRIPS, "summary": summary}, period={"mode": "last12"}
+    )
+    # "This month" says the truth of a month only.
+    assert "Driven" in html and "This month" not in html
+    assert ">Last 12 months<" in html
+    assert html == snapshot
