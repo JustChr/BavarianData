@@ -1026,6 +1026,56 @@ def test_the_drive_after_a_catch_up_starts_where_the_catch_up_put_the_car(h):
     assert trip.distance_km < 5  # three ~1.3 km hops, not home -> work as well
 
 
+def test_a_catch_up_parks_the_car_where_it_stands(h):
+    """#518, what the stored fix leaves behind: the car parked at work, now.
+
+    The tracker, the last position and its time, and the parked readings all
+    move to the catch-up, so every later check starts from there.
+    """
+
+    work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)
+    h.send(143, stamped=60, rest=True, lat=work[0], lon=work[1], odometer=107, soc=60)
+
+    car = h.coordinator._peek(h.vin)
+    assert car.trip.builder is None
+    assert car.gps.last_position == work
+    assert car.gps.last_fix_at == h.clock.now
+    assert car.trip.parked_reading == (107, 60)
+    assert car.gps.tracker is not None
+
+
+def test_a_catch_up_can_be_the_first_position_a_car_ever_had():
+    """After setup, the bootstrap's REST answer comes before any streamed fix."""
+
+    h = CoordinatorHarness()  # nothing restored: no position yet
+    try:
+        work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+        assert h.coordinator._peek(h.vin).gps.tracker is None
+        h.send(1, stamped=0.5, rest=True, lat=work[0], lon=work[1], odometer=107, soc=60)
+
+        car = h.coordinator._peek(h.vin)
+        assert car.gps.tracker is not None
+        assert car.gps.last_position == work
+    finally:
+        h.close()
+
+
+def test_half_a_catch_up_fix_moves_nothing(h):
+    """A REST answer with only the latitude is no position: the car stays put."""
+
+    work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.send(1, odometer=100, soc=77)
+    h.fix(2, *HOME)
+    before = h.coordinator._peek(h.vin).gps.last_fix_at
+    h.send(143, stamped=60, rest=True, lat=work[0], odometer=107, soc=60)
+
+    car = h.coordinator._peek(h.vin)
+    assert car.gps.last_position == HOME
+    assert car.gps.last_fix_at == before
+
+
 def test_a_catch_up_mid_drive_leaves_the_drive_alone(h):
     """A catch-up that lands mid-drive lags the live fixes: it moves nothing."""
 
