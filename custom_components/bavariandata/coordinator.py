@@ -844,6 +844,8 @@ class CardataCoordinator(CarReports):
             self.charging.fire_charging_event(
                 vin, was_charging, tracking, status, status_at=status_at
             )
+        # A finished charge's snapshot whose SoC came after the filing (#552).
+        self.charging.note_finished_soc(vin)
         if any(descriptor in data for descriptor in DESC_ODOMETER):
             self.reports.note_odometer(vin, parked_soc=parked_soc)
             self._note_odometer_day(vin, now)

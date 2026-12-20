@@ -40,7 +40,8 @@
     401.0  wait 401                 est= 16.25 rate=    - charging=off open=y sessions=0
     401.0  charges                  est= 16.25 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
     641.0  wait 641                 est= 74.92 rate=14.67 charging=on  open=y sessions=0
-    641.0  done                     est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
+    641.0  done                     est= 80.00 rate=    - charging=off open=y sessions=0
+    641.2  settled                  est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
   '''
 # ---
 # name: test_a_finished_charge_is_said_at_once_with_the_cable_in
@@ -51,7 +52,20 @@
      10.0  target 80                est=     - rate=    - charging=off open=n sessions=0
      10.0  send soc=60,status=CHARGINGACTIVE,power=3990 est= 60.00 rate= 5.32 charging=on  open=y sessions=0 charging_started
      60.0  wait 60                  est= 64.43 rate= 5.32 charging=on  open=y sessions=0
-     60.0  ended                    est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
+     60.0  ended                    est= 80.00 rate=    - charging=off open=y sessions=0
+     60.2  settled                  est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
+  '''
+# ---
+# name: test_a_finished_charge_waits_for_the_rest_of_its_snapshot
+  '''
+      0.0  capacity                 est=     - rate=    - charging=off open=n sessions=0
+     10.0  wait 10                  est=     - rate=    - charging=off open=n sessions=0
+     10.0  target 100               est=     - rate=    - charging=off open=n sessions=0
+     10.0  send soc=38,status=CHARGINGACTIVE,power=3480 est= 38.00 rate= 4.64 charging=on  open=y sessions=0 charging_started
+    190.0  wait 190                 est= 51.92 rate= 4.64 charging=on  open=y sessions=0
+    190.0  ended, alone             est= 51.92 rate=    - charging=off open=y sessions=0
+    190.0  its SoC, 40 ms later     est= 52.00 rate=    - charging=off open=y sessions=0
+    191.0  advance 191              est= 52.00 rate=    - charging=off open=n sessions=1 charging_stopped
   '''
 # ---
 # name: test_a_late_batch_still_bounds_the_session_by_its_own_soc
@@ -284,8 +298,8 @@
      10.0  wait 10                  est=     - rate=    - charging=off open=n sessions=0
      10.0  night charge             est= 99.00 rate=14.00 charging=on  open=y sessions=0 charging_started
      20.0  wait 20                  est=100.00 rate=14.00 charging=on  open=y sessions=0
-     20.0  full                     est=100.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
-    110.0  wait 110                 est=100.00 rate=    - charging=off open=n sessions=1
+     20.0  full                     est=100.00 rate=    - charging=off open=y sessions=0
+    110.0  wait 110                 est=100.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
     110.0  preconditioning standby  est=100.00 rate=    - charging=off open=n sessions=1
     114.0  wait 114                 est=100.00 rate=    - charging=off open=n sessions=1
     114.0  preconditioning heating  est=100.00 rate=    - charging=off open=n sessions=1 preconditioning
@@ -294,7 +308,8 @@
     119.0  wait 119                 est=100.00 rate=    - charging=on  open=y sessions=1
     119.0  send soc=100,power=8380  est=100.00 rate=    - charging=on  open=y sessions=1
     123.0  wait 123                 est=100.00 rate=    - charging=on  open=y sessions=1
-    123.0  heating done             est=100.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
+    123.0  heating done             est=100.00 rate=    - charging=off open=y sessions=1
+    123.2  settled                  est=100.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
   '''
 # ---
 # name: test_pauses_with_the_cable_in_are_one_charge
@@ -341,13 +356,14 @@
     401.0  wait 401                 est= 16.25 rate=    - charging=off open=y sessions=0
     401.0  charges                  est= 16.25 rate=14.67 charging=on  open=y sessions=0 charging_resumed,situation
     641.0  wait 641                 est= 74.92 rate=14.67 charging=on  open=y sessions=0
-    641.0  done                     est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
-    730.0  wait 730                 est= 80.00 rate=    - charging=off open=n sessions=1
+    641.0  done                     est= 80.00 rate=    - charging=off open=y sessions=0
+    730.0  wait 730                 est= 80.00 rate=    - charging=off open=n sessions=1 charging_stopped,charging_complete
     730.0  preconditioning heating  est= 80.00 rate=    - charging=off open=n sessions=1 preconditioning
     731.0  wait 731                 est= 80.00 rate=    - charging=off open=n sessions=1
     731.0  car says charging        est= 80.00 rate=    - charging=on  open=y sessions=1 charging_started
     739.0  wait 739                 est= 80.00 rate=    - charging=on  open=y sessions=1
-    739.0  heating done             est= 80.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
+    739.0  heating done             est= 80.00 rate=    - charging=off open=y sessions=1
+    739.2  settled                  est= 80.00 rate=    - charging=off open=n sessions=2 charging_stopped,charging_complete
     800.0  wait 800                 est= 80.00 rate=    - charging=off open=n sessions=2
     800.0  unplugged, drives off    est= 80.00 rate=    - charging=off open=n sessions=1
   '''

@@ -38,7 +38,9 @@ etwa 70 % an einer Wallbox ohne eigene Grenze, nimm einen numerischen
 Zustands-Auslöser auf der Entität für den Ladezustand.
 
 **Wann ein Ladevorgang als beendet gilt.** Meldet das Auto den Ladevorgang als
-*beendet*, wird er sofort abgeschlossen und seine Ereignisse lösen aus. Hört das
+*beendet*, wird er 10 Sekunden später abgeschlossen, wenn der Rest der
+Meldung des Autos (etwa sein letzter Ladestand) da ist, und seine Ereignisse
+lösen aus. Hört das
 Laden unter dem Ziel auf, während das Kabel steckt, ist das zuerst eine
 **Pause**: Nach 2 Minuten (ein kürzerer Aussetzer kommt vom Datenstrom, nicht vom
 Auto) löst *Laden pausiert* aus, und geht es innerhalb von 5 Minuten weiter,

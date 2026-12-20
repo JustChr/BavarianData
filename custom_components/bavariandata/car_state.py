@@ -192,6 +192,15 @@ class SessionState(_ReadOnlyWhenEmpty):
     # it: a pack settling after a fast charge is not the charge (the i5, 19 Dec
     # 2026: 42 % filed as 41).
     stopped_soc: float | None = None
+    # The pending close is a finished charge's (CHARGINGENDED), waiting only
+    # for the rest of the snapshot that ended it: no pause, no plugged-in hold.
+    finishing: bool = False
+    # BMW's stamp on the status that finished the charge, while one is pending.
+    finished_stamp: datetime | None = None
+    # The finished charge filed last, for a SoC reading from the snapshot that
+    # ended it arriving after the filing: its id, BMW's stamp on the status
+    # that finished it, and when it was filed. In memory only.
+    finished: tuple[str, datetime, datetime] | None = None
     # The pending close was announced as a pause: its resume is announced too.
     paused: bool = False
     # The cable came out while this run was still open (plugged in, unplugged):

@@ -156,8 +156,22 @@ CHARGE_PAUSED_STATUS = "CHARGINGPAUSED"
 CHARGE_PAUSED_HOLD_MAX_S = 24 * 3600
 
 # The car's own word that the charge is over, as opposed to the NOCHARGING a
-# flap or a pause shows: such a charge is closed and announced at once.
+# flap or a pause shows: such a charge is closed and announced without the
+# flap debounce.
 CHARGE_FINISHED_STATUS = "CHARGINGENDED"
+
+# How long a finished charge waits before it is filed: for the rest of the
+# snapshot that carried its end. A car that sleeps through its charge sends
+# that snapshot one field per message, all on BMW's one stamp, and its new SoC
+# can come after the status: an i3 94's 33 -> 100 % was filed as 33 -> 33 at
+# the ceiling's bare margin, 40 ms before the 100 arrived (#552).
+CHARGE_FINISHED_SETTLE_S = 10
+
+# How long after a finished charge was filed a SoC reading from the snapshot
+# that ended it (stamped no later than its status) still raises the record's
+# end and what that rise makes room for. For a snapshot whose rest arrives
+# later than the settle; the events have gone out by then and stay as sent.
+CHARGE_FINISHED_LATE_SOC_S = 600
 
 # How often an in-progress charge is written to the store. Every write rewrites
 # the whole history document, so this is a trade between disk churn and how much

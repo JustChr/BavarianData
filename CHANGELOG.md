@@ -9,6 +9,18 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A finished charge keeps the level it charged to.** A car that sleeps
+  through its charge sends the update that ends it one field at a time, and its
+  final charge level can come just after the word that the charge has ended.
+  The charge was filed on that word alone: an i3 94's 33 → 100 % was filed as
+  33 → 33 with 0.555 kWh, so battery health never got its sample. A finished
+  charge now waits 10 seconds for the rest of that update before it is filed,
+  and the *charging stopped* and *charging complete* events come 10 seconds
+  later. A level from the same update that arrives later still raises the
+  record and its energy. The events keep what they said. Thanks to @Toffer39
+  (#552).
+
 ## [0.9.42-beta.4] - 2026-12-20
 
 ### Fixed
