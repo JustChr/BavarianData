@@ -19,12 +19,14 @@ import sys
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 
-from _common import allow, emit, payload, repo_relative, touched_path  # noqa: E402
+from _common import ROOT, allow, emit, payload, repo_relative, touched_path  # noqa: E402
 
 _PKG = "custom_components/bavariandata"
 
-# path -> what to edit instead
-GENERATED = {
+# path -> what to edit instead. Keys are compared with ``repo_relative``'s
+# lowercased path, so they are lowercased here too (``en-GB`` slipped through
+# for weeks while it was spelled with capitals).
+_GENERATED = {
     f"{_PKG}/catalogue.json": ("tools/curated_titles.json (then re-run tools/build_catalogue.py)"),
     f"{_PKG}/descriptor_metadata.py": (
         "tools/curated_titles.json (then re-run tools/generate_metadata.py)"
@@ -39,10 +41,14 @@ GENERATED = {
     ),
 }
 
+GENERATED = {path.lower(): instead for path, instead in _GENERATED.items()}
+
+# Every full language file, read off the folder so a new language is covered
+# the day it lands (a hand list missed ``hu``).
 PARTLY_GENERATED = {
-    f"{_PKG}/translations/{lang}.json"
-    for lang in ("en", "de", "fr", "it", "es", "nl", "pl", "pt", "cs", "sv")
-}
+    f"{_PKG}/translations/{path.name}".lower()
+    for path in (ROOT / _PKG / "translations").glob("*.json")
+} - set(GENERATED)
 
 
 def main() -> None:

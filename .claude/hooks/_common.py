@@ -36,6 +36,46 @@ def touched_path(data: dict[str, Any]) -> pathlib.Path | None:
         return None
 
 
+def shell_command(data: dict[str, Any]) -> str:
+    """The command line of a Bash or PowerShell call, or ``""``."""
+
+    return str((data.get("tool_input") or {}).get("command") or "")
+
+
+def ask(detail: str) -> None:
+    """Ask before the call -- and say why where it is seen either way.
+
+    An ``ask`` only stops someone who is there to answer; in an auto-approving
+    session it may pass silently, so the reason also goes out as a
+    ``systemMessage``, which is displayed regardless.
+    """
+
+    emit(
+        {
+            "systemMessage": detail,
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "ask",
+                "permissionDecisionReason": detail,
+            },
+        }
+    )
+
+
+def deny(reason: str) -> None:
+    """Refuse the call; the reason goes back to the model."""
+
+    emit(
+        {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": reason,
+            }
+        }
+    )
+
+
 def repo_relative(path: pathlib.Path) -> str | None:
     """``docs/wiki/Home.md`` style path, or None when outside the repo.
 

@@ -13,6 +13,16 @@
       "Bash(gh issue view:*)",
       "Bash(gh pr list:*)",
       "Bash(gh pr view:*)"
+    ],
+    "ask": [
+      "Bash(gh issue comment:*)",
+      "Bash(gh issue close:*)",
+      "Bash(gh issue reopen:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh pr close:*)",
+      "Bash(gh release edit:*)",
+      "Bash(gh release delete:*)"
     ]
   },
   "hooks": {
@@ -29,13 +39,37 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/commit_guard.py\"",
             "timeout": 30,
             "statusMessage": "Checking docs pairing and the changelog"
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/pr_body_guard.py\"",
+            "timeout": 15,
+            "statusMessage": "Checking the PR text closes no issue"
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/wiki_publish_guard.py\"",
+            "timeout": 30,
+            "statusMessage": "Checking no wiki page waits for a stable"
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/live_guard.py\"",
+            "timeout": 15,
+            "statusMessage": "Checking the live instance is left alone"
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/outward_guard.py\"",
+            "timeout": 15,
+            "statusMessage": "Checking nothing is posted without a go"
           }
         ]
       }

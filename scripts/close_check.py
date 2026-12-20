@@ -20,7 +20,8 @@ Sections:
 * **release** -- commits since the last tag, and code shipped there while
   ``## [Unreleased]`` is empty;
 * **wiki** -- pages that differ from the published GitHub Wiki, each marked
-  *publish now* (docs-only, or already released) or *with the release*;
+  *publish now* (docs-only, or already released), *with the release*, or
+  *held for the stable* (changed since the last stable while a beta is out);
 * **memory** -- index and file budgets, index <-> files, frontmatter, and
   repo paths a memory names that no longer exist.
 
@@ -229,6 +230,29 @@ def docs_only(commits: list[str]) -> bool:
     return True
 
 
+def last_stable_tag() -> str:
+    """The newest ``vX.Y.Z`` tag without a pre-release suffix."""
+
+    tags = lines(run("git", "tag", "--list", "v*", "--sort=-v:refname"))
+    return next((t for t in tags if "-" not in t), "")
+
+
+def wiki_verdict(
+    latest: str, stable: str, changed_since_stable: bool, docs_only_since_latest: bool
+) -> str:
+    """When a page that differs from the published wiki should go out.
+
+    While the newest release is a beta, a page changed since the last stable
+    describes what stable users don't have yet: it is held for the stable.
+    Measuring from the beta tag alone called those pages "publish now" -- which
+    is how they were published early (2026-11-26).
+    """
+
+    if latest and stable and latest != stable and "-" in latest and changed_since_stable:
+        return "held for the stable"
+    return "publish now" if docs_only_since_latest else "with the release"
+
+
 def check_wiki(rep: Report) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         clone = Path(tmp) / "wiki"
@@ -238,6 +262,7 @@ def check_wiki(rep: Report) -> None:
             rep.issue("could not clone the wiki to compare")
             return
         tag = run("git", "describe", "--tags", "--abbrev=0")
+        stable = last_stable_tag()
         pages = wiki_pages()
         for name, path in sorted(pages.items()):
             published = clone / name
@@ -248,7 +273,12 @@ def check_wiki(rep: Report) -> None:
             since = (
                 lines(run("git", "log", "--format=%h", f"{tag}..HEAD", "--", rel)) if tag else []
             )
-            when = "publish now" if docs_only(since) else "with the release"
+            since_stable = (
+                lines(run("git", "log", "--format=%h", f"{stable}..HEAD", "--", rel))
+                if stable
+                else []
+            )
+            when = wiki_verdict(tag, stable, bool(since_stable), docs_only(since))
             rep.issue(f"wiki {name}: differs from published ({when})")
         for orphan in sorted(p.name for p in clone.glob("*.md") if p.name not in pages):
             rep.note(f"wiki {orphan}: published but not in docs/wiki (left alone)")
