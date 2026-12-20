@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.5] - 2026-12-20
+
 ### Fixed
 - **A finished charge keeps the level it charged to.** A car that sleeps
   through its charge sends the update that ends it one field at a time, and its
