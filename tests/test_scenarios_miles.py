@@ -66,6 +66,15 @@ def test_a_rest_answer_in_miles_is_stored_in_kilometres(h) -> None:
     assert (total.value, total.unit) == (579.991, "km")
 
 
+def test_a_rest_answer_in_km_is_stored_as_a_number(h) -> None:
+    # REST sends every number as text; the stream sends numbers. A reading
+    # is the same value whichever way it came.
+    _stream(h, {ODOMETER: {"value": "34271", "unit": "km"}}, rest=True)
+    odometer = h.coordinator.get_state(h.vin, ODOMETER)
+    assert (odometer.value, odometer.unit) == (34271, "km")
+    assert type(odometer.value) is int
+
+
 @pytest.mark.parametrize("unit", ["mi", "mile", "Miles", " MILES "])
 def test_every_spelling_of_miles_converts(unit) -> None:
     assert units.miles_to_km(10, unit) == (16.093, "km")

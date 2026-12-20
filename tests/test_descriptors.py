@@ -12,6 +12,8 @@ import pathlib
 import sys
 from types import SimpleNamespace
 
+import pytest
+
 from .conftest import load_module
 from .conftest import sensor_source
 
@@ -168,6 +170,34 @@ def test_rest_answers_take_the_stream_shape_only_for_streamed_fields():
     assert D.rest_as_streamed("vehicle.madeUp.field", "true") == "true"
     status = "vehicle.drivetrain.electricEngine.charging.status"
     assert D.rest_as_streamed(status, "CHARGINGACTIVE") == "CHARGINGACTIVE"
+
+
+@pytest.mark.parametrize(
+    "text, number",
+    [("34271", 34271), ("34271.55", 34271.55), (" 80 ", 80), ("-5", -5), ("1e3", 1000.0)],
+)
+def test_a_rest_number_is_stored_as_a_number(text, number):
+    for field in (
+        "vehicle.vehicle.travelledDistance",  # streamed
+        "vehicle.powertrain.electric.battery.stateOfHealth.displayed",  # REST only
+    ):
+        value = D.rest_as_streamed(field, text)
+        assert value == number and type(value) is type(number)
+
+
+@pytest.mark.parametrize("text", ["-", "", "INVALID", "nan", "inf", "1_000", "0x10", "1,5"])
+def test_rest_text_that_is_no_plain_number_stays_text(text):
+    assert D.rest_as_streamed("vehicle.vehicle.travelledDistance", text) == text
+
+
+def test_only_a_catalogue_number_becomes_one():
+    # An enum's tokens, a text field (an id keeps its leading zeros) and a
+    # field the catalogue doesn't know keep REST's text.
+    assert D.rest_as_streamed("vehicle.drivetrain.electricEngine.charging.status", "1") == "1"
+    assert D.rest_as_streamed("vehicle.body.chargingPort.plugEventId", "0042") == "0042"
+    assert D.rest_as_streamed("vehicle.madeUp.field", "12") == "12"
+    assert D.is_numeric("vehicle.vehicle.travelledDistance")
+    assert not D.is_numeric("vehicle.drivetrain.electricEngine.charging.status")
 
 
 def test_open_closed_flags_are_streamed_and_documented_as_words():

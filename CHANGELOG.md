@@ -14,6 +14,11 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   after a REST fetch.** BMW's REST answer sends the number as text
   (`"21295.0"` with the unit `miles`), which skipped the conversion to km the
   stream's readings already got. Thanks to @alastairmccormack (#549).
+- **A number from a REST fetch is stored as a number.** Odometers, ranges,
+  levels and lifetime counters came in as text after a fetch and as numbers
+  from the stream; every field with a unit is now a number either way. What
+  Home Assistant shows doesn't change. Text that is no number (BMW's `-`,
+  `INVALID`) stays as it was, and so do choice and text fields.
 
 ## [0.9.42-beta.3] - 2026-12-19
 
