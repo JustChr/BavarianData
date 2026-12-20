@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.4] - 2026-12-20
+
 ### Fixed
 - **A car set to miles no longer shows its odometer and range 1.6× too low
   after a REST fetch.** BMW's REST answer sends the number as text
