@@ -9,6 +9,12 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A car set to miles no longer shows its odometer and range 1.6× too low
+  after a REST fetch.** BMW's REST answer sends the number as text
+  (`"21295.0"` with the unit `miles`), which skipped the conversion to km the
+  stream's readings already got. Thanks to @alastairmccormack (#549).
+
 ## [0.9.42-beta.3] - 2026-12-19
 
 ### Added

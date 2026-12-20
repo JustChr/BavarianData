@@ -25,6 +25,7 @@ unit here is the deliberate act of deciding what it means.
 
 from __future__ import annotations
 
+import math
 from typing import Any, cast
 from collections.abc import Iterable, Mapping
 
@@ -159,20 +160,29 @@ def is_known(unit: str | None) -> bool:
 
 
 def miles_to_km(value: Any, unit: str | None) -> tuple[Any, str | None]:
-    """Return ``(value, unit)`` in kilometres when the car sent miles.
+    """Convert a reading the car sent in miles to kilometres.
 
-    Anything else -- another unit, or a miles label on a value that is not a
-    plain number -- comes back untouched, so the caller can apply it blindly.
+    When ``unit``, trimmed and case-folded, is in :data:`MILE_UNITS` and
+    ``value`` is a finite number, returns the distance in kilometres, rounded
+    to three decimal places, with the unit ``"km"``. The number may arrive as
+    text: the stream sends ``21295.0``, but a REST answer carries
+    ``"21295.0"``.
+
+    Any other reading is returned unchanged as ``(value, unit)``, so callers
+    can pass every reading through without checking it first.
     """
 
-    if (
-        isinstance(unit, str)
-        and unit.strip().casefold() in MILE_UNITS
-        and isinstance(value, (int, float))
-        and not isinstance(value, bool)
-    ):
-        return round(value * KM_PER_MILE, 3), "km"
-    return value, unit
+    if not (isinstance(unit, str) and unit.strip().casefold() in MILE_UNITS):
+        return value, unit
+    if not isinstance(value, (int, float, str)) or isinstance(value, bool):
+        return value, unit
+    try:
+        number = float(value)  # may return inf, -inf, nan
+    except ValueError:
+        return value, unit
+    if not math.isfinite(number):  # check not inf, -inf, nan etc
+        return value, unit
+    return round(number * KM_PER_MILE, 3), "km"
 
 
 # The car's own display setting for distances, newest descriptor first. BMW
