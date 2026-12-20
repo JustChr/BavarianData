@@ -143,6 +143,7 @@ def test_a_finished_charge_zeroes_what_bmw_left_behind():
     with CoordinatorHarness() as h:
         _bmw_charge(h)
         h.send(40, soc=80, status="CHARGINGENDED")
+        h.settle()
         # Finished, so closed at once: nothing waits out the flap debounce.
         assert _value(h, TTF) == 0
 
@@ -181,6 +182,7 @@ def test_a_charge_that_ended_across_a_restart_is_zeroed_too():
         _bmw_charge(h)
         h.restart(downtime_s=600)
         h.send(25, soc=80, status="CHARGINGENDED")
+        h.settle()
 
         assert len(h.sessions()) == 1
         assert _value(h, TTF) == 0
@@ -212,6 +214,7 @@ def test_figures_restored_after_an_unseen_close_clear_on_the_next_report():
         assert _value(h, TTF) == 32  # restored as they were
 
         h.send(30, status="CHARGINGENDED", step="BMW republishes the status")
+        h.settle()
         assert _value(h, TTF) == 0
         assert _value(h, REMAINING) == 0
         assert _value(h, POWER) == 0

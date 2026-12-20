@@ -22,6 +22,7 @@ import logging
 import re
 from collections.abc import Mapping
 from contextlib import suppress
+from dataclasses import replace
 from datetime import datetime, UTC
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -32,6 +33,8 @@ from homeassistant.helpers.event import async_call_later
 from .car_signals import (
     CHARGE_CLOSE_DEBOUNCE_S,
     CHARGE_END_REASON_DESCRIPTORS,
+    CHARGE_FINISHED_LATE_SOC_S,
+    CHARGE_FINISHED_SETTLE_S,
     CHARGE_FINISHED_STATUS,
     CHARGE_PAUSED_HOLD_MAX_S,
     CHARGE_PAUSED_STATUS,
@@ -695,15 +698,10 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
                 and session.builder is not None
             ):
                 # Finished, in the car's own word, after a pause or a NOCHARGING
-                # that left the close pending (G5): nothing more to wait for.
-                # Closed now, at the moment it stopped, as the car says it ended.
-                stopped = session.stopped
-                self._cancel_charge_close_timer(vin)
-                self._host._car(vin).session.stopped = (
-                    stopped[0] if stopped is not None else datetime.now(UTC),
-                    status,
-                )
-                self._finalize_charge_close(vin)
+                # that left the close pending (G5): no more flap to wait for.
+                # Filed at the moment it stopped, as the car says it ended, once
+                # the rest of this snapshot is in.
+                self._arm_finished_close(vin, status, status_at)
                 return
             if (
                 not now_charging
@@ -773,12 +771,10 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             self._host._fire(EVENT_CHARGING_STARTED, payload)
             return
         if str(status).strip().upper() == CHARGE_FINISHED_STATUS:
-            # Finished, in the car's own word. Nothing to wait for, so the
-            # charge is closed and announced now. (Not on the target alone: a
+            # Finished, in the car's own word: no flap to wait for, only the
+            # rest of the snapshot that said so. (Not on the target alone: a
             # running estimate passes it before a blip as easily as after.)
-            self._cancel_charge_close_timer(vin)
-            self._host._car(vin).session.stopped = (datetime.now(UTC), status)
-            self._finalize_charge_close(vin)
+            self._arm_finished_close(vin, status, status_at)
             return
         # Stopped short of the target. Debounce the close so a momentary
         # NOCHARGING blip that comes straight back doesn't split one plug-in
@@ -803,6 +799,35 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             session.stopped_soc = self._session_soc_percent(vin)
         session.stopped = (datetime.now(UTC), status)
         self._schedule_charge_close(vin, CHARGE_CLOSE_DEBOUNCE_S)
+
+    def _arm_finished_close(self, vin: str, status: str, status_at: datetime | None) -> None:
+        """File a finished charge once the rest of the snapshot that ended it is in.
+
+        A car asleep through its charge sends that snapshot one field per
+        message, and its new SoC can come after the status (#552). The record
+        still ends when the charge stopped, and a resume in the wait carries
+        the same charge on, as after any stop. A repeat of the status changes
+        nothing.
+        """
+
+        session = self._host._car(vin).session
+        if session.finishing and session.close_timer is not None:
+            return
+        stopped = session.stopped
+        self._cancel_charge_close_timer(vin)
+        if stopped is None:
+            # The first stop: what the charge had reached (see ``stopped_soc``).
+            session.stopped_soc = self._session_soc_percent(vin)
+        session.stopped = (stopped[0] if stopped is not None else datetime.now(UTC), status)
+        session.finishing = True
+        session.finished_stamp = status_at
+
+        @callback
+        def _fire(_now: datetime) -> None:
+            self._host._car(vin).session.close_timer = None
+            self._finalize_charge_close(vin)
+
+        session.close_timer = async_call_later(self._host.hass, CHARGE_FINISHED_SETTLE_S, _fire)
 
     def _schedule_charge_close(self, vin: str, delay_s: float) -> None:
         # @callback so HA runs it inline on the event loop; an undecorated timer
@@ -903,6 +928,9 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         if cancel is None:
             return False
         cancel()
+        session = self._host._car(vin).session
+        session.finishing = False
+        session.finished_stamp = None
         return True
 
     def _finalize_charge_close(self, vin: str, status: str | None = None) -> None:
@@ -914,6 +942,9 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
 
         stopped_at, stopped_status = self._host._peek(vin).session.take("stopped") or (None, None)
         stopped_soc = self._host._peek(vin).session.take("stopped_soc")
+        finished_stamp = self._host._peek(vin).session.take("finished_stamp")
+        if self._host._peek(vin).session.finishing:
+            self._host._car(vin).session.finishing = False
         if self._host._peek(vin).session.paused:
             self._host._car(vin).session.paused = False
         status = status or stopped_status
@@ -932,6 +963,13 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         # automations then get the cost without a second lookup.
         session = self._close_session_record(vin, status, at=stopped_at, soc_floor=stopped_soc)
         self._clear_charge_progress(vin)
+        if session is not None and finished_stamp is not None:
+            # The snapshot that ended it may still be arriving (#552).
+            self._host._car(vin).session.finished = (
+                session.id,
+                finished_stamp,
+                datetime.now(UTC),
+            )
         payload = ChargingEndEvent(
             vin=vin,
             entry_id=self._host.entry_id,
@@ -955,6 +993,97 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
                 EVENT_CHARGING_INTERRUPTED,
                 ChargingInterruptedEvent(**payload, reason=self._charge_end_reason(vin)),
             )
+
+    def note_finished_soc(self, vin: str) -> None:
+        """Raise the finished charge filed last with a SoC its snapshot sent late.
+
+        For the rest of the snapshot that finished a charge arriving after the
+        settle (``CHARGE_FINISHED_SETTLE_S``): a reading stamped no later than
+        the status, within ``CHARGE_FINISHED_LATE_SOC_S`` of the filing, raises
+        the record's end and the energy that rise makes room for, as the settle
+        would have. Never lowers it; the events have gone out and stay as sent,
+        and so does the cost. A newer reading, a new charge or the window's end
+        stops it.
+        """
+
+        state = self._host._peek(vin).session
+        if state.finished is None:
+            return
+        session_id, stamp, filed_at = state.finished
+        tracking = self._host._peek(vin).charge.tracking
+        read_at = None if tracking is None else tracking.last_update
+        if (
+            state.builder is not None
+            or (datetime.now(UTC) - filed_at).total_seconds() > CHARGE_FINISHED_LATE_SOC_S
+            or (read_at is not None and read_at > stamp)
+        ):
+            self._host._car(vin).session.finished = None
+            return
+        soc = self._session_soc_percent(vin)
+        history = self._host.history
+        record = None if history is None else history.find_session(vin, session_id)
+        if (
+            soc is None
+            or history is None
+            or record is None
+            or record.id != session_id
+            or (record.soc_end is not None and soc <= record.soc_end)
+        ):
+            return
+        amended = self._resettled_record(vin, record, soc)
+        try:
+            history.add_session(amended)
+        except Exception:  # noqa: BLE001 - never let bookkeeping break the stream
+            _LOGGER.exception("Could not amend charging session for %s", mask_vin(vin))
+            return
+        if debug_enabled():
+            _LOGGER.debug(
+                "[charge] %s LATE END soc %s -> %s energy %s -> %s kWh",
+                vin,
+                record.soc_end,
+                amended.soc_end,
+                record.energy_kwh,
+                amended.energy_kwh,
+            )
+        async_dispatcher_send(self._host.hass, self._host.signal_history, vin)
+        self._host._log_battery_health(vin)
+
+    def _resettled_record(self, vin: str, record: ChargingSession, soc: float) -> ChargingSession:
+        """``record`` ended at ``soc``, with the energy that end makes room for.
+
+        The settle at the close, once more: the raw total, held to the new
+        ceiling and raised to what the rise proves. Not for a record the meter
+        measured, whose energy the meter bounded.
+        """
+
+        charge = self._host._peek(vin).charge
+        energy_kwh, floored = record.energy_kwh, record.energy_floored
+        raw = charge.energy_session_raw_wh
+        if (
+            record.grid_kwh is None
+            and raw is not None
+            and self._session_energy_ceiling_wh(vin) is not None
+        ):
+            before = charge.energy_session_wh or 0.0
+            bounded = max(before, self._bounded_session_wh(vin, raw))
+            after = max(bounded, self._floor_session_wh(vin, bounded))
+            if after > before:
+                floored = floored or after > bounded
+                car = self._host._car(vin).charge
+                car.energy_session_wh = after
+                car.energy_lifetime_wh = (car.energy_lifetime_wh or 0.0) + after - before
+                energy_kwh = round(after / 1000.0, 3)
+                async_dispatcher_send(self._host.hass, self._host.signal_energy, vin)
+        soc_start = record.soc_start if record.soc_start is not None else charge.energy_session_soc
+        return replace(
+            record,
+            soc_start=soc_start,
+            soc_end=soc,
+            energy_kwh=energy_kwh,
+            energy_floored=floored,
+            preconditioning_only=record.preconditioning_only
+            and (soc_start is not None and soc <= soc_start),
+        )
 
     def _charge_end_reason(self, vin: str) -> str | None:
         """BMW's own word for why the charge ended, when the car sent one live."""
@@ -1156,9 +1285,12 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             # below like a running one, and the restart hands it back to the
             # wait (#369).
             waiting = self._host._peek(vin).session.paused and self._waiting_on_the_car(vin)
+            # A finished charge waiting for the rest of its snapshot ended as
+            # the car said, not on the unload.
+            finishing = self._host._peek(vin).session.finishing
             if self._cancel_charge_close_timer(vin) and not waiting:
                 with suppress(Exception):
-                    self._finalize_charge_close(vin, "unload")
+                    self._finalize_charge_close(vin, None if finishing else "unload")
         for vin in self._host._vins_where(lambda car: car.session.builder is not None):
             # One last look at the meter first: a wallbox that reports once a
             # minute can step past the last tick, and after the restart that

@@ -93,7 +93,9 @@ cable stays in (solar charging that waits out a long cloud, say), and the runs
 become one session when you unplug ([one plug-in, one session](#one-plug-in-one-session)).
 Pulling the cable ends the session right away. The session ends when charging stopped. When the car reports the charge
 as ended, its end events (`bavariandata_charging_stopped` and the triggers
-built on it) fire at once. A stop short of the target first fires
+built on it) fire 10 seconds later, once the rest of the car's update is in:
+some cars send their final charge level just after the word that the charge
+has ended. A stop short of the target first fires
 *Charging paused* after two minutes; the end events follow once the wait is
 over, up to five minutes later with the cable in
 ([when a charge counts as ended](Feature-Automations#device-triggers)).

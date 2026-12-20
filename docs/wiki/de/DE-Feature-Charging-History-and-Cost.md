@@ -106,7 +106,9 @@ zum Beispiel), und beim Abziehen werden die Abschnitte ein Ladevorgang
 Kabel, endet der Ladevorgang sofort. Er endet zu dem Zeitpunkt, an dem das Laden aufgehört hat.
 Meldet das Auto den Ladevorgang als beendet, kommen seine Ereignisse zum
 Ladeende (`bavariandata_charging_stopped` und die Auslöser, die darauf aufbauen)
-sofort. Hört das Laden unter dem Ziel auf, löst nach zwei Minuten zuerst
+10 Sekunden später, wenn der Rest der Meldung des Autos da ist: Manche Autos
+schicken ihren letzten Ladestand erst kurz nach der Meldung, dass das Laden
+beendet ist. Hört das Laden unter dem Ziel auf, löst nach zwei Minuten zuerst
 *Laden pausiert* aus; die Ereignisse zum Ladeende folgen, wenn die Wartezeit
 vorbei ist, mit steckendem Kabel bis zu fünf Minuten später
 ([wann ein Ladevorgang als beendet gilt](DE-Feature-Automations#geräte-auslöser)).

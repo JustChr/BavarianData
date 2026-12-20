@@ -38,7 +38,8 @@ charging target, and the session ends there. To act at a different level, say
 battery level entity.
 
 **When a charge counts as ended.** When the car reports the charge as
-*ended*, the session closes and its events fire at once. A stop short of the
+*ended*, the session closes and its events fire 10 seconds later, once the
+rest of the car's update (its final charge level, say) is in. A stop short of the
 target with the cable still in is first a **pause**: after 2 minutes (a
 shorter dip is the data stream, not the car) *Charging paused* fires, and if
 it carries on within 5 minutes, *Charging resumed*. The charging history

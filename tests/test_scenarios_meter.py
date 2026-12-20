@@ -1105,6 +1105,7 @@ def test_the_meter_bills_the_whole_run_with_or_without_the_car_s_power(power):
         _metered_hour(h, power)
         h.meter(75, 1007.6)  # the last advance, after the car's last power
         h.send(75, soc=50, status="CHARGINGENDED", **({} if power is None else {"power": 0}))
+        h.settle()
 
         (session,) = h.sessions()
         assert session.grid_kwh == pytest.approx(7.6)
@@ -1135,6 +1136,7 @@ def test_a_power_less_charge_that_ended_during_a_restart_is_not_resumed(order):
         h.advance_to(120)
         h.send(600, soc=70, status="CHARGINGACTIVE")
         h.send(700, soc=90, status="CHARGINGENDED")
+        h.settle()
 
         today = sorted((s for s in h.sessions() if s.start >= h.at(0)), key=lambda s: s.start)
         assert [s.start for s in today] == [h.at(10), h.at(600)]
@@ -1176,6 +1178,7 @@ def test_a_power_less_car_shares_the_meter_with_the_other_car(power):
             h.meter(minute, 1000.0 + 3.0 * (minute - 10) / 60 + other)
         send_other(71, soc=35, status="CHARGINGENDED", power=0)
         h.send(130, soc=48, status="CHARGINGENDED", **({} if power is None else {"power": 0}))
+        h.settle()
 
         (session,) = h.sessions()
         assert session.grid_kwh is None  # two cars on one meter can't be told apart
@@ -1228,6 +1231,7 @@ def test_what_the_meter_counted_across_a_restart_is_not_priced_at_the_new_tariff
         h.hass.set_state("sensor.price", 0.50)
         h.send(121, soc=55, status="CHARGINGACTIVE", power=7000, step="still charging")
         h.send(122, soc=55, status="CHARGINGENDED", power=0)
+        h.settle()
 
         (session,) = h.sessions()
         assert session.grid_kwh == pytest.approx(7.0 * 110 / 60, abs=0.01)
@@ -1297,6 +1301,7 @@ def test_what_the_meter_counted_across_a_restart_is_in_the_mix_as_unknown():
         for minute in range(121, 126):  # the wallbox counts on, as it does
             h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
         h.send(126, soc=56, status="CHARGINGENDED", power=0)
+        h.settle()
 
         (session,) = h.sessions()
         mix = {k: v for k, v in session.energy_mix.items() if k != "solar_percent"}
@@ -1336,6 +1341,7 @@ def test_the_first_tick_after_a_restart_is_not_counted_twice():
         for minute in range(121, 126):
             h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
         h.send(126, soc=56, status="CHARGINGENDED", power=0)
+        h.settle()
 
         (session,) = h.sessions()
         mix = {k: v for k, v in session.energy_mix.items() if k != "solar_percent"}

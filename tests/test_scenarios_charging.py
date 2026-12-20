@@ -229,6 +229,7 @@ def test_a_finished_charge_is_said_at_once_with_the_cable_in(h, snapshot):
     h.send(10, target=80, step="target 80")
     h.send(10, soc=60, status="CHARGINGACTIVE", power=3990)
     h.send(60, soc=80, status="CHARGINGENDED", power=0, step="ended")
+    h.settle()
 
     assert not h.has_open_session()
     assert [s.end for s in h.sessions()] == [h.at(60)]
@@ -254,6 +255,7 @@ def test_a_target_lowered_mid_charge_is_the_records_target(h):
     h.send(10, soc=50, status="CHARGINGACTIVE", power=6100)
     h.send(120, target=80, step="target lowered to 80")
     h.send(200, soc=80, status="CHARGINGENDED", power=0, step="ended at 80")
+    h.settle()
 
     sessions = h.sessions()
     assert [s.target_soc for s in sessions] == [80]
@@ -268,6 +270,7 @@ def test_a_target_gone_unknown_mid_charge_keeps_the_last_one(h):
     h.send(10, soc=50, status="CHARGINGACTIVE", power=6100)
     h.send(60, target=None, step="target unknown")
     h.send(120, soc=70, status="CHARGINGENDED", power=0, step="ended")
+    h.settle()
 
     assert [s.target_soc for s in h.sessions()] == [90]
 
@@ -301,6 +304,7 @@ def test_ended_short_of_the_target_is_said_at_once_too(h):
     h.send(10, target=80, step="target 80")
     h.send(10, soc=60, status="CHARGINGACTIVE", power=3990)
     h.send(40, soc=70, status="CHARGINGENDED", power=0, step="ended at 70")
+    h.settle()
 
     assert not h.has_open_session()
     assert [name for name, _ in h.events()] == [
@@ -323,6 +327,7 @@ def test_an_end_reason_sent_with_the_end_is_in_the_event(h):
         power=0,
         extra={"vehicle.drivetrain.electricEngine.charging.reasonChargingEnd": "STOPPED_BY_USER"},
     )
+    h.settle()
 
     (event,) = h.events("bavariandata_charging_interrupted")
     assert event[1]["reason"] == "STOPPED_BY_USER"
@@ -341,6 +346,7 @@ def test_ended_after_a_pause_closes_at_once_as_finished(h, before):
     h.send(60, soc=50)
     h.send(61, status=before, power=0, step="stops")
     h.send(62, status="CHARGINGENDED", step="ended")
+    h.settle()
 
     assert not h.has_open_session()
     (session,) = h.sessions()
@@ -426,6 +432,7 @@ def test_a_charge_waiting_for_its_start_time_is_one_charge(h, snapshot):
     h.send(400, status="INITIALIZATION", step="start time")
     h.send(401, status="CHARGINGACTIVE", power=11000, step="charges")
     h.send(641, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.settle()
 
     sessions = h.sessions()
     assert len(sessions) == 1
@@ -477,6 +484,7 @@ def test_a_restart_while_waiting_for_the_start_time_keeps_one_charge(h):
 
     h.send(401, status="CHARGINGACTIVE", power=11000, step="charges")
     h.send(641, soc=80, status="CHARGINGENDED", power=0, step="done")
+    h.settle()
 
     sessions = h.sessions()
     assert len(sessions) == 1
@@ -846,6 +854,7 @@ def test_a_finished_word_after_a_restart_closes_at_the_last_sample():
     with CoordinatorHarness() as h:
         _charge_until_ha_stops(h, downtime_s=600)
         h.send(91, soc=80, status="CHARGINGENDED", power=0, step="ended while HA was down")
+        h.settle()
 
         (session,) = h.sessions()
         assert session.end == h.at(80)
@@ -861,6 +870,7 @@ def test_a_finish_after_a_pending_stop_ends_at_the_stop():
         h.send(10, soc=40, status="CHARGINGACTIVE", power=7000)
         h.send(70, soc=49, status="NOCHARGING", power=0, step="stops")
         h.send(72, status="CHARGINGENDED", step="the car's word")
+        h.settle()
 
         (session,) = h.sessions()
         assert (session.end, session.end_reason) == (h.at(70), "CHARGINGENDED")
@@ -873,6 +883,7 @@ def test_a_start_says_where_the_charge_began_and_zeroes_the_counter():
         h.send(5, plug="CONNECTED", target=80)
         h.send(10, soc=40.26, status="CHARGINGACTIVE", power=7000)
         h.send(70, soc=49, status="CHARGINGENDED", power=0)
+        h.settle()
         assert h.coordinator.get_session_energy_kwh(h.vin) == pytest.approx(7.0)
         h.send(100, soc=50, status="CHARGINGACTIVE", power=7000, step="the next charge")
 
@@ -1046,6 +1057,7 @@ def test_a_dc_charge_with_no_position_is_location_unknown():
         h.send(10, soc=38, target=100, status="CHARGINGACTIVE", extra={METHOD: "DC_DYNAMIC"})
         h.send(40, soc=80)
         h.send(71, soc=100, status="CHARGINGENDED")
+        h.settle()
 
         (session,) = h.sessions()
         assert session.location == {"zone": None, "unknown": True}
@@ -1066,6 +1078,7 @@ def test_a_dc_method_sent_only_with_the_end_is_kept():
         h.send(10, soc=38, target=100, status="CHARGINGACTIVE")
         h.send(40, soc=60)
         h.send(55, soc=80, status="CHARGINGENDED", extra={METHOD: "DC_DYNAMIC"})
+        h.settle()
 
         (session,) = h.sessions()
         assert session.charge_method == "dc"
@@ -1077,6 +1090,7 @@ def test_a_charge_too_fast_for_ac_with_no_position_is_location_unknown():
     with _gpsless_house_harness() as h:
         h.send(10, soc=20, target=80, status="CHARGINGACTIVE")
         h.send(70, soc=80, status="CHARGINGENDED")  # 45 kWh of a 75 kWh pack in an hour
+        h.settle()
 
         (session,) = h.sessions()
         assert session.location == {"zone": None, "unknown": True}
@@ -1145,6 +1159,7 @@ def test_a_dc_charge_at_home_by_position_stays_home():
         )
         h.send(40, soc=80, power=40000)
         h.send(71, soc=100, status="CHARGINGENDED", power=0)
+        h.settle()
 
         (session,) = h.sessions()
         assert session.location == {"zone": "Home"}
@@ -1206,6 +1221,7 @@ def test_a_finished_charge_takes_its_progress_off_the_session_sensor():
         h.send(100, power=0, step="power first")
         before = len(h.hass.signals)
         h.send(100.1, status="CHARGINGENDED", step="then the end")
+        h.settle()
 
         assert h.coordinator.session_progress(h.vin) is None
         told = [signal for signal, args in h.hass.signals[before:] if args[:1] == (h.vin,)]
@@ -1306,6 +1322,72 @@ def test_a_car_asleep_through_its_charge_files_the_whole_charge(h, snapshot):
     assert session.energy_kwh == pytest.approx(3.48 * 3, abs=0.05)
     assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
     assert h.render() == snapshot
+
+
+def test_a_finished_charge_waits_for_the_rest_of_its_snapshot(h, snapshot):
+    """#552: an i3 94 sends its wake snapshot one field per message, one stamp.
+
+    CHARGINGENDED came 40 ms before the 100 % it charged to. Filed on the
+    status alone, the record read 33 -> 33 at the ceiling's 2 % margin
+    (0.555 kWh) and battery health never got its sample.
+    """
+
+    _start_charge(h)
+    h.send(190, status="CHARGINGENDED", power=0, step="ended, alone")
+    assert h.has_open_session()
+    h.send(190, soc=52, step="its SoC, 40 ms later")
+    h.advance_to(191)
+
+    (session,) = h.sessions()
+    assert session.end == h.at(190)
+    assert (session.soc_start, session.soc_end) == (38, 52)
+    assert session.energy_kwh == pytest.approx(3.48 * 3, abs=0.05)
+    assert not session.energy_floored
+    assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+    stopped = dict(h.events())["bavariandata_charging_stopped"]
+    assert stopped["soc"] == 52
+    assert stopped["energy_kwh"] == session.energy_kwh
+    assert h.render() == snapshot
+
+
+def test_a_finished_charge_resumed_in_the_settle_stays_one_charge(h):
+    _start_charge(h)
+    h.send(190, status="CHARGINGENDED", power=0, step="ended")
+    h.send(190.05, status="CHARGINGACTIVE", power=3480, step="straight back")
+    h.send(250, soc=60, status="CHARGINGENDED", power=0, step="ended")
+    h.advance_to(251)
+
+    assert [(s.soc_start, s.soc_end) for s in h.sessions()] == [(38, 60)]
+
+
+def test_a_late_soc_from_the_finishing_snapshot_raises_the_filed_record(h):
+    """The rest of the snapshot after the settle: the record follows, the events don't."""
+
+    _start_charge(h)
+    h.send(190, status="CHARGINGENDED", power=0, step="ended, alone")
+    h.advance_to(191)
+    (filed,) = h.sessions()
+    assert filed.soc_end == 38
+    h.send(193, stamped=190, soc=52, step="its SoC, three minutes late")
+
+    (session,) = h.sessions()
+    assert (session.soc_start, session.soc_end) == (38, 52)
+    assert session.energy_kwh == pytest.approx(3.48 * 3, abs=0.05)
+    assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+    stopped = dict(h.events())["bavariandata_charging_stopped"]
+    assert stopped["energy_kwh"] == filed.energy_kwh == pytest.approx(1.5)
+
+
+def test_a_newer_soc_after_the_filing_leaves_the_record(h):
+    """A reading from a later snapshot is the parked car's, not the charge's end."""
+
+    _start_charge(h)
+    h.send(190, status="CHARGINGENDED", power=0, step="ended, alone")
+    h.advance_to(191)
+    h.send(193, soc=52, step="a newer snapshot")
+
+    (session,) = h.sessions()
+    assert session.soc_end == 38
 
 
 def test_energy_released_at_the_end_keeps_the_mix_it_came_at():
@@ -1538,6 +1620,7 @@ def test_heating_at_a_full_battery_is_a_preconditioning_session(h, snapshot):
     h.send(115, soc=100, status="CHARGINGACTIVE", power=10480, step="car says charging")
     h.send(119, soc=100, power=8380)
     h.send(123, soc=100, status="CHARGINGENDED", power=0, step="heating done")
+    h.settle()
 
     night, precon = sorted(h.sessions(), key=lambda s: s.start)
     assert not night.preconditioning_only
@@ -1556,6 +1639,7 @@ def test_a_charge_that_also_heats_stays_a_charge(h):
     h.send(10, soc=40, status="CHARGINGACTIVE", power=11000, step="charging")
     h.send(70, soc=55, power=11000)
     h.send(75, soc=55, status="CHARGINGENDED", power=0)
+    h.settle()
 
     (session,) = h.sessions()
     assert not session.preconditioning_only
@@ -1565,6 +1649,7 @@ def test_a_standby_precon_does_not_label_a_top_up(h):
     h.send(10, target=100, soc=99, extra={PRECON: "STANDBY"}, step="standby")
     h.send(10, soc=99, status="CHARGINGACTIVE", power=3480)
     h.send(30, soc=99, status="CHARGINGENDED", power=0)
+    h.settle()
 
     (session,) = h.sessions()
     assert not session.preconditioning_only
@@ -1588,6 +1673,7 @@ def _kars_night(h: CoordinatorHarness) -> None:
     h.send(730, extra={PRECON: "HEATING"}, step="preconditioning heating")
     h.send(731, soc=80, status="CHARGINGACTIVE", power=10480, step="car says charging")
     h.send(739, soc=80, status="CHARGINGENDED", power=0, step="heating done")
+    h.settle()
 
 
 def test_the_runs_of_one_plug_in_become_one_charge_at_the_unplug(h, snapshot):
@@ -1630,10 +1716,12 @@ def test_a_run_the_house_could_not_read_leaves_its_energy_unknown_in_the_plug_in
         _plug_in_and_wait_for_the_timer(h)
         h.send(401, status="CHARGINGACTIVE", power=11000, step="charges")
         h.send(641, soc=80, status="CHARGINGENDED", power=0, step="done")
+        h.settle()
         h.hass.set_state("sensor.pv", "unavailable", unit_of_measurement="W")
         h.send(730, extra={PRECON: "HEATING"}, step="preconditioning heating")
         h.send(731, soc=80, status="CHARGINGACTIVE", power=10480, step="car says charging")
         h.send(739, soc=80, status="CHARGINGENDED", power=0, step="heating done")
+        h.settle()
         charge, warm_up = sorted(h.sessions(), key=lambda s: s.start)
         known = dict(charge.energy_mix)
         assert warm_up.energy_mix is None

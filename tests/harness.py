@@ -62,6 +62,7 @@ coordinator_mod = load_with_fake_ha("coordinator")
 store_mod = load_with_fake_ha("history.store")
 soc_mod = load_with_fake_ha("soc_tracking")
 coverage_store_mod = load_with_fake_ha("coverage_store")
+car_signals_mod = load_with_fake_ha("car_signals")
 tyre_store_mod = load_with_fake_ha("tyre_store")
 # Every event's declared data (``event_payloads.py``), checked after each step.
 # The refactoring gate runs this harness against its base's code too, which may
@@ -379,6 +380,11 @@ class CoordinatorHarness:
             self._note_derived()
         self.clock.now = target
         self._observe(step or f"advance {minute:g}")
+
+    def settle(self) -> None:
+        """Let a finished charge's settle run out, so it is filed (#552)."""
+
+        self.advance_to(self.minute + car_signals_mod.CHARGE_FINISHED_SETTLE_S / 60, step="settled")
 
     # -- input -------------------------------------------------------------
     def send(
