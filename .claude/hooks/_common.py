@@ -43,11 +43,12 @@ def shell_command(data: dict[str, Any]) -> str:
 
 
 def ask(detail: str) -> None:
-    """Ask before the call -- and say why where it is seen either way.
+    """Ask before the call, and say why.
 
-    An ``ask`` only stops someone who is there to answer; in an auto-approving
-    session it may pass silently, so the reason also goes out as a
-    ``systemMessage``, which is displayed regardless.
+    Per Claude Code's docs, a hook's ``ask`` goes to the permission prompt in
+    auto mode too (the classifier doesn't decide it); in a ``-p`` run with
+    nobody to answer, the call is denied and the reason reaches the model.
+    The ``systemMessage`` shows the same reason as a visible warning.
     """
 
     emit(

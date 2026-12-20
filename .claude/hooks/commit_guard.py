@@ -11,9 +11,9 @@ The EN/DE pairing rule mirrors ``tests/test_wiki_links.py``: an English page
 blocks -- it asks, because there are legitimate reasons to split the work (a
 dead-code removal genuinely needs no changelog entry).
 
-**An ``ask`` only stops someone who is there to answer.** In a non-interactive
-or auto-approving session it resolves to "allow" and says nothing, so the
-findings also go out as a ``systemMessage``, which is displayed either way.
+An ``ask`` prompts, auto mode included (Claude Code's docs: the classifier
+doesn't decide a hook's ``ask``); in a ``-p`` run with nobody to answer, it
+denies. The findings also go out as a ``systemMessage``, a visible warning.
 That is the difference between this hook and ``guard_generated``: refusing a
 write to a generated file is always right, so that one denies.
 """
