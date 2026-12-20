@@ -20,6 +20,9 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from _common import ROOT, allow, emit, payload, repo_relative, touched_path  # noqa: E402
 
 
+FORMAT_CHECKED = ("custom_components/bavariandata/", "tests/", "tools/")
+
+
 def _blocked(reason: str) -> None:
     emit({"decision": "block", "reason": reason})
 
@@ -49,6 +52,15 @@ def main() -> None:
         code, out = _run([sys.executable, "-m", "ruff", "check", str(path)])
         if code != 0 and out:
             _blocked(f"ruff flagged {rel}:\n\n{out}")
+        # CI's `ruff format --check` covers these trees only, and it once
+        # slipped into a release (beta.3). --force-exclude keeps pyproject's
+        # excludes (descriptor_metadata.py) even for a file named explicitly.
+        if rel.startswith(FORMAT_CHECKED):
+            code, out = _run(
+                [sys.executable, "-m", "ruff", "format", "--check", "--force-exclude", str(path)]
+            )
+            if code != 0 and out:
+                _blocked(f"{rel} is not ruff-formatted (CI fails on it): run `ruff format {rel}`.")
 
     elif rel.endswith(".js"):
         code, out = _run(["node", "--check", str(path)])

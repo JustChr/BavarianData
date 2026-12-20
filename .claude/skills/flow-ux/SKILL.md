@@ -76,9 +76,9 @@ only after Chris has picked one.**
   never in a store of its own.
 - **Option keys are stored data.** Renaming one silently resets every
   user's setting, so add new keys and never rename or reuse old ones. The
-  same applies to translation keys, which nine other languages depend on.
+  same applies to translation keys, which ten other languages depend on.
 - Every field has a `data_description`. Every `errors` key and every
-  `async_abort` reason has text in all ten languages.
+  `async_abort` reason has text in all eleven languages.
 - No URLs in any string (hassfest rejects them). Pass a link in through
   `description_placeholders`.
 - The unique ID is the client ID, and a second entry for the same account

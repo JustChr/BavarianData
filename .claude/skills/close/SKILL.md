@@ -58,9 +58,11 @@ support threads it handled, not the whole repo:
 - new or changed screens, card views, services, options, events or derived
   entities have their wiki row **and** the German counterpart, and the
   coverage matrix in `docs/documentation-plan.md` moved with them;
-- `CLAUDE.md` still tells the truth about layout, tooling, constraints and
-  conventions this session touched (a new skill, script, hook or test harness
-  belongs in it);
+- `CLAUDE.md` and the path-scoped `.claude/rules/*.md` still tell the truth
+  about layout, tooling, constraints and conventions this session touched (a new
+  skill, script or hook belongs in CLAUDE.md; a module's rules in
+  `.claude/rules/integration.md`, card detail in `card.md`, harness detail in
+  `tests.md`);
 - README stays the shop window: only change it if the quick start, the
   screenshots or the requirements changed.
 

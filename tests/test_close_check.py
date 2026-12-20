@@ -86,6 +86,15 @@ def test_unreleased_section():
     assert not cc.unreleased_is_empty("## [Unreleased]\n### Fixed\n- y\n\n## [1.0.0]\n")
 
 
+def test_a_page_changed_during_the_betas_is_held_for_the_stable():
+    # The 2026-11-26 slip: measured from the beta tag the page looked docs-only.
+    assert cc.wiki_verdict("v1.2.0-beta.5", "v1.1.0", True, True) == "held for the stable"
+    assert cc.wiki_verdict("v1.2.0", "v1.2.0", True, True) == "publish now"
+    assert cc.wiki_verdict("v1.2.0", "v1.2.0", True, False) == "with the release"
+    # Unchanged since the stable, the published copy is just behind: fine to publish.
+    assert cc.wiki_verdict("v1.2.0-beta.5", "v1.1.0", False, True) == "publish now"
+
+
 def test_classify_sorts_changed_paths_into_areas():
     touched = cc.classify(
         ["custom_components/bavariandata/sensor.py", "docs/wiki/Home.md", "site/x.ts", "README.md"]
