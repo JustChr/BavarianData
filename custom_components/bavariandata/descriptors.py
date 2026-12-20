@@ -12,6 +12,8 @@ never drift apart. The data comes from the generated
 
 from __future__ import annotations
 
+import re
+
 from collections.abc import Iterable
 
 try:  # normal case: imported as part of the package
@@ -171,19 +173,63 @@ OPEN_CLOSED_FLAGS: frozenset[str] = frozenset(
 _OPEN_CLOSED = {"OPEN": True, "CLOSED": False}
 
 
+# A plain decimal number as BMW writes it in a REST answer: no ``inf``/``nan``,
+# no ``1_000`` or ``0x10``, which Python would read as numbers too.
+_DECIMAL = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+
+
+def is_numeric(descriptor: str) -> bool:
+    """Whether the catalogue makes ``descriptor`` a number: a unit or a state
+    class, and no list of options (an enum's tokens stay text)."""
+
+    meta = DESCRIPTOR_META.get(descriptor)
+    if meta is None or meta.get("options"):
+        return False
+    return bool(meta.get("unit") or meta.get("state_class"))
+
+
+def _as_number(text: str) -> int | float | None:
+    word = text.strip()
+    if not _DECIMAL.fullmatch(word):
+        return None
+    if word.lstrip("+-").isdigit():
+        return int(word)
+    return float(word)
+
+
 def rest_as_streamed(descriptor: str, value: object) -> object:
-    """A REST reading of a field the stream carries, in the stream's shape.
+    """A REST reading in the stream's shape.
 
     REST answers a boolean as the text ``"true"``/``"false"`` and a door or
     lid as ``"OPEN"``/``"CLOSED"``, where the stream sends ``True``/``False``.
     Taken as they come, the first REST answer made a text sensor beside the
     field's binary sensor, which then failed on the stream's boolean (beta.8).
     A door's ``INVALID``/``UNKNOWN`` is no reading. Fields the stream never
-    carries keep REST's shape: their entities were made from it.
+    carries keep REST's words: their entities were made from them.
+
+    REST also sends every number as text (``"21295.0"``). A field the catalogue
+    makes a number (:func:`is_numeric`) is stored as one, streamed or not, so a
+    reading is the same value whichever way it came (#549). Text that is no
+    plain number (``"-"``, ``"INVALID"``) stays as it is: the placeholder and
+    sensor rules read it.
     """
 
     if not isinstance(value, str):
         return value
+    meta = DESCRIPTOR_META.get(descriptor)
+    if meta is None:
+        return value
+    if is_numeric(descriptor):
+        number = _as_number(value)
+        return value if number is None else number
+    if not meta.get("streamable", True):
+        return value
+    word = value.strip()
+    if word.lower() in ("true", "false"):
+        return word.lower() == "true"
+    if descriptor in OPEN_CLOSED_FLAGS:
+        return _OPEN_CLOSED.get(word.upper())
+    return value
     meta = DESCRIPTOR_META.get(descriptor)
     if meta is None or not meta.get("streamable", True):
         return value
