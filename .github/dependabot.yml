@@ -7,6 +7,13 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    # CodeQL's init, analyze and upload-sarif must run one version: each step
+    # refuses a configuration another version wrote, so a bump of one alone
+    # fails every Analyze job (#557, #561). They move as one PR.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
     commit-message:
       prefix: "ci"
 
