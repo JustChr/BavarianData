@@ -10,12 +10,12 @@
     "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.10",
-    "@astrojs/sitemap": "^3.7.6",
-    "@fontsource-variable/archivo": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@mdi/js": "^7.4.47",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "rehype-raw": "^7.0.0",
