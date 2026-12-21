@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.6] - 2026-12-21
+
 ### Fixed
 - **The fault memory shows its trouble codes instead of `unknown`.** BMW sends
   the fault memory as XML, not as the JSON its catalogue describes, and nine
