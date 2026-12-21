@@ -28,6 +28,15 @@ carries the key with value, unit and timestamp all null -- measured on the i5 on
 null, it left the old warning showing for good; :data:`EMPTY_WHEN_NULL` names the
 descriptors for which null means "none".
 
+**The fault memory arrives as XML, not JSON** (issue #555, a 530d, 2026-12-21):
+``<dtcData dtcCount="9" countEcuWithErrors="25"><dtc ecuAddress="48">4823FC</dtc>
+...</dtcData>``, although BMW's catalogue calls it JSON. Nine codes are already
+363 characters, so it went to ``unknown`` like the lists did. It is read as the
+list of its codes (each with its ECU address); the two counts on the root ride
+along as attributes (:func:`fault_memory_counts`). Read with a regular
+expression, not an XML parser: the shape is flat, and nothing BMW sends can make
+a pattern fetch or expand anything.
+
 Messages that leave the list are kept for a while as the ``resolved`` attribute
 (:class:`MessageHistory`), so the card can show what the car complained about
 without showing it as current.
@@ -39,6 +48,7 @@ the coordinator apply them.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 from collections.abc import Mapping
 
@@ -46,6 +56,16 @@ ITEMS_ATTRIBUTE = "items"
 RESOLVED_ATTRIBUTE = "resolved"
 
 CHECK_CONTROL = "vehicle.status.checkControlMessages"
+
+FAULT_MEMORY = "vehicle.electronicControlUnit.diagnosticTroubleCodes.raw"
+
+# The root's counts, as attribute names: BMW's name -> ours.
+FAULT_MEMORY_COUNTS = {"dtcCount": "dtc_count", "countEcuWithErrors": "count_ecu_with_errors"}
+
+_DTC_ROOT = re.compile(r"\A<dtcData\b([^>]*?)/?>")
+_DTC = re.compile(r"<dtc\b([^>]*)>([^<]*)</dtc>")
+_XML_ATTR = re.compile(r'([A-Za-z_][\w.-]*)\s*=\s*"([^"]*)"')
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 # Descriptors whose null value is an empty list. Only Check Control: it is
 # REST-only, so a null can only be BMW's answer, never a stream gap.
@@ -63,7 +83,7 @@ def structured_state(value: Any) -> tuple[Any, Structure | None]:
     A list is shown as its length and exposed whole. A mapping has no count
     worth showing, so its state is ``None`` (unknown) but it is still exposed
     rather than dropped. A string holding a JSON list or object counts as that
-    structure. Anything else is a plain value and passes through with no items.
+    structure, and the fault memory's ``<dtcData>`` XML as the list of its codes. Anything else is a plain value and passes through with no items.
     """
 
     value = _decoded(value)
@@ -80,6 +100,8 @@ def _decoded(value: Any) -> Any:
     if not isinstance(value, str):
         return value
     text = value.strip()
+    if (codes := _fault_codes(text)) is not None:
+        return codes
     if not text or text[0] not in "[{":
         return value
     try:
@@ -87,6 +109,59 @@ def _decoded(value: Any) -> Any:
     except ValueError:
         return value
     return parsed if isinstance(parsed, (list, dict)) else value
+
+
+def _xml_attributes(text: str) -> dict[str, str]:
+    return dict(_XML_ATTR.findall(text))
+
+
+def _fault_codes(text: str) -> list[dict[str, str]] | None:
+    """The codes of a ``<dtcData>`` document, each with its own attributes.
+
+    ``None`` when ``text`` is not one. An attribute name such as ``ecuAddress``
+    becomes ``ecu_address``, the way Home Assistant attributes are spelled.
+    """
+
+    if not _DTC_ROOT.match(text):
+        return None
+    return [
+        {
+            **{_CAMEL.sub("_", name).lower(): v for name, v in _xml_attributes(attrs).items()},
+            "code": code.strip(),
+        }
+        for attrs, code in _DTC.findall(text)
+    ]
+
+
+def fault_memory_counts(value: Any) -> dict[str, int]:
+    """The counts on a ``<dtcData>`` root, under :data:`FAULT_MEMORY_COUNTS` names.
+
+    Empty for anything else, including the decoded list a restart restores:
+    the sensor keeps the saved counts for that case.
+    """
+
+    if not isinstance(value, str) or not (root := _DTC_ROOT.match(value.strip())):
+        return {}
+    counts: dict[str, int] = {}
+    for name, raw in _xml_attributes(root.group(1)).items():
+        if name in FAULT_MEMORY_COUNTS:
+            try:
+                counts[FAULT_MEMORY_COUNTS[name]] = int(raw)
+            except ValueError:
+                continue
+    return counts
+
+
+def saved_fault_memory_counts(attributes: Mapping[str, Any] | None) -> dict[str, int]:
+    """The fault memory counts a previous run saved as attributes."""
+
+    if not attributes:
+        return {}
+    return {
+        name: attributes[name]
+        for name in FAULT_MEMORY_COUNTS.values()
+        if isinstance(attributes.get(name), int) and not isinstance(attributes[name], bool)
+    }
 
 
 def restored_items(attributes: Mapping[str, Any] | None) -> Structure | None:

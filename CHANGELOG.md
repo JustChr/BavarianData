@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The fault memory shows its trouble codes instead of `unknown`.** BMW sends
+  the fault memory as XML, not as the JSON its catalogue describes, and nine
+  codes already make 363 characters. That is past Home Assistant's
+  255-character limit for a state, so the sensor stayed `unknown` and the codes
+  went nowhere. Its state is now the number of stored codes. The codes are in
+  the `items` attribute, each with the address of the control unit that stored
+  it, and BMW's totals are in `dtc_count` and `count_ecu_with_errors`. Thanks
+  to @alexej-j (#555).
+
 ## [0.9.42-beta.5] - 2026-12-20
 
 ### Fixed

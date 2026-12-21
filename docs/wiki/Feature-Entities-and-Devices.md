@@ -39,6 +39,12 @@ Every descriptor BMW streams becomes a native entity:
   arrives. Check Control messages that have cleared stay in a **`resolved`**
   attribute (the last ten, newest first), each with `last_reported` and
   `resolved_at`.
+- The **Fault memory** sensor (off by default; enable it in the entity
+  settings) works the same way, for the cars that send one: its state is the
+  number of stored trouble codes and `items` lists them, each as `code` with
+  its `ecu_address`. BMW's own totals ride along as `dtc_count` and
+  `count_ecu_with_errors`. The codes are raw hexadecimal codes meant for a
+  workshop; BMW sends no description with them.
 
 The full field-per-cluster catalogue lives in
 [telematics-fields.md](https://github.com/JustChr/BavarianData/blob/main/docs/reference/telematics-fields.md).

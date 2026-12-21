@@ -23,7 +23,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.bavariandata import sensor_plan
 from custom_components.bavariandata.const import DOMAIN
-from custom_components.bavariandata.structured_values import CHECK_CONTROL
+from custom_components.bavariandata.structured_values import CHECK_CONTROL, FAULT_MEMORY
 
 from .conftest import VIN
 from .conftest import make_entry as _entry
@@ -162,6 +162,68 @@ async def test_descriptor_sensors_come_back_as_they_were_saved(hass: HomeAssista
     assert restored.unit == "km"
     assert restored.timestamp  # from the state's last change
     assert coordinator.get_state(VIN, ODOMETER) is None
+
+
+FAULT_XML = (
+    '<dtcData dtcCount="2" countEcuWithErrors="25">'
+    '<dtc ecuAddress="48">4823FC</dtc><dtc ecuAddress="12">CD8B07</dtc>'
+    "</dtcData>"
+)
+FAULT_CODES = [
+    {"ecu_address": "48", "code": "4823FC"},
+    {"ecu_address": "12", "code": "CD8B07"},
+]
+
+
+async def test_the_fault_memory_shows_its_codes_not_unknown(hass: HomeAssistant, no_bmw) -> None:
+    """Issue #555: BMW sends the fault memory as XML, past the 255-character state."""
+
+    entry = _entry()
+    entry.add_to_hass(hass)
+    ids = _registered(hass, entry, (FAULT_MEMORY,))
+    await _set_up(hass, entry)
+    coordinator = entry.runtime_data.coordinator
+    await coordinator.async_handle_message(
+        {"vin": VIN, "data": {FAULT_MEMORY: {"value": FAULT_XML, "timestamp": STAMP}}}
+    )
+    await hass.async_block_till_done()
+
+    state = hass.states.get(ids[FAULT_MEMORY])
+    assert state.state == "2"
+    assert state.attributes["items"] == FAULT_CODES
+    assert state.attributes["dtc_count"] == 2
+    assert state.attributes["count_ecu_with_errors"] == 25
+
+
+async def test_the_fault_memory_keeps_its_counts_across_a_restart(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    ids = _registered(hass, entry, (FAULT_MEMORY,))
+    mock_restore_cache(
+        hass,
+        [
+            State(
+                ids[FAULT_MEMORY],
+                "2",
+                {
+                    "items": FAULT_CODES,
+                    "dtc_count": 2,
+                    "count_ecu_with_errors": 25,
+                    "timestamp": STAMP,
+                },
+            )
+        ],
+    )
+
+    await _set_up(hass, entry)
+
+    state = hass.states.get(ids[FAULT_MEMORY])
+    assert state.state == "2"
+    assert state.attributes["items"] == FAULT_CODES
+    assert state.attributes["count_ecu_with_errors"] == 25
+    assert entry.runtime_data.coordinator.get_state(VIN, FAULT_MEMORY).value == FAULT_CODES
 
 
 async def test_a_text_twin_of_a_binary_sensor_is_removed(hass: HomeAssistant, no_bmw) -> None:

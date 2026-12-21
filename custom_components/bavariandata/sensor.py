@@ -27,10 +27,13 @@ from .units import entity_unit
 from .sensor_classes import sensor_classes
 from .structured_values import (
     CHECK_CONTROL,
+    FAULT_MEMORY,
     ITEMS_ATTRIBUTE,
     RESOLVED_ATTRIBUTE,
     MessageHistory,
+    fault_memory_counts,
     restored_items,
+    saved_fault_memory_counts,
     structured_state,
 )
 from .sensor_account import CardataDiagnosticsSensor, CardataQuotaSensor
@@ -99,6 +102,9 @@ class CardataSensor(CardataRestoreSensor):
         # Check Control keeps the messages that have since cleared, so the card
         # can list them apart from the current ones (see structured_values).
         self._history = MessageHistory() if descriptor == CHECK_CONTROL else None
+        # The fault memory's counts from the previous run: a restart restores
+        # its codes as a list, which no longer carries them (structured_values).
+        self._saved_fault_counts: dict[str, int] = {}
         # ``True`` when the catalogue pins the unit/device class, so runtime unit
         # strings from BMW (e.g. "percent") must not override it.
         self._fixed_unit = False
@@ -136,6 +142,8 @@ class CardataSensor(CardataRestoreSensor):
             restored, unit, last_state = await self.async_restored_native()
             if self._history is not None and last_state is not None:
                 self._history.restore(last_state.attributes)
+            if self._descriptor == FAULT_MEMORY and last_state is not None:
+                self._saved_fault_counts = saved_fault_memory_counts(last_state.attributes)
             if last_state is not None:
                 # A list-valued descriptor saved its count as the state; the
                 # list itself is in the attributes (see structured_values).
@@ -227,6 +235,8 @@ class CardataSensor(CardataRestoreSensor):
             _native, items = structured_state(state.value)
             if items is not None:
                 attrs[ITEMS_ATTRIBUTE] = items
+            if self._descriptor == FAULT_MEMORY:
+                attrs.update(fault_memory_counts(state.value) or self._saved_fault_counts)
         if self._history is not None:
             attrs[RESOLVED_ATTRIBUTE] = self._history.resolved
         return attrs

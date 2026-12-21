@@ -112,6 +112,83 @@ def test_nothing_is_restored_without_a_structure():
     assert structured_values.restored_items({"items": "3"}) is None
 
 
+# The fault memory as BMW sent it for a 530d (issue #555): XML, not the JSON
+# its catalogue promises. Nine codes made 363 characters, past Home
+# Assistant's 255, so the sensor was unknown for good.
+FAULT_MEMORY_XML = (
+    '<dtcData dtcCount="9" countEcuWithErrors="25">'
+    + "".join(
+        f'<dtc ecuAddress="{ecu}">{code}</dtc>'
+        for ecu, code in (
+            ("48", "4823FC"),
+            ("12", "CD8B07"),
+            ("12", "CD8B10"),
+            ("40", "801C20"),
+            ("40", "801C21"),
+            ("63", "E1A462"),
+            ("63", "E1A470"),
+            ("01", "030D17"),
+            ("29", "D35C40"),
+        )
+    )
+    + "</dtcData>"
+)
+
+
+def test_the_fault_memory_xml_is_shown_as_its_codes():
+    assert len(FAULT_MEMORY_XML) > 255
+    state, items = structured_values.structured_state(FAULT_MEMORY_XML)
+    assert state == 9
+    assert items[0] == {"ecu_address": "48", "code": "4823FC"}
+    assert items[-1] == {"ecu_address": "29", "code": "D35C40"}
+
+
+def test_the_fault_memory_counts_come_from_its_root():
+    assert structured_values.fault_memory_counts(FAULT_MEMORY_XML) == {
+        "dtc_count": 9,
+        "count_ecu_with_errors": 25,
+    }
+
+
+def test_an_empty_fault_memory_is_zero_not_unknown():
+    empty = '<dtcData dtcCount="0" countEcuWithErrors="0"/>'
+    assert structured_values.structured_state(empty) == (0, [])
+    assert structured_values.fault_memory_counts(empty) == {
+        "dtc_count": 0,
+        "count_ecu_with_errors": 0,
+    }
+
+
+def test_the_fault_memory_tolerates_whitespace_and_odd_attributes():
+    text = (
+        '\n <dtcData dtcCount="x" extra="1">\n'
+        '  <dtc ecuAddress="48" status="active"> 4823FC </dtc>\n'
+        "</dtcData>\n"
+    )
+    state, items = structured_values.structured_state(text)
+    assert state == 1
+    assert items == [{"ecu_address": "48", "status": "active", "code": "4823FC"}]
+    assert structured_values.fault_memory_counts(text) == {}
+
+
+def test_only_a_dtcdata_root_counts_as_the_fault_memory():
+    for text in ("<other/>", 'text <dtcData dtcCount="1"/>', "<dtcDataX/>"):
+        assert structured_values.structured_state(text) == (text, None)
+        assert structured_values.fault_memory_counts(text) == {}
+    assert structured_values.fault_memory_counts([{"code": "4823FC"}]) == {}
+
+
+def test_the_fault_memory_counts_come_back_from_the_saved_attributes():
+    saved = {"items": [], "dtc_count": 9, "count_ecu_with_errors": 25, "timestamp": "x"}
+    assert structured_values.saved_fault_memory_counts(saved) == {
+        "dtc_count": 9,
+        "count_ecu_with_errors": 25,
+    }
+    assert structured_values.saved_fault_memory_counts(None) == {}
+    assert structured_values.saved_fault_memory_counts({"dtc_count": "9"}) == {}
+    assert structured_values.saved_fault_memory_counts({"dtc_count": True}) == {}
+
+
 def _method(tree: ast.Module, cls: str, name: str) -> ast.AST:
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef) and node.name == cls:
