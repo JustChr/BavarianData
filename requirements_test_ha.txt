@@ -10,6 +10,11 @@ pytest-homeassistant-custom-component==0.13.375
 # together (``tests_ha/test_requirements.py`` checks they match); Dependabot
 # ignores this line, so a plugin bump that fails that test carries it.
 home-assistant-frontend==20260930.5
+# The same for ``bluetooth``: nothing pins habluetooth, and the plugin's
+# bluetooth fixture patches ``habluetooth.util.recover_adapter``, which 10.0
+# removed (2026-12-20) -- every test then errored in setup. The version the
+# pinned Home Assistant's bluetooth manifest names; bump it with the plugin.
+habluetooth==7.1.2
 paho-mqtt>=2.1.0
 pytest-cov>=7.1
 # Strict typing is checked against this suite's Home Assistant (pyproject.toml's
