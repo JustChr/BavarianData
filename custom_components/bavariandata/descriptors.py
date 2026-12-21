@@ -230,12 +230,3 @@ def rest_as_streamed(descriptor: str, value: object) -> object:
     if descriptor in OPEN_CLOSED_FLAGS:
         return _OPEN_CLOSED.get(word.upper())
     return value
-    meta = DESCRIPTOR_META.get(descriptor)
-    if meta is None or not meta.get("streamable", True):
-        return value
-    word = value.strip()
-    if word.lower() in ("true", "false"):
-        return word.lower() == "true"
-    if descriptor in OPEN_CLOSED_FLAGS:
-        return _OPEN_CLOSED.get(word.upper())
-    return value
