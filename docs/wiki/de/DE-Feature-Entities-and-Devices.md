@@ -42,6 +42,12 @@ Jeder Deskriptor, den BMW streamt, wird zu einer eigenen Entität:
   eine erledigte Warnung an. Erledigte Check-Control-Meldungen bleiben im Attribut
   **`resolved`** erhalten (die letzten zehn, neueste zuerst), jeweils mit
   `last_reported` und `resolved_at`.
+- Der Sensor **Fehlerspeicher** (standardmäßig aus; in den Entitäts-Einstellungen
+  einschalten) funktioniert genauso, bei den Autos, die einen senden: Sein
+  Zustand ist die Anzahl der gespeicherten Fehlercodes, `items` listet sie auf,
+  jeweils als `code` mit seiner `ecu_address`. BMWs eigene Summen stehen in
+  `dtc_count` und `count_ecu_with_errors`. Die Codes sind rohe Hex-Codes für die
+  Werkstatt; BMW liefert keine Beschreibung dazu.
 
 Der vollständige Katalog der Felder nach Datengruppe steht in
 [telematics-fields.md](https://github.com/JustChr/BavarianData/blob/main/docs/reference/telematics-fields.md).
