@@ -486,6 +486,9 @@ def _async_restore_devices(
         device_registry.async_get_or_create(
             config_entry_id=entry.entry_id, identifiers={(DOMAIN, vin)}, **fields
         )
+    # Only now does the coordinator know which cars have no tank.
+    if coordinator.history is not None:
+        coordinator.history.drop_battery_car_fuel(coordinator.is_battery_electric)
 
 
 @callback

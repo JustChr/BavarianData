@@ -75,6 +75,38 @@ def test_a_report_without_a_mark_is_a_trip_without_a_duration(h) -> None:
     assert trip.to_dict()["duration_unknown"] is True
 
 
+def test_a_battery_cars_report_trip_carries_no_fuel(h) -> None:
+    """An i3s streams tank fields as well: its report trips said "0 L" (D#473)."""
+
+    h.coordinator.device_metadata[VIN] = {"extra_attributes": {"drive_train": "BEV"}}
+    level = "vehicle.drivetrain.fuelSystem.level"
+    h.send(0, odometer=50_000, lat=HOME[0], lon=HOME[1], extra={FUEL: 0, level: 0})
+    h.send(120, odometer=50_012, lat=WORK[0], lon=WORK[1], extra={FUEL: 0, level: 0})
+    _settle(h)
+
+    (trip,) = h.trips()
+    assert trip.distance_km == 12
+    assert trip.stats == {}
+    report = h.events("bavariandata_vehicle_report")[-1][1]
+    assert (report["fuel_l"], report["fuel_percent"]) == (None, None)
+
+
+def test_stored_battery_car_trips_lose_their_fuel_and_a_fuel_cars_keep_it(h) -> None:
+    _burst(h, 0, 50_000, HOME, 50)
+    _burst(h, 120, 50_012, WORK, 50)
+    _settle(h)
+    (trip,) = h.trips()
+    trip.stats["max_speed"] = 90
+    history = h.coordinator.history
+
+    assert history.drop_battery_car_fuel(lambda vin: False) == 0
+    assert trip.fuel_used_l == 0.0
+
+    assert history.drop_battery_car_fuel(lambda vin: vin == VIN) == 1
+    assert trip.stats == {"max_speed": 90}
+    assert history.drop_battery_car_fuel(lambda vin: vin == VIN) == 0  # idempotent
+
+
 def test_a_marked_start_gives_the_trip_its_departure(h) -> None:
     _burst(h, 0, 50_000, HOME, 50)
     _mark(h, 100)

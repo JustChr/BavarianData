@@ -38,7 +38,7 @@ from .fuel import note_reading as note_fuel_reading
 from .fuel import report as fuel_report
 from .odometer import km_per_day, note_reading
 from .plug_in import fold_plug_in
-from .trips import Trip, merge_trip, prune_trips
+from .trips import FUEL_STATS, Trip, merge_trip, prune_trips
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -369,6 +369,29 @@ class HistoryStore:
         if fixed:
             if debug_enabled():
                 _LOGGER.debug("[history] cleared house mix/cost from %s away charge(s)", fixed)
+            self.async_schedule_save()
+        return fixed
+
+    @callback
+    def drop_battery_car_fuel(self, battery_electric: Callable[[str], bool]) -> int:
+        """Take the fuel figures off stored trips of cars that have no tank.
+
+        Before v0.9.42 a report trip kept whatever the tank fields said, so an
+        all-electric i3s listed "0 L" (D#473). Idempotent.
+        """
+
+        fixed = 0
+        for vin, trips in self._trips.items():
+            if not battery_electric(vin):
+                continue
+            for trip in trips:
+                kept = {k: v for k, v in (trip.stats or {}).items() if k not in FUEL_STATS}
+                if kept != (trip.stats or {}):
+                    trip.stats = kept
+                    fixed += 1
+        if fixed:
+            if debug_enabled():
+                _LOGGER.debug("[history] cleared fuel from %s battery-car trip(s)", fixed)
             self.async_schedule_save()
         return fixed
 

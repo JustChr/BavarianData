@@ -63,6 +63,9 @@ MIN_CONSUMPTION_SOC_DELTA = 3.0
 # is most of the figure.
 MIN_FUEL_USED_L = 2.0
 
+# The keys a trip's tank readings take in its ``stats``.
+FUEL_STATS = frozenset({"fuel_start_l", "fuel_end_l", "fuel_used_l"})
+
 
 def place(zone: str | None = None, address: str | None = None) -> dict[str, Any]:
     """Build a place record from a zone name and/or an address string.
