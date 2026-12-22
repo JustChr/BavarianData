@@ -43,9 +43,7 @@ unrepresentative sample can dominate a long stretch.
 
 So the running total is **bounded by what the battery can have absorbed** — the
 SoC rise times the pack capacity, plus a small margin for the fact that SoC
-arrives a whole percent at a time. It is a ceiling, never a correction: a
-session that under-read is left alone, because nothing can tell an under-read
-from a genuinely slow charge. The bound applies to the total rather than to each
+arrives a whole percent at a time. The bound applies to the total rather than to each
 step, so a charge held back while a SoC reading is pending recovers in full the
 moment it lands. A session with no SoC reading of its own is still held to what
 fills the battery from the level it started at (from empty, if even that is
@@ -56,6 +54,14 @@ with the end of it: the charge is settled against that reading once more when it
 closes. The energy held back keeps the solar, home-battery and grid split and the
 price of the moment it was charged, so a night charge released at sunrise is
 still counted as grid.
+
+**It is also never less than the battery level proves**: the SoC rise minus one
+percent for rounding, times the pack capacity. This matters for a car that
+reports too little power for the whole charge, as some MINI Cooper SE do. The
+figure is then a minimum, not a measurement, and can sit well below your wallbox
+meter, most of all on a short top-up. For what you used and paid, go by the
+wallbox figure. It needs a SoC reading from no more than an hour before the
+charge began. Since 0.9.35.
 
 **With a wallbox meter bound, the meter is the bound instead** (at home, where
 it counts the charge). The figure is then what the car reported, but never
