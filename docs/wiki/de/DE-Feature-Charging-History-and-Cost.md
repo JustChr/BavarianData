@@ -46,10 +46,7 @@ unrepräsentativer Wert eine lange Strecke bestimmen.
 
 Deshalb ist die laufende Summe **auf das begrenzt, was der Akku aufgenommen haben
 kann** — der Anstieg des Ladezustands mal die Akkukapazität, plus ein kleiner
-Spielraum dafür, dass der Ladezustand in ganzen Prozent kommt. Das ist eine
-Obergrenze, nie eine Korrektur: Ein Ladevorgang, der zu niedrig gemessen hat,
-bleibt unangetastet, weil nichts einen zu niedrigen Messwert von einer wirklich
-langsamen Ladung unterscheiden kann. Die Grenze gilt für die Summe, nicht für jeden
+Spielraum dafür, dass der Ladezustand in ganzen Prozent kommt. Die Grenze gilt für die Summe, nicht für jeden
 einzelnen Schritt, daher holt eine zurückgehaltene Ladung, die auf einen
 Ladezustandswert wartet, alles wieder auf, sobald er eintrifft. Ein Ladevorgang
 ohne eigenen Ladezustandswert bleibt trotzdem auf das begrenzt, was die Batterie
@@ -62,6 +59,15 @@ noch einmal gegen diesen Wert verrechnet. Die zurückgehaltene Energie behält d
 Aufteilung nach PV, Hausbatterie und Netz und den Preis des Moments, in dem sie
 geladen wurde, sodass eine Nachtladung, die erst bei Sonnenaufgang freigegeben
 wird, trotzdem als Netzstrom zählt.
+
+**Der Wert ist auch nie niedriger, als der Ladezustand beweist**: der Anstieg
+minus ein Prozent für die Rundung, mal die Akkukapazität. Das ist wichtig bei
+einem Auto, das während der ganzen Ladung zu wenig Leistung meldet, wie manche
+MINI Cooper SE. Der Wert ist dann ein Minimum, keine Messung, und kann deutlich
+unter deinem Wallbox-Zähler liegen, vor allem bei kurzem Nachladen. Für
+Verbrauch und Kosten gilt der Wert der Wallbox. Dafür braucht es einen
+Ladezustandswert, der höchstens eine Stunde vor Ladebeginn gemessen wurde. Seit
+0.9.35.
 
 **Mit einer verknüpften Wallbox ist stattdessen ihr Zähler die Grenze** (zu
 Hause, wo er die Ladung misst). Der Wert ist dann das, was das Auto gemeldet
