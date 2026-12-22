@@ -198,6 +198,7 @@ async def async_refresh_configurator_render(
             raw,
             run_sync=hass.async_add_executor_job,
             languages=(hass.config.language,),
+            home=hass.config.country,
             extras=full,
             upholstery=upholstery_for(options, vin),
         )

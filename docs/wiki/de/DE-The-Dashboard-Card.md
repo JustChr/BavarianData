@@ -832,9 +832,11 @@ view: equipment
 Dafür muss **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle**
 auf BMWs Konfigurator stehen, der die Codes aus BMWs Fahrzeug-Basisdaten
 benennt; bis dahin sagt die Karte das. Die Namen sind BMWs eigene, in der
-Sprache, die BMWs Markt für dein Auto anbietet: Englisch, wo es das gibt, sonst
-die Sprache des Marktes. Fehlt dein Modell in BMWs Daten für deinen Markt,
-springt ein anderer Markt mit derselben Sprache ein.
+Sprache von Home Assistant, wo immer ein BMW-Markt sie darin benennt, sonst auf
+Englisch, dann in der Sprache des Marktes deines Autos. Ein Ausstattungscode
+bedeutet in jedem Markt dasselbe, also bekommt auch ein importiertes Auto seine
+Namen, ebenso ein älteres Modell, das BMWs Daten für deinen Markt zu seinem
+Baudatum nicht mehr führen.
 
 ---
 

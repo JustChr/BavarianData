@@ -772,10 +772,11 @@ view: equipment
 
 It needs **Configure → [Your car](Settings-Reference#your-car) → Picture source** set to
 BMW's configurator, which names the codes in BMW's basic vehicle info; until
-then the card says so. The names are BMW's, in the language BMW's market for
-your car offers: English where it has it, otherwise the market's own (a car
-sold in Germany may list in German). If BMW's data for your market is missing
-your model, another market in the same language fills in.
+then the card says so. The names are BMW's own, in Home Assistant's language
+wherever any BMW market names them in it, otherwise in English, then in your
+car's market's language. An option code means the same in every market, so a
+car imported from another country is named too, and so is an older model that
+BMW's data for your market no longer lists at its build date.
 
 ---
 

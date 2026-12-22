@@ -37,11 +37,18 @@ Known traps, found by probing:
   trim unless the user picks the car's (Configure -> Vehicle image). The
   option-name service lists each model's upholstery as ``optionType``
   ``fabric``, codes ``F`` plus four (``FMAMU``), sent with the other options.
-* Option names exist only in the language of the market that sells the model
-  (German for Germany and Austria, French for France); other markets use other
-  model codes, so a German-market car has no English names. A market can also
-  lack a model it sold: the UK has no F40 118i (7K32), which Malta, Cyprus and
-  South Africa list in English, so markets of the same language are tried too.
+* Option names come per market, source and language (#570). An option code
+  means the same everywhere, so the search picks the language first (the
+  user's, English, the car's market's, German) and asks every market that
+  names options in it: the car's, the user's home, then the rest. Each market's
+  configurator reads one of two sources (``sprint-cus`` or ``pcaso``), and the
+  German site's settings name only one, so both are tried. A market keeps a
+  model only for the months it sold it ("Invalid timeslice"), so other build
+  dates are tried too. The UK has no F40 118i (7K32), which Malta lists in
+  English (#130). BMW checks country, model, date and language in that order,
+  so a refusal of the first three holds for every language.
+* HA's regional tags (``en-GB``, ``pt-BR``) are refused with HTTP 400: only
+  the language part is sent, and Norwegian is ``no``.
 * Every image request refuses an ``options`` list that isn't sorted or names
   a code twice (HTTP 400, ``options is not sorted``). Cars report theirs in
   no particular order, so it is sorted on the way out.
@@ -124,35 +131,57 @@ _SOURCE_VIEW = "desktop"
 _OPTIONS = "unified-sgt-options"
 _OPTION_VIEWS = ("static_wide", "tile_wide", "tile_square")
 _CONCURRENCY = 6
-# The language an option name is asked for first in a market, after the
-# caller's own. A market answers in its own language only.
-_MARKET_LANGUAGE = {
-    "at": "de",
-    "ch": "de",
-    "de": "de",
-    "li": "de",
-    "lu": "fr",
-    "be": "fr",
-    "fr": "fr",
-    "it": "it",
-    "es": "es",
-    "nl": "nl",
-    "pl": "pl",
-    "pt": "pt",
-    "cz": "cs",
-    "se": "sv",
-    "dk": "da",
-    "no": "no",
-    "fi": "fi",
-    "gb": "en",
-    "ie": "en",
-    "mt": "en",
-    "cy": "en",
-    "za": "en",
-    "us": "en",
-    "ca": "en",
-    "au": "en",
+# The languages each market names options in, its own first. English after
+# the own language only where BMW names (nearly) every option in it; a market
+# that answers English with few or no names would only cost requests.
+_MARKET_LANGUAGES: dict[str, tuple[str, ...]] = {
+    "gb": ("en",),
+    "ie": ("en",),
+    "mt": ("en",),
+    "cy": ("en",),
+    "za": ("en",),
+    "us": ("en",),
+    "ca": ("en",),
+    "au": ("en",),
+    "de": ("de", "en"),
+    "at": ("de", "en"),
+    "ch": ("de", "fr", "it", "en"),
+    "li": ("de",),
+    "lu": ("fr", "de"),
+    "be": ("fr", "nl", "de"),
+    "fr": ("fr",),
+    "it": ("it",),
+    "es": ("es",),
+    "nl": ("nl",),
+    "pl": ("pl", "en"),
+    "pt": ("pt",),
+    "cz": ("cs", "en"),
+    "se": ("sv", "en"),
+    "dk": ("da",),
+    "no": ("no",),
+    "fi": ("fi",),
 }
+# HA language codes BMW spells differently (it has no Bokmål or Nynorsk).
+_LANGUAGE_ALIASES = {"nb": "no", "nn": "no"}
+# The option-name service keeps its data in more than one source, and each
+# market's configurator reads one of them (#570). The German site's settings
+# name one pair; the others are tried after it, since a market or a build year
+# one source lacks the other may have. The application differs per brand.
+_SOURCES: dict[str, tuple[tuple[str, str], ...]] = {
+    "bmwCar": (("sprint-cus", "connext-sprint"), ("pcaso", "connext")),
+    "bmwi": (("sprint-cus", "connext-sprint"), ("pcaso", "connext")),
+    "mini": (("sprint-cus", "connext-sprint"), ("pcaso", "connext-mini")),
+}
+# An answer naming this share of the car's codes ends the search; below it the
+# best one found is kept and the search goes on.
+_ENOUGH_NAMED = 0.9
+# A market keeps a model only for the months it sold it: on "Invalid
+# timeslice" the build date is moved by these months, nearest first.
+_DATE_STEPS = (6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 36, -36)
+# Requests one search may spend per language, and in all. The services cost
+# no quota, but the Upholstery screen waits for the answer.
+_LANGUAGE_BUDGET = 24
+_SEARCH_BUDGET = 64
 
 
 @dataclass(frozen=True)
@@ -396,14 +425,23 @@ async def async_fetch_equipment(
     names: Mapping[str, Any],
     country: str | None,
     languages: Sequence[str] = (),
+    home: str | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
-    """Name the car's options in the first language its market answers in.
+    """Name the car's options in the first language BMW names them in.
 
-    Returns ``([], None)`` when no market knows the model (see ``_first_named``).
+    ``home`` is the user's own country (HA's), asked right after the car's
+    market. Returns ``([], None)`` when no market knows the model (see
+    ``_first_named``).
     """
 
     return await _first_named(
-        session, spec, names, country, languages, lambda answer: equipment_list(answer, spec)
+        session,
+        spec,
+        names,
+        country,
+        languages,
+        lambda answer: equipment_list(answer, spec),
+        home,
     )
 
 
@@ -413,11 +451,12 @@ async def async_fetch_upholstery(
     names: Mapping[str, Any],
     country: str | None,
     languages: Sequence[str] = (),
+    home: str | None = None,
 ) -> list[tuple[str, str]]:
     """The upholstery the car's model comes in, named by the first market that knows it."""
 
     found, _language = await _first_named(
-        session, spec, names, country, languages, upholstery_choices
+        session, spec, names, country, languages, upholstery_choices, home
     )
     return found
 
@@ -427,6 +466,7 @@ async def async_upholstery(
     raw_basic_data: Mapping[str, Any],
     languages: Sequence[str] = (),
     timeout: float = UPHOLSTERY_TIMEOUT,
+    home: str | None = None,
 ) -> list[tuple[str, str]]:
     """The upholstery to offer for one car: ``(code, name)``, or ``[]`` for none.
 
@@ -442,7 +482,7 @@ async def async_upholstery(
             if not names:
                 return []
             return await async_fetch_upholstery(
-                session, spec, names, raw_basic_data.get("countryCode"), languages
+                session, spec, names, raw_basic_data.get("countryCode"), languages, home
             )
     except ConfiguratorError, TimeoutError, KeyError, TypeError, AttributeError, ValueError:
         _LOGGER.debug("Configurator: no upholstery to offer", exc_info=True)
@@ -456,39 +496,150 @@ async def _first_named[T](
     country: str | None,
     languages: Sequence[str],
     pick: Callable[[Any], list[T]],
+    home: str | None = None,
 ) -> tuple[list[T], str | None]:
-    """The first non-empty ``pick`` from an option-name answer, and its language.
+    """``pick`` from the best option-name answer, and its language.
 
-    Tries the car's market (from basic data) with the caller's languages first
-    and the market's own language last, then the German market, where the
-    configurator lives, then the other markets that speak the car's market's
-    language, since a market's data can lack a model it sold. Returns
-    ``([], None)`` when no market knows the model.
+    Languages in order (:func:`name_languages`), and for each the markets that
+    name options in it (:func:`name_markets`), each in every known source
+    (:func:`source_pairs`). The first answer naming at least ``_ENOUGH_NAMED``
+    of the car's codes ends the search; otherwise the one naming the most is
+    kept. Returns ``([], None)`` when no market knows the model.
     """
 
     own = (country or "").lower()
-    spoken = _MARKET_LANGUAGE.get(own)
-    kin = [m for m, lang in _MARKET_LANGUAGE.items() if spoken and lang == spoken]
-    markets = [c for c in dict.fromkeys([own, "de", *kin]) if c]
-    for market in markets:
-        wanted = [*languages, _MARKET_LANGUAGE.get(market, "")]
-        for language in [lang for lang in dict.fromkeys(wanted) if lang]:
-            url = (
-                f"{names['base_url']}/localisations/overridden-vehicle-data/sources/{names['source']}"
-                f"/brands/{names['brand']}/countries/{market}/effect-dates/{spec.iso_date}"
-                f"/order-dates/{spec.iso_date}/applications/{names['application']}"
-                f"/models/{spec.model}/options/languages/{language}"
-            )
-            status, body = await _get(session, url, headers=names["headers"])
-            if status != 200:
+    search = _NameSearch(session, spec, names)
+    best: tuple[float, list[T], str | None] = (0.0, [], None)
+    for language in name_languages(languages, own):
+        search.language_spent = 0
+        for market in name_markets(language, own, (home or "").lower()):
+            for pair in source_pairs(names):
+                answer = await search.ask(pair, market, language)
+                found = pick(answer) if answer is not None else []
+                if not found:
+                    continue
+                share = named_share(answer, spec)
+                if share >= _ENOUGH_NAMED:
+                    return found, language
+                if share > best[0] or not best[1]:
+                    best = (share, found, language)
+    return best[1], best[2]
+
+
+def bmw_language(tag: str) -> str:
+    """HA's language tag as BMW's service takes it: ``en-GB`` -> ``en``, ``nb`` -> ``no``."""
+
+    base = re.split(r"[-_]", str(tag or "").strip().lower(), maxsplit=1)[0]
+    return _LANGUAGE_ALIASES.get(base, base)
+
+
+def name_languages(languages: Sequence[str], market: str) -> list[str]:
+    """The languages to ask in: the caller's, English, the car's market's, German."""
+
+    own = _MARKET_LANGUAGES.get(market, ())[:1]
+    wanted = [*(bmw_language(lang) for lang in languages), "en", *own, "de"]
+    return [lang for lang in dict.fromkeys(wanted) if lang]
+
+
+def name_markets(language: str, own: str, home: str) -> list[str]:
+    """The markets to ask in ``language``: the car's, the user's home, then the
+    markets whose own language it is, then those that also name options in it."""
+
+    first = [m for m, spoken in _MARKET_LANGUAGES.items() if spoken[0] == language]
+    also = [m for m, spoken in _MARKET_LANGUAGES.items() if language in spoken[1:]]
+    return [m for m in dict.fromkeys([own, home, *first, *also]) if m]
+
+
+def source_pairs(names: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """``(source, application)`` pairs: the settings file's, then the other known ones."""
+
+    named = (str(names["source"]), str(names["application"]))
+    return list(dict.fromkeys([named, *_SOURCES.get(str(names["brand"]), ())]))
+
+
+def shifted_date(iso: str, months: int) -> str:
+    """``YYYY-MM-DD`` moved by whole months (the day kept, at most the 28th)."""
+
+    year, month, day = (int(part) for part in iso.split("-"))
+    index = year * 12 + month - 1 + months
+    return f"{index // 12:04d}-{index % 12 + 1:02d}-{min(day, 28):02d}"
+
+
+def named_share(answer: Any, spec: CarSpec) -> float:
+    """The share of the car's codes an option-name answer names."""
+
+    if not isinstance(answer, Mapping):
+        return 0.0
+    if not spec.options:
+        return 1.0
+    return len(equipment_list(answer, spec)) / len(spec.options)
+
+
+class _NameSearch:
+    """One car's requests to the option-name service, and what BMW said.
+
+    BMW checks country, model, build date and language in that order, so its
+    first three refusals hold for every language: a source and market that has
+    no such country or model, or no date in reach, is not asked again, and one
+    whose date was found is asked at that date.
+    """
+
+    def __init__(
+        self, session: aiohttp.ClientSession, spec: CarSpec, names: Mapping[str, Any]
+    ) -> None:
+        self.session, self.spec, self.names = session, spec, names
+        self.dead: set[tuple[tuple[str, str], str]] = set()
+        self.dates: dict[tuple[tuple[str, str], str], str] = {}
+        self.spent = 0
+        self.language_spent = 0
+
+    def _url(self, pair: tuple[str, str], market: str, date: str, language: str) -> str:
+        source, application = pair
+        return (
+            f"{self.names['base_url']}/localisations/overridden-vehicle-data/sources/{source}"
+            f"/brands/{self.names['brand']}/countries/{market}/effect-dates/{date}"
+            f"/order-dates/{date}/applications/{application}"
+            f"/models/{self.spec.model}/options/languages/{language}"
+        )
+
+    async def ask(self, pair: tuple[str, str], market: str, language: str) -> Any | None:
+        """The parsed answer of one source and market in ``language``, or None."""
+
+        key = (pair, market)
+        if key in self.dead:
+            return None
+        build = self.spec.iso_date
+        dates = (
+            [self.dates[key]]
+            if key in self.dates
+            else [
+                build,
+                *(shifted_date(build, months) for months in _DATE_STEPS),
+            ]
+        )
+        for date in dates:
+            if self.spent >= _SEARCH_BUDGET or self.language_spent >= _LANGUAGE_BUDGET:
+                return None
+            self.spent += 1
+            self.language_spent += 1
+            url = self._url(pair, market, date, language)
+            status, body = await _get(self.session, url, headers=self.names["headers"])
+            if status == 200:
+                self.dates[key] = date
+                try:
+                    return json.loads(body)
+                except ValueError:
+                    return None
+            why = _why(body).lower()
+            if "invalid timeslice" in why:
                 continue
-            try:
-                found = pick(json.loads(body))
-            except ValueError:
-                continue
-            if found:
-                return found, language
-    return [], None
+            if "no result found" in why:  # the date is right, the language isn't
+                self.dates[key] = date
+            elif "no model" in why or ("country" in why and "not exist" in why):
+                self.dead.add(key)
+            return None
+        self.dead.add(key)  # no date in reach knows the model here
+        return None
 
 
 async def async_render(
@@ -499,6 +650,7 @@ async def async_render(
     languages: Sequence[str] = (),
     extras: bool = True,
     upholstery: str | None = None,
+    home: str | None = None,
 ) -> Render:
     """Fetch everything for one car: spins, interior, top view, equipment, option pictures.
 
@@ -507,7 +659,8 @@ async def async_render(
     one lookup across several cars of the same brand. ``run_sync`` runs the
     image work off the event loop (Home Assistant passes
     ``hass.async_add_executor_job``); without it, it runs inline.
-    ``languages`` are tried first for the equipment names. ``extras=False``
+    ``languages`` are tried first for the equipment names, ``home`` (the
+    user's country) right after the car's own market. ``extras=False``
     stops after the plain turntable (about 5 s rather than about a minute), for
     a settings screen that shouldn't keep the user waiting. ``upholstery`` is
     the code the user picked for the car; without it BMW draws its default.
@@ -527,7 +680,9 @@ async def async_render(
             return replace(render, brand=brand)
         country = raw_basic_data.get("countryCode")
         found_extras = await _render_extras(fetch, brand, render, frames[0], country)
-        found_extras.update(await _named_equipment(fetch, found.get("names"), country, languages))
+        found_extras.update(
+            await _named_equipment(fetch, found.get("names"), country, languages, home)
+        )
         return replace(render, **found_extras)
     raise ConfiguratorError("no_render", f"no picture for model {spec.model}")
 
@@ -694,7 +849,7 @@ async def _render_extras(
 
 
 async def _named_equipment(
-    fetch: _Fetch, names: Any, country: Any, languages: Sequence[str]
+    fetch: _Fetch, names: Any, country: Any, languages: Sequence[str], home: str | None = None
 ) -> dict[str, Any]:
     """The equipment's names, when the configurator's settings carry the way to them."""
 
@@ -702,7 +857,7 @@ async def _named_equipment(
         return {}
     try:
         equipment, language = await async_fetch_equipment(
-            fetch.session, fetch.spec, names, country, languages
+            fetch.session, fetch.spec, names, country, languages, home
         )
     except ConfiguratorError as err:
         _LOGGER.debug("Configurator: no equipment names for %s: %s", fetch.spec.model, err)

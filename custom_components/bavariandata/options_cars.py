@@ -963,7 +963,10 @@ class PerCarScreens(_FlowBase):
         if self._upholstery_choices[0] != vin:
             raw = (runtime.coordinator.device_metadata.get(vin) or {}).get("raw_data") or {}
             found = await async_upholstery(
-                runtime.session, raw, languages=(self.hass.config.language,)
+                runtime.session,
+                raw,
+                languages=(self.hass.config.language,),
+                home=self.hass.config.country,
             )
             self._upholstery_choices = (vin, found)
         choices = self._upholstery_choices[1]

@@ -109,7 +109,7 @@ async def test_a_car_the_configurator_cannot_draw_keeps_its_official_picture(
 def _offers(*models: str):
     """BMW's configurator listing ``UPHOLSTERY`` for the cars of ``models`` only."""
 
-    async def offer(_session, raw, languages=()):
+    async def offer(_session, raw, languages=(), home=None):
         return UPHOLSTERY if raw.get("modelName") in models else []
 
     return patch(f"{PACKAGE}.options_cars.async_upholstery", side_effect=offer)
