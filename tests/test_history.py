@@ -1231,6 +1231,29 @@ def test_a_charge_raised_to_its_soc_floor_is_no_capacity_sample():
     assert health.usable_capacity([floored] * 10).samples == 0
 
 
+def test_a_flagged_plug_in_counts_by_its_measured_runs_alone():
+    """#574: each run says whether its energy was measured, and its own SoC."""
+
+    def sample(*runs: dict, energy: float | None = 48.0):
+        whole = _charge(20.0, 100.0, energy, energy_floored=True).to_dict()
+        whole["runs"] = [
+            {"start": START.isoformat(), "end": (START + timedelta(hours=1)).isoformat(), **run}
+            for run in runs
+        ]
+        return health._capacity_sample(ChargingSession.from_dict(whole))
+
+    clean = {"energy_kwh": 40.0, "soc_start": 50.0, "soc_end": 100.0, "measured": True}
+    raised = {"energy_kwh": 8.0, "soc_start": 20.0, "soc_end": 50.0, "measured": False}
+    assert sample(raised, clean) == 80.0
+    assert sample(raised) is None
+    assert sample(clean, energy=None) is None, "BMW's history replaced the energy"
+    assert sample(clean | {"soc_end": 60.0}) is None, "too narrow by itself"
+    assert sample(clean | {"preconditioning_only": True}) is None
+    # Folded before the runs kept this: nothing to judge them by.
+    assert sample({"energy_kwh": 40.0}) is None
+    assert sample(clean | {"soc_start": None}) is None
+
+
 def test_a_stored_solar_value_from_before_the_source_reads_as_fixed():
     """D#400: before the source existed, a number meant "this value", none the import price."""
 

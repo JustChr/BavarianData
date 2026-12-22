@@ -66,6 +66,16 @@ Not every charge can say something about capacity. A session qualifies only if
   energy, filled from an estimate that already assumes a pack size — so
   measuring capacity with it would measure the assumption. Such a session is
   flagged `interrupted` and skipped too.
+- **Its energy was measured, not worked out.** When the car's power readings add
+  up to less than the rise in SoC proves, the energy is raised to that minimum,
+  which is calculated from the pack size. Such a session is flagged
+  `energy_floored` and skipped for the same reason.
+
+When you unplug, all charging since you plugged in becomes
+[one session](Feature-Charging-History-and-Cost), and so one sample at most. If
+only part of it was flagged, the other part still counts, as long as it spans
+25 % by itself. To see why a session was skipped, look for these flags in
+[`get_charging_sessions`](Services-Reference).
 
 ## Learning mode
 

@@ -9,6 +9,23 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **No more false 11 kW peak when a single-phase charge pauses or ends.** Some
+  cars report three phases a moment before their voltage drops to zero, and the
+  new phase count was multiplied with the old voltage and current. Charging
+  power now waits until all three readings belong together. Charges already
+  recorded keep their peak. Thanks to @ivanvilches1976 for the detailed
+  histories (#574).
+- **Battery health no longer loses a good charge when you unplug.** Unplugging
+  joins everything charged since you plugged in, and if one short stretch had an
+  estimated energy, the whole session stopped counting. The measured part now
+  still counts, if it covers 25 % or more by itself. This applies to charges
+  from now on (#574).
+- **A charge that carries on after a pause no longer counts as caught late.**
+  If the car sent its charge level only while charging, the second part of a
+  charge was compared with the level before the first part, and battery health
+  skipped it (#574).
+
 ## [0.9.42-beta.8] - 2026-12-22
 
 ### Fixed

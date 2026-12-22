@@ -41,6 +41,13 @@ class ChargeRun:
     # The run's tariff amount, in the session's currency.
     cost: float | None = None
     preconditioning_only: bool = False
+    # What battery health needs to judge the run by itself (#574). ``measured``
+    # is False for energy that isn't the car's own full count: caught late,
+    # interrupted, or raised to the SoC floor. ``None`` on runs folded before
+    # this was kept.
+    soc_start: float | None = None
+    soc_end: float | None = None
+    measured: bool | None = None
 
     @property
     def effective_energy_kwh(self) -> float | None:
@@ -56,6 +63,10 @@ class ChargeRun:
         }
         if self.preconditioning_only:
             record["preconditioning_only"] = True
+        if self.measured is not None:
+            record["soc_start"] = self.soc_start
+            record["soc_end"] = self.soc_end
+            record["measured"] = self.measured
         return record
 
     @classmethod
@@ -72,6 +83,9 @@ class ChargeRun:
             grid_kwh=_number(data.get("grid_kwh")),
             cost=_number(data.get("cost")),
             preconditioning_only=data.get("preconditioning_only") is True,
+            soc_start=_number(data.get("soc_start")),
+            soc_end=_number(data.get("soc_end")),
+            measured=data["measured"] if isinstance(data.get("measured"), bool) else None,
         )
 
 

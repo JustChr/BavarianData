@@ -74,6 +74,17 @@ Nicht jede Ladung sagt etwas über die Kapazität. Ein Ladevorgang zählt nur, w
   Lücke in der Energie, gefüllt aus einer Schätzung, die bereits eine Akkugröße
   annimmt — damit die Kapazität zu messen, hieße die Annahme zu messen. Ein
   solcher Ladevorgang wird als `interrupted` markiert und ebenfalls übersprungen.
+- **Seine Energie ist gemessen, nicht errechnet.** Ergeben die Leistungswerte des
+  Autos weniger, als der Anstieg des Ladezustands beweist, wird die Energie auf
+  dieses Minimum angehoben, und das ist aus der Akkugröße berechnet. Ein solcher
+  Ladevorgang wird als `energy_floored` markiert und aus demselben Grund
+  übersprungen.
+
+Beim Abstecken wird alles, was seit dem Einstecken geladen wurde, zu
+[einem Ladevorgang](DE-Feature-Charging-History-and-Cost) und damit zu höchstens
+einer Probe. War nur ein Teil davon markiert, zählt der andere Teil trotzdem,
+solange er allein 25 % umfasst. Warum ein Ladevorgang übersprungen wurde, siehst
+du an diesen Markierungen in [`get_charging_sessions`](DE-Services-Reference).
 
 ## Lernmodus
 

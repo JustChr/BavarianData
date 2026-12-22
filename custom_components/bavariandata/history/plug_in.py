@@ -53,6 +53,9 @@ def runs_of(session: ChargingSession) -> list[ChargeRun]:
             grid_kwh=session.grid_kwh,
             cost=float(amount) if isinstance(amount, int | float) else None,
             preconditioning_only=session.preconditioning_only,
+            soc_start=session.soc_start,
+            soc_end=session.soc_end,
+            measured=not (session.late_start or session.interrupted or session.energy_floored),
         )
     ]
 

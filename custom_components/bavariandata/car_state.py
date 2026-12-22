@@ -103,6 +103,12 @@ class ChargeState(_ReadOnlyWhenEmpty):
     ac_voltage_v: float | None = None
     ac_current_a: float | None = None
     ac_phase_count: int | None = None
+    # BMW's stamp on each of the three, and since when (our clock) a figure
+    # mixing two snapshots has been held back (``VehicleCharging._ac_unsettled``).
+    ac_voltage_at: datetime | None = None
+    ac_current_at: datetime | None = None
+    ac_phase_at: datetime | None = None
+    ac_held_since: datetime | None = None
     # Energy delivered, integrated from effective charging power over time.
     # ``lifetime`` is monotonic (feeds the HA Energy dashboard); ``session``
     # resets when a new charging session starts.
