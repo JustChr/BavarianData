@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.9] - 2026-12-22
+
 ### Fixed
 - **No more false 11 kW peak when a single-phase charge pauses or ends.** Some
   cars report three phases a moment before their voltage drops to zero, and the
