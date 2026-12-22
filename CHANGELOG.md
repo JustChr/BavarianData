@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Trips of an electric car no longer show "0 L" of fuel.** Electric cars such
+  as the i3s send tank fields too, and a trip built from the car's parking
+  report took them at face value. Those trips and the
+  `bavariandata_vehicle_report` event no longer carry fuel for an electric car,
+  and trips already stored lose the figure after the update. Thanks to
+  @BTCDACH21 (#473).
+
 ## [0.9.42-beta.9] - 2026-12-22
 
 ### Fixed

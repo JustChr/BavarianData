@@ -80,6 +80,7 @@ class CarReports:
         def _current_soc(self, vin: str) -> float | None: ...
         def is_plug_in_hybrid(self, vin: str) -> bool: ...
         def is_combustion_only(self, vin: str) -> bool: ...
+        def is_battery_electric(self, vin: str) -> bool: ...
         def pricing_for(self, vin: str) -> PricingConfig: ...
         def home_zone_name(self) -> str | None: ...
 
@@ -118,9 +119,13 @@ class CarReports:
 
         The car's own figure (``SOURCE_CAR``) and the level times the tank size
         (``SOURCE_TANK``) can differ by several litres for the same tank (#240),
-        so the fuel log never compares one with the other.
+        so the fuel log never compares one with the other. Nothing on a battery
+        car: it streams tank fields too, and a report trip of an i3s then showed
+        0 L of fuel (D#473).
         """
 
+        if self.is_battery_electric(vin):
+            return None, None
         state = self.get_state(vin, DESC_FUEL_L)
         level = self.get_state(vin, DESC_FUEL_LEVEL)
         anchor = self._peek(vin).fuel_anchor
