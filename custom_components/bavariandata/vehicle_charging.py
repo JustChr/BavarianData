@@ -43,7 +43,7 @@ from .car_signals import (
     CHARGE_TERMINAL_STATUSES,
     DESC_CHARGE_STATUS,
 )
-from .car_state import DescriptorState, Vehicle
+from .car_state import ChargeState, DescriptorState, Vehicle
 from .const import (
     EVENT_CHARGING_COMPLETE,
     EVENT_CHARGING_INTERRUPTED,
@@ -103,6 +103,11 @@ _LOGGER = logging.getLogger("custom_components.bavariandata.coordinator")
 # most; a HEATING never taken back must not freeze the rest of a charge.
 CONDITIONING_FRESH_S = 45 * 60
 
+# How long a rise in the AC power waits for the rest of its snapshot
+# (``VehicleCharging._ac_unsettled``). BMW sends voltage, current and phases one
+# message each, milliseconds apart.
+AC_SNAPSHOT_SETTLE_S = 10
+
 
 class ChargingHost(Protocol):
     """What charging reads and does, from the coordinator."""
@@ -157,12 +162,14 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         self._host._car(vin).charge.ac_voltage_v = (
             None if voltage_v is None else max(voltage_v, 0.0)
         )
+        self._host._car(vin).charge.ac_voltage_at = timestamp
         self._apply_effective_power(vin, timestamp)
 
     def set_ac_current(self, vin: str, current_a: float | None, timestamp: datetime | None) -> None:
         self._host._car(vin).charge.ac_current_a = (
             None if current_a is None else max(current_a, 0.0)
         )
+        self._host._car(vin).charge.ac_current_at = timestamp
         self._apply_effective_power(vin, timestamp)
 
     def set_ac_phase(self, vin: str, phase_value: Any | None, timestamp: datetime | None) -> None:
@@ -184,6 +191,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
                     parsed = None
                 phase_count = parsed if parsed and parsed > 0 else None
         self._host._car(vin).charge.ac_phase_count = phase_count
+        self._host._car(vin).charge.ac_phase_at = timestamp
         self._apply_effective_power(vin, timestamp)
 
     def _derive_ac_power(self, vin: str) -> float | None:
@@ -203,9 +211,39 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         charge = self._host._car(vin).charge
         tracking = charge.tracker()
         effective_power = self._compute_effective_power(vin)
+        if self._ac_unsettled(charge, effective_power):
+            return
+        charge.ac_held_since = None
         charge.charging_power_w = effective_power
         if effective_power is not None:
             tracking.update_power(effective_power, timestamp)
+
+    @staticmethod
+    def _ac_unsettled(charge: ChargeState, power_w: float | None) -> bool:
+        """Whether a rise in AC power mixes two of the car's snapshots.
+
+        Voltage, current and phases arrive one message each. A 320e says
+        "3 phases" as it stops, 9 ms before its voltage drops to zero: the new
+        count times the old 230 V and 16 A made an 11 kW peak on a 3.7 kW charge
+        (#574). So a rise waits until all three carry one stamp. A car that
+        stamps them apart, or sends one of them over REST only (D#395's MINI),
+        gets its figure after :data:`AC_SNAPSHOT_SETTLE_S`. A fall is taken at
+        once: it can end a charge, never invent one.
+        """
+
+        stamps = {charge.ac_voltage_at, charge.ac_current_at, charge.ac_phase_at}
+        if (
+            charge.direct_power_w is not None
+            or power_w is None
+            or power_w <= (charge.charging_power_w or 0.0)
+            or None in stamps
+            or len(stamps) == 1
+        ):
+            return False
+        now = datetime.now(UTC)
+        if charge.ac_held_since is None:
+            charge.ac_held_since = now
+        return (now - charge.ac_held_since).total_seconds() < AC_SNAPSHOT_SETTLE_S
 
     def integrate_energy(self, vin: str, now: datetime) -> bool:
         """Accumulate delivered energy from effective charging power.
@@ -225,6 +263,9 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         the timing and the curve, it just can't run away from the battery.
         """
         charge = self._host._car(vin).charge
+        if charge.ac_held_since is not None:
+            # The rest of its snapshot may never come: take it once it has settled.
+            self._apply_effective_power(vin, now)
         last, charge.energy_last_time = charge.energy_last_time, now
         tracking = charge.tracking
         power_w = charge.charging_power_w
@@ -1194,6 +1235,8 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             cost=resolve_cost(accumulated=accumulator.as_cost() if accumulator else None),
             reason=status,
         )
+        if tracking is not None:
+            tracking.note_charge_filed(session.soc_end)
         session.mileage_km = self._host.odometer_km(vin)
         session.energy_mix = None if mix is None else mix.as_record()
         # DC with no position: whatever home figures it booked, it gives back.

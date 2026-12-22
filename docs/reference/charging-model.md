@@ -65,11 +65,12 @@ Constants in `car_signals.py`.
 - **Across a restart** the open run is snapshotted (at most every 300 s, and on stop, which reads the meter once more first), with the meter where it last stood. Until the stream confirms a restored run it integrates nothing: its power is the entity's restored reading, and integrating it moved the run's end into the grace and its meter reading past the evidence below. A resumed run is credited the gap from its SoC. On start it resumes if the car still says charging. Otherwise it waits `RESTORED_SESSION_GRACE_S` = 900 s, or until the meter has moved `METER_MOVED_KWH` = 0.1 kWh past the snapshot, which proves the charge outlived the restart. A restored run is `interrupted`.
   - **A restored run the charge didn't survive** (stale at start, or closed after the grace) ends at the last moment it was seen running: its last power sample, or the meter's last step for a car that streams no power. It takes no final meter read: what the wallbox counted since is not this run's (review G1: a 7 kWh charge was filed as 46.9 kWh after 30 h down). The car's restored "charging" goes with it, so the next `CHARGINGACTIVE` opens a new run.
 - **Every tick of an open run** reads the meter, whether or not the car streams charging power: the step is billed, another car on the meter is noted, AC/DC is read, and the snapshot is kept fresh. The meter exists for the cars without power (#197, D#180), so none of its rules may wait for a power reading (review G2). Not for a restored run the stream hasn't confirmed, whose meter-moved test needs the snapshot's reading untouched.
-- **Caught late** (already charging when first seen) it is `late_start`. Its energy counts as a floor, and it is no sample for battery health.
+- **Caught late** (already charging when first seen) it is `late_start`. Its energy counts as a floor, and it is no sample for battery health. Judged against the last SoC read while not charging, or the end of the last recorded charge if that is higher (#574).
 
 ## Energy
 
 - **Battery side** (`energy_kwh`): charging power integrated over time.
+  - **AC power from voltage × current × phases** (a car that streams no charging power): BMW sends the three one message each. A *rise* counts only once all three carry one stamp, or after `AC_SNAPSHOT_SETTLE_S` = 10 s for a car that stamps them apart; a fall counts at once (#574: a 320e says "3 phases" 9 ms before its voltage goes to zero as it stops, and a 3.7 kW charge peaked at 11.04).
   - **Ceiling:** the SoC rise × capacity plus a margin, so a stale power reading held over a gap can't inflate it.
   - **Floor** (`proven_energy_kwh`): (SoC rise − 1 %) × capacity, used when the integral comes out short and the start SoC was read within `SOC_START_FRESH` = 1 h. It sets `energy_floored` (D#395: a MINI's 28 → 100 % filed at 9.5 kWh).
 - **Grid side** (`grid_kwh`), from the meter (`measured_grid_kwh`):
@@ -125,6 +126,7 @@ A known position decides. Without one, the rule depends on the charge method:
   - Paused time = the runs' own pauses plus the gaps between them.
   - Target: the last run's (the last known one).
   - Flags: `interrupted` and `energy_floored` if any run had them; `late_start` from the first run (only it can have been caught late); `preconditioning_only` only if all did.
+- **Battery health** judges a flagged record (`late_start`, `interrupted`, `energy_floored`) by its measured runs: each run keeps its own SoC and whether its energy was `measured`. One floored run used to take the night's clean charge out as well, so a sample that counted while plugged in vanished at the unplug (#574).
 - **Kept:** the first run's id, and every run in `runs`. Each run's `charging_stopped` id still finds the folded record (`find_session`). Statistics and the Energy dashboard spread the energy over the runs' own hours, not across the waits.
 - Records from before the fold existed (0.9.35-beta.3) stay as recorded.
 

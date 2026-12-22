@@ -445,6 +445,17 @@ class SocTracking:
             return True
         return abs(power_w - previous) > METER_STEP_SHARE * max(power_w, previous)
 
+    def note_charge_filed(self, soc_end: float | None) -> None:
+        """A charge was recorded up to ``soc_end``: the next one starts from there.
+
+        A car that reads its SoC only while it charges left the level from
+        before this charge as the reference, and the next run on the same cable
+        was taken for one caught late (``sessions._is_late_start``, #574).
+        """
+
+        if soc_end is not None and soc_end > (self.soc_before_charge or 0.0):
+            self.soc_before_charge = soc_end
+
     def update_power(self, power_w: float | None, timestamp: datetime | None) -> None:
         if power_w is None:
             return

@@ -20,6 +20,8 @@ import pytest
 from .conftest import load_module
 from .harness import DESCRIPTORS, CoordinatorHarness, store_mod
 
+usable_capacity = load_module("history.health").usable_capacity
+
 RATE = 3.48 / 75 * 100  # %/h
 ORDERS = ["descriptors-first", "derived-first"]
 
@@ -2064,6 +2066,70 @@ def test_a_stale_phase_count_files_what_the_battery_gained():
         # Worked out from the capacity, so battery health leaves it out.
         assert session.energy_floored
         assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+
+
+PHASES, AC_VOLT, AC_AMP = (DESCRIPTORS[key][0] for key in ("phases", "ac_volt", "ac_amp"))
+
+
+def test_a_phase_count_ahead_of_its_voltage_makes_no_peak():
+    """#574: a 320e says "3 phases" as it stops, its voltage and current after.
+
+    One message each, on one stamp. The count times the old 230 V and 16 A was
+    11.04 kW, the peak of a 3.68 kW charge.
+    """
+
+    with CoordinatorHarness(capacity_kwh=9.8) as h:
+        h.send(10, soc=20, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+        h.advance_to(40)
+        for short, value in (("phases", "3-PHASES"), ("ac_volt", 0), ("ac_amp", 0)):
+            h.send(40.2, **{short: value})
+            assert h.coordinator._peek(h.vin).charge.charging_power_w <= 3680
+        h.send(40.2, soc=38, status="CHARGINGENDED")
+        h.settle()
+
+        (session,) = h.sessions()
+        assert session.peak_power_kw == 3.68
+        assert max(power for _at, power in session.power_curve) == 3.68
+
+
+def test_a_phase_count_sent_alone_counts_once_it_has_settled():
+    """A car that sends only what changed still gets its new power."""
+
+    with CoordinatorHarness(capacity_kwh=75.0) as h:
+        h.send(10, soc=20, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+        h.send(20, phases="3-PHASES")
+        assert h.coordinator._peek(h.vin).charge.charging_power_w == 3680
+        h.advance_to(21)
+        assert h.coordinator._peek(h.vin).charge.charging_power_w == 11040
+
+
+def test_a_floored_run_does_not_take_the_clean_one_out_of_battery_health():
+    """#574: the sample that counted while plugged in is still one after the unplug."""
+
+    with CoordinatorHarness(capacity_kwh=9.8) as h:
+        h.send(5, plug="CONNECTED", soc=20)
+        # Reads 6 A while the car takes more: raised to what the SoC proves.
+        h.send(10, status="CHARGINGACTIVE", ac_volt=230, ac_amp=6, phases="1-PHASES")
+        h.send(40, soc=35, status="CHARGINGENDED", ac_volt=0, ac_amp=0)
+        h.settle()
+        begin = h.clock.now
+        minute = (begin - h.start).total_seconds() / 60 + 5
+        h.send(minute, status="CHARGINGACTIVE", ac_volt=230, ac_amp=16, phases="1-PHASES")
+        h.send(minute + 108, soc=100, status="CHARGINGENDED", ac_volt=0, ac_amp=0)
+        h.settle()
+        first, second = sorted(h.sessions(), key=lambda s: s.start)
+        assert first.energy_floored
+        assert not second.energy_floored
+        assert not second.late_start, "it began where the first run ended"
+        before = usable_capacity(h.sessions())
+        assert before.samples == 1
+
+        h.send(minute + 200, plug="DISCONNECTED")
+        (session,) = h.sessions()
+        assert session.energy_floored
+        after = usable_capacity([type(session).from_dict(session.to_dict())])
+        assert after.samples == 1
+        assert after.usable_kwh == pytest.approx(before.usable_kwh, abs=0.1)
 
 
 def test_an_old_start_level_proves_nothing():

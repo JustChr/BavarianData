@@ -33,7 +33,7 @@ from statistics import median
 from typing import Any
 from collections.abc import Iterable
 
-from .models import ChargingSession
+from .models import ChargeRun, ChargingSession
 
 # A charge has to span a wide SoC range before it says anything reliable about
 # capacity: a 5%% top-up divides a small energy figure by a small SoC delta and
@@ -101,8 +101,8 @@ class BatteryHealth:
         }
 
 
-def charging_hours(session: ChargingSession) -> float | None:
-    """How long power flowed into the car, from its power curve.
+def charging_hours(session: ChargingSession, run: ChargeRun | None = None) -> float | None:
+    """How long power flowed into the car, from its power curve; in ``run`` alone if given.
 
     Not the session's length: a car plugged in at six and charged from one sat
     idle for seven hours, drawing nothing through the wallbox. A curve point
@@ -113,13 +113,18 @@ def charging_hours(session: ChargingSession) -> float | None:
     curve = session.power_curve
     if not curve:
         return None
+    since, until = 0.0, float("inf")
+    if run is not None:
+        since = (run.start - session.start).total_seconds()
+        until = (run.end - session.start).total_seconds()
     seconds = 0.0
     for (start, power), (end, _next) in pairwise(curve):
         if power > 0:
-            seconds += max(0.0, end - start)
+            seconds += max(0.0, min(end, until) - max(start, since))
     last_at, last_power = curve[-1]
     if last_power > 0 and session.end is not None:
-        seconds += max(0.0, (session.end - session.start).total_seconds() - last_at)
+        length = (session.end - session.start).total_seconds()
+        seconds += max(0.0, min(length, until) - max(last_at, since))
     return seconds / 3600
 
 
@@ -140,6 +145,40 @@ def _stored_kwh(session: ChargingSession) -> float | None:
     hours -= sum((run.end - run.start).total_seconds() for run in warm_ups) / 3600
     stored = energy - OVERHEAD_KW * max(0.0, hours)
     return stored if stored > 0 else None
+
+
+def _measured_runs(session: ChargingSession) -> tuple[float, float] | None:
+    """``(stored kWh, SoC gained)`` over the runs of a plug-in that were measured.
+
+    One run raised to its SoC floor marks the whole folded record, and used to
+    take the night's clean charge out of battery health with it: a sample that
+    had counted while the cable was in vanished at the unplug (#574).
+    """
+
+    if session.energy_kwh is None:
+        return None
+    stored = gained = 0.0
+    for run in session.runs:
+        if not run.measured or run.preconditioning_only:
+            continue
+        if run.energy_kwh is None or run.soc_start is None or run.soc_end is None:
+            continue
+        stored += run.energy_kwh - OVERHEAD_KW * (charging_hours(session, run) or 0.0)
+        gained += run.soc_end - run.soc_start
+    return (stored, gained) if stored > 0 else None
+
+
+def _sample_parts(session: ChargingSession) -> tuple[float, float] | None:
+    """``(stored kWh, SoC gained)`` where a session can be a sample, else ``None``."""
+
+    if session.late_start or session.interrupted or session.energy_floored:
+        parts = _measured_runs(session)
+    else:
+        stored, delta = _stored_kwh(session), session.soc_delta
+        parts = None if stored is None or delta is None else (stored, delta)
+    if parts is None or parts[1] < MIN_SOC_DELTA:
+        return None
+    return parts
 
 
 def _capacity_sample(session: ChargingSession) -> float | None:
@@ -165,17 +204,13 @@ def _capacity_sample(session: ChargingSession) -> float | None:
     measure the assumption, not the pack. A session raised to its SoC floor
     (``energy_floored``, D#395) is left out for the same reason: its energy was
     worked out from the capacity.
+
+    A plug-in folded from several runs is judged by its measured ones when one
+    of them carries such a flag (:func:`_measured_runs`).
     """
 
-    if session.late_start or session.interrupted or session.energy_floored:
-        return None
-    delta = session.soc_delta
-    if delta is None or delta < MIN_SOC_DELTA:
-        return None
-    stored = _stored_kwh(session)
-    if stored is None:
-        return None
-    return stored / (delta / 100.0)
+    parts = _sample_parts(session)
+    return None if parts is None else parts[0] / (parts[1] / 100.0)
 
 
 def usable_capacity(
@@ -194,9 +229,9 @@ def usable_capacity(
     """
 
     qualifying = [
-        (session, value)
-        for session, value in ((session, _capacity_sample(session)) for session in sessions)
-        if value is not None
+        (parts, parts[0] / (parts[1] / 100.0))
+        for parts in map(_sample_parts, sessions)
+        if parts is not None
     ]
     if not qualifying:
         return BatteryHealth(
@@ -206,13 +241,11 @@ def usable_capacity(
             nominal_kwh=nominal_kwh,
         )
 
-    middle = median(value for _session, value in qualifying)
-    kept = [
-        session for session, value in qualifying if abs(value - middle) <= OUTLIER_BAND * middle
-    ]
+    middle = median(value for _parts, value in qualifying)
+    kept = [parts for parts, value in qualifying if abs(value - middle) <= OUTLIER_BAND * middle]
     count = len(kept)
-    stored = sum(_stored_kwh(session) or 0.0 for session in kept)
-    gained = sum(session.soc_delta or 0.0 for session in kept)
+    stored = sum(parts[0] for parts in kept)
+    gained = sum(parts[1] for parts in kept)
     if not kept or gained <= 0:
         # Too few charges that disagree too much: with two, the median sits
         # between them and both can fall outside the band (D#388). Still
