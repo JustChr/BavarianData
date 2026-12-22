@@ -9,13 +9,92 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42] - 2026-12-22
+
+Promotes 0.9.42-beta.1 to beta.9. The charging and trips views can show any
+period, one card can switch between cars, and charging records, battery health
+and values fetched over REST are more accurate.
+
+### Added
+- **Any period on the charging and trips views** (beta.2). Tap the month under the
+  header for **Year**, **Last 12 months**, **All time** or **Choose dates**; the
+  arrows step a month or a year. The figures, the list and the CSV follow the
+  period, and a period longer than about two months charts per month. The
+  **Places** tab covers the same period as the sessions, and each place
+  shows the energy charged there next to its visits. The printable report stays
+  a month's. `get_driving_summary` and `export_history` take `from` / `to`
+  dates for the same. Thanks to @ralphster1 (D#543).
+- **Switch cars on the card** (beta.3). With two or more cars, turn on **Viewers can
+  switch car** in the card editor (`car_switch: true`): a car picker sits at the
+  top of the card, beside the view switcher on `view: all`, and each browser
+  remembers the car picked last. Not on the glance, row and garage cards.
+  Thanks to @ralphster1 (D#542).
+
+### Changed
+- **The *charging stopped* and *charging complete* events come 10 seconds later
+  when the car reports a charge as finished** (beta.5). That leaves time for the
+  final charge level, which some cars send just after the end (#552).
+- **The fault memory sensor's state is the number of stored codes** (beta.6). The
+  codes are in its `items` attribute, each with the address of the control unit
+  that stored it, and BMW's totals are in `dtc_count` and
+  `count_ecu_with_errors`. Before, the state was BMW's raw XML, or `unknown`
+  once it passed Home Assistant's 255 characters. Thanks to @alexej-j (#555).
+
 ### Fixed
+- **Charging cost per 100 km counts the same kilometers as the consumption** (beta.1).
+  The month's first charge paid for kilometers driven before it, yet its cost
+  was added in, so a month with few charges read far too high (11.36 instead of
+  4.55 EUR per 100 km in one case). It is left out, and a battery that ends the
+  month emptier or fuller than it started is counted at the month's price per
+  kWh. The figure needs the battery size and two charges at least 50 km apart,
+  like the consumption. This covers the efficiency view, the *Charging Cost per
+  100 km* sensor, the trips' estimated cost and the month report; the month's
+  total is unchanged. A first charge away from home, without a cost, no longer
+  withholds the figure. Thanks to @os11k (#541).
+- **A charge's end level is where the charge stopped** (beta.2). If the battery's
+  level dipped in the two minutes before a charge is filed, as it often does
+  after a fast charge, the record and the *charging stopped* event kept the
+  lower figure.
+- **A finished charge keeps the level it charged to** (beta.5). On a car that sleeps
+  through its charge, the final level can arrive just after the word that the
+  charge has ended. An i3 94's 33 → 100 % was filed as 33 → 33 with 0.555 kWh,
+  and battery health never got its sample. Thanks to @Toffer39 (#552).
+- **No more false 11 kW peak when a single-phase charge pauses or ends** (beta.9). Some
+  cars report three phases a moment before their voltage drops to zero, and the
+  new phase count was multiplied with the old voltage and current. Charging
+  power waits until all three readings belong together. Charges already
+  recorded keep their peak. Thanks to @ivanvilches1976 for the detailed
+  histories (#574).
+- **Battery health no longer loses a good charge when you unplug** (beta.9). Unplugging
+  joins everything charged since you plugged in, and one short stretch with an
+  estimated energy ruled out the whole session. The measured part counts if it
+  covers 25 % or more by itself. This applies to new charges (#574).
+- **A charge that carries on after a pause no longer counts as caught late** (beta.9).
+  If the car sent its charge level only while charging, the second part was
+  compared with the level before the first part, and battery health skipped
+  it (#574).
+- **A car set to miles no longer shows its odometer and range 1.6× too low
+  after a REST fetch** (beta.4). BMW's REST answer sends the number as text, which
+  skipped the conversion to km. Thanks to @alastairmccormack (#549).
+- **A number from a REST fetch is stored as a number** (beta.4). Odometers, ranges,
+  levels and lifetime counters came in as text after a fetch and as numbers
+  from the stream. What Home Assistant shows doesn't change.
+- **Equipment and upholstery names come in your language again** (beta.7). BMW moved
+  its German configurator to a data source that doesn't know the Netherlands,
+  Belgium, Luxembourg, Italy, the UK, Ireland, South Africa or Australia, so
+  cars sold there got German or English names. The names are searched in Home
+  Assistant's language first, then English, then the car's market's, then
+  German. Older models are found at a nearby build date, and a regional Home
+  Assistant language (`en-GB`, `pt-BR`) is no longer refused. After updating,
+  every car drawn by the configurator fetches its names once by itself. None
+  of this spends CarData quota. Thanks to @matthijsln for the thorough
+  investigation (#570).
 - **Trips of an electric car no longer show "0 L" of fuel.** Electric cars such
   as the i3s send tank fields too, and a trip built from the car's parking
   report took them at face value. Those trips and the
-  `bavariandata_vehicle_report` event no longer carry fuel for an electric car,
-  and trips already stored lose the figure after the update. Thanks to
-  @BTCDACH21 (#473).
+  `bavariandata_vehicle_report` event carry no fuel for an electric car, and
+  trips already stored lose the figure after the update. Thanks to
+  @BTCDACH21 (D#473).
 
 ## [0.9.42-beta.9] - 2026-12-22
 
