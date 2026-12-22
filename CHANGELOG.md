@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.8] - 2026-12-22
+
 ### Fixed
 - **Cars drawn by BMW's configurator get the corrected option names by
   themselves.** Beta.7's better equipment and upholstery names only reached a
