@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Cars drawn by BMW's configurator get the corrected option names by
+  themselves.** Beta.7's better equipment and upholstery names only reached a
+  car whose picture was drawn again. After updating, every configurator
+  picture now fetches its names once more in the background, with no CarData
+  quota (#570).
+
 ## [0.9.42-beta.7] - 2026-12-22
 
 ### Fixed

@@ -99,8 +99,10 @@ _NAME_RE = re.compile(r"[0-9a-f]{24}(?:_(?:lights|night|interior|top|options))?"
 # is a cut-out (MINIs in their own night scene) on the card's backdrop. 4: the
 # spins at 1280x720 and saved as AVIF with full colour, sharp on high-density
 # screens. 5: each spin a tar of frames (4 had sheets of nine frames, an
-# earlier 4 one sprite), drawn a frame at a time.
-_RENDER_SCHEMA = 5
+# earlier 4 one sprite), drawn a frame at a time. 6: the option names searched
+# by language across BMW's sources, markets and dates (#570), so cars named in
+# German or left with bare codes get their names again.
+_RENDER_SCHEMA = 6
 
 
 def image_source(entry: ConfigEntry) -> str:
