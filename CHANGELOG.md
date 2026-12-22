@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.42-beta.7] - 2026-12-22
+
 ### Fixed
 - **Equipment and upholstery names come in your language again.** BMW moved
   its German configurator to a new data source that doesn't know the
