@@ -9,6 +9,19 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Equipment and upholstery names come in your language again.** BMW moved
+  its German configurator to a new data source that doesn't know the
+  Netherlands, Belgium, Luxembourg, Italy, the UK, Ireland, South Africa or
+  Australia, so cars sold there got German names, or English with Home
+  Assistant in English. The names are now searched by language: Home
+  Assistant's first, then English, then the car's market's, then German, in
+  every market and both of BMW's sources that name options in it. Older
+  models that a market no longer lists at their build date are found at a
+  nearby date, and a regional Home Assistant language (`en-GB`, `pt-BR`) is
+  no longer refused. Nothing of this spends CarData quota. Thanks to
+  @matthijsln for the thorough investigation (#570).
+
 ## [0.9.42-beta.6] - 2026-12-21
 
 ### Fixed

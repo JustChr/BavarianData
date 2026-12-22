@@ -517,13 +517,70 @@ _OPTION_PICTURES = {
 }
 
 
+def _refusal(message: str, code: str = "LOC_S_2003") -> _Resp:
+    return _Resp(404, json.dumps({"errorCode": code, "errorMessage": message}).encode())
+
+
+class _Ucp:
+    """BMW's option-name service, refusing the way it does (#570).
+
+    ``serves`` lists the markets each source knows; ``models`` maps
+    ``(source, market)`` to ``(first date, last date, {language: answer})``.
+    BMW checks country, model, date and language in that order.
+    """
+
+    def __init__(self, models: dict, serves: dict | None = None) -> None:
+        self.models = models
+        self.serves = serves or {
+            "pcaso": {"nl", "be", "lu", "it", "gb", "ie", "za", "au", "de", "at"},
+            "sprint-cus": {"de", "at", "ch", "fr", "es", "pl", "pt", "cz", "se", "mt", "us"},
+        }
+        self.calls = []
+
+    def answer(self, url: str) -> _Resp:
+        source, brand, market, date, application, language = re.search(
+            r"/sources/([^/]+)/brands/([^/]+)/countries/([^/]+)/effect-dates/([^/]+)"
+            r"/order-dates/[^/]+/applications/([^/]+)/models/[^/]+/options/languages/([^/]+)$",
+            url,
+        ).groups()
+        self.calls.append((source, market, date, language))
+        if not re.fullmatch(r"[a-z]{2}", language):
+            return _Resp(400, b'{"errorMessage": "Invalid request parameter: language"}')
+        if market not in self.serves.get(source, ()):
+            return _refusal("Vehicle request failed: The country  does not exist.")
+        if (source, market) not in self.models:
+            return _refusal(
+                "Vehicle request failed: No model with modelCode exists in the datasource."
+            )
+        first, last, spoken = self.models[source, market]
+        if not first <= date <= last:
+            return _refusal("Vehicle request failed: Invalid timeslice: Model not available")
+        if language not in spoken:
+            return _refusal(
+                f"No result found in database for (request) parameter(s) country:{market}, "
+                f"language:{language}",
+                "LOC_B_1013",
+            )
+        return _Resp(200, json.dumps(spoken[language]).encode())
+
+    def get(self, url: str, **kwargs):
+        return self.answer(url)
+
+    def asked(self, source: str, market: str) -> int:
+        return sum(1 for s, m, _d, _l in self.calls if (s, m) == (source, market))
+
+
+_ALWAYS = ("1990-01-01", "2099-12-31")
+
+
 class _FakeBmwFull(_FakeBmw):
     """Also answers the interior, the top view, the option names and pictures."""
 
     def __init__(self, names: dict = NAMES, **kwargs) -> None:
         super().__init__(draws="bmwCar", **kwargs)
-        # What the option-name service answers for the model, in Austria.
-        self.names = names
+        # The option-name service: a German-market model, named in German
+        # only, in Austria only.
+        self.ucp = _Ucp({("sprint-cus", "at"): (*_ALWAYS, {"de": names})})
         self.name_calls = []
         self.option_calls = []
 
@@ -538,20 +595,16 @@ class _FakeBmwFull(_FakeBmw):
                 },
                 "settingsLocalisation": {
                     "baseUrl": "https://ucp.test",
-                    "source": "pcaso",
+                    "source": "sprint-cus",
                     "brand": "bmwCar",
-                    "application": "connext",
+                    "application": "connext-sprint",
                     "headers": {"x-api-key": "n"},
                 },
             }
             return _Resp(200, json.dumps({"APP": {"backend": backend}}).encode())
         if "/localisations/" in url:
             self.name_calls.append(url)
-            market, lang = re.search(r"/countries/([^/]+)/.*/languages/([^/]+)$", url).groups()
-            # A German-market car: Austria answers in German only.
-            if market == "at" and lang == "de":
-                return _Resp(200, json.dumps(self.names).encode())
-            return _Resp(404, b"{}")
+            return self.ucp.answer(url)
         if "/collections/interior-mixed/" in url:
             faces = [
                 {"viewImage": f"https://cosy.test/face/{i}", "displayOrder": 6 - i}
@@ -600,7 +653,8 @@ def test_the_full_fetch_adds_lights_night_interior_and_names():
     assert [e["code"] for e in render.equipment] == ["P0C4P", "S0230", "S0337"]
     assert render.equipment_language == "de"
     # Asked in the user's language first, then the market's own.
-    assert [c.rsplit("/", 1)[1] for c in session.name_calls] == ["en", "de"]
+    languages = [c.rsplit("/", 1)[1] for c in session.name_calls]
+    assert languages[0] == "en" and languages[-1] == "de"
     spins = [c for c in session.calls if "/collections/walkaround-360/" in c]
     assert any("lightson=true" in c for c in spins) and any("nightview=true" in c for c in spins)
 
@@ -623,52 +677,176 @@ def test_frames_are_compared_by_their_pixels_not_their_bytes():
     assert not IMG.same_picture(frame, _tile())
 
 
-class _NamesOnlyIn:
-    """The option-name service, knowing the model in ``markets`` only."""
-
-    def __init__(self, *markets: str) -> None:
-        self.markets, self.calls = markets, []
-
-    def get(self, url: str, **kwargs):
-        market, lang = re.search(r"/countries/([^/]+)/.*/languages/([^/]+)$", url).groups()
-        self.calls.append((market, lang))
-        if market in self.markets and lang == "en":
-            return _Resp(200, json.dumps(NAMES).encode())
-        return _Resp(404, b'{"errorMessage": "No model with modelCode exists in the datasource."}')
-
-
 _NAMES_SETTINGS = {
     "base_url": "https://ucp.test",
-    "source": "pcaso",
+    "source": "sprint-cus",
     "brand": "bmwCar",
-    "application": "connext",
+    "application": "connext-sprint",
     "headers": {},
 }
+# The same option, named per language.
+DUTCH = {**NAMES, "S0337": {**NAMES["S0337"], "phrases": {"longDescription": "M Sportpakket"}}}
+GERMAN = {**NAMES, "S0337": {**NAMES["S0337"], "phrases": {"longDescription": "M Sportpaket"}}}
+# A 330i Touring built in September 2019 (#570).
+G21 = {
+    **I5,
+    "modelKey": "6K51",
+    "constructionDate": "2019-09-17T00:00:00.000+0000",
+    "fullSAList": "0230,0337",  # every code named in NAMES
+}
+
+
+def _equipment(session, raw, country, languages=(), home=None, names=_NAMES_SETTINGS):
+    spec = CONF.spec_from_basic_data(raw)
+    found, language = asyncio.run(
+        CONF.async_fetch_equipment(
+            session, spec, names, country, languages, *([home] if home else [])
+        )
+    )
+    return {e["code"]: e["name"] for e in found}, language
+
+
+def test_a_dutch_car_gets_dutch_names_from_the_source_and_date_that_have_them():
+    # Issue #570: the German site's settings name sprint-cus, which has no
+    # Dutch market; the Dutch site reads pcaso, which has the model only from
+    # December 2020. Before, the car fell through to German names.
+    ucp = _Ucp(
+        {
+            ("pcaso", "nl"): ("2020-12-01", "2022-06-01", {"nl": DUTCH}),
+            ("sprint-cus", "de"): (*_ALWAYS, {"de": GERMAN, "en": NAMES}),
+        }
+    )
+    named, language = _equipment(ucp, G21, "NL", ("nl",))
+    assert language == "nl" and named["S0337"] == "M Sportpakket"
+    assert ucp.asked("sprint-cus", "nl") == 1  # "no such country" holds for every date
+    found = [c for c in ucp.calls if c[0] == "pcaso" and c[1] == "nl"][-1]
+    assert found[2] == "2021-03-17"  # 18 months on, the nearest date BMW has
+
+
+def test_hass_regional_language_is_asked_as_bmw_spells_it():
+    ucp = _Ucp({("sprint-cus", "de"): (*_ALWAYS, {"de": GERMAN, "en": NAMES})})
+    named, language = _equipment(ucp, G21, "DE", ("en-GB",))
+    assert language == "en" and named["S0337"] == "M Sport package"
+    assert {lang for *_rest, lang in ucp.calls} == {"en"}  # never en-GB, a 400
+    assert CONF.bmw_language("pt-BR") == "pt"
+    assert CONF.bmw_language("nb") == CONF.bmw_language("nn") == "no"
+    assert CONF.bmw_language("") == ""
+
+
+def test_the_users_language_is_found_in_any_market_that_speaks_it():
+    # A car imported from France into the Netherlands: France has the model
+    # only in French, the Netherlands names it in Dutch.
+    ucp = _Ucp(
+        {
+            ("sprint-cus", "fr"): (*_ALWAYS, {"fr": NAMES}),
+            ("pcaso", "nl"): (*_ALWAYS, {"nl": DUTCH}),
+        }
+    )
+    named, language = _equipment(ucp, G21, "FR", ("nl",))
+    assert language == "nl" and named["S0337"] == "M Sportpakket"
+
+
+def test_after_the_users_language_english_comes_before_the_markets_own():
+    ucp = _Ucp({("sprint-cus", "de"): (*_ALWAYS, {"de": GERMAN, "en": NAMES})})
+    assert _equipment(ucp, G21, "DE", ("hu",))[1] == "en"
+    assert CONF.name_languages(("hu",), "nl") == ["hu", "en", "nl", "de"]
+    assert CONF.name_languages((), "") == ["en", "de"]
+
+
+def test_the_users_home_market_is_asked_right_after_the_cars():
+    assert CONF.name_markets("fr", "de", "be")[:3] == ["de", "be", "lu"]
+    assert CONF.name_markets("nl", "", "")[:2] == ["nl", "be"]
+    # English: first the markets whose own language it is, then the others.
+    english = CONF.name_markets("en", "gb", "")
+    assert english.index("au") < english.index("de")
+    ucp = _Ucp({("pcaso", "be"): (*_ALWAYS, {"fr": NAMES})}, serves={"pcaso": {"be"}})
+    _equipment(ucp, G21, "DE", ("fr",), home="BE")
+    assert [m for _s, m, _d, _l in ucp.calls][:4] == ["de", "de", "be", "be"]
+
+
+def test_a_half_named_answer_does_not_end_the_search():
+    # pcaso names a German car only partly in English (#570, finding 6).
+    partly = {"P0C4P": NAMES["P0C4P"]}
+    ucp = _Ucp(
+        {
+            ("pcaso", "de"): (*_ALWAYS, {"en": partly}),
+            ("sprint-cus", "at"): (*_ALWAYS, {"en": NAMES}),
+        }
+    )
+    named, language = _equipment(
+        ucp,
+        G21,
+        "DE",
+        ("en",),
+        names={**_NAMES_SETTINGS, "source": "pcaso", "application": "connext"},
+    )
+    assert language == "en" and len(named) == 3
+
+
+def test_without_a_full_answer_the_most_names_win():
+    ucp = _Ucp(
+        {
+            ("sprint-cus", "de"): (*_ALWAYS, {"de": {"P0C4P": NAMES["P0C4P"]}}),
+            ("sprint-cus", "at"): (*_ALWAYS, {"de": {k: NAMES[k] for k in ("P0C4P", "S0337")}}),
+        }
+    )
+    named, language = _equipment(ucp, G21, "DE", ("de",))
+    assert language == "de" and set(named) == {"P0C4P", "S0337"}
 
 
 def test_names_missing_from_the_cars_market_come_from_one_that_speaks_its_language():
     # Issue #130: the UK has no F40 118i (7K32); Malta lists it in English.
-    session = _NamesOnlyIn("mt")
-    spec = CONF.spec_from_basic_data({**I5, "modelKey": "7K32"})
-    found, language = asyncio.run(
-        CONF.async_fetch_equipment(session, spec, _NAMES_SETTINGS, "GB", ("en",))
-    )
-    assert [e["code"] for e in found] == ["P0C4P", "S0230", "S0337"]
-    assert language == "en"
-    markets = list(dict.fromkeys(m for m, _ in session.calls))
-    assert markets[:3] == ["gb", "de", "ie"]
-    assert markets[-1] == "mt"  # stops at the first market that knows the car
+    ucp = _Ucp({("sprint-cus", "mt"): (*_ALWAYS, {"en": NAMES})})
+    named, language = _equipment(ucp, {**G21, "modelKey": "7K32"}, "GB", ("en",))
+    assert list(named) == ["P0C4P", "S0230", "S0337"] and language == "en"
+    assert ucp.calls[-1][:2] == ("sprint-cus", "mt")  # stops at the first full answer
+
+
+def test_a_mini_asks_pcaso_under_its_own_application():
+    mini = {**_NAMES_SETTINGS, "brand": "mini"}
+    assert CONF.source_pairs(mini) == [("sprint-cus", "connext-sprint"), ("pcaso", "connext-mini")]
+    pcaso = {**mini, "source": "pcaso", "application": "connext-mini"}
+    assert CONF.source_pairs(pcaso)[0] == ("pcaso", "connext-mini")
+    assert len(CONF.source_pairs(pcaso)) == 2
+
+
+def test_build_dates_move_by_whole_months():
+    assert CONF.shifted_date("2019-09-17", 18) == "2021-03-17"
+    assert CONF.shifted_date("2019-01-31", -1) == "2018-12-28"
+    assert CONF.shifted_date("2019-12-05", 1) == "2020-01-05"
 
 
 def test_no_market_knowing_the_model_leaves_the_names_out():
-    session = _NamesOnlyIn()
-    spec = CONF.spec_from_basic_data(I5)
-    assert asyncio.run(CONF.async_fetch_equipment(session, spec, _NAMES_SETTINGS, "FR", ())) == (
-        [],
-        None,
+    ucp = _Ucp({})
+    assert _equipment(ucp, I5, "FR") == ({}, None)
+    # Each source and market asked once: "no such country or model" holds for
+    # every language, so English, French and German cost nothing more.
+    assert len(ucp.calls) == len({(s, m) for s, m, _d, _l in ucp.calls})
+
+
+def test_a_search_stays_within_its_budget():
+    # No date BMW has, anywhere: every market asks its dates until the budget ends.
+    ucp = _Ucp(
+        {(s, m): ("1990-01-01", "1990-02-01", {}) for s, ms in _Ucp({}).serves.items() for m in ms}
     )
-    # France, then Germany, then the other French-speaking markets.
-    assert list(dict.fromkeys(m for m, _ in session.calls)) == ["fr", "de", "lu", "be"]
+    assert _equipment(ucp, G21, "NL", ("nl",)) == ({}, None)
+    assert len(ucp.calls) <= CONF._SEARCH_BUDGET
+
+
+def test_an_answer_that_is_no_list_of_options_is_skipped():
+    class Odd(_Ucp):
+        def answer(self, url):
+            super().answer(url)
+            return _Resp(200, b"not json")
+
+    assert _equipment(Odd({}), G21, "DE", ("de",)) == ({}, None)
+    assert CONF.named_share(["no", "dict"], CONF.spec_from_basic_data(G21)) == 0.0
+    assert (
+        CONF.named_share(
+            NAMES, CONF.spec_from_basic_data({**G21, "fullSAList": "", "colourCodeRaw": ""})
+        )
+        == 1.0
+    )
 
 
 # --- The upholstery the user picks -------------------------------------------
@@ -732,7 +910,8 @@ def test_a_car_is_offered_its_models_upholstery_from_its_market():
     )
     assert [code for code, _name in choices] == ["FMAMU", "FKHKC", "FEHAT"]
     # Asked like the equipment names: the user's language first, then the market's.
-    assert [c.rsplit("/", 1)[1] for c in session.name_calls] == ["en", "de"]
+    languages = [c.rsplit("/", 1)[1] for c in session.name_calls]
+    assert languages[0] == "en" and languages[-1] == "de"
 
 
 class _Slow(_FakeBmwFull):
