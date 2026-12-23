@@ -756,9 +756,9 @@ def test_a_charge_split_by_a_restart_counts_its_gap_as_unattributed() -> None:
     assert "Unattributed <b>29.8</b>" in html
     assert "Grid <b>36.7</b>" in html
     assert "Grid 20 · Unattributed 29.8 kWh" in html
-    assert "Home Assistant restarted during this charge" in html
+    assert "Home Assistant or BavarianData restarted during this charge" in html
     # Only the charge that was split says so.
-    assert html.count("Home Assistant restarted") == 1
+    assert html.count("BavarianData restarted") == 1
 
 
 def test_the_charge_in_progress_sits_on_top() -> None:

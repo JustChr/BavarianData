@@ -228,3 +228,59 @@ def test_the_meter_model_leaves_the_warm_up_out():
     without = meter_rate_mod.meter_rate(plug_ins(False), "Home")
     assert with_warm_up is not None
     assert with_warm_up == without
+
+
+def _interrupted(**fields):
+    """A 75-point charge a reload cut into; the meter counted 7.89 kWh (#574)."""
+
+    record = {"soc_start": 25, "soc_end": 100, "interrupted": True, "resumed": True}
+    return _run(0, 2.6, 7.89, **{**record, **fields})
+
+
+def test_an_interrupted_charge_the_meter_vouches_for_is_a_sample():
+    """#574: the meter counted through the gap, so no assumed capacity is in it."""
+
+    clean = _interrupted(interrupted=False, resumed=False)
+
+    assert health._capacity_sample(_interrupted()) == health._capacity_sample(clean)
+    assert health._capacity_sample(_interrupted(energy_kwh=7.89 * 0.985)) is not None
+
+
+@pytest.mark.parametrize(
+    "spoil",
+    [
+        {"resumed": False},  # it ended while nobody watched
+        {"grid_source": "bmw"},
+        {"grid_source": None, "grid_kwh": None},
+        {"grid_kwh": 0.0},
+        {"energy_kwh": None},
+        {"energy_kwh": 7.89 * 0.97},  # part of the gap is missing
+        {"energy_kwh": 7.89 * 1.03},
+        {"late_start": True},
+        {"energy_floored": True},
+    ],
+)
+def test_an_interrupted_charge_without_that_proof_is_not(spoil):
+    assert health._capacity_sample(_interrupted(**spoil)) is None
+
+
+def test_resumed_survives_the_store_and_is_absent_from_every_other_record():
+    record = _interrupted().to_dict()
+
+    assert record["resumed"] is True
+    assert models.ChargingSession.from_dict(record).resumed is True
+    assert "resumed" not in _run(0, 1, 5).to_dict()
+    assert models.ChargingSession.from_dict(_run(0, 1, 5).to_dict()).resumed is False
+
+
+def test_a_fold_judges_an_interrupted_run_by_itself():
+    """One vouched-for run counts, one that ended unwatched doesn't, in one plug-in."""
+
+    good = _interrupted(soc_end=70)
+    lost = _run(4, 1, 3.0, soc_start=70, soc_end=100, interrupted=True)
+    folded = _fold([good, lost])[0]
+
+    assert [run.measured for run in folded.runs] == [True, False]
+    assert folded.interrupted and not folded.resumed
+    alone = health._capacity_sample(_interrupted(soc_end=70))
+    assert health._capacity_sample(folded) == pytest.approx(alone, rel=0.01)

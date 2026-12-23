@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Net",
   ch_mix_unknown: "Niet toegerekend",
   ch_restart: "Herstart",
-  ch_restart_note: "Home Assistant is tijdens deze laadbeurt opnieuw gestart",
+  ch_restart_note: "Home Assistant of BavarianData is tijdens deze laadbeurt opnieuw gestart",
   ch_duration: "Duur",
   ch_cost: "Kosten",
   ch_paid: "Betaald",

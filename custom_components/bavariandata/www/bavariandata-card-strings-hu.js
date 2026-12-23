@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Hálózat",
   ch_mix_unknown: "Nem besorolt",
   ch_restart: "Újraindítás",
-  ch_restart_note: "A Home Assistant újraindult a töltés közben",
+  ch_restart_note: "A Home Assistant vagy a BavarianData újraindult a töltés közben",
   ch_duration: "Időtartam",
   ch_cost: "Költség",
   ch_paid: "Fizetve",

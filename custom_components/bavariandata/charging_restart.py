@@ -361,6 +361,8 @@ class ChargingRestart:
         self._host._car(vin).session.restored_at = None
         self._cancel_restored_open_timer(vin)
         builder = self._host._peek(vin).session.builder
+        if builder is not None:
+            builder.resumed = True
         if builder is not None and builder.soc_end is not None:
             # Claim the charge that ran while nobody was watching, once a SoC
             # reading from *this* session arrives to measure it (see

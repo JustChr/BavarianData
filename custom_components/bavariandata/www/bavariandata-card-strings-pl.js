@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Sieć",
   ch_mix_unknown: "Nieprzypisane",
   ch_restart: "Ponowne uruchomienie",
-  ch_restart_note: "Home Assistant został ponownie uruchomiony podczas tego ładowania",
+  ch_restart_note: "Podczas tego ładowania ponownie uruchomiono Home Assistant lub BavarianData",
   ch_duration: "Czas",
   ch_cost: "Koszt",
   ch_paid: "Zapłacono",

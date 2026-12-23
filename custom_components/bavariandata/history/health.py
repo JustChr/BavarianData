@@ -171,7 +171,7 @@ def _measured_runs(session: ChargingSession) -> tuple[float, float] | None:
 def _sample_parts(session: ChargingSession) -> tuple[float, float] | None:
     """``(stored kWh, SoC gained)`` where a session can be a sample, else ``None``."""
 
-    if session.late_start or session.interrupted or session.energy_floored:
+    if not session.energy_measured:
         parts = _measured_runs(session)
     else:
         stored, delta = _stored_kwh(session), session.soc_delta
@@ -201,7 +201,9 @@ def _capacity_sample(session: ChargingSession) -> float | None:
     sharper reason: its SoC span is complete while its energy has a hole in it,
     and the hole is filled from an estimate that already assumes a capacity
     (``coordinator._apply_gap_credit``). Dividing that by the SoC span would
-    measure the assumption, not the pack. A session raised to its SoC floor
+    measure the assumption, not the pack. Unless it was seen to run on and its
+    energy agrees with the wallbox meter, which counted through the hole
+    (``ChargingSession.energy_measured``, #574). A session raised to its SoC floor
     (``energy_floored``, D#395) is left out for the same reason: its energy was
     worked out from the capacity.
 

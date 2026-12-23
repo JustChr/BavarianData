@@ -55,7 +55,7 @@ def runs_of(session: ChargingSession) -> list[ChargeRun]:
             preconditioning_only=session.preconditioning_only,
             soc_start=session.soc_start,
             soc_end=session.soc_end,
-            measured=not (session.late_start or session.interrupted or session.energy_floored),
+            measured=session.energy_measured,
         )
     ]
 
@@ -168,6 +168,8 @@ def fold_runs(
     keep.start, keep.end = start, end
     keep.late_start = records[0].late_start
     keep.interrupted = any(record.interrupted for record in records)
+    # Each run says for itself whether it was measured (``ChargeRun.measured``).
+    keep.resumed = False
     keep.energy_floored = any(record.energy_floored for record in records)
     keep.preconditioning_only = all(record.preconditioning_only for record in records)
     keep.end_reason = records[-1].end_reason or keep.end_reason

@@ -205,8 +205,13 @@ Laden als beendet, endet er sofort.
 
 In beiden Fällen wird der Ladevorgang als **`interrupted`** markiert, sichtbar in
 `get_charging_sessions` und im Export. Der Batteriezustand überspringt einen
-solchen Ladevorgang (siehe [Batteriezustand](DE-Feature-Battery-Health)); Energie
-und Kosten zählen überall sonst weiter.
+solchen Ladevorgang, außer ein Wallbox-Zähler hat die Lücke mitgezählt (siehe
+[Batteriezustand](DE-Feature-Battery-Health#was-als-probe-zählt)); Energie und
+Kosten zählen überall sonst weiter.
+
+Auch wenn du eine Entität der Integration aktivierst oder deaktivierst, wird sie
+etwa 30 Sekunden später neu geladen. Mach das also am besten, wenn das Auto
+gerade nicht lädt.
 
 Welcher der beiden Fälle vorliegt, weiß man erst, wenn das Auto es meldet — und
 ein Auto, das mit gleichbleibender Leistung lädt, kann stundenlang schweigen.
@@ -327,9 +332,8 @@ Zwei Folgen, die man kennen sollte:
   aufgenommen hat, zählt in ihrer Summe mit. Für sie wurde aber kein Sensor
   gelesen, sie hat also weder Quelle noch Preis. Die Karte zählt sie als „nicht
   zuordenbar“, damit die Aufteilung einer Ladung immer die ganze Ladung ergibt,
-  und im Detail der Ladung steht, dass Home Assistant währenddessen neu gestartet
-  wurde. Auch das Speichern eines Konfigurieren-Bildschirms startet die
-  Integration neu.
+  und im Detail der Ladung steht, dass Home Assistant oder BavarianData
+  währenddessen neu gestartet wurde.
 
 ### Was es kostet
 
