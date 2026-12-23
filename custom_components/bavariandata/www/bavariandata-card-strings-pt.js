@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Rede",
   ch_mix_unknown: "Não atribuído",
   ch_restart: "Reinício",
-  ch_restart_note: "O Home Assistant reiniciou durante este carregamento",
+  ch_restart_note: "O Home Assistant ou o BavarianData reiniciou durante este carregamento",
   ch_duration: "Duração",
   ch_cost: "Custo",
   ch_paid: "Pago",

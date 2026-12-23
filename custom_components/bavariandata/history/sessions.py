@@ -521,6 +521,10 @@ class SessionBuilder:
         # True once this session has survived a restart (see
         # ``ChargingSession.interrupted``): set by :meth:`from_dict`, never here.
         self.interrupted = False
+        # True once the charge was seen to run on after that restart (see
+        # ``ChargingSession.resumed``). Not in the snapshot: another restart has
+        # to be outlived again.
+        self.resumed = False
         # Set at the close when the energy was raised to the SoC floor (D#395).
         self.energy_floored = False
         self._curve: list[list[float]] = []
@@ -800,6 +804,7 @@ class SessionBuilder:
             end_reason=reason,
             late_start=self.late_start,
             interrupted=self.interrupted,
+            resumed=self.resumed,
             # Measured, not derived: only ever set from the bound wallbox meter
             # (or later, from BMW's own charging history during enrichment).
             grid_kwh=grid_kwh,

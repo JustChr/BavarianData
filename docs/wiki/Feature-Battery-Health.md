@@ -65,7 +65,13 @@ Not every charge can say something about capacity. A session qualifies only if
   restarted in the middle of keeps its full SoC span but has a hole in its
   energy, filled from an estimate that already assumes a pack size — so
   measuring capacity with it would measure the assumption. Such a session is
-  flagged `interrupted` and skipped too.
+  flagged `interrupted` and skipped too. Reloading the integration counts as a
+  restart, and Home Assistant does that by itself about 30 seconds after you
+  enable or disable one of its entities.
+  With a [wallbox meter](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history)
+  set, the charge still counts if it carried on afterwards (`resumed`) and its
+  energy matches the meter within 2 %, because the meter counted through the gap.
+  This applies to charges recorded from v0.9.43 on.
 - **Its energy was measured, not worked out.** When the car's power readings add
   up to less than the rise in SoC proves, the energy is raised to that minimum,
   which is calculated from the pack size. Such a session is flagged

@@ -1348,3 +1348,101 @@ def test_the_first_tick_after_a_restart_is_not_counted_twice():
         assert sum(mix.values()) == pytest.approx(session.grid_kwh, abs=0.01)
     finally:
         h.close()
+
+
+# -- an interrupted charge and battery health (#574) ----------------------------------
+
+
+def _health_after(h: CoordinatorHarness):
+    (session,) = h.sessions()
+    return session, load_module("history.health")._capacity_sample(session)
+
+
+def _reload_charge(h: CoordinatorHarness, until: int) -> None:
+    """20 % up at 7 kW into a 60 kWh pack, the meter counting every minute."""
+
+    h.send(9, soc=20, target=100, step="before")
+    h.meter(10, 1000.0)
+    h.send(10, soc=20, status="CHARGINGACTIVE", power=7000)
+    _reload_ticks(h, 11, until)
+
+
+def _reload_ticks(h: CoordinatorHarness, since: int, until: int) -> None:
+    for minute in range(since, until + 1):
+        counted = 7.0 * (minute - 10) / 60
+        h.meter(minute, 1000.0 + counted)
+        if minute % 10 == 0:
+            h.send(minute, soc=int(20 + counted / 60 * 100))
+
+
+@pytest.mark.parametrize("order", ORDERS)
+@pytest.mark.parametrize("reloads", [1, 4])
+def test_a_charge_reloaded_midway_still_measures_the_pack(order, reloads):
+    """#574: enabling entities reloaded the integration four times in three minutes.
+
+    The charge ran on and the wallbox meter counted through, so it says as much
+    about the pack as one nobody interrupted.
+    """
+
+    def charge(reloaded: bool) -> float:
+        h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+        try:
+            _reload_charge(h, 100)
+            if reloaded:
+                for _ in range(reloads):
+                    h.restart(downtime_s=40, order=order)
+                h.send(104, soc=38, status="CHARGINGACTIVE", power=7000)
+            _reload_ticks(h, 105, 310)
+            h.send(310.5, soc=78, status="CHARGINGENDED", power=0)
+            h.settle()
+            session, sample = _health_after(h)
+            assert session.interrupted is reloaded
+            assert sample is not None
+            assert session.resumed is reloaded
+            return sample
+        finally:
+            h.close()
+
+    assert charge(True) == pytest.approx(charge(False), rel=0.02)
+
+
+@pytest.mark.parametrize("status", ["CHARGINGENDED", "NOCHARGING"])
+def test_a_charge_that_ended_during_the_restart_measures_nothing(status):
+    """Its SoC is newer than its last meter reading, though the two kWh agree.
+
+    Taken as a sample it read the pack 10 % small, inside the outlier band.
+    """
+
+    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+    try:
+        _reload_charge(h, 190)
+        h.restart(downtime_s=20 * 60, meter_after=1000.0 + 7.0 * 200 / 60)
+        h.send(211, soc=59, status=status, power=0)
+        h.advance_to(220)
+
+        session, sample = _health_after(h)
+        assert session.interrupted and not session.resumed
+        assert session.energy_kwh == pytest.approx(session.grid_kwh, rel=0.02)
+        assert sample is None
+    finally:
+        h.close()
+
+
+def test_a_second_restart_has_to_be_outlived_again():
+    """Resumed after the first restart, gone during the second: no sample."""
+
+    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+    try:
+        _reload_charge(h, 100)
+        h.restart(downtime_s=60)
+        h.send(104, soc=38, status="CHARGINGACTIVE", power=7000)
+        _reload_ticks(h, 105, 190)
+        h.restart(downtime_s=20 * 60, meter_after=1000.0 + 7.0 * 200 / 60)
+        h.send(211, soc=59, status="CHARGINGENDED", power=0)
+        h.advance_to(220)
+
+        session, sample = _health_after(h)
+        assert not session.resumed
+        assert sample is None
+    finally:
+        h.close()

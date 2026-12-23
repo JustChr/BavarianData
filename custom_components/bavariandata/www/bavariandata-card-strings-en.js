@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Grid",
   ch_mix_unknown: "Unattributed",
   ch_restart: "Restart",
-  ch_restart_note: "Home Assistant restarted during this charge",
+  ch_restart_note: "Home Assistant or BavarianData restarted during this charge",
   ch_duration: "Duration",
   ch_cost: "Cost",
   ch_paid: "Paid",

@@ -74,6 +74,13 @@ Nicht jede Ladung sagt etwas über die Kapazität. Ein Ladevorgang zählt nur, w
   Lücke in der Energie, gefüllt aus einer Schätzung, die bereits eine Akkugröße
   annimmt — damit die Kapazität zu messen, hieße die Annahme zu messen. Ein
   solcher Ladevorgang wird als `interrupted` markiert und ebenfalls übersprungen.
+  Auch ein Neuladen der Integration zählt als Neustart, und das macht Home
+  Assistant von selbst, etwa 30 Sekunden nachdem du eine ihrer Entitäten
+  aktivierst oder deaktivierst.
+  Mit einem hinterlegten [Wallbox-Zähler](DE-Feature-evcc-and-Wallbox-Bridge#eingehend-der-zähler-deiner-wallbox-für-den-ladeverlauf)
+  zählt die Ladung trotzdem, wenn sie danach weiterlief (`resumed`) und ihre
+  Energie auf 2 % mit dem Zähler übereinstimmt, denn der Zähler hat die Lücke
+  mitgezählt. Das gilt für Ladungen, die ab v0.9.43 aufgezeichnet werden.
 - **Seine Energie ist gemessen, nicht errechnet.** Ergeben die Leistungswerte des
   Autos weniger, als der Anstieg des Ladezustands beweist, wird die Energie auf
   dieses Minimum angehoben, und das ist aus der Akkugröße berechnet. Ein solcher

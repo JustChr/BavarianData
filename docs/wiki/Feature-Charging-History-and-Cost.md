@@ -181,8 +181,12 @@ finished ends it at once.
 
 Either way the session is flagged **`interrupted`**, which is visible in
 `get_charging_sessions` and in an export. Battery health skips such a session
-(see [Battery health](Feature-Battery-Health)); energy and cost still count
-everywhere else.
+unless a wallbox meter counted through the gap
+(see [Battery health](Feature-Battery-Health#what-counts-as-a-sample)); energy
+and cost still count everywhere else.
+
+Enabling or disabling one of the integration's entities also reloads it, about
+30 seconds later, so that is best done while the car isn't charging.
 
 Which of the two it was is only known once the car says so, and a car charging
 at steady power can stay silent for hours. So if the car has not reported within
@@ -291,8 +295,8 @@ Two consequences worth knowing:
   energy it took while Home Assistant was restarting still counts in its total,
   but no sensor was read for it, so it has no source and no price. The card
   counts it as unattributed, so a charge's breakdown always adds up to the
-  charge, and the charge's detail says Home Assistant restarted during it.
-  Saving a Configure screen restarts the integration too.
+  charge, and the charge's detail says Home Assistant or BavarianData
+  restarted during it.
 
 ### What it costs
 

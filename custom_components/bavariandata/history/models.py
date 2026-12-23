@@ -22,6 +22,11 @@ from ..readings import iso_utc, parse_time
 # v2 added the ``trips`` section alongside ``sessions`` (roadmap Phase 3).
 SCHEMA_VERSION = 2
 
+# How closely an interrupted charge's energy has to match the wallbox meter to
+# count as measured. The energy is held to the meter at the top, so in practice
+# this bounds how much of the gap it may have missed.
+METER_AGREES = 0.02
+
 
 @dataclass
 class ChargeRun:
@@ -152,6 +157,11 @@ class ChargingSession:
     # missed the beginning, an interrupted session has a hole in the middle, and
     # only the latter still has a trustworthy ``soc_start``.
     interrupted: bool = False
+    # An interrupted charge that was seen to run on afterwards, so its SoC and
+    # its wallbox meter were both read to the end (#574). False for one that
+    # ended while nobody watched: its SoC can be newer than its last meter
+    # reading, and nothing else on the record says so.
+    resumed: bool = False
     # Where this charge's energy came from, in **grid-side** kWh:
     # ``{"pv": .., "battery": .., "grid": .., "unknown": .., "solar_percent": ..}``
     # with the zero buckets left out. ``None`` means the question was never
@@ -238,6 +248,26 @@ class ChargingSession:
         return round(self.soc_end - self.soc_start, 1)
 
     @property
+    def energy_measured(self) -> bool:
+        """Whether ``energy_kwh`` was measured over the whole of the SoC rise.
+
+        What battery health may divide by that rise. Caught late or raised to
+        the SoC floor, it was not. An interrupted charge has a gap filled from
+        an assumed capacity, unless it was seen to run on and agrees with the
+        wallbox meter, which counted through the gap (#574).
+        """
+
+        if self.late_start or self.energy_floored:
+            return False
+        if not self.interrupted:
+            return True
+        if not self.resumed or self.grid_source != "meter":
+            return False
+        if not self.grid_kwh or self.energy_kwh is None:
+            return False
+        return abs(self.energy_kwh - self.grid_kwh) <= METER_AGREES * self.grid_kwh
+
+    @property
     def avg_power_kw(self) -> float | None:
         """Derived from energy over time rather than averaging the curve.
 
@@ -258,6 +288,8 @@ class ChargingSession:
             record["paused_s"] = self.paused_s
         if self.runs:
             record["runs"] = [run.to_dict() for run in self.runs]
+        if self.resumed:
+            record["resumed"] = True
         return record
 
     def _record(self) -> dict[str, Any]:
@@ -319,6 +351,7 @@ class ChargingSession:
             enriched=bool(data.get("enriched")),
             late_start=bool(data.get("late_start")),
             interrupted=bool(data.get("interrupted")),
+            resumed=data.get("resumed") is True,
             energy_mix=data.get("energy_mix") or None,
             grid_source=_grid_source(data),
             charge_method=data.get("charge_method")

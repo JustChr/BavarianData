@@ -9,6 +9,20 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Changed
+- **Battery health can use a charge that a restart interrupted**, if a wallbox
+  meter is set, the charge carried on afterwards and its energy matches the meter
+  within 2 %. The meter counted through the gap, so nothing in it is a guess.
+  This applies to charges recorded from this version on; charges already in your
+  history stay as they were judged. Without a wallbox meter nothing changes.
+  Thanks to @ivanvilches1976 (#574).
+
+### Fixed
+- **The charge detail no longer blames Home Assistant for every restart**. It now
+  says "Home Assistant or BavarianData restarted during this charge": enabling or
+  disabling an entity makes Home Assistant reload just the integration. Thanks to
+  @ivanvilches1976 (#574).
+
 ## [0.9.42] - 2026-12-22
 
 Promotes 0.9.42-beta.1 to beta.9. The charging and trips views can show any

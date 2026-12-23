@@ -440,6 +440,8 @@ def _absorb_fragments(
     if keep.grid_source == "meter" and inc.grid_kwh is not None:
         keep.grid_kwh = inc.grid_kwh
         keep.grid_source = inc.grid_source or "bmw"
+    # Nor was it followed to this wider record's end.
+    keep.resumed = False
 
     _adopt_runs(keep, inc, pad)
     for victim in victims:

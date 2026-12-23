@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Red",
   ch_mix_unknown: "Sin atribuir",
   ch_restart: "Reinicio",
-  ch_restart_note: "Home Assistant se reinició durante esta carga",
+  ch_restart_note: "Home Assistant o BavarianData se reinició durante esta carga",
   ch_duration: "Duración",
   ch_cost: "Coste",
   ch_paid: "Pagado",

@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Síť",
   ch_mix_unknown: "Nepřiřazeno",
   ch_restart: "Restart",
-  ch_restart_note: "Home Assistant se během tohoto nabíjení restartoval",
+  ch_restart_note: "Během tohoto nabíjení se restartoval Home Assistant nebo BavarianData",
   ch_duration: "Doba",
   ch_cost: "Náklady",
   ch_paid: "Zaplaceno",

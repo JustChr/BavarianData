@@ -246,7 +246,7 @@ export default {
   ch_mix_grid: "Rete",
   ch_mix_unknown: "Non attribuito",
   ch_restart: "Riavvio",
-  ch_restart_note: "Home Assistant si è riavviato durante questa ricarica",
+  ch_restart_note: "Home Assistant o BavarianData si è riavviato durante questa ricarica",
   ch_duration: "Durata",
   ch_cost: "Costo",
   ch_paid: "Pagato",
