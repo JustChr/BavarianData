@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.1] - 2026-12-23
+
 ### Changed
 - **Battery health can use a charge that a restart interrupted**, if a wallbox
   meter is set, the charge carried on afterwards and its energy matches the meter
