@@ -514,3 +514,45 @@ def test_litres_that_lag_the_level_by_hours_still_count():
     assert fuel.litres_current(stamp, stamp + timedelta(hours=20))
     assert not fuel.litres_current(stamp, stamp + timedelta(days=2))
     assert fuel.litres_current(None, stamp)
+
+
+# --- what a refuel cost (D#579) ----------------------------------------------
+
+
+def _two_refuels() -> dict:
+    log: dict = {}
+    _drive(log, 0, 15, 10_000)
+    _drive(log, 10, 60, 10_000)
+    _drive(log, 600, 20, 10_500)
+    _drive(log, 640, 57, 10_500)
+    return log
+
+
+def test_a_refuel_takes_what_it_cost_and_gives_it_back():
+    log = _two_refuels()
+    newest = log["refuels"][-1]["t"]
+    paid = {"amount": 62.9, "currency": "EUR", "source": "user"}
+
+    assert fuel.set_cost(log, newest, paid)
+    first, older = fuel.report(log, START + timedelta(days=1))["refuels"]
+    assert (first["cost"], first["cost_per_l"]) == (paid, 1.7)  # 37 L
+    assert (older["cost"], older["cost_per_l"]) == (None, None)
+
+    # The float settling after the pump moves the liters, not the refuel.
+    _drive(log, 650, 58, 10_500)
+    assert fuel.report(log, START + timedelta(days=1))["refuels"][0]["cost"] == paid
+
+    assert fuel.set_cost(log, newest, None)
+    assert fuel.report(log, START + timedelta(days=1))["refuels"][0]["cost"] is None
+    assert not fuel.set_cost(log, "2020-01-01T00:00:00+00:00", paid)
+    assert not fuel.set_cost({}, newest, paid)
+
+
+def test_a_refuel_seen_only_in_percent_has_a_cost_but_no_price():
+    log: dict = {}
+    _drive(log, 0, None, 10_000, percent=18)
+    _drive(log, 20, None, 10_000, percent=95)
+    fuel.set_cost(log, log["refuels"][0]["t"], {"amount": 70.0, "currency": "EUR"})
+    (refuel,) = fuel.report(log, START + timedelta(days=1))["refuels"]
+    assert refuel["cost"]["amount"] == 70.0
+    assert refuel["cost_per_l"] is None

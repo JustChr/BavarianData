@@ -127,6 +127,35 @@ async def async_handle_set_charge_cost(ctx: ServiceContext, call: Any) -> None:
     async_dispatcher_send(hass, coordinator.signal_history, vin)
 
 
+SET_REFUEL_COST_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entry_id"): str,
+        vol.Optional("device_id"): str,
+        vol.Optional("vin"): str,
+        # The refuel's ``t`` from ``get_fuel_history``.
+        vol.Required("refuel"): str,
+        # Left out, the entered amount is taken back.
+        vol.Optional("amount"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+    }
+)
+
+
+async def async_handle_set_refuel_cost(ctx: ServiceContext, call: Any) -> None:
+    """Enter what a refuel cost, or take an entered amount back (D#579).
+
+    Local only -- no quota. The amount is in the account's currency.
+    """
+
+    _entry_id, _entry, runtime, vin = ctx.target_car(call)
+    if runtime.history is None:
+        raise invalid(Refusal("no_fuel_history"))
+    refuel, amount = call.data["refuel"], call.data.get("amount")
+    currency = runtime.coordinator.pricing_for(vin).currency
+    cost = None if amount is None else entered_cost(amount, currency, None)
+    if not runtime.history.set_refuel_cost(vin, refuel, cost):
+        raise invalid(Refusal("refuel_not_found", refuel=repr(refuel), vin=mask_vin(vin)))
+
+
 async def async_handle_mark_trip_start(ctx: ServiceContext, call: Any) -> None:
     """Note when a drive began, for a car that reports only once parked.
 

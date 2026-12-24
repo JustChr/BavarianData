@@ -107,6 +107,11 @@ card._hass.callService(
   )
 );
 
+// What a refuel cost, saved from the Fuel view (D#579).
+card._render = () => {};
+card._fuel = { vin: input.vin };
+card._setRefuelCost("2026-09-08T17:40:00+00:00", 74.5);
+
 process.stdout.write(JSON.stringify({ entryId: entryId, calls }));
 """
 
@@ -134,6 +139,7 @@ EXPECTED_SERVICES = {
     "get_fuel_history",
     "export_history",
     "set_trip_class",
+    "set_refuel_cost",
 }
 
 

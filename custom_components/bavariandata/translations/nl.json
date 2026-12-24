@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Tankkosten instellen",
+      "description": "Vul in wat een tankbeurt heeft gekost, in de valuta van het account, om die met de literprijs in de brandstofweergave te zien. Schrijft alleen in de lokale opslag.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "De auto waarom het gaat. Alleen nodig bij meer dan één auto."
+        },
+        "entry_id": {
+          "name": "Configuratie-item",
+          "description": "Optionele id van de configuratie-invoer van het account. Alleen nodig bij meerdere accounts als er geen voertuig of VIN is opgegeven."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optionele VIN, in plaats van het voertuig te kiezen. Alleen nodig als het account meer dan één auto heeft."
+        },
+        "refuel": {
+          "name": "Tankbeurt",
+          "description": "Het tijdstip van de tankbeurt, zoals de actie Brandstofgeschiedenis ophalen het als t teruggeeft."
+        },
+        "amount": {
+          "name": "Bedrag",
+          "description": "Wat de tankbeurt in totaal heeft gekost. Laat leeg om een ingevuld bedrag te verwijderen."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Ritstart markeren",
       "description": "Legt vast dat er nu een rit begint, voor een auto die pas na het parkeren meldt: de rit die zijn volgende rapport afsluit, begint dan op dit tijdstip. Alleen gebruikt als Ritdetectie op Rapporten aan het einde van de rit staat. Schrijft alleen naar de lokale opslag.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Geen laadsessie {charge} gevonden voor {vin}"
+    },
+    "no_fuel_history": {
+      "message": "De brandstofgeschiedenis is niet beschikbaar"
+    },
+    "refuel_not_found": {
+      "message": "Geen tankbeurt {refuel} gevonden voor {vin}"
     },
     "fees_over_amount": {
       "message": "De kosten zijn deel van het bedrag: vul ook het bedrag in, minstens zo hoog als de kosten"

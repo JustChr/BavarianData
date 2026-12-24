@@ -127,7 +127,13 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       live,
       expanded,
       page: this._chgPage || 0,
-      rows: (sessions || []).map((s) => [s.start, s.energy_kwh, s.cost && s.cost.amount, s.cost && s.cost.source]),
+      rows: (sessions || []).map((s) => [
+        s.start,
+        s.energy_kwh,
+        s.cost && s.cost.amount,
+        s.cost && s.cost.source,
+        s.since_last_charge,
+      ]),
     });
     if (sig === this._sig) return;
     this._sig = sig;
@@ -875,7 +881,11 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         session.cost.fees != null
           ? ` · ${this._t("ch_fees")} ${this._fmtCost({ ...session.cost, amount: session.cost.fees })}`
           : "";
-      facts.push([this._t("ch_cost"), `${this._fmtCost(session.cost)}${entered}${fees}`]);
+      const perKwh = this._perKwh(session);
+      facts.push([
+        this._t("ch_cost"),
+        `${this._fmtCost(session.cost)}${entered}${fees}${perKwh ? ` · ${perKwh}` : ""}`,
+      ]);
     }
     const mixLabel = this._mixLabel(this._sessionMix(session));
     if (mixLabel) facts.push([this._t("ch_mix"), mixLabel]);
@@ -883,6 +893,16 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
     if (session.interrupted) facts.push([this._t("ch_restart"), this._t("ch_restart_note")]);
     if (session.preconditioning_only) {
       facts.push([this._t("ch_precon_lbl"), this._t("ch_precon_note")]);
+    }
+    // The driving this charge closed: how far, on how much, in what weather.
+    const drive = session.since_last_charge;
+    if (drive) {
+      const deviceId = this._resolveDeviceId();
+      const unit = this._distUnit(deviceId, this._deviceEntities(deviceId));
+      const cons =
+        drive.kwh_per_100km != null ? ` · ${this._cons(drive.kwh_per_100km, this._consUnit(deviceId))}` : "";
+      facts.push([this._t("ch_since"), `${this._distance(drive.km, unit)}${cons}`]);
+      facts.push(...this._wayFacts(drive, deviceId, unit));
     }
 
     const factRow = facts
@@ -899,6 +919,20 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
         ${session.end && session.id ? this._costEntry(session) : ""}
       </div>
     `;
+  }
+
+  /** What a kWh of this charge cost, fees left out (D#579); "" when nothing
+   * says. A charge priced only in part gives a floor, as the month's does.
+   * @param {any} session @returns {string} */
+  _perKwh(session) {
+    const cost = session.cost;
+    const kwh = Number(this._sessionKwh(session));
+    // Under a kWh the rounding of both figures decides the price.
+    if (!cost || cost.amount == null || !(kwh >= 1)) return "";
+    const amount = (Number(cost.amount) - (Number(cost.fees) || 0)) / kwh;
+    return this._t(cost.partial ? "ch_kpi_per_kwh_min" : "ch_kpi_per_kwh", {
+      v: this._fmtCost({ amount, currency: cost.currency }),
+    });
   }
 
   // What the charge cost, typed in from a receipt (#324). It replaces BMW's or

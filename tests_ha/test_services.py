@@ -261,6 +261,56 @@ async def test_a_charge_takes_an_entered_amount_and_gives_it_back(
     assert runtime.history.sessions(VIN)[0].cost["fees"] == 4.5
 
 
+async def test_a_charge_says_what_was_driven_since_the_last(hass: HomeAssistant, no_bmw) -> None:
+    """D#579: worked out over the whole history, whatever window is asked for."""
+
+    _entry, runtime, _trip = await _account(hass)
+    now = dt_util.utcnow()
+    for hours, km, soc in ((60, 11_000.0, (20, 80)), (30, 11_200.0, (30, 80))):
+        runtime.history.add_session(
+            ChargingSession(
+                vin=VIN,
+                start=now - timedelta(hours=hours),
+                end=now - timedelta(hours=hours - 1),
+                soc_start=soc[0],
+                soc_end=soc[1],
+                mileage_km=km,
+            )
+        )
+    since = (now - timedelta(hours=40)).isoformat()
+    with patch.object(runtime.coordinator, "battery_capacity_kwh", return_value=80.0):
+        answer = await _ask(hass, "get_charging_sessions", {"from": since})
+    newest, earlier = answer["sessions"]
+    assert newest["since_last_charge"] is None, "no odometer reading"
+    assert earlier["since_last_charge"]["kwh_per_100km"] == 20.0
+
+
+async def test_a_refuel_takes_an_entered_amount_and_gives_it_back(
+    hass: HomeAssistant, no_bmw
+) -> None:
+    """D#579: what a refuel cost, and its price per liter."""
+
+    _entry, runtime, _trip = await _account(hass)
+    now = dt_util.utcnow()
+    tank = ((50, 15, 11_000), (49, 60, 11_000), (2, 20, 11_500), (1, 57, 11_500))
+    for hours, litres, km in tank:
+        at = now - timedelta(hours=hours)
+        runtime.history.async_note_fuel(VIN, at, litres=litres, percent=None, km=km)
+    refuel = (await _ask(hass, "get_fuel_history"))["fuel"]["refuels"][0]
+    assert refuel["on_the_way"]["avg_speed_kmh"] is None, "40 of 500 km recorded"
+
+    await _call(hass, "set_refuel_cost", {"refuel": refuel["t"], "amount": 62.9})
+    paid = (await _ask(hass, "get_fuel_history"))["fuel"]["refuels"][0]
+    assert paid["cost"] == {"amount": 62.9, "currency": "EUR", "source": "user"}
+    assert paid["cost_per_l"] == 1.7
+
+    await _call(hass, "set_refuel_cost", {"refuel": refuel["t"]})
+    assert (await _ask(hass, "get_fuel_history"))["fuel"]["refuels"][0]["cost"] is None
+
+    with pytest.raises(ServiceValidationError, match="No refuel"):
+        await _call(hass, "set_refuel_cost", {"refuel": "nope", "amount": 1})
+
+
 async def test_mark_trip_start_needs_report_mode(hass: HomeAssistant, no_bmw) -> None:
     _entry, runtime, _trip = await _account(hass)
     with pytest.raises(ServiceValidationError, match="reports"):
@@ -518,6 +568,7 @@ async def test_an_account_without_history_answers_empty(hass: HomeAssistant, no_
     for service, data in (
         ("set_trip_class", {"trip_id": f"{VIN}-x", "classification": "private"}),
         ("set_charge_cost", {"session_id": f"{VIN}-x", "amount": 1}),
+        ("set_refuel_cost", {"refuel": "x", "amount": 1}),
         ("mark_trip_start", {}),
     ):
         with pytest.raises(ServiceValidationError, match="not available"):

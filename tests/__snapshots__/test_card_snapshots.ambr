@@ -571,7 +571,7 @@
   </div>
   <div class="chg__fact">
   <span class="chg__fact-lbl">Cost</span>
-  <span class="chg__fact-val">€13.45</span>
+  <span class="chg__fact-val">€13.45 · at least €0.27 per kWh</span>
   </div>
   <div class="chg__fact">
   <span class="chg__fact-lbl">Energy source</span>
@@ -1075,6 +1075,418 @@
           
         </div>
       </div>
+        </ha-card>
+  '''
+# ---
+# name: test_an_opened_refuel_shows_its_price_and_the_drive_it_closed[km]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:gas-station">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Fuel</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Tank</span>
+               <span class="ef__fact-val">54 L</span>
+               <span class="ef__fact-note">720 km range</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Average</span>
+               <span class="ef__fact-val">7.1 l/100 km</span>
+               <span class="ef__fact-note">over 480 km, last 12 months</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Since refueling</span>
+               <span class="ef__fact-val">120 km</span>
+               <span class="ef__fact-note">9 L used</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">BMW lifetime</span>
+               <span class="ef__fact-val">7.4 l/100 km</span>
+               <span class="ef__fact-note">BMW's own figure, over 23,000 km</span>
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Refuels</span>
+  </div>
+                 <div class="chg__list">
+            <div class="chg__session is-open">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="true">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 8, 05:40 PM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">23,900 km</span>
+  <span class="chg__tag">7.1 l/100 km over 480 km</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+47 L</span>
+                  <span class="chg__cost-sub">€82.25</span>
+                </span>
+              </button>
+              
+        <div class="chg__detail">
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Cost</span>
+  <span class="chg__fact-val">€82.25 · about €1.75 per liter</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">14 °C (8–21 °C)</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Average speed</span>
+  <span class="chg__fact-val">58 km/h</span>
+  </div>
+  </div>
+          <div class="tr__classify chg__paid">
+            <span class="tr__classify-lbl">Paid</span>
+            <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
+              data-fuel-cost-in="2026-09-08T17:40:00+00:00" value="82.25" aria-label="Paid">
+            <span class="chg__paid-cur">EUR</span>
+            <span class="tr__cls-btns">
+              <button class="tr__cls-btn" data-fuel-cost-save="2026-09-08T17:40:00+00:00">Save</button>
+              <button class="tr__cls-btn" data-fuel-cost-clear="2026-09-08T17:40:00+00:00">Remove</button>
+            </span>
+          </div>
+        </div>
+            </div>
+            <div class="chg__session">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 1, 08:10 AM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">23,420 km</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
+                </span>
+              </button>
+              
+            </div>
+  </div>
+          <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
+        </div>
+      
+        </ha-card>
+  '''
+# ---
+# name: test_an_opened_refuel_shows_its_price_and_the_drive_it_closed[kml]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:gas-station">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Fuel</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Tank</span>
+               <span class="ef__fact-val">54 L</span>
+               <span class="ef__fact-note">720 km range</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Average</span>
+               <span class="ef__fact-val">14.1 km/l</span>
+               <span class="ef__fact-note">over 480 km, last 12 months</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Since refueling</span>
+               <span class="ef__fact-val">120 km</span>
+               <span class="ef__fact-note">9 L used</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">BMW lifetime</span>
+               <span class="ef__fact-val">13.5 km/l</span>
+               <span class="ef__fact-note">BMW's own figure, over 23,000 km</span>
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Refuels</span>
+  </div>
+                 <div class="chg__list">
+            <div class="chg__session is-open">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="true">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 8, 05:40 PM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">23,900 km</span>
+  <span class="chg__tag">14.1 km/l over 480 km</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+47 L</span>
+                  <span class="chg__cost-sub">€82.25</span>
+                </span>
+              </button>
+              
+        <div class="chg__detail">
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Cost</span>
+  <span class="chg__fact-val">€82.25 · about €1.75 per liter</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">14 °C (8–21 °C)</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Average speed</span>
+  <span class="chg__fact-val">58 km/h</span>
+  </div>
+  </div>
+          <div class="tr__classify chg__paid">
+            <span class="tr__classify-lbl">Paid</span>
+            <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
+              data-fuel-cost-in="2026-09-08T17:40:00+00:00" value="82.25" aria-label="Paid">
+            <span class="chg__paid-cur">EUR</span>
+            <span class="tr__cls-btns">
+              <button class="tr__cls-btn" data-fuel-cost-save="2026-09-08T17:40:00+00:00">Save</button>
+              <button class="tr__cls-btn" data-fuel-cost-clear="2026-09-08T17:40:00+00:00">Remove</button>
+            </span>
+          </div>
+        </div>
+            </div>
+            <div class="chg__session">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 1, 08:10 AM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">23,420 km</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
+                </span>
+              </button>
+              
+            </div>
+  </div>
+          <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
+        </div>
+      
+        </ha-card>
+  '''
+# ---
+# name: test_an_opened_refuel_shows_its_price_and_the_drive_it_closed[mi]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:gas-station">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Fuel</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Tank</span>
+               <span class="ef__fact-val">54 L</span>
+               <span class="ef__fact-note">447 mi range</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Average</span>
+               <span class="ef__fact-val">39.8 mpg</span>
+               <span class="ef__fact-note">over 298 mi, last 12 months</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Since refueling</span>
+               <span class="ef__fact-val">75 mi</span>
+               <span class="ef__fact-note">9 L used</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">BMW lifetime</span>
+               <span class="ef__fact-val">38.2 mpg</span>
+               <span class="ef__fact-note">BMW's own figure, over 14,292 mi</span>
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Refuels</span>
+  </div>
+                 <div class="chg__list">
+            <div class="chg__session is-open">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="true">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 8, 05:40 PM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">14,851 mi</span>
+  <span class="chg__tag">39.8 mpg over 298 mi</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+47 L</span>
+                  <span class="chg__cost-sub">€82.25</span>
+                </span>
+              </button>
+              
+        <div class="chg__detail">
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Cost</span>
+  <span class="chg__fact-val">€82.25 · about €1.75 per liter</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">14 °C (8–21 °C)</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Average speed</span>
+  <span class="chg__fact-val">36 mph</span>
+  </div>
+  </div>
+          <div class="tr__classify chg__paid">
+            <span class="tr__classify-lbl">Paid</span>
+            <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
+              data-fuel-cost-in="2026-09-08T17:40:00+00:00" value="82.25" aria-label="Paid">
+            <span class="chg__paid-cur">EUR</span>
+            <span class="tr__cls-btns">
+              <button class="tr__cls-btn" data-fuel-cost-save="2026-09-08T17:40:00+00:00">Save</button>
+              <button class="tr__cls-btn" data-fuel-cost-clear="2026-09-08T17:40:00+00:00">Remove</button>
+            </span>
+          </div>
+        </div>
+            </div>
+            <div class="chg__session">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 1, 08:10 AM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">14,553 mi</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
+                </span>
+              </button>
+              
+            </div>
+  </div>
+          <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
+        </div>
+      
+        </ha-card>
+  '''
+# ---
+# name: test_an_opened_refuel_shows_its_price_and_the_drive_it_closed[us]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:gas-station">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Fuel</span>
+              <span class="chead__sub">Car</span>
+            </div>
+          </div>
+          
+        <div class="ef">
+          <div class="ef__facts">
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Tank</span>
+               <span class="ef__fact-val">14 gal</span>
+               <span class="ef__fact-note">447 mi range</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Average</span>
+               <span class="ef__fact-val">33.1 mpg</span>
+               <span class="ef__fact-note">over 298 mi, last 12 months</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">Since refueling</span>
+               <span class="ef__fact-val">75 mi</span>
+               <span class="ef__fact-note">2 gal used</span>
+             </div>
+  <div class="ef__fact">
+               <span class="ef__fact-lbl">BMW lifetime</span>
+               <span class="ef__fact-val">31.8 mpg</span>
+               <span class="ef__fact-note">BMW's own figure, over 14,292 mi</span>
+             </div>
+  </div>
+          <div class="ef__trend">
+  <span class="ef__trend-title">Refuels</span>
+  </div>
+                 <div class="chg__list">
+            <div class="chg__session is-open">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="true">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 8, 05:40 PM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">14,851 mi</span>
+  <span class="chg__tag">33.1 mpg over 298 mi</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+12 gal</span>
+                  <span class="chg__cost-sub">€82.25</span>
+                </span>
+              </button>
+              
+        <div class="chg__detail">
+          <div class="chg__facts">
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Cost</span>
+  <span class="chg__fact-val">€82.25 · about €6.62 per gallon</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Outside</span>
+  <span class="chg__fact-val">14 °C (8–21 °C)</span>
+  </div>
+  <div class="chg__fact">
+  <span class="chg__fact-lbl">Average speed</span>
+  <span class="chg__fact-val">36 mph</span>
+  </div>
+  </div>
+          <div class="tr__classify chg__paid">
+            <span class="tr__classify-lbl">Paid</span>
+            <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
+              data-fuel-cost-in="2026-09-08T17:40:00+00:00" value="82.25" aria-label="Paid">
+            <span class="chg__paid-cur">EUR</span>
+            <span class="tr__cls-btns">
+              <button class="tr__cls-btn" data-fuel-cost-save="2026-09-08T17:40:00+00:00">Save</button>
+              <button class="tr__cls-btn" data-fuel-cost-clear="2026-09-08T17:40:00+00:00">Remove</button>
+            </span>
+          </div>
+        </div>
+            </div>
+            <div class="chg__session">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
+                <span class="chg__row-main">
+                  <span class="chg__date">Sep 1, 08:10 AM</span>
+                  <span class="chg__meta">
+  <span class="chg__tag">14,553 mi</span>
+  </span>
+                </span>
+                <span class="chg__figures">
+                  <span class="chg__energy chg__energy--lead">+10 gal</span>
+                  
+                </span>
+              </button>
+              
+            </div>
+  </div>
+          <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
+        </div>
+      
         </ha-card>
   '''
 # ---
@@ -5198,7 +5610,7 @@
   </div>
                  <div class="chg__list">
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 8, 05:40 PM</span>
                   <span class="chg__meta">
@@ -5208,11 +5620,13 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+47 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 1, 08:10 AM</span>
                   <span class="chg__meta">
@@ -5221,8 +5635,10 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
   </div>
           <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
@@ -5298,7 +5714,7 @@
   </div>
                  <div class="chg__list">
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 8, 05:40 PM</span>
                   <span class="chg__meta">
@@ -5308,11 +5724,13 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+47 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 1, 08:10 AM</span>
                   <span class="chg__meta">
@@ -5321,8 +5739,10 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
   </div>
           <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
@@ -5398,7 +5818,7 @@
   </div>
                  <div class="chg__list">
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 8, 05:40 PM</span>
                   <span class="chg__meta">
@@ -5408,11 +5828,13 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+47 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 1, 08:10 AM</span>
                   <span class="chg__meta">
@@ -5421,8 +5843,10 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+36 L</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
   </div>
           <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>
@@ -5498,7 +5922,7 @@
   </div>
                  <div class="chg__list">
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-08T17:40:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 8, 05:40 PM</span>
                   <span class="chg__meta">
@@ -5508,11 +5932,13 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+12 gal</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
             <div class="chg__session">
-              <div class="chg__row">
+              <button class="chg__row" data-refuel="2026-09-01T08:10:00+00:00" aria-expanded="false">
                 <span class="chg__row-main">
                   <span class="chg__date">Sep 1, 08:10 AM</span>
                   <span class="chg__meta">
@@ -5521,8 +5947,10 @@
                 </span>
                 <span class="chg__figures">
                   <span class="chg__energy chg__energy--lead">+10 gal</span>
+                  
                 </span>
-              </div>
+              </button>
+              
             </div>
   </div>
           <span class="ef__note">Read off the tank level, which the car reports to within a few liters, so each figure is an estimate. The average over several refuels is the one to trust.</span>

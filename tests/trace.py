@@ -73,6 +73,7 @@ PER_CAR: dict[str, Callable[[Any, str], Any]] = {
     "open_trip_progress": lambda c, v: c.open_trip_progress(v, include_track=True),
     "odometer_km": lambda c, v: c.odometer_km(v),
     "fuel_report": lambda c, v: c.fuel_report(v),
+    "since_last_charge": lambda c, v: c.since_last_charge(v),
     "obfcm_lifetime": lambda c, v: c.obfcm_lifetime(v),
     "mileage_report": lambda c, v: c.mileage_report(v),
     "km_per_day": lambda c, v: c.km_per_day(v),

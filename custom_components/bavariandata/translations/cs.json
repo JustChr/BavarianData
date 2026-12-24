@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Nastavit cenu tankování",
+      "description": "Zadejte, kolik tankování stálo, v měně účtu, a zobrazí se s cenou za litr v zobrazení paliva. Zapisuje jen do místního úložiště.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Auto, kterého se akce týká. Potřeba jen při více než jednom autě."
+        },
+        "entry_id": {
+          "name": "Konfigurační záznam",
+          "description": "Volitelné ID konfigurační položky účtu. Potřeba jen při více účtech, pokud není zadáno vozidlo ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Volitelný VIN místo výběru vozidla. Potřeba jen, pokud má účet více než jedno auto."
+        },
+        "refuel": {
+          "name": "Tankování",
+          "description": "Čas tankování, jak jej v poli t vrací akce Získat historii paliva."
+        },
+        "amount": {
+          "name": "Částka",
+          "description": "Celková cena tankování. Nechte prázdné pro odstranění zadané částky."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Označit začátek jízdy",
       "description": "Zaznamená, že právě začíná jízda, pro auto, které se hlásí až po zaparkování: jízda, kterou ukončí jeho další hlášení, pak začíná v tento čas. Použije se jen tehdy, když je detekce jízd nastavena na Hlášení na konci jízdy. Zapisuje pouze do místního úložiště.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Nabíjení {charge} pro {vin} nebylo nalezeno"
+    },
+    "no_fuel_history": {
+      "message": "Historie paliva není k dispozici"
+    },
+    "refuel_not_found": {
+      "message": "Tankování {refuel} pro {vin} nebylo nalezeno"
     },
     "fees_over_amount": {
       "message": "Poplatky jsou součástí částky, zadejte tedy i částku, alespoň tak vysokou jako poplatky"

@@ -20,6 +20,7 @@ export default {
   check_tyres: "Check tyres",
   sh_sedan: "BMW saloon",
   fu_since: "Since refuelling",
+  fu_per_l: "about {v} per litre",
   fu_note:
     "Read off the tank level, which the car reports to within a few litres, so each figure is an estimate. The average over several refuels is the one to trust.",
 };

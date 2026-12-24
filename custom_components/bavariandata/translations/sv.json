@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Ange tankningskostnad",
+      "description": "Ange vad en tankning kostade, i kontots valuta, för att se den med literpriset i bränslevyn. Skriver bara till den lokala lagringen.",
+      "fields": {
+        "device_id": {
+          "name": "Fordon",
+          "description": "Bilen det gäller. Behövs bara om det finns mer än en bil."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Valfritt id för kontots konfigurationspost. Behövs bara med flera konton när inget fordon eller VIN anges."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Valfritt VIN, i stället för att välja fordonet. Behövs bara om kontot har mer än en bil."
+        },
+        "refuel": {
+          "name": "Tankning",
+          "description": "Tankningens tid, så som åtgärden Hämta bränslehistorik returnerar den som t."
+        },
+        "amount": {
+          "name": "Belopp",
+          "description": "Vad tankningen kostade totalt. Lämna tomt för att ta bort ett angivet belopp."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Markera resans start",
       "description": "Noterar att en resa börjar nu, för en bil som rapporterar först när den parkerats: resan som dess nästa rapport avslutar börjar då vid denna tid. Används bara när reseidentifieringen står på Rapporter vid resans slut. Skriver bara till den lokala lagringen.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Ingen laddning {charge} hittades för {vin}"
+    },
+    "no_fuel_history": {
+      "message": "Bränslehistoriken är inte tillgänglig"
+    },
+    "refuel_not_found": {
+      "message": "Ingen tankning {refuel} hittades för {vin}"
     },
     "fees_over_amount": {
       "message": "Avgifterna ingår i beloppet, så ange även beloppet, minst lika högt som avgifterna"

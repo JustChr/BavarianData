@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Set refuel cost",
+      "description": "Enter what a refuel cost, in the account's currency, to see it with its price per liter in the Fuel view. Writes the local store only.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The car to act on. Only needed when there is more than one car."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Optional config entry id of the account. Only needed with more than one account when no vehicle or VIN is given."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optional VIN, instead of picking the vehicle. Only needed when the account has more than one car."
+        },
+        "refuel": {
+          "name": "Refuel",
+          "description": "The refuel's time, as returned as t by the get fuel history action."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "What the refuel cost in total. Leave it out to take an entered amount back."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Mark trip start",
       "description": "Note that a drive is starting now, for a car that reports only once parked: the trip its next report ends then starts at this time. Used only when Trip detection is set to End-of-trip reports. Writes the local store only.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "No charge {charge} found for {vin}"
+    },
+    "no_fuel_history": {
+      "message": "Fuel history is not available"
+    },
+    "refuel_not_found": {
+      "message": "No refuel {refuel} found for {vin}"
     },
     "fees_over_amount": {
       "message": "The fees are part of the amount, so enter the amount too, at least as high as the fees"

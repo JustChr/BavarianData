@@ -417,6 +417,35 @@ Automationen können dasselbe mit
 [`bavariandata.set_charge_cost`](DE-Services-Reference#set_charge_cost); die
 `session_id` des Ereignisses `bavariandata_charging_stopped` benennt die Ladung.
 
+Die Details der Ladung zeigen auch den **Preis pro kWh**: was ohne die Gebühren
+bezahlt wurde, geteilt durch die Energie ab Steckdose. Dort steht *mindestens …*,
+wenn sich ein Teil der Ladung nicht bepreisen ließ.
+
+### Seit der letzten Ladung
+
+<a id="since-the-last-charge"></a>
+
+Eine geöffnete Ladung in der
+[Ladeansicht](DE-The-Dashboard-Card#charging-history-view-charging) zeigt auch, was
+seit der vorherigen gefahren wurde:
+
+- **Strecke und Verbrauch**: die zwischen den beiden Ladungen verbrauchten
+  Akkuprozent über die Kilometer des Zählers. Das umfasst alles, was der Akku
+  abgegeben hat, also auch den Verbrauch im Stand, und kann deshalb höher liegen
+  als der Wert einer einzelnen Fahrt. Gezeigt wird es ab 50 km: Darunter
+  verschiebt ein einzelnes Akkuprozent den Wert zu stark. Ein Plug-in-Hybrid
+  bekommt nur die Strecke, weil der Verbrenner einen Teil davon gefahren ist.
+- **Außentemperatur**: der nach Strecke gewichtete Durchschnitt, mit dem
+  niedrigsten und dem höchsten Wert. Dafür muss
+  [Wetter entlang der Strecke](DE-Feature-Trips#weather-along-the-route-opt-in)
+  eingeschaltet sein.
+- **Durchschnittsgeschwindigkeit**: Strecke durch Fahrzeit, vom Start bis zum Ende
+  jeder Fahrt, Warten an Ampeln eingeschlossen. Ein Auto, das eine Fahrt erst nach
+  dem Abstellen meldet, hat keine, weil die Fahrzeit nicht bekannt ist.
+
+Temperatur und Geschwindigkeit kommen aus den aufgezeichneten Fahrten und fehlen,
+wenn diese weniger als 80 % der Strecke abdecken.
+
 ## Netzenergie oder Batterieenergie
 
 <a id="grid-energy-vs-battery-energy"></a>

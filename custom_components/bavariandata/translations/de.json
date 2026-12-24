@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Tankkosten eintragen",
+      "description": "Trägt in der Währung des Kontos ein, was ein Tankvorgang gekostet hat. Die Kraftstoff-Ansicht zeigt ihn dann mit dem Preis pro Liter. Schreibt nur in den lokalen Speicher.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Auto, um das es geht. Nur nötig bei mehr als einem Auto."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Optionale ID des Konfigurationseintrags des Kontos. Nur nötig bei mehreren Konten, wenn weder Fahrzeug noch VIN angegeben ist."
+        },
+        "vin": {
+          "name": "FIN",
+          "description": "Optionale VIN, statt das Fahrzeug auszuwählen. Nur nötig, wenn das Konto mehr als ein Auto hat."
+        },
+        "refuel": {
+          "name": "Tankvorgang",
+          "description": "Die Zeit des Tankvorgangs, wie als t von der Aktion Tankverlauf abrufen geliefert."
+        },
+        "amount": {
+          "name": "Betrag",
+          "description": "Was der Tankvorgang insgesamt gekostet hat. Weglassen, um einen eingetragenen Betrag wieder zu entfernen."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Fahrtbeginn markieren",
       "description": "Vermerkt, dass jetzt eine Fahrt beginnt, für ein Auto, das erst nach dem Parken meldet: Die Fahrt, die sein nächster Bericht beendet, beginnt dann zu dieser Zeit. Wird nur genutzt, wenn die Fahrterkennung auf Berichte am Fahrtende steht. Schreibt nur in den lokalen Speicher.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Kein Ladevorgang {charge} für {vin} gefunden"
+    },
+    "no_fuel_history": {
+      "message": "Das Tankprotokoll ist nicht verfügbar"
+    },
+    "refuel_not_found": {
+      "message": "Kein Tankvorgang {refuel} für {vin} gefunden"
     },
     "fees_over_amount": {
       "message": "Die Gebühren sind Teil des Betrags. Gib also auch den Betrag an, mindestens so hoch wie die Gebühren"
