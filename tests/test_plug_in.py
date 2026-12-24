@@ -284,3 +284,31 @@ def test_a_fold_judges_an_interrupted_run_by_itself():
     assert folded.interrupted and not folded.resumed
     alone = health._capacity_sample(_interrupted(soc_end=70))
     assert health._capacity_sample(folded) == pytest.approx(alone, rel=0.01)
+
+
+@pytest.mark.parametrize(
+    ("first_at", "fields", "measured"),
+    [
+        (468, {"energy_kwh": 7.3}, True),  # exactly 5 % of 2.6 h
+        (469, {"energy_kwh": 7.3}, False),
+        (469, {"energy_kwh": 7.8}, True),  # the meter vouches for the start
+        (469, {"energy_kwh": 7.8, "grid_source": "bmw"}, False),
+    ],
+)
+def test_a_charge_heard_late_counts_only_if_the_meter_agrees(first_at, fields, measured):
+    """#574: a stored 320e charge lacks what flowed before its first power reading."""
+
+    record = _interrupted(interrupted=False, resumed=False, **fields)
+    record.power_curve = [[float(first_at), 3.0]]
+    assert record.energy_measured is measured
+
+
+def test_one_unmeasured_run_does_not_pass_for_a_measured_plug_in():
+    """The fold keeps no gap of a later run, so the run's own verdict decides."""
+
+    heard = _run(0, 2.6, 7.89, soc_start=10, soc_end=60)
+    late = _run(3, 2.6, 7.89, soc_start=60, soc_end=100, energy_kwh=6.9)
+    late.power_curve = [[1300.0, 3.0]]
+    plug_in.fold_runs(heard, [late])
+    assert [run.measured for run in heard.runs] == [True, False]
+    assert not heard.energy_measured

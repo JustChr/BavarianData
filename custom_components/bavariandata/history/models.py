@@ -26,6 +26,12 @@ SCHEMA_VERSION = 2
 # count as measured. The energy is held to the meter at the top, so in practice
 # this bounds how much of the gap it may have missed.
 METER_AGREES = 0.02
+# How much of a charge may pass before the car's first power reading and its
+# energy still count as measured over the whole SoC rise. The missing share goes
+# straight into the capacity, and one whole-percent SoC step on the narrowest
+# sample (25 points) is already 4 %. The i5's first reading comes within 34 s
+# (~150 charges, Dec 2026); a 320e's came after 12 % of the charge (#574).
+MAX_UNHEARD_START = 0.05
 
 
 @dataclass
@@ -254,14 +260,29 @@ class ChargingSession:
         What battery health may divide by that rise. Caught late or raised to
         the SoC floor, it was not. An interrupted charge has a gap filled from
         an assumed capacity, unless it was seen to run on and agrees with the
-        wallbox meter, which counted through the gap (#574).
+        wallbox meter, which counted through the gap (#574). One whose power the
+        car first reported well into it lacks its start, unless it agrees with
+        the meter too. A folded plug-in is judged run by run.
         """
 
         if self.late_start or self.energy_floored:
             return False
-        if not self.interrupted:
-            return True
-        if not self.resumed or self.grid_source != "meter":
+        if any(run.measured is False and not run.preconditioning_only for run in self.runs):
+            return False
+        if self.interrupted:
+            return self.resumed and self._agrees_with_meter()
+        return not self._start_unheard() or self._agrees_with_meter()
+
+    def _start_unheard(self) -> bool:
+        """True when the first power reading came too late to stand for the start."""
+
+        length = self.duration_s
+        if self.runs or not self.power_curve or not length:
+            return False
+        return self.power_curve[0][0] > MAX_UNHEARD_START * length
+
+    def _agrees_with_meter(self) -> bool:
+        if self.grid_source != "meter":
             return False
         if not self.grid_kwh or self.energy_kwh is None:
             return False

@@ -1446,3 +1446,58 @@ def test_a_second_restart_has_to_be_outlived_again():
         assert sample is None
     finally:
         h.close()
+
+
+# -- a charge whose power the car reports late (#574) ---------------------------------
+
+
+def _late_power_charge(h: CoordinatorHarness, *, metered: bool, first_power: float = 22) -> None:
+    """The 320e's 7 -> 100 %: status at once, the first power reading 22 min in.
+
+    The wallbox delivers 3.5 kW; the car says 3.632 and repeats it rarely.
+    """
+
+    def count(minute: float) -> None:
+        if metered:
+            h.meter(minute, 1000.0 + 3.5 * minute / 60)
+
+    count(0)
+    h.send(0, soc=7, target=100, status="CHARGINGACTIVE", step="charging, no power yet")
+    for minute in range(1, 167):
+        count(minute)
+        h.advance_to(minute)
+        if minute == first_power:
+            h.send(minute, soc=19, power=3632, step="first power reading")
+        if minute == 108:
+            h.send(minute, soc=69, power=3632)
+    h.send(166.5, soc=100, status="CHARGINGENDED", power=0, step="full")
+    h.settle()
+
+
+def test_what_the_meter_counted_before_the_first_power_reading_is_the_charges():
+    """#574: 1.28 of 9.73 kWh were missing while the SoC rise counted from the start."""
+
+    with CoordinatorHarness(wallbox_meter=METER, capacity_kwh=9.8) as h:
+        _late_power_charge(h, metered=True)
+        session, sample = _health_after(h)
+        assert session.power_curve[0][0] >= 20 * 60, "the car was silent at first"
+        assert session.grid_kwh == pytest.approx(3.5 * 166 / 60, abs=0.02)
+        # Not the sum of both: the car's own reading runs above the meter.
+        assert session.energy_kwh == pytest.approx(session.grid_kwh, rel=0.005)
+        assert not session.energy_floored
+        assert sample == pytest.approx(9.68, abs=0.1)
+        assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(
+            session.energy_kwh, abs=0.01
+        )
+
+
+@pytest.mark.parametrize(("first_power", "counts"), [(22, False), (5, True)])
+def test_without_a_meter_a_late_first_power_reading_measures_nothing(first_power, counts):
+    """Nobody measured the start, so the energy can't be divided by the whole SoC rise."""
+
+    # A pack small enough that the SoC floor leaves the figure alone.
+    with CoordinatorHarness(capacity_kwh=8.5) as h:
+        _late_power_charge(h, metered=False, first_power=first_power)
+        session, sample = _health_after(h)
+        assert session.energy_kwh is not None and not session.energy_floored
+        assert (sample is not None) is counts

@@ -81,6 +81,12 @@ Nicht jede Ladung sagt etwas über die Kapazität. Ein Ladevorgang zählt nur, w
   zählt die Ladung trotzdem, wenn sie danach weiterlief (`resumed`) und ihre
   Energie auf 2 % mit dem Zähler übereinstimmt, denn der Zähler hat die Lücke
   mitgezählt. Das gilt für Ladungen, die ab v0.9.43 aufgezeichnet werden.
+- **Das Auto hat seine Leistung von Anfang an gemeldet.** Manche Autos melden,
+  dass sie laden, lange bevor sie sagen, wie schnell. Mit eingestelltem
+  Wallbox-Zähler wird dazugerechnet, was er bis dahin gezählt hat, und die Ladung
+  zählt ganz. Ohne Zähler wird eine Ladung übersprungen, deren erster
+  Leistungswert erst nach mehr als 5 % ihrer Dauer kam: Ihrer Energie fehlt der
+  Anfang, und der Akku erschiene zu klein.
 - **Seine Energie ist gemessen, nicht errechnet.** Ergeben die Leistungswerte des
   Autos weniger, als der Anstieg des Ladezustands beweist, wird die Energie auf
   dieses Minimum angehoben, und das ist aus der Akkugröße berechnet. Ein solcher

@@ -296,7 +296,8 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         # lets it catch up the moment the next reading lands, so an honest
         # session ends on its full figure while a runaway one stays pinned to
         # what the battery can hold.
-        raw_after = (charge.energy_session_raw_wh or 0.0) + wh
+        raw_before = charge.energy_session_raw_wh or self._unheard_start_wh(vin)
+        raw_after = raw_before + wh
         before = charge.energy_session_wh or 0.0
         charge.energy_session_raw_wh = raw_after
         # Never below what was already released: a session that loses its meter
@@ -314,6 +315,20 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
         charge.energy_lifetime_wh = (charge.energy_lifetime_wh or 0.0) + gained
         self._release_held_energy(vin, gained / 1000.0)
         return True
+
+    def _unheard_start_wh(self, vin: str) -> float:
+        """What the wallbox meter counted before the car's first power reading.
+
+        A 320e sent its first one 22 minutes into a charge: 1.28 kWh of 9.73
+        were in nobody's sum while the SoC rise counted from the start, so
+        battery health read 7 % low (#574). Joins the raw total, so the session
+        is still held to the meter. A restart's hole is the gap credit's.
+        """
+
+        builder = self._host._peek(vin).session.builder
+        if builder is None or builder.interrupted:
+            return 0.0
+        return max(0.0, builder.metered_so_far_kwh() or 0.0) * 1000.0
 
     def _meter_tick(self, vin: str) -> None:
         """What a sample does for an open run, on a tick with no power to integrate.

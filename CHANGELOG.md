@@ -9,6 +9,16 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The start of a charge is no longer missing when the car reports its charging
+  power late.** Some cars say they are charging long before they say how fast (22
+  minutes on one 320e). With a wallbox meter set, what it counted until then is
+  now part of the charge's energy, so battery health no longer reads too low.
+  Without a meter, a charge whose first power reading came after more than 5 % of
+  its length is left out of battery health. Charges already
+  stored without their start are left out too, so your sample count can go down
+  once. With a meter, grid energy and cost were always right. Thanks to @ivanvilches1976 (#574).
+
 ## [0.9.43-beta.2] - 2026-12-24
 
 ### Fixed
