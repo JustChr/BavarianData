@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.4] - 2026-12-24
+
 ### Added
 - **A charge now shows its price per kWh and the driving since the last charge.**
   Open a charge on the charging view for the price without fees, the distance,
