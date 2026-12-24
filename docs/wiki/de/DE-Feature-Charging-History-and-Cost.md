@@ -479,6 +479,14 @@ Nacht, die Wartezeit zählt als Pause statt als Laden, und seine Leistungskurve
 fällt während des Wartens auf null. Ladevorgänge, die vor v0.9.38 importiert
 wurden, bekommen das beim nächsten Abruf, der sie abdeckt.
 
+Zwei Ladungen, die BMW getrennt aufführt, bleiben zwei Ladevorgänge, auch wenn
+nur wenige Minuten dazwischen liegen (etwa eine Schnellladung, die du gestoppt
+und neu gestartet hast). Hat dein Auto die Pause nie gemeldet und wurde live nur
+ein Ladevorgang aufgezeichnet, bekommt er die Energie beider Ladungen. Vor
+v0.9.43 konnte bei weniger als 30 Minuten Abstand die Energie einer Ladung
+verloren gehen: Rufe den Verlauf einmal mit **Von** vor dem betroffenen Tag ab,
+um das zu reparieren.
+
 <a id="repairing-charges-from-before-v096"></a>
 
 ### Ladungen von vor v0.9.6 reparieren

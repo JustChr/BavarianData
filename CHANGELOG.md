@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Two charges less than 30 minutes apart no longer lose one charge's energy**
+  when you fetch BMW's charging history. They were stored as one record that kept
+  only one of the two energy figures, so monthly totals came out too low. Each
+  now gets its own record. If the car reported no pause and was recorded as one
+  charge, that record gets the energy of both. Fetching the history again repairs
+  affected charges within the period you fetch. Thanks to @stepas72 (#581).
+
 ## [0.9.43-beta.1] - 2026-12-23
 
 ### Changed
