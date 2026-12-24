@@ -152,6 +152,7 @@ Some warm-ups never get the car's word: preconditioning started from the app dre
 `merge_cardata_sessions` (`history/cardata_history.py`). Manual only ("Fetch now"), one request.
 
 - An imported plug-in **enriches** the live record that starts within `DEFAULT_MATCH_TOLERANCE_S` = 30 min of it, rather than adding a duplicate. Live runs inside BMW's window (± `FRAGMENT_PAD_S` = 5 min) fold into it.
+- **Two BMW charges are two records**, however short the pause between them (#581). The tolerance bridges two clocks, so a live record goes to the BMW charge it fits best, and a record imported from BMW matches only its own span. One live record that covers both (the car never reported the pause) gets their energy and tariff cost summed, each kept in `runs`; a later fetch that brings only the second leaves the sum alone.
 - It brings `grid_kwh` (BMW's measured grid figure), never `energy_kwh`. So imported-only records count for cost and grid figures, not battery health.
 - **Frozen-SoC repair:** our SoC arc is flat but BMW's rose ≥ 2 % → BMW's arc is adopted, our energy and mix dropped, and the cost marked partial.
 

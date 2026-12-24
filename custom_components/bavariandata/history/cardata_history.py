@@ -20,6 +20,7 @@ insert a duplicate.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, UTC
 from typing import Any
 from collections.abc import Callable
@@ -343,8 +344,9 @@ def _find_overlaps(
 ) -> list[ChargingSession]:
     """Every existing session whose interval overlaps ``incoming`` (padded).
 
-    The tolerance padding keeps the same charge under two clocks matching while
-    back-to-back charges stay distinct. A momentary ``charging.status`` flap can
+    The tolerance padding keeps the same charge under two clocks matching; which
+    of two neighbouring BMW charges a match belongs to is ``_mates``' to say. A
+    momentary ``charging.status`` flap can
     leave *several* live fragments of one plug-in here, so all matches are
     returned, not just the closest -- the caller collapses the extras.
     """
@@ -366,8 +368,119 @@ def _contained(inner: ChargingSession, outer: ChargingSession, pad: timedelta) -
     return i_start >= o_start - pad and i_end <= o_end + pad
 
 
+def _shared(one: ChargingSession, other: ChargingSession) -> timedelta:
+    """How long both records were charging at the same time."""
+
+    a_start, a_end = _interval(one)
+    b_start, b_end = _interval(other)
+    return max(timedelta(0), min(a_end, b_end) - max(a_start, b_start))
+
+
+def _same_span(one: ChargingSession, other: ChargingSession) -> bool:
+    """True when the shorter of two records lies mostly inside the other.
+
+    Half of it, not any overlap at all: a live record can end a few minutes
+    late and reach into the next charge without being part of it.
+    """
+
+    if one.start == other.start:
+        return True
+    shared = _shared(one, other)
+    shorter = min(end - start for start, end in (_interval(one), _interval(other)))
+    return shared > timedelta(0) and shared * 2 >= shorter
+
+
+def _distinct(incoming: list[ChargingSession]) -> list[ChargingSession]:
+    """BMW's records without repeats; one listed twice fills in the first."""
+
+    kept: list[ChargingSession] = []
+    for inc in incoming:
+        twin = next((other for other in kept if _same_span(other, inc)), None)
+        if twin is None:
+            kept.append(inc)
+        else:
+            _enrich_in_place(twin, inc)
+    return kept
+
+
+def _mates(
+    existing: list[ChargingSession], incoming: list[ChargingSession], tolerance: timedelta
+) -> list[list[ChargingSession]]:
+    """For each BMW record, the stored records that are the same charge (#581).
+
+    The tolerance is there for two clocks, so on its own it also reaches a
+    neighbouring charge minutes away. A stored record therefore goes to the BMW
+    record it fits best, and to another only if it covers that one too (the car
+    never reported the pause). A record that came from BMW alone has BMW's own
+    times, so for it only the same span counts.
+    """
+
+    found = [_find_overlaps(existing, inc, tolerance) for inc in incoming]
+    owner: dict[int, ChargingSession] = {}
+    for session in existing:
+        near = [
+            inc
+            for inc, sessions in zip(incoming, found, strict=True)
+            if any(session is other for other in sessions)
+        ]
+        if near:
+            owner[id(session)] = max(
+                near, key=lambda inc: (_shared(session, inc), -abs(session.start - inc.start))
+            )
+
+    def belongs(session: ChargingSession, inc: ChargingSession) -> bool:
+        if _same_span(session, inc):
+            return True
+        imported = session.enriched and session.energy_kwh is None
+        return not imported and owner[id(session)] is inc
+
+    return [
+        [session for session in sessions if belongs(session, inc)]
+        for inc, sessions in zip(incoming, found, strict=True)
+    ]
+
+
+def _combined(charges: list[ChargingSession]) -> ChargingSession:
+    """Several BMW charges that one stored record covers, summed into one (#581)."""
+
+    if len(charges) == 1:
+        return charges[0]
+    first, *rest = sorted(charges, key=lambda charge: charge.start)
+    whole = replace(first)
+    fold_runs(whole, rest)
+    known = [charge.grid_kwh for charge in charges if charge.grid_kwh is not None]
+    # A sum with a figure missing would pass for the whole.
+    complete = len(known) == len(charges)
+    whole.grid_kwh = round(sum(known), 3) if complete else None
+    whole.grid_source = "bmw" if complete else None
+    whole.energy_mix = None
+    whole.location = max((charge.location for charge in (first, *rest)), key=_location_rank)
+    return whole
+
+
+def _without_partial_figure(
+    target: ChargingSession, charge: ChargingSession, pad: timedelta
+) -> ChargingSession:
+    """``charge`` without its energy when it is only the end of ``target`` (#581).
+
+    A fetch can begin between two charges one record covers. The later one's
+    smaller figure would then replace the sum an earlier fetch stored.
+    """
+
+    if (
+        target.grid_source == "bmw"
+        and target.grid_kwh is not None
+        and charge.grid_kwh is not None
+        and charge.grid_kwh < target.grid_kwh
+        and target.start < charge.start - pad
+    ):
+        return replace(charge, grid_kwh=None, grid_source=None, cost=None)
+    return charge
+
+
 def _absorb_fragments(
     result: list[ChargingSession],
+    candidates: list[ChargingSession],
     inc: ChargingSession,
     keep: ChargingSession,
     pad: timedelta,
@@ -382,12 +495,13 @@ def _absorb_fragments(
     monthly total, statistics and export all sum ``effective_energy_kwh`` per
     record). Only records that are not yet enriched and carry no ``grid_kwh`` are
     touched, so a distinct back-to-back charge -- which lies outside this
-    window -- is never removed.
+    window -- is never removed. ``candidates`` are the records matched to this
+    charge, so a short one just after it that is BMW's next charge stays.
     """
 
     victims = [
         session
-        for session in result
+        for session in candidates
         if session is not keep
         and not session.enriched
         and (session.grid_kwh is None or _metered(session))
@@ -620,9 +734,12 @@ def merge_cardata_sessions(
     pad = timedelta(seconds=FRAGMENT_PAD_S)
     result = list(existing)
     added = updated = 0
-    for inc in incoming:
-        overlaps = _find_overlaps(result, inc, tolerance)
-        if not overlaps:
+    incoming = _distinct(incoming)
+    # Every BMW record finds its stored one before any is changed, so the order
+    # BMW lists them in decides nothing.
+    groups: dict[int, tuple[ChargingSession, list[ChargingSession], list[ChargingSession]]] = {}
+    for inc, mates in zip(incoming, _mates(existing, incoming, tolerance), strict=True):
+        if not mates:
             result.append(inc)
             added += 1
             continue
@@ -630,11 +747,17 @@ def merge_cardata_sessions(
         # a previously-split charge (the enriched half is kept, the live-only
         # fragments are absorbed) instead of enriching a fragment and orphaning
         # the other. Otherwise keep the closest-start match, as before.
-        enriched = [session for session in overlaps if session.enriched]
-        target = min(enriched or overlaps, key=lambda session: abs(session.start - inc.start))
+        enriched = [session for session in mates if session.enriched]
+        target = min(enriched or mates, key=lambda session: abs(session.start - inc.start))
+        _target, charges, matched = groups.setdefault(id(target), (target, [], []))
+        charges.append(inc)
+        matched.extend(mates)
+    for target, charges, matched in groups.values():
+        whole = _without_partial_figure(target, _combined(charges), pad)
+        candidates = [session for session in matched if id(session) not in groups]
         before = target.to_dict()
-        _enrich_in_place(target, inc, pad, home_zone)
-        absorbed = _absorb_fragments(result, inc, target, pad)
+        _enrich_in_place(target, whole, pad, home_zone)
+        absorbed = _absorb_fragments(result, candidates, whole, target, pad)
         if absorbed or target.to_dict() != before:
             updated += 1
     result.sort(key=lambda item: item.start, reverse=True)

@@ -1047,3 +1047,137 @@ def test_the_handshake_and_the_night_recorded_live_become_bmws_runs():
         for hour, value in hours.items()
         if datetime(2026, 11, 25, 15, tzinfo=UTC) <= hour < datetime(2026, 11, 25, 23, tzinfo=UTC)
     )
+
+
+# --- two BMW charges minutes apart (#581) ----------------------------------
+
+
+def _charge(start_min: float, end_min: float, **overrides) -> ChargingSession:
+    return ChargingSession(
+        vin="WBY1",
+        start=START_DT + timedelta(minutes=start_min),
+        end=START_DT + timedelta(minutes=end_min),
+        **overrides,
+    )
+
+
+def _bmw_pair() -> list[ChargingSession]:
+    """Two charges ten minutes apart, as BMW reports them."""
+
+    def one(start_min, end_min, kwh, soc):
+        return _charge(
+            start_min,
+            end_min,
+            grid_kwh=kwh,
+            grid_source="bmw",
+            enriched=True,
+            soc_start=soc[0],
+            soc_end=soc[1],
+            cost={"amount": kwh / 10, "currency": "CHF", "source": "tariff"},
+        )
+
+    return [one(0, 20, 30.0, (10, 40)), one(30, 50, 25.0, (40, 65))]
+
+
+def _spans(sessions) -> list[tuple]:
+    return sorted(
+        (
+            (item.start - START_DT).total_seconds() / 60,
+            (item.end - START_DT).total_seconds() / 60,
+            item.grid_kwh,
+            item.energy_kwh,
+        )
+        for item in sessions
+    )
+
+
+# BMW's order must decide nothing: both ways round.
+@pytest.mark.parametrize("order", [1, -1])
+@pytest.mark.parametrize(
+    ("live", "expected"),
+    [
+        ([], [(0, 20, 30.0, None), (30, 50, 25.0, None)]),
+        ([(1, 20, 28.0)], [(1, 20, 30.0, 28.0), (30, 50, 25.0, None)]),
+        ([(31, 50, 23.0)], [(0, 20, 30.0, None), (31, 50, 25.0, 23.0)]),
+        (
+            [(1, 20, 28.0), (31, 50, 23.0)],
+            [(1, 20, 30.0, 28.0), (31, 50, 25.0, 23.0)],
+        ),
+        # The live record ended late, inside the next charge.
+        ([(1, 33, 28.0)], [(1, 33, 30.0, 28.0), (30, 50, 25.0, None)]),
+    ],
+    ids=["none live", "first live", "second live", "both live", "first ended late"],
+)
+def test_two_bmw_charges_minutes_apart_stay_two(live, expected, order) -> None:
+    existing = [_charge(start, end, energy_kwh=kwh) for start, end, kwh in live]
+    merged, added, updated = merge_cardata_sessions(existing, _bmw_pair()[::order])
+    assert _spans(merged) == expected
+    assert (added, updated) == (2 - len(live), len(live))
+
+    again, added, updated = merge_cardata_sessions(merged, _bmw_pair()[::order])
+    assert _spans(again) == expected
+    assert (added, updated) == (0, 0)
+
+
+def test_a_second_charge_fetched_later_is_added() -> None:
+    first, second = _bmw_pair()
+    merged, added, _ = merge_cardata_sessions([first], [second])
+    assert added == 1
+    assert [item.grid_kwh for item in merged] == [25.0, 30.0]
+
+
+def test_a_short_next_charge_is_no_fragment_of_the_one_before() -> None:
+    first = _bmw_pair()[0]
+    short = _charge(22, 24, grid_kwh=2.0, grid_source="bmw", enriched=True)
+    live = [_charge(1, 20, energy_kwh=28.0), _charge(22, 24, energy_kwh=1.8)]
+    merged, _, _ = merge_cardata_sessions(live, [first, short])
+    assert _spans(merged) == [(1, 20, 30.0, 28.0), (22, 24, 2.0, 1.8)]
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_one_live_record_over_two_bmw_charges_gets_their_sum(order) -> None:
+    live = _charge(0, 50, energy_kwh=51.0)
+    merged, added, updated = merge_cardata_sessions([live], _bmw_pair()[::order])
+    assert (added, updated) == (0, 1)
+    (whole,) = merged
+    assert whole.grid_kwh == 55.0
+    assert whole.energy_kwh == 51.0
+    assert whole.cost["amount"] == 5.5
+    assert (whole.soc_start, whole.soc_end) == (10, 65)
+    assert [run.grid_kwh for run in whole.runs] == [30.0, 25.0]
+    assert whole.paused_s == 600
+
+    _, added, updated = merge_cardata_sessions(merged, _bmw_pair()[::order])
+    assert (added, updated) == (0, 0)
+
+    # A later fetch that begins between the two brings only the second.
+    merged, _, _ = merge_cardata_sessions(merged, _bmw_pair()[1:])
+    assert merged[0].grid_kwh == 55.0
+    assert merged[0].cost["amount"] == 5.5
+
+
+def test_a_sum_with_a_figure_missing_is_not_stored() -> None:
+    first, second = _bmw_pair()
+    second.grid_kwh = second.grid_source = None
+    merged, _, _ = merge_cardata_sessions([_charge(0, 50, energy_kwh=51.0)], [first, second])
+    assert merged[0].grid_kwh is None
+
+
+def test_a_charge_bmw_lists_twice_is_one() -> None:
+    merged, added, _ = merge_cardata_sessions([], [_bmw_pair()[0], _bmw_pair()[0]])
+    assert added == 1
+    assert _spans(merged) == [(0, 20, 30.0, None)]
+
+
+def test_fetching_again_restores_a_charge_an_older_version_lost() -> None:
+    damaged = _bmw_pair()[0]
+    damaged.grid_kwh = 25.0
+    merged, _, _ = merge_cardata_sessions([damaged], _bmw_pair())
+    assert _spans(merged) == [(0, 20, 30.0, None), (30, 50, 25.0, None)]
+
+
+def test_a_live_record_off_bmws_clock_is_not_added_twice() -> None:
+    first = _bmw_pair()[0]
+    merged, _, _ = merge_cardata_sessions([_charge(22, 30, energy_kwh=28.0)], [first])
+    again, added, _ = merge_cardata_sessions(merged, [_bmw_pair()[0]])
+    assert (len(again), added) == (1, 0)

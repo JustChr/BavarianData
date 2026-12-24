@@ -423,6 +423,13 @@ puts its kWh into the night, the time it waited counts as paused rather than
 charging, and its power curve drops to zero across the wait. Charges imported
 before v0.9.38 get this the next time a fetch covers them.
 
+Two charges that BMW lists separately stay two sessions, even a few minutes
+apart (a fast charge you stopped and restarted, say). If your car never reported
+the pause and one session was recorded live, that session gets the energy of
+both. Before v0.9.43, charges less than 30 minutes apart could lose one charge's
+energy: fetch the history once with **From** set before the affected day to
+repair them.
+
 ### Repairing charges from before v0.9.6
 
 Until v0.9.6 the state of charge never reached the stream, so every charge from
