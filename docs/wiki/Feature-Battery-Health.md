@@ -72,6 +72,11 @@ Not every charge can say something about capacity. A session qualifies only if
   set, the charge still counts if it carried on afterwards (`resumed`) and its
   energy matches the meter within 2 %, because the meter counted through the gap.
   This applies to charges recorded from v0.9.43 on.
+- **The car reported its power from the start.** Some cars say they are charging
+  long before they say how fast. With a wallbox meter set, what it counted until
+  then is added, so the charge counts in full. Without one, a charge whose first
+  power reading came after more than 5 % of its length is skipped: its energy
+  lacks the start, and the battery would read too small.
 - **Its energy was measured, not worked out.** When the car's power readings add
   up to less than the rise in SoC proves, the energy is raised to that minimum,
   which is calculated from the pack size. Such a session is flagged
