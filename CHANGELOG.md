@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.2] - 2026-12-24
+
 ### Fixed
 - **Two charges less than 30 minutes apart no longer lose one charge's energy**
   when you fetch BMW's charging history. They were stored as one record that kept
