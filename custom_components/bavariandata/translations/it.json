@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Imposta il costo di un rifornimento",
+      "description": "Inserisci quanto è costato un rifornimento, nella valuta dell'account, per vederlo con il prezzo al litro nella vista Carburante. Scrive solo nella memoria locale.",
+      "fields": {
+        "device_id": {
+          "name": "Veicolo",
+          "description": "L'auto su cui agire. Serve solo se hai più di un'auto."
+        },
+        "entry_id": {
+          "name": "Voce di configurazione",
+          "description": "ID facoltativo della voce di configurazione dell'account. Serve solo con più account, se non indichi né veicolo né VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facoltativo, invece di scegliere il veicolo. Serve solo se l'account ha più di un'auto."
+        },
+        "refuel": {
+          "name": "Rifornimento",
+          "description": "L'ora del rifornimento, come restituita in t dall'azione Ottieni la cronologia del carburante."
+        },
+        "amount": {
+          "name": "Importo",
+          "description": "Il costo totale del rifornimento. Lascialo vuoto per rimuovere un importo inserito."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Segna inizio viaggio",
       "description": "Annota che un viaggio inizia adesso, per un'auto che trasmette solo da parcheggiata: il viaggio chiuso dal suo prossimo report inizia allora a quest'ora. Usato solo se il rilevamento viaggi è impostato su Report di fine viaggio. Scrive solo nell'archivio locale.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Nessuna ricarica {charge} trovata per {vin}"
+    },
+    "no_fuel_history": {
+      "message": "Lo storico del carburante non è disponibile"
+    },
+    "refuel_not_found": {
+      "message": "Nessun rifornimento {refuel} trovato per {vin}"
     },
     "fees_over_amount": {
       "message": "I costi aggiuntivi fanno parte dell'importo: indica anche l'importo, almeno pari ai costi aggiuntivi"

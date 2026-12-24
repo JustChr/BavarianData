@@ -36,6 +36,7 @@ from .fuel import CHANGED_REFUEL
 from .impossible_trips import impossible_trips
 from .fuel import note_reading as note_fuel_reading
 from .fuel import report as fuel_report
+from .fuel import set_cost as set_fuel_cost
 from .odometer import km_per_day, note_reading
 from .plug_in import fold_plug_in
 from .trips import FUEL_STATS, Trip, merge_trip, prune_trips
@@ -630,6 +631,15 @@ class HistoryStore:
         """Refuels and consumption for one VIN (``fuel.report``)."""
 
         return fuel_report(self._fuel.get(vin, {}), now, hybrid=hybrid)
+
+    @callback
+    def set_refuel_cost(self, vin: str, refuel: str, cost: dict[str, Any] | None) -> bool:
+        """Enter or take back what a logged refuel cost; ``False`` if there is none."""
+
+        if not set_fuel_cost(self._fuel.get(vin, {}), refuel, cost):
+            return False
+        self.async_schedule_state_save()
+        return True
 
     def km_per_day(self, vin: str, today: date) -> float | None:
         """The car's pace over the last 90 days, or ``None`` until it is known."""

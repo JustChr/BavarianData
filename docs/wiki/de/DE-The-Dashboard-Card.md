@@ -302,7 +302,10 @@ kleiner Balken, ein Abzeichen Zuhause/Unterwegs, die Energie und darunter die
 Kosten. Tippe einen Ladevorgang an für seine **Ladekurve** (mit dem Durchschnitt
 als gestrichelter Linie), Spitzen- und Durchschnittsleistung, Dauer und
 *Ab Steckdose*: was der Wallbox-Zähler oder BMW an der Wand gezählt hat, Solar
-eingeschlossen (woher es kam, zeigt die Zeile *Energiequelle*). Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
+eingeschlossen (woher es kam, zeigt die Zeile *Energiequelle*). Bei den Kosten
+steht der Preis pro kWh, und zum Fahren
+[seit der letzten Ladung](DE-Feature-Charging-History-and-Cost#seit-der-letzten-ladung)
+stehen Strecke, Verbrauch, Außentemperatur und Durchschnittsgeschwindigkeit. Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
 hat; das ersetzt den Betrag von BMW oder aus dem Tarif, bis du ihn **entfernst**
 ([siehe Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat)).
 Die Schaltflächen **CSV** und **Bericht** exportieren den
@@ -492,8 +495,22 @@ Tanken und BMWs eigenen Wert über die Lebensdauer, wo das Auto seine OBFCM-Zäh
 sendet. Darunter jeder Tankvorgang: wann, der Kilometerstand, wie viel hineinging und
 der Verbrauch auf der Strecke, die er abgeschlossen hat.
 
+Tippe einen Tankvorgang an, um ihn zu öffnen. Trag unter **Bezahlt** ein, was er
+gekostet hat, und tippe **Speichern**: Die Liste zeigt dann den Betrag, der
+geöffnete Tankvorgang den Preis pro Liter (bei mpg pro Gallone). Dieser Preis ist
+ungefähr, denn die Liter sind der Anstieg der Tankanzeige, nicht der Zähler der
+Zapfsäule. Der Betrag gilt in der Währung unter
+**Konfigurieren → Ladekosten & Verlauf**; **Entfernen** nimmt ihn zurück. Ein
+geöffneter Tankvorgang zeigt auch Außentemperatur und Durchschnittsgeschwindigkeit
+der Strecke, die er abgeschlossen hat, unter denselben Bedingungen wie
+[bei einer Ladung](DE-Feature-Charging-History-and-Cost#seit-der-letzten-ladung).
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-fuel.png" alt="Kraftstoff-Karte: der Tank jetzt in Litern und Prozent, der 12-Monats-Durchschnitt von 7,1 l/100 km, Strecke und Verbrauch seit dem Tanken und die Liste der Tankvorgänge, jeweils mit Kilometerstand, dem Verbrauch auf der abgeschlossenen Strecke und den getankten Litern" width="360" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-fuel-open.png" alt="Ein geöffneter Tankvorgang: 82,25 Euro, etwa 1,75 pro Liter, Außentemperatur und Durchschnittsgeschwindigkeit der Strecke davor und das Feld Bezahlt mit Speichern und Entfernen (Screenshot englisch)" width="360" />
 </p>
 
 Es gibt keinen Tankbeleg zum Ablesen, deshalb erkennt die Karte einen Tankvorgang am

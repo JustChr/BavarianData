@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Definir o custo de um abastecimento",
+      "description": "Introduza quanto custou um abastecimento, na moeda da conta, para o ver com o preço por litro na vista Combustível. Escreve apenas no armazenamento local.",
+      "fields": {
+        "device_id": {
+          "name": "Veículo",
+          "description": "O carro em causa. Só é necessário com mais de um carro."
+        },
+        "entry_id": {
+          "name": "Entrada de configuração",
+          "description": "ID opcional da entrada de configuração da conta. Só é necessário com várias contas, quando não é indicado veículo nem VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, em vez de escolher o veículo. Só é necessário se a conta tiver mais de um carro."
+        },
+        "refuel": {
+          "name": "Abastecimento",
+          "description": "A hora do abastecimento, tal como devolvida em t pela ação Obter histórico de combustível."
+        },
+        "amount": {
+          "name": "Valor",
+          "description": "O custo total do abastecimento. Deixe vazio para remover um valor introduzido."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Marcar início da viagem",
       "description": "Regista que uma viagem começa agora, para um carro que só comunica depois de estacionado: a viagem que o seu próximo relatório termina começa então a esta hora. Só é usado quando a deteção de viagens está em Relatórios de fim de viagem. Escreve apenas no armazenamento local.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Nenhum carregamento {charge} encontrado para {vin}"
+    },
+    "no_fuel_history": {
+      "message": "O histórico de combustível não está disponível"
+    },
+    "refuel_not_found": {
+      "message": "Nenhum abastecimento {refuel} encontrado para {vin}"
     },
     "fees_over_amount": {
       "message": "As taxas fazem parte do montante: indique também o montante, pelo menos igual às taxas"

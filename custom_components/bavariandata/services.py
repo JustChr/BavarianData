@@ -147,6 +147,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        "set_refuel_cost",
+        partial(service_history.async_handle_set_refuel_cost, ctx),
+        schema=service_history.SET_REFUEL_COST_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
         "mark_trip_start",
         partial(service_history.async_handle_mark_trip_start, ctx),
         schema=service_history.MARK_TRIP_START_SCHEMA,

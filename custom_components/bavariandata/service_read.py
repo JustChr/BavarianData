@@ -49,7 +49,21 @@ async def async_handle_get_charging_sessions(ctx: ServiceContext, call: Any) -> 
         limit=call.data.get("limit"),
     )
     # ``id`` is what ``set_charge_cost`` and the charging events name a charge by.
-    return {"sessions": [{"id": session.id, **session.to_dict()} for session in sessions]}
+    # What each closed is worked out over the car's whole history: the charge
+    # before the window's first is outside it.
+    stretches: dict[str, Any] = {}
+    for car in {session.vin for session in sessions}:
+        stretches.update(runtime.coordinator.since_last_charge(car))
+    return {
+        "sessions": [
+            {
+                "id": session.id,
+                **session.to_dict(),
+                "since_last_charge": stretches.get(session.id),
+            }
+            for session in sessions
+        ]
+    }
 
 
 GET_PLACES_SCHEMA = vol.Schema(

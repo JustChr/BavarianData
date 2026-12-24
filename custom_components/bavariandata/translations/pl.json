@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Ustaw koszt tankowania",
+      "description": "Wpisz, ile kosztowało tankowanie, w walucie konta, aby zobaczyć je z ceną za litr w widoku paliwa. Zapisuje tylko w pamięci lokalnej.",
+      "fields": {
+        "device_id": {
+          "name": "Pojazd",
+          "description": "Samochód, którego to dotyczy. Potrzebny tylko przy więcej niż jednym samochodzie."
+        },
+        "entry_id": {
+          "name": "Wpis konfiguracji",
+          "description": "Opcjonalny identyfikator wpisu konfiguracji konta. Potrzebny tylko przy kilku kontach, gdy nie podano pojazdu ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Opcjonalny VIN zamiast wyboru pojazdu. Potrzebny tylko, gdy konto ma więcej niż jeden samochód."
+        },
+        "refuel": {
+          "name": "Tankowanie",
+          "description": "Czas tankowania, jak zwraca go w polu t akcja Pobierz historię paliwa."
+        },
+        "amount": {
+          "name": "Kwota",
+          "description": "Łączny koszt tankowania. Pozostaw puste, aby usunąć wpisaną kwotę."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Oznacz początek przejazdu",
       "description": "Zapisuje, że właśnie zaczyna się przejazd, dla auta, które melduje się dopiero po zaparkowaniu: przejazd zamknięty jego następnym raportem zaczyna się wtedy o tej godzinie. Używane tylko, gdy wykrywanie przejazdów jest ustawione na Raporty po zakończeniu jazdy. Zapisuje tylko do lokalnego magazynu.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Nie znaleziono ładowania {charge} dla {vin}"
+    },
+    "no_fuel_history": {
+      "message": "Historia paliwa jest niedostępna"
+    },
+    "refuel_not_found": {
+      "message": "Nie znaleziono tankowania {refuel} dla {vin}"
     },
     "fees_over_amount": {
       "message": "Opłaty są częścią kwoty, więc podaj też kwotę, co najmniej równą opłatom"

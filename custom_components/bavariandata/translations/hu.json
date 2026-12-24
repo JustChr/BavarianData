@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Tankolási költség beállítása",
+      "description": "Adja meg a fiók pénznemében, mennyibe került egy tankolás, hogy az Üzemanyag nézetben a literenkénti árával együtt jelenjen meg. Csak a helyi tárolóba ír.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "refuel": {
+          "name": "Tankolás",
+          "description": "A tankolás időpontja, ahogy a(z) Tankolási előzmények lekérdezése művelet a t mezőben visszaadja."
+        },
+        "amount": {
+          "name": "Összeg",
+          "description": "Mennyibe került összesen a tankolás. Hagyja el, ha egy megadott összeget vissza szeretne vonni."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Út kezdetének jelölése",
       "description": "Jelzi, hogy most indul egy út, olyan autónál, amely csak parkoláskor jelent: a következő jelentésével lezárt út ekkor kezdődik. Csak akkor használt, ha az Útfelismerés az Út végi jelentések értékre van állítva. Csak a helyi tárolóba ír.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Nem található {charge} töltés ehhez: {vin}"
+    },
+    "no_fuel_history": {
+      "message": "Az üzemanyag-előzmények nem érhetők el"
+    },
+    "refuel_not_found": {
+      "message": "Nem található {refuel} tankolás ehhez: {vin}"
     },
     "fees_over_amount": {
       "message": "A díjak az összeg részei, ezért adja meg az összeget is, legalább a díjakkal egyező értékben"

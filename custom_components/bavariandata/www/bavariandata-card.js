@@ -1648,6 +1648,39 @@ class BavarianDataCard extends CardParts {
     return unit === "f" ? `${this._dec(n * 1.8 + 32, digits)} °F` : `${this._dec(n, digits)} °C`;
   }
 
+  /** The weather along a drive: its temperature, and the range when it varied.
+   * @param {any} weather @param {string} unit @returns {string} */
+  _tempSpan(weather, unit) {
+    const lo = weather.temp_min_c;
+    const hi = weather.temp_max_c;
+    const spread =
+      lo != null && hi != null && hi - lo >= 1
+        ? ` (${this._dec(unit === "f" ? lo * 1.8 + 32 : lo, 0)}–${this._temp(hi, unit)})`
+        : "";
+    return `${this._temp(weather.temp_c, unit)}${spread}`;
+  }
+
+  /** How warm it was and how fast the car went between two stops, as facts
+   * (`history/stretch.py`): only what the trips on the way could say.
+   * @param {any} way @param {string | null | undefined} deviceId @param {string} unit
+   * @returns {string[][]} */
+  _wayFacts(way, deviceId, unit) {
+    /** @type {string[][]} */
+    const facts = [];
+    if (!way) return facts;
+    if (way.temp_c != null) {
+      facts.push([this._t("tr_outside"), this._tempSpan(way, this._tempUnit(deviceId))]);
+    }
+    if (way.avg_speed_kmh != null) {
+      const speed = Number(way.avg_speed_kmh);
+      facts.push([
+        this._t("ch_speed"),
+        unit === "mi" ? `${this._dec(speed / KM_PER_MILE, 0)} mph` : `${this._dec(speed, 0)} km/h`,
+      ]);
+    }
+    return facts;
+  }
+
   /** "l", "km_l", "l_mpg_uk" or "gal_us" for a car (the integration's `car_fuel_unit`). */
   _fuelUnit(deviceId, entities) {
     const system = this._hass && this._hass.config && this._hass.config.unit_system;

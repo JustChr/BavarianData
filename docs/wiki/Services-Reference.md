@@ -52,6 +52,7 @@ These read (or write) the integration's own store and cost **no** quota.
 | `bavariandata.get_evcc_config` | The evcc `custom` vehicle configuration for a car, plus the bridge's MQTT topics — see below. |
 | `bavariandata.set_trip_class` | Corrects a trip's business/private/commute class. |
 | `bavariandata.set_charge_cost` | Enters what a charge cost (a receipt), or takes it back — see below. |
+| `bavariandata.set_refuel_cost` | Enters what a refuel cost, or takes it back — see below. |
 | `bavariandata.mark_trip_start` | Notes when a drive began, for a car that reports only once parked — see below. |
 | `bavariandata.export_history` | Returns a month as CSV or a printable HTML report. |
 | `bavariandata.get_coverage_report` | Descriptor-coverage self-test — see below. |
@@ -76,6 +77,12 @@ asked for **contains the present moment** (including no window at all): a reques
 for last March plainly doesn't mean the drive happening now, but one for this
 month just as plainly does. See
 [Trips](Feature-Trips#seeing-the-drive-thats-happening-now).
+
+Each session of `get_charging_sessions` also carries **`since_last_charge`**, the
+driving between it and the charge before: `km`, `kwh_per_100km`, `temp_c`,
+`temp_min_c`, `temp_max_c` and `avg_speed_kmh`. A figure that can't be told is
+`null`, and so is the whole block without an odometer reading at both charges. See
+[Since the last charge](Feature-Charging-History-and-Cost#since-the-last-charge).
 
 ### `get_charging_places`
 `vin`, `from`, `to` (whole days, as above). Returns **`places`**, most visited
@@ -179,7 +186,11 @@ engine keeps a fuel log; a battery car answers with an empty list.
 - **`refuels`** — newest first: `t`, `km` (the odometer), `added_l` or, on a car
   that streams only a percentage, `added_percent`, the level after it, and
   `l_per_100km` / `window_km` for the stretch it closed, when that could be
-  measured.
+  measured. That stretch began at `window_from`, and `on_the_way` holds its
+  `temp_c`, `temp_min_c`, `temp_max_c` and `avg_speed_kmh`. `cost` is the amount
+  entered with [`set_refuel_cost`](#set_refuel_cost) and `cost_per_l` that amount
+  per liter; both are `null` without one.
+- **`currency`** — the currency an entered amount is taken to be in.
 - **`average`** — `{l_per_100km, km, litres, windows}` over the last 12 months:
   total liters over total km of every measurable stretch between two refuels.
   `null` until there is one. A stretch counts once it is at least 150 km long,
@@ -231,6 +242,12 @@ shows the fees in a column of their own. Fees above the amount are refused. Leav
 `amount` out to take an entered amount back and restore that cost. Writes the
 local store only. See
 [Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost).
+
+### `set_refuel_cost`
+`vin`, `refuel` (the refuel's `t` from `get_fuel_history`), `amount` (optional).
+The amount is what the refuel cost in total, in the currency set under
+**Configure → Charging costs & history**. Leave `amount` out to take it back.
+Writes the local store only. See [Fuel view](The-Dashboard-Card#fuel-view-fuel).
 
 ### `mark_trip_start`
 `vin`, `at` (optional; defaults to now). For a car that reports only once parked,

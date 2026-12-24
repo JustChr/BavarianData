@@ -283,7 +283,10 @@ newest first: the date, the charge from → to as a small bar, a Home/Away badge
 the energy and, under it, the cost. Tap a session to expand its **power curve**
 (with its average as a dashed line), peak and average power, duration, and
 *At the plug*: what the wallbox meter or BMW counted at the wall, solar
-included (where it came from is the *Energy source* line). Below them, **Paid** takes what the charge cost from a receipt, which
+included (where it came from is the *Energy source* line). The cost comes with its
+price per kWh, and the driving
+[since the last charge](Feature-Charging-History-and-Cost#since-the-last-charge)
+with its distance, consumption, outside temperature and average speed. Below them, **Paid** takes what the charge cost from a receipt, which
 replaces BMW's or the tariff's figure until you **Remove** it
 ([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
 **CSV** and **Report** buttons export the period you are viewing; the **Report**
@@ -462,8 +465,21 @@ and BMW's own lifetime figure where the car sends its OBFCM counters. Below them
 every refuel: when, the odometer, how much went in, and the consumption over the
 stretch it closed.
 
+Tap a refuel to open it. Type what it cost into **Paid** and press **Save**: the
+list then shows the amount, and the opened refuel the price per liter (per gallon
+with mpg). That price is approximate, because the liters are what the tank gauge
+rose by, not what the pump counted. The amount is in the currency set under
+**Configure → Charging costs & history**; **Remove** takes it back. An opened
+refuel also shows the outside temperature and the average speed of the stretch it
+closed, under the same conditions as
+[for a charge](Feature-Charging-History-and-Cost#since-the-last-charge).
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-fuel.png" alt="Fuel card: the tank now in liters and percent, the 12-month average of 7.1 l/100 km, the distance and consumption since refueling, and the list of refuels, each with the odometer, the consumption over the stretch it closed and the liters added" width="360" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-fuel-open.png" alt="An opened refuel: 82.25 euros, about 1.75 per liter, the outside temperature and average speed of the stretch before it, and the Paid field with Save and Remove" width="360" />
 </p>
 
 There is no pump receipt to read, so a refuel is recognised by the tank itself:

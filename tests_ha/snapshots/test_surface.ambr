@@ -14739,6 +14739,7 @@
     'import_statistics': 'optional',
     'mark_trip_start': 'none',
     'set_charge_cost': 'none',
+    'set_refuel_cost': 'none',
     'set_trip_class': 'none',
   })
 # ---

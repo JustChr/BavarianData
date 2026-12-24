@@ -344,6 +344,34 @@ def _settles(refuels: list[dict[str, Any]], reading: dict[str, Any], when: datet
     return True
 
 
+def set_cost(log: Mapping[str, Any], refuel: str, cost: dict[str, Any] | None) -> bool:
+    """Enter what the refuel logged at ``refuel`` cost, or take it back (D#579).
+
+    ``False`` when the log holds no such refuel. Its time names it: settling
+    raises the level after a fill, never moves its stamp.
+    """
+
+    for entry in log.get("refuels") or []:
+        if isinstance(entry, dict) and entry.get("t") == refuel:
+            if cost is None:
+                entry.pop("cost", None)
+            else:
+                entry["cost"] = cost
+            return True
+    return False
+
+
+def _cost(refuel: Mapping[str, Any], added_l: float | None) -> dict[str, Any]:
+    """The refuel's cost as entered, and per liter where the liters are known."""
+
+    cost = refuel.get("cost")
+    amount = _num(cost.get("amount")) if isinstance(cost, dict) else None
+    if amount is None:
+        return {"cost": None, "cost_per_l": None}
+    per_l = round(amount / added_l, 3) if added_l is not None and added_l > 0 else None
+    return {"cost": cost, "cost_per_l": per_l}
+
+
 def windows(log: Mapping[str, Any], *, hybrid: bool = False) -> list[dict[str, Any]]:
     """Consumption between consecutive refuels, oldest first.
 
@@ -424,6 +452,8 @@ def report(log: Mapping[str, Any], now: datetime, *, hybrid: bool = False) -> di
                 # The consumption of the window this refuel closed.
                 "l_per_100km": window["l_per_100km"] if window else None,
                 "window_km": window["km"] if window else None,
+                "window_from": window["from"] if window else None,
+                **_cost(refuel, added_l),
             }
         )
 

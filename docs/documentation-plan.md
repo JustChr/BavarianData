@@ -226,7 +226,7 @@ These live on BMW's MyBMW / CarData portal, not in our code. Screenshots are
 | `view: health` | Battery health | 🟢 The-Dashboard-Card → "Battery health" + Feature-Battery-Health → "Viewing it" | 📷 |
 | `view: efficiency` | Efficiency & real range — comparison bars (yours / the car's / mild weather), why it reads higher than trips | 🟢 The-Dashboard-Card + Feature-Efficiency-and-Range | 📷 (have, 2026-11-09: `card-efficiency-bars.png`, site demo; the temperature chart only in the older `card-efficiency.png`) |
 | `view: mileage` | Mileage overview + allowance | 🟢 The-Dashboard-Card → "Mileage" + Feature-Mileage (EN + DE) | 📷 (have, 2026-10-14: `card-mileage.png`, live overview with an example lease) |
-| `view: fuel` | Fuel log for petrol/diesel/PHEV: tank now, refuels detected from tank jumps, consumption between refuels (l/100 km, km/l or mpg per Units), BMW OBFCM lifetime figure; shown by `charging`/`efficiency` on a petrol or diesel car | 🟢 The-Dashboard-Card → "Fuel" (EN + DE) | 📷 (have, 2026-10-18: `card-fuel.png`, rendered from the shipped card; refuels staged through `history/fuel.py`) |
+| `view: fuel` | Fuel log for petrol/diesel/PHEV: tank now, refuels detected from tank jumps, consumption between refuels (l/100 km, km/l or mpg per Units), BMW OBFCM lifetime figure; shown by `charging`/`efficiency` on a petrol or diesel car | 🟢 The-Dashboard-Card → "Fuel" (EN + DE) | 📷 (have, 2026-10-18: `card-fuel.png`, rendered from the shipped card; refuels staged through `history/fuel.py`; 2026-12-24: `bavariandata-card-fuel-open.png`, an opened refuel with its cost) |
 | `view: equipment` | Factory equipment by name, with each option's picture where BMW has one (from the configurator picture source) | 🟢 The-Dashboard-Card → "Equipment" (EN + DE) | 📷 (have: `card-equipment.png`, with the option pictures, i5) |
 | `hub: true` | Overview with the rooms under it (Charging, Trips, Efficiency, Car; Fuel on petrol/diesel), each row live while charging or driving; a tap opens the room in the same card with a back arrow | 🟢 The-Dashboard-Card → "The hub" + YAML reference (EN + DE) | 📷 (have, 2026-11-09: `card-hub.png`, `card-hub-dark.png`, `card-hub-room.png`, site demo) |
 | `view: all` (+ `views`) | Every full view behind a switcher at the top (#523); default list by drivetrain, `views:` picks and orders them, small sizes not offered; the pick kept per browser | 🟢 The-Dashboard-Card → "All views" + YAML reference (EN + DE) | 📷 (have, 2026-12-14: `card-all.png`, site demo) |
@@ -255,7 +255,7 @@ Targeting (the **Vehicle** picker `device_id`, `vin`, `entry_id`; one-car servic
 | `fetch_tyre_diagnosis` | spends | 🟢 Services-Reference → "Fetch services" |
 | `fetch_location_charging_settings` | spends | 🟢 Services-Reference → "Fetch services" |
 | `fetch_vehicle_image` | spends | 🟢 Services-Reference → "Fetch services" |
-| `get_charging_sessions` | free | 🟢 Services-Reference (whole-day `from`/`to`) |
+| `get_charging_sessions` | free | 🟢 Services-Reference (whole-day `from`/`to`) + Feature-Charging-History-and-Cost → "Since the last charge" (EN + DE) |
 | `get_charging_places` | free | 🟢 Services-Reference + Feature-Charging-History-and-Cost → "Charging places" (EN + DE) |
 | `get_trips` | free | 🟢 Services-Reference (`open_trips`, whole-day `from`/`to`) |
 | `get_driving_summary` | free | 🟢 Services-Reference + Feature-Trips → "How consumption is measured" |
@@ -265,6 +265,7 @@ Targeting (the **Vehicle** picker `device_id`, `vin`, `entry_id`; one-car servic
 | `get_evcc_config` | free | 🟢 Services-Reference + Feature-evcc-and-Wallbox-Bridge |
 | `set_trip_class` | free | 🟢 Services-Reference + Feature-Trips → "Classification" |
 | `set_charge_cost` | free | 🟢 Services-Reference + Feature-Charging-History-and-Cost → "Entering what a charge cost" + The-Dashboard-Card (EN + DE) |
+| `set_refuel_cost` | free | 🟢 Services-Reference + The-Dashboard-Card → "Fuel" (EN + DE) |
 | `mark_trip_start` | free | 🟢 Services-Reference + Feature-Trips → "Older cars…" (EN + DE) |
 | `export_history` | free | 🟢 Services-Reference + Feature-Export |
 | `import_statistics` | free | 🟢 Services-Reference + Feature-Energy-and-Statistics |

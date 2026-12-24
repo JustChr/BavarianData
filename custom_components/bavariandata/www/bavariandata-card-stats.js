@@ -744,6 +744,7 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
       loading: state.loading && !data,
       error: state.error && !data,
       data,
+      expanded: this._fuExpanded || null,
     });
     if (sig === this._sig) return;
     this._sig = sig;
@@ -770,6 +771,96 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
         ${body}
       </ha-card>
     `;
+    this._wireFuel(deviceId, unit, fuel);
+  }
+
+  /** A tap opens a refuel; its amount is saved or taken back (D#579).
+   * @param {string} deviceId @param {string} unit @param {string} fuel */
+  _wireFuel(deviceId, unit, fuel) {
+    /** @param {string} name @param {string} event @param {(id: string, el: any) => void} act */
+    const on = (name, event, act) =>
+      this.shadowRoot.querySelectorAll(`[${name}]`).forEach((/** @type {any} */ el) => {
+        el.addEventListener(event, () => act(el.getAttribute(name), el));
+      });
+    on("data-refuel", "click", (id) => {
+      this._fuExpanded = this._fuExpanded === id ? null : id;
+      this._sig = null;
+      this._paintFuel(deviceId, unit, fuel);
+    });
+    // Kept across a repaint, like a charge's.
+    on("data-fuel-cost-in", "input", (id, el) => {
+      this._fuCostDraft = { id, value: el.value };
+    });
+    on("data-fuel-cost-save", "click", (id) => {
+      const input = [...this.shadowRoot.querySelectorAll("[data-fuel-cost-in]")].find(
+        (i) => i.getAttribute("data-fuel-cost-in") === id
+      );
+      const amount = input ? this._costParse(input.value) : null;
+      if (amount != null) this._setRefuelCost(id, amount);
+    });
+    on("data-fuel-cost-clear", "click", (id) => this._setRefuelCost(id, null));
+  }
+
+  /** @param {string} refuel @param {number | null} amount null takes it back */
+  _setRefuelCost(refuel, amount) {
+    const state = this._fuel;
+    if (!state || !state.vin) return;
+    const entryId = this._deviceEntry(this._resolveDeviceId());
+    const data = amount == null ? { vin: state.vin, refuel } : { vin: state.vin, refuel, amount };
+    this._hass
+      .callService("bavariandata", "set_refuel_cost", this._withEntry(data, entryId))
+      .then(() => {
+        this._fuCostDraft = null;
+        if (!this._fuel || this._fuel.vin !== state.vin) return;
+        this._fetchFuel(state.vin, entryId);
+      })
+      .catch(() => {});
+  }
+
+  /** An opened refuel: its price per liter, the drive it closed, the amount paid.
+   * @param {any} refuel @param {string} currency @param {string} unit @param {string} fuel
+   * @returns {string} */
+  _refuelDetail(refuel, currency, unit, fuel) {
+    const cost = refuel.cost;
+    const facts = [];
+    if (cost) {
+      const gallons = fuel === "gal_us";
+      const price =
+        refuel.cost_per_l != null
+          ? ` · ${this._t(gallons ? "fu_per_gal" : "fu_per_l", {
+              v: this._fmtCost({
+                amount: refuel.cost_per_l * (gallons ? 3.785411784 : 1),
+                currency: cost.currency,
+              }),
+            })}`
+          : "";
+      facts.push([this._t("ch_cost"), `${this._fmtCost(cost)}${price}`]);
+    }
+    facts.push(...this._wayFacts(refuel.on_the_way, this._resolveDeviceId(), unit));
+    const row = facts
+      .map(
+        ([k, v]) =>
+          `<div class="chg__fact"><span class="chg__fact-lbl">${k}</span><span class="chg__fact-val">${v}</span></div>`
+      )
+      .join("");
+    const id = this._attr(refuel.t);
+    const draft = this._fuCostDraft && this._fuCostDraft.id === refuel.t ? this._fuCostDraft.value : null;
+    const value = draft != null ? draft : cost ? this._costText(cost.amount) : "";
+    const shown = (cost && cost.currency) || currency;
+    return `
+      <div class="chg__detail">
+        ${row ? `<div class="chg__facts">${row}</div>` : ""}
+        <div class="tr__classify chg__paid">
+          <span class="tr__classify-lbl">${this._t("ch_paid")}</span>
+          <input class="chg__paid-in" type="text" inputmode="decimal" autocomplete="off"
+            data-fuel-cost-in="${id}" value="${this._attr(value)}" aria-label="${this._attr(this._t("ch_paid"))}">
+          ${shown ? `<span class="chg__paid-cur">${this._esc(shown)}</span>` : ""}
+          <span class="tr__cls-btns">
+            <button class="tr__cls-btn" data-fuel-cost-save="${id}">${this._t("ch_cost_save")}</button>
+            ${cost ? `<button class="tr__cls-btn" data-fuel-cost-clear="${id}">${this._t("ch_cost_clear")}</button>` : ""}
+          </span>
+        </div>
+      </div>`;
   }
 
   _fuBody(data, unit, fuel) {
@@ -840,17 +931,20 @@ export default (Base, { DESC_ODOMETER, FUEL_DESCRIPTORS, KM_PER_MILE, _lang }) =
             })}</span>`
           );
         }
+        const isOpen = this._fuExpanded === r.t;
         return `
-          <div class="chg__session">
-            <div class="chg__row">
+          <div class="chg__session${isOpen ? " is-open" : ""}">
+            <button class="chg__row" data-refuel="${this._attr(r.t)}" aria-expanded="${isOpen}">
               <span class="chg__row-main">
                 <span class="chg__date">${this._fmtSessionDate(r.t)}</span>
                 <span class="chg__meta">${meta.join("")}</span>
               </span>
               <span class="chg__figures">
                 <span class="chg__energy chg__energy--lead">${added}</span>
+                ${r.cost ? `<span class="chg__cost-sub">${this._fmtCost(r.cost)}</span>` : ""}
               </span>
-            </div>
+            </button>
+            ${isOpen ? this._refuelDetail(r, data.currency || "", unit, fuel) : ""}
           </div>`;
       })
       .join("");

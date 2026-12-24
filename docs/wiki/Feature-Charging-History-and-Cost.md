@@ -371,6 +371,30 @@ Automations can do the same with
 [`bavariandata.set_charge_cost`](Services-Reference#set_charge_cost); the
 `session_id` of the `bavariandata_charging_stopped` event names the charge.
 
+The charge's details also show the **price per kWh**: what was paid without the
+fees, over the energy at the plug. It reads *at least …* when part of the charge
+couldn't be priced.
+
+### Since the last charge
+
+An opened charge on the [charging view](The-Dashboard-Card#charging-history-view-charging)
+also says what was driven since the one before:
+
+- **Distance and consumption**: the battery percent used between the two charges,
+  over the odometer's kilometers. It counts everything the battery gave, so what
+  the car used while parked is in it, and it can read higher than a trip's own
+  figure. It is shown from 50 km: below that, one percent of battery moves it too
+  far. A plug-in hybrid gets the distance only, because its engine drove part of it.
+- **Outside temperature**: the average, weighted by distance, with the lowest and
+  highest. It needs [Weather along the route](Feature-Trips#weather-along-the-route-opt-in)
+  turned on.
+- **Average speed**: distance over driving time, from the start to the end of each
+  trip, waiting at lights included. A car that reports a trip only once it is
+  parked has none, because the driving time isn't known.
+
+Temperature and speed come from the recorded trips, and are left out when those
+cover less than 80 % of the distance.
+
 ## Grid energy vs. battery energy
 
 Energy is measured **at the battery**, so it's slightly below what the grid

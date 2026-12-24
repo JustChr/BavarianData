@@ -3780,6 +3780,32 @@
         }
       }
     },
+    "set_refuel_cost": {
+      "name": "Définir le coût d'un plein",
+      "description": "Saisit ce qu'a coûté un plein, dans la devise du compte, pour l'afficher avec son prix au litre dans la vue Carburant. Écrit uniquement dans le stockage local.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "La voiture concernée. Nécessaire seulement s'il y a plus d'une voiture."
+        },
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Identifiant facultatif de l'entrée de configuration du compte. Nécessaire seulement avec plusieurs comptes, si aucun véhicule ni VIN n'est indiqué."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facultatif, au lieu de choisir le véhicule. Nécessaire seulement si le compte a plus d'une voiture."
+        },
+        "refuel": {
+          "name": "Plein",
+          "description": "L'heure du plein, telle que renvoyée sous t par l'action Obtenir l'historique de carburant."
+        },
+        "amount": {
+          "name": "Montant",
+          "description": "Le coût total du plein. Laissez-le vide pour retirer un montant saisi."
+        }
+      }
+    },
     "mark_trip_start": {
       "name": "Marquer le début du trajet",
       "description": "Indique qu'un trajet commence maintenant, pour une voiture qui ne transmet qu'une fois garée : le trajet que clôt son prochain rapport commence alors à cette heure. Utilisé uniquement si la détection des trajets est réglée sur Rapports de fin de trajet. Écrit uniquement dans le stockage local.",
@@ -3979,6 +4005,12 @@
     },
     "charge_not_found": {
       "message": "Aucune recharge {charge} trouvée pour {vin}"
+    },
+    "no_fuel_history": {
+      "message": "L'historique de carburant n'est pas disponible"
+    },
+    "refuel_not_found": {
+      "message": "Aucun plein {refuel} trouvé pour {vin}"
     },
     "fees_over_amount": {
       "message": "Les frais font partie du montant : indiquez aussi le montant, au moins égal aux frais"

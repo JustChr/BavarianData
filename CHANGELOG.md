@@ -9,6 +9,17 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **A charge now shows its price per kWh and the driving since the last charge.**
+  Open a charge on the charging view for the price without fees, the distance,
+  the electric car's consumption (from 50 km), and the outside temperature and
+  average speed from your recorded trips. Temperature needs *Weather along the
+  route* turned on. Thanks to @BTCDACH21 (D#579).
+- **You can enter what a refuel cost.** Tap a refuel in the Fuel view and type the
+  amount; it shows the approximate price per liter or gallon, with the temperature
+  and speed of the stretch before it. Automations can use the new
+  `set_refuel_cost` service.
+
 ## [0.9.43-beta.3] - 2026-12-24
 
 ### Fixed

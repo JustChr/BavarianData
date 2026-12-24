@@ -55,6 +55,7 @@ Diese lesen (oder schreiben) den eigenen Speicher der Integration und kosten
 | `bavariandata.get_evcc_config` | Die evcc-Fahrzeugkonfiguration `custom` für ein Auto, dazu die MQTT-Topics der Brücke — siehe unten. |
 | `bavariandata.set_trip_class` | Korrigiert die Zuordnung einer Fahrt (geschäftlich/privat/Pendeln). |
 | `bavariandata.set_charge_cost` | Trägt ein, was eine Ladung gekostet hat (ein Beleg), oder nimmt es zurück — siehe unten. |
+| `bavariandata.set_refuel_cost` | Trägt ein, was ein Tankvorgang gekostet hat, oder nimmt es zurück — siehe unten. |
 | `bavariandata.mark_trip_start` | Vermerkt, wann eine Fahrt begann, für ein Auto, das erst nach dem Parken meldet — siehe unten. |
 | `bavariandata.export_history` | Liefert einen Monat als CSV oder druckbaren HTML-Bericht. |
 | `bavariandata.get_coverage_report` | Selbsttest der Deskriptor-Abdeckung — siehe unten. |
@@ -80,6 +81,13 @@ mitgeliefert, wenn das angefragte Fenster **den jetzigen Moment enthält** (auch
 ohne Fenster): Eine Anfrage für letzten März meint offensichtlich nicht die Fahrt
 von gerade eben, eine für diesen Monat offensichtlich schon. Siehe
 [Fahrten](DE-Feature-Trips#seeing-the-drive-thats-happening-now).
+
+Jeder Ladevorgang aus `get_charging_sessions` trägt außerdem
+**`since_last_charge`**, das Fahren zwischen ihm und der Ladung davor: `km`,
+`kwh_per_100km`, `temp_c`, `temp_min_c`, `temp_max_c` und `avg_speed_kmh`. Ein
+Wert, der sich nicht bestimmen lässt, ist `null`, ebenso der ganze Block ohne
+Kilometerstand bei beiden Ladungen. Siehe
+[Seit der letzten Ladung](DE-Feature-Charging-History-and-Cost#seit-der-letzten-ladung).
 
 ### `get_charging_places`
 `vin`, `from`, `to` (ganze Tage, wie oben). Liefert **`places`**, die
@@ -191,7 +199,11 @@ antwortet mit einer leeren Liste.
 - **`refuels`** — neueste zuerst: `t`, `km` (der Kilometerstand), `added_l` oder, bei
   einem Auto, das nur Prozent streamt, `added_percent`, der Stand danach und
   `l_per_100km` / `window_km` für die Strecke, die er abgeschlossen hat, wenn sie
-  messbar war.
+  messbar war. Diese Strecke begann bei `window_from`, und `on_the_way` enthält
+  ihr `temp_c`, `temp_min_c`, `temp_max_c` und `avg_speed_kmh`. `cost` ist der mit
+  [`set_refuel_cost`](#set_refuel_cost) eingetragene Betrag und `cost_per_l`
+  dieser Betrag pro Liter; ohne Eintrag sind beide `null`.
+- **`currency`** — die Währung, in der ein eingetragener Betrag gilt.
 - **`average`** — `{l_per_100km, km, litres, windows}` über die letzten 12 Monate:
   gesamte Liter durch gesamte km aller messbaren Strecken zwischen zwei
   Tankvorgängen. `null`, bis es eine gibt. Eine Strecke zählt ab 150 km und nur,
@@ -248,6 +260,14 @@ Spalte. Gebühren über dem Betrag werden abgelehnt. Ohne `amount` wird ein
 eingetragener Betrag zurückgenommen und diese Kosten kommen zurück. Schreibt nur
 den lokalen Speicher. Siehe
 [Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat).
+
+### `set_refuel_cost`
+
+`vin`, `refuel` (das `t` des Tankvorgangs aus `get_fuel_history`), `amount`
+(optional). Der Betrag ist, was der Tankvorgang insgesamt gekostet hat, in der
+Währung unter **Konfigurieren → Ladekosten & Verlauf**. Ohne `amount` wird er
+zurückgenommen. Schreibt nur den lokalen Speicher. Siehe
+[Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel).
 
 ### `mark_trip_start`
 

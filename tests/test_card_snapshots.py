@@ -115,6 +115,7 @@ if (input.fuel) {
   card._fuel = { vin: "WBS1", trigger: "", data: input.fuel, loading: false };
   card._render = () => {
     card._sig = null;
+    card._fuExpanded = input.refuelExpanded || null;
     card._paintFuel("device", input.unit || "km", input.fuel_unit || "l");
   };
 }
@@ -475,6 +476,96 @@ HYBRID_EFFICIENCY = {
 
 def test_a_hybrid_shows_bmws_lifetime_figures(snapshot) -> None:
     assert _render(PHEV, SCREENS["efficiency"], efficiency=HYBRID_EFFICIENCY) == snapshot
+
+
+def _paid_refuel() -> dict:
+    newest = {
+        **FUEL["logged"]["refuels"][0],
+        "cost": {"amount": 82.25, "currency": "EUR", "source": "user"},
+        "cost_per_l": 1.75,
+        "on_the_way": {
+            "temp_c": 14.2,
+            "temp_min_c": 8.0,
+            "temp_max_c": 21.0,
+            "avg_speed_kmh": 58,
+        },
+    }
+    older = FUEL["logged"]["refuels"][1]
+    return {**FUEL["logged"], "currency": "EUR", "refuels": [newest, older]}
+
+
+@pytest.mark.parametrize("unit", sorted(FUEL_UNITS))
+def test_an_opened_refuel_shows_its_price_and_the_drive_it_closed(unit: str, snapshot) -> None:
+    """D#579: the amount paid, per liter, and how the tank was driven empty."""
+
+    distance, volume = FUEL_UNITS[unit]
+    fuel = _paid_refuel()
+    opened = fuel["refuels"][0]["t"]
+    html = _render(
+        M2, SCREENS["fuel"], fuel=fuel, unit=distance, fuel_unit=volume, refuelExpanded=opened
+    )
+    price = "€6.62 per gallon" if volume == "gal_us" else "€1.75 per liter"
+    assert f"€82.25 · about {price}" in html
+    assert ("36 mph" if distance == "mi" else "58 km/h") in html
+    assert 'value="82.25"' in html and "data-fuel-cost-clear" in html
+    assert html == snapshot
+
+
+def test_an_opened_refuel_without_a_cost_offers_the_field() -> None:
+    fuel = _paid_refuel()
+    opened = fuel["refuels"][1]["t"]
+    html = _render(M2, SCREENS["fuel"], fuel=fuel, refuelExpanded=opened)
+    assert f'data-fuel-cost-in="{opened}"' in html and ">EUR<" in html
+    assert "data-fuel-cost-clear" not in html and "per liter" not in html
+
+
+@pytest.mark.parametrize("unit", ["km", "mi"])
+def test_a_charge_shows_the_drive_it_closed(unit: str) -> None:
+    """D#579: distance and consumption since the last charge, weather and speed."""
+
+    charge = {
+        **_month_of_charging()[0],
+        "since_last_charge": {
+            "km": 164.0,
+            "kwh_per_100km": 20.5,
+            "temp_c": 3.0,
+            "temp_min_c": -2.0,
+            "temp_max_c": 8.0,
+            "avg_speed_kmh": 47,
+        },
+    }
+    shown = {
+        "sessions": [charge],
+        "sessionsExpanded": charge["start"],
+        "display_units": UNITS[unit],
+    }
+    html = _render(I5, SCREENS["charging"], **shown)
+    if unit == "km":
+        assert "164 km · 20.5 kWh/100 km" in html and "47 km/h" in html
+    else:
+        assert "102 mi · 33 kWh/100 mi" in html and "29 mph" in html
+    assert "3 °C (-2–8 °C)" in html
+
+    # A plug-in hybrid or a short hop: the distance alone.
+    charge["since_last_charge"] = {"km": 12.0, "kwh_per_100km": None}
+    html = _render(I5, SCREENS["charging"], **shown)
+    assert "Since the last charge" in html and "km/h" not in html and "mph" not in html
+
+
+def test_a_kwh_is_priced_without_the_fees() -> None:
+    """D#579: €23.40 with €4.50 of parking on 40 kWh is 47 cents a kWh."""
+
+    charge = {**_month_of_charging()[0], "grid_kwh": 40.0}
+    charge["cost"] = {"amount": 23.4, "currency": "EUR", "source": "user", "fees": 4.5}
+    shown = {"sessions": [charge], "sessionsExpanded": charge["start"]}
+    assert "€23.40 · entered · of which fees €4.50 · €0.47 per kWh" in _render(
+        I5, SCREENS["charging"], **shown
+    )
+    charge["cost"] = {"amount": 9.0, "currency": "EUR", "source": "tariff", "partial": True}
+    assert "€9.00 · at least €0.23 per kWh" in _render(I5, SCREENS["charging"], **shown)
+    # Rounding decides the price of a sip: none is shown.
+    charge["grid_kwh"] = 0.4
+    assert "€9.00<" in _render(I5, SCREENS["charging"], **shown)
 
 
 def test_the_fuel_figures_render_in_every_language() -> None:

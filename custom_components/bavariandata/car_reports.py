@@ -35,6 +35,7 @@ from .history.sessions import (
     LOCATION_UNKNOWN,
     house_supplies_this_session,
 )
+from .history.stretch import on_the_way, since_last_charge
 from .history.stations import CHARGE_METHOD_DESCRIPTORS, KIND_DC, streamed_charge_method
 from .car_signals import (
     DESC_ODOMETER,
@@ -166,7 +167,26 @@ class CarReports:
             "range_km": self._numeric(vin, "vehicle.drivetrain.lastRemainingRange"),
         }
         report["bmw_lifetime"] = self.obfcm_lifetime(vin)
+        # What an amount entered on a refuel is taken to be in.
+        report["currency"] = self.pricing_for(vin).currency
+        trips = self.history.trips(vin) if self.history is not None else []
+        for refuel in report.get("refuels", []):
+            since, until = parse_time(refuel["window_from"]), parse_time(refuel["t"])
+            if since is not None and until is not None:
+                refuel["on_the_way"] = on_the_way(trips, since, until, refuel["window_km"])
         return report
+
+    def since_last_charge(self, vin: str) -> dict[str, dict[str, Any]]:
+        """The driving each charge closed, by its id (``history/stretch.py``)."""
+
+        if self.history is None:
+            return {}
+        return since_last_charge(
+            self.history.sessions(vin),
+            self.history.trips(vin),
+            capacity_kwh=self.battery_capacity_kwh(vin),
+            hybrid=self.is_plug_in_hybrid(vin),
+        )
 
     def obfcm_lifetime(self, vin: str) -> dict[str, Any] | None:
         """BMW's lifetime consumption counters (``history/obfcm.py``)."""

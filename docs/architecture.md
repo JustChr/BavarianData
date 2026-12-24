@@ -381,6 +381,7 @@ package and listed at the end.
 | `history/classify.py` | Business, private or commute, automatically. |
 | `history/impossible_trips.py` | Trips that cannot be real. |
 | `history/geocoding.py` | Opt-in reverse geocoding for trip ends outside any zone. |
+| `history/stretch.py` | The driving between two charges or refuels: distance, consumption, temperature, speed. |
 | `history/summary.py` | Month buckets and totals over sessions and trips. |
 | `history/stats.py` | Hourly buckets for long-term statistics. |
 | `history/backfill.py` | Publishes them into HA's long-term statistics. |
