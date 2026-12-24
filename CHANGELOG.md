@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.3] - 2026-12-24
+
 ### Fixed
 - **The start of a charge is no longer missing when the car reports its charging
   power late.** Some cars say they are charging long before they say how fast (22
