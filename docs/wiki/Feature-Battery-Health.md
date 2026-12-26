@@ -95,6 +95,18 @@ estimate agrees with BMW's own capacity figure. A suspicious number is
 **withheld rather than shown** — a health figure that jumped around would be
 worse than an honest "not sure yet."
 
+A number is also withheld when **more than half of the charges behind it can't be
+right** for the battery size BMW reports, even if they agree with each other:
+their energy is well below what the rise in SoC proves, or the car's own power
+readings add up to more than 1.5 times what the battery could have taken and no
+wallbox meter counted the charge. The `suspicious` attribute is then `true`, and
+the card says it is still checking against BMW's figure. The charges stay counted.
+
+Some cars never report their real charging power. The MINI Cooper SE (F56)
+sends the station's current limit, and its phase count only comes with the daily
+fetch, so the calculated power can be a third too low or twice too high. On such
+a car the sensor may never show a number, and that is on purpose.
+
 In an automation or template, the state itself is `learning_0` … `learning_10`;
 *Learning (n/10)* is how Home Assistant shows it, in your language.
 

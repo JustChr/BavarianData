@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Battery health no longer shows a wrong size when the car reports the wrong
+  charging power.** A MINI Cooper SE's charges agreed on 21.4 kWh for a 28 kWh
+  battery, close enough to BMW's figure to be shown after ten of them. The number
+  is now held back when more than half of the charges behind it can't be right for
+  the battery size BMW reports. Your sample count and the trend don't change.
+  Thanks to @cro4711 (#585).
+
 ## [0.9.43-beta.4] - 2026-12-24
 
 ### Added
