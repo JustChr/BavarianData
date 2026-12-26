@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.6] - 2026-12-26
+
 ### Fixed
 - **A charge no longer loses the minutes around a restart** when you have a wallbox
   meter set. BMW often repeats its old battery level right after Home Assistant
