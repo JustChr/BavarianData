@@ -72,6 +72,16 @@ OVERHEAD_KW = 0.3
 # is left out of the pooled estimate (and still drawn on the trend).
 OUTLIER_BAND = 0.15
 
+# What marks a sample as implausible against BMW's own ``maxEnergy`` (#585). A
+# MINI Cooper SE works its power out from a stale phase count and the station's
+# current limit: its charges came to 79-83 % of what their SoC rise proves, or,
+# once the count jumped to three, the curve to 1.7-2.1 times the pack. Honest
+# charges: at least 0.90 on the i5 (at any ``maxEnergy`` up to its as-new 81), 0.97
+# on an X3 30e; a curve up to 1.23 on the i5 and 1.32 on an i3s, whose reported
+# current runs above the wallbox's.
+MIN_PROVEN_SHARE = 0.88
+MAX_CURVE_SHARE = 1.5
+
 
 @dataclass
 class BatteryHealth:
@@ -181,6 +191,60 @@ def _sample_parts(session: ChargingSession) -> tuple[float, float] | None:
     return parts
 
 
+def _warm_up_kwh(session: ChargingSession) -> float:
+    return sum(run.energy_kwh or 0.0 for run in session.runs if run.preconditioning_only)
+
+
+def _sample_kwh(session: ChargingSession) -> float:
+    """The energy behind a sample as it was filed, the car's own draw still in it."""
+
+    if session.energy_measured:
+        return (session.energy_kwh or 0.0) - _warm_up_kwh(session)
+    return sum(
+        run.energy_kwh or 0.0
+        for run in session.runs
+        if run.measured and not run.preconditioning_only
+    )
+
+
+def _curve_kwh(session: ChargingSession) -> float | None:
+    """What the car's own power readings add up to, before the SoC ceiling cut it."""
+
+    curve = session.power_curve
+    if not curve or session.end is None:
+        return None
+    end = max((session.end - session.start).total_seconds(), curve[-1][0])
+    return (
+        sum(
+            power * (until - since)
+            for (since, power), (until, _next) in pairwise([*curve, [end, 0.0]])
+        )
+        / 3600
+    )
+
+
+def _implausible(session: ChargingSession, gained: float, capacity_kwh: float | None) -> bool:
+    """Whether a sample's energy can't be right for a pack of ``capacity_kwh``.
+
+    Too little for the SoC it ``gained``, or, where no wallbox meter counted it,
+    a power curve far above it. The second is filed at the SoC ceiling, which is
+    worked out from BMW's capacity: divided by the rise it gives that figure
+    back and looks like a perfect sample.
+    """
+
+    if not capacity_kwh or capacity_kwh <= 0:
+        return False
+    # One whole percent below the rise, as in ``sessions.proven_energy_kwh``.
+    proven = (gained - 1.0) / 100.0 * capacity_kwh
+    if _sample_kwh(session) < MIN_PROVEN_SHARE * proven:
+        return True
+    drawn, rise = _curve_kwh(session), session.soc_delta
+    if session.grid_source == "meter" or drawn is None or rise is None:
+        return False
+    drawn -= _warm_up_kwh(session) + OVERHEAD_KW * (charging_hours(session) or 0.0)
+    return drawn > MAX_CURVE_SHARE * rise / 100.0 * capacity_kwh
+
+
 def _capacity_sample(session: ChargingSession) -> float | None:
     """The usable-capacity a single session implies, or ``None`` if it can't.
 
@@ -227,13 +291,16 @@ def usable_capacity(
     only sets the vs-new percentage and never gates the estimate. ``sanity_kwh``
     is BMW's own current capacity figure (``maxEnergy``) when available: if our
     estimate diverges from it by more than :data:`SANITY_TOLERANCE` we treat our
-    own maths as suspect and stay in "Learning".
+    own maths as suspect and stay in "Learning". So we do when most of the
+    charges behind the estimate are implausible for that capacity
+    (:func:`_implausible`, #585): they can agree with each other and still sit
+    inside the tolerance. They stay counted; only the figure is withheld.
     """
 
     qualifying = [
-        (parts, parts[0] / (parts[1] / 100.0))
-        for parts in map(_sample_parts, sessions)
-        if parts is not None
+        (parts, parts[0] / (parts[1] / 100.0), session)
+        for session in sessions
+        if (parts := _sample_parts(session)) is not None
     ]
     if not qualifying:
         return BatteryHealth(
@@ -243,8 +310,13 @@ def usable_capacity(
             nominal_kwh=nominal_kwh,
         )
 
-    middle = median(value for _parts, value in qualifying)
-    kept = [parts for parts, value in qualifying if abs(value - middle) <= OUTLIER_BAND * middle]
+    middle = median(value for _parts, value, _session in qualifying)
+    near = [
+        (parts, session)
+        for parts, value, session in qualifying
+        if abs(value - middle) <= OUTLIER_BAND * middle
+    ]
+    kept = [parts for parts, _session in near]
     count = len(kept)
     stored = sum(parts[0] for parts in kept)
     gained = sum(parts[1] for parts in kept)
@@ -266,6 +338,8 @@ def usable_capacity(
         and reference != 0
         and abs(estimate - reference) / reference > SANITY_TOLERANCE
     )
+    doubted = sum(_implausible(session, parts[1], sanity_kwh) for parts, session in near)
+    suspicious = suspicious or doubted * 2 > count
     confident = count >= MIN_SAMPLES and not suspicious
 
     vs_new = None

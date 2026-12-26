@@ -587,6 +587,127 @@ def test_a_close_match_to_bmws_figure_is_trusted():
     assert result.confident is True
 
 
+def _flat(soc_from: float, soc_to: float, filed: float, kw: float, hours: float, **more):
+    """A charge at one power throughout, as a car that sends one reading files it."""
+
+    return _charge(
+        soc_from,
+        soc_to,
+        filed,
+        end=START + timedelta(hours=hours),
+        power_curve=[[t, kw] for t in range(0, int(hours * 3600), 60)],
+        **more,
+    )
+
+
+# A MINI Cooper SE's public charges (#585): the reported 7.3 kW is one phase of a
+# three-phase charge at ~10.4 kW. BMW's ``maxEnergy`` is 28.0.
+MINI_STALE = [
+    (19, 86, 14.847, 7.264, 2.04),
+    (21, 87, 14.378, 7.264, 1.98),
+    (5, 99, 21.636, 7.296, 2.96),
+    (16, 92, 17.059, 7.232, 2.36),
+    (10, 90, 17.712, 7.232, 2.45),
+    (20, 94, 16.563, 7.264, 2.28),
+]
+
+
+def test_charges_that_agree_on_a_wrong_figure_are_withheld():
+    # Twelve of them agree on 21.4 kWh, inside the 25 % BMW's figure allows:
+    # the sensor showed a sound battery at 76 % of its size.
+    charges = [_flat(*charge) for charge in MINI_STALE] * 2
+    result = health.usable_capacity(charges, sanity_kwh=28.0)
+    assert result.usable_kwh == pytest.approx(21.4, abs=0.1)
+    assert result.samples == 12  # still counted: only the figure is held back
+    assert result.suspicious is True
+    assert result.confident is False
+
+
+def test_charges_cut_to_bmws_figure_are_withheld():
+    # Three phases times the station's 32 A: 21.8 kW on an 11 kW charger. The SoC
+    # ceiling files (rise + 2 %) x 28 kWh, and dividing by the rise gives 28 back.
+    result = health.usable_capacity([_flat(25, 96, 20.279, 21.8, 2.2)] * 12, sanity_kwh=28.0)
+    assert result.samples == 12
+    assert result.suspicious is True
+    assert result.confident is False
+
+
+def test_a_few_implausible_charges_do_not_withhold_the_rest():
+    good = [_flat(20, 80, 17.6, 8.8, 2.0)] * 10
+    result = health.usable_capacity(good + [_flat(25, 96, 20.279, 21.8, 2.2)] * 4, sanity_kwh=28.0)
+    assert result.suspicious is False
+    assert result.confident is True
+
+
+def test_a_wallbox_meter_outranks_the_power_curve():
+    # The meter counted what was filed; the car's own reading doesn't matter.
+    charge = _flat(20, 80, 17.6, 21.8, 2.0, grid_kwh=17.6, grid_source="meter")
+    result = health.usable_capacity([charge] * 12, sanity_kwh=28.0)
+    assert result.suspicious is False
+    assert result.confident is True
+
+
+@pytest.mark.parametrize(
+    ("charge", "capacity"),
+    [
+        # An i4's metered charge at 10.3 kW (#197).
+        (_flat(51, 99, 40.5, 10.3, 4.1, grid_kwh=43.087, grid_source="meter"), 80.0),
+        # The same i3s charge with and without its meter: the curve ran 14 % above it.
+        (_flat(28, 99, 27.19, 10.9, 3.3, grid_kwh=31.49, grid_source="meter"), 37.25),
+        (_flat(28, 99, 27.19, 10.9, 3.3), 37.25),
+        # A 320e at 3.6 kW (#574) and an X3 30e at 2.35 kW (D#388): small packs,
+        # slow charging, where the car's own draw is a large share.
+        (_flat(25, 100, 7.89, 3.63, 2.6, grid_kwh=7.89, grid_source="meter"), 9.6),
+        (_flat(8, 100, 8.87, 2.35, 3.8), 10.02),
+        # The i5's leanest charge, against the highest figure BMW has for it.
+        (_flat(40, 71, 22.031, 10.6, 2.08), 78.0),
+    ],
+)
+def test_other_cars_charges_stay_plausible(charge, capacity):
+    result = health.usable_capacity([charge] * 10, sanity_kwh=capacity)
+    assert result.suspicious is False
+    assert result.confident is True
+
+
+def test_without_bmws_figure_nothing_is_called_implausible():
+    # Not judged against the as-new size either: an X2 25e sends 21 kWh for 8.5.
+    charges = [_flat(*charge) for charge in MINI_STALE] * 2
+    assert health.usable_capacity(charges).confident is True
+    assert health.usable_capacity(charges, nominal_kwh=28.0).confident is True
+
+
+def test_a_folded_plug_in_is_judged_by_what_counts():
+    # A warm-up's energy is no part of the sample, and a floored run's isn't either.
+    def run(hours: float, length: float, **more):
+        since = START + timedelta(hours=hours)
+        return models.ChargeRun(start=since, end=since + timedelta(hours=length), **more)
+
+    night = {"energy_kwh": 17.6, "soc_start": 20.0, "soc_end": 80.0, "measured": True}
+    warm = {"energy_kwh": 3.0, "preconditioning_only": True}
+    warmed = _charge(
+        20.0,
+        80.0,
+        20.6,
+        end=START + timedelta(hours=3),
+        power_curve=[[0, 8.8], [7200, 3.0]],
+        runs=[run(0, 2, **night), run(2, 1, **warm)],
+    )
+    floored = {"energy_kwh": 2.5, "soc_start": 80.0, "soc_end": 90.0, "measured": False}
+    mixed = _charge(
+        20.0,
+        90.0,
+        20.1,
+        end=START + timedelta(hours=3),
+        power_curve=[[0, 8.8], [7200, 1.0]],
+        energy_floored=True,
+        runs=[run(0, 2, **night), run(2, 1, **floored)],
+    )
+    for charge in (warmed, mixed):
+        result = health.usable_capacity([charge] * 10, sanity_kwh=28.0)
+        assert result.samples == 10
+        assert result.suspicious is False
+
+
 def test_degradation_series_is_capacity_against_mileage():
     charges = [
         _charge(20.0, 80.0, 48.0, mileage_km=30000.0),

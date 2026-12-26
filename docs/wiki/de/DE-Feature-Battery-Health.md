@@ -106,6 +106,21 @@ Schätzung zu BMWs eigener Kapazitätsangabe passt. Ein verdächtiger Wert wird
 **zurückgehalten statt angezeigt** — ein springender Wert wäre schlimmer als ein
 ehrliches „noch nicht sicher“.
 
+Zurückgehalten wird ein Wert auch, wenn **mehr als die Hälfte der Ladungen
+dahinter nicht stimmen kann**, gemessen an der Akkugröße, die BMW meldet. Das gilt
+auch, wenn sie untereinander übereinstimmen: Ihre Energie liegt deutlich unter
+dem, was der Anstieg des Ladezustands beweist, oder die Leistungswerte des Autos
+ergeben mehr als das 1,5-Fache dessen, was der Akku aufnehmen konnte, und kein
+Wallbox-Zähler hat mitgezählt. Das Attribut `suspicious` ist dann `true`, und die
+Karte sagt, dass noch mit BMWs Angabe abgeglichen wird. Die Ladungen zählen
+weiterhin mit.
+
+Manche Autos melden ihre echte Ladeleistung nie. Der MINI Cooper SE (F56)
+schickt die Stromgrenze der Ladesäule, und seine Phasenzahl kommt nur mit dem
+täglichen Abruf. Die berechnete Leistung kann deshalb ein Drittel zu niedrig oder
+doppelt so hoch sein. Bei so einem Auto zeigt der Sensor vielleicht nie einen
+Wert, und das ist Absicht.
+
 In einer Automation oder einem Template ist der Zustand selbst `learning_0` …
 `learning_10`; *Lernt (n/10)* ist das, was Home Assistant daraus in deiner
 Sprache anzeigt.
