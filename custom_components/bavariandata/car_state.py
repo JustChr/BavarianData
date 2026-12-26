@@ -176,6 +176,10 @@ class SessionState(_ReadOnlyWhenEmpty):
     # between the resume and the first SoC reading that can measure what the
     # gap cost (see ``_apply_gap_credit``).
     gap_credit_soc: float | None = None
+    # The raw energy total when a metered session resumed: the claim on what the
+    # wallbox meter counted across the restart. Set until that credit is taken
+    # (see ``_credit_gap_from_meter``), or the SoC's was taken instead.
+    gap_raw_wh: float | None = None
     # Where the bound wallbox meter stood when this session's cost was last
     # billed: a cursor, so no kilowatt-hour is billed twice.
     grid_meter_billed: float | None = None

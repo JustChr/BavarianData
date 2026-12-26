@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A charge no longer loses the minutes around a restart** when you have a wallbox
+  meter set. BMW often repeats its old battery level right after Home Assistant
+  restarts, so the energy charged in the gap was counted as nothing. It now comes
+  from what the meter counted. Grid energy was always right. Charges
+  already in your history stay as they are.
+
 ## [0.9.43-beta.5] - 2026-12-26
 
 ### Fixed
