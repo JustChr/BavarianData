@@ -279,16 +279,20 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             # decides a resume). A resumed run is credited the gap from its SoC.
             return False
         # A session resumed across a restart is owed whatever the pack gained
-        # while we were away; it can only be measured once a SoC reading from
-        # this session lands, so it is attempted here rather than at the resume.
-        self._apply_gap_credit(vin)
+        # while we were away: what the wallbox meter counted or, without one,
+        # what the SoC says once a reading from this session lands. So it is
+        # attempted here rather than at the resume.
+        credited = self._credit_gap_from_meter(vin)
+        if not credited:
+            self._apply_gap_credit(vin)
         if not power_w or power_w <= 0:
             self._meter_tick(vin)
             return False
         delta_seconds = (now - last).total_seconds()
         if delta_seconds <= 0:
             return False
-        wh = power_w * (delta_seconds / 3600.0)
+        # The meter's gap runs to this instant, so it holds this step already.
+        wh = 0.0 if credited else power_w * (delta_seconds / 3600.0)
 
         # Accumulate raw, expose bounded. Capping each *increment* instead would
         # lose energy for good every time SoC lagged the charge -- and SoC always

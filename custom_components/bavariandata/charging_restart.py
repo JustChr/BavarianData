@@ -143,6 +143,7 @@ class ChargingRestart:
         self._host._car(vin).session.saved_at = None
         self._host._car(vin).session.restored_at = None
         self._host._car(vin).session.gap_credit_soc = None
+        self._host._car(vin).session.gap_raw_wh = None
         self._host._car(vin).session.grid_meter_billed = None
         self._host._car(vin).session.grid_meter_dip = None
         self._host._car(vin).session.grid_meter_gap_from = None
@@ -363,6 +364,12 @@ class ChargingRestart:
         builder = self._host._peek(vin).session.builder
         if builder is not None:
             builder.resumed = True
+            if self._host._peek(vin).session.grid_meter_gap_from is not None:
+                # The wallbox meter counted through the gap: its claim comes
+                # first (see :meth:`_credit_gap_from_meter`).
+                self._host._car(vin).session.gap_raw_wh = (
+                    self._host._peek(vin).charge.energy_session_raw_wh or 0.0
+                )
         if builder is not None and builder.soc_end is not None:
             # Claim the charge that ran while nobody was watching, once a SoC
             # reading from *this* session arrives to measure it (see
@@ -407,6 +414,44 @@ class ChargingRestart:
             # automation waits for, by the same rule as a charge seen ending.
             self._host._fire(EVENT_CHARGING_COMPLETE, payload)
 
+    def _credit_gap_from_meter(self, vin: str) -> bool:
+        """Credit a resumed session what the wallbox meter counted in the gap.
+
+        BMW repeats its last SoC after a restart (the catch-up fetches it), so
+        the SoC credit measured a rise of nothing and was used up: an i5's
+        charge lost the three minutes around a restart. The meter counted them.
+
+        Less what was integrated since the resume, for a meter that answers a
+        few ticks late. The gap runs to this very reading, so the caller must
+        not integrate this step on top. ``True`` when the credit was taken;
+        only the raw total moves, and the session is still held to the meter.
+        Runs before the step is billed, which uses the gap's start up.
+        """
+
+        session = self._host._peek(vin).session
+        raw_at_resume, gap_from = session.gap_raw_wh, session.grid_meter_gap_from
+        if raw_at_resume is None or gap_from is None:
+            return False
+        meter_now = self._session_grid_meter_kwh(vin, session.builder)
+        if meter_now is None:
+            return False
+        self._host._car(vin).session.gap_raw_wh = None
+        if meter_now <= gap_from:
+            return False
+        self._host._car(vin).session.gap_credit_soc = None
+        charge = self._host._car(vin).charge
+        raw = charge.energy_session_raw_wh or 0.0
+        charge.energy_session_raw_wh = max(raw, raw_at_resume + (meter_now - gap_from) * 1000.0)
+        if debug_enabled():
+            _LOGGER.debug(
+                "[charge] %s GAP credit %s kWh (wallbox meter %s -> %s across the restart)",
+                vin,
+                round((charge.energy_session_raw_wh - raw) / 1000.0, 3),
+                gap_from,
+                meter_now,
+            )
+        return True
+
     def _apply_gap_credit(self, vin: str) -> None:
         """Credit the SoC a resumed session gained while we were not watching.
 
@@ -427,6 +472,8 @@ class ChargingRestart:
         gained = soc_now - baseline
         if not capacity or capacity <= 0 or gained <= 0:
             return
+        # One gap, one credit: a meter that answers later has nothing to add.
+        self._host._car(vin).session.gap_raw_wh = None
         credit_wh = gained / 100.0 * capacity * 1000.0
         charge = self._host._car(vin).charge
         charge.energy_session_raw_wh = (charge.energy_session_raw_wh or 0.0) + credit_wh

@@ -1406,6 +1406,77 @@ def test_a_charge_reloaded_midway_still_measures_the_pack(order, reloads):
     assert charge(True) == pytest.approx(charge(False), rel=0.02)
 
 
+def _charge_across_a_gap(*, stale_soc: bool, meter_late: bool = False) -> tuple[float, float]:
+    """A 7 kW charge with ten minutes of restart in it: its kWh, and the meter's."""
+
+    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+    try:
+        _reload_charge(h, 100)
+        counted = 1000.0 + 7.0 * 101 / 60
+        h.restart(downtime_s=600, meter_after=counted)
+        if meter_late:
+            h.hass.set_state(METER, "unavailable")
+        soc = 30 if stale_soc else 39
+        h.send(111, soc=soc, status="CHARGINGACTIVE", power=7000, step="catch-up")
+        if meter_late:
+            for minute in range(112, 116):
+                h.advance_to(minute)
+        _reload_ticks(h, 116 if meter_late else 112, 310)
+        h.send(310.5, soc=78, status="CHARGINGENDED", power=0)
+        h.settle()
+        (session,) = h.sessions()
+        assert session.interrupted and session.resumed
+        return session.energy_kwh, session.grid_kwh
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize("meter_late", [False, True])
+@pytest.mark.parametrize("stale_soc", [True, False])
+def test_the_meter_measures_what_a_restart_missed(stale_soc, meter_late):
+    """The i5, 26 Dec 2026: BMW repeated its old SoC after a restart.
+
+    The gap was credited from that SoC, so as nothing, and never again: the
+    charge stayed short of the meter by what ran while nobody watched.
+    """
+
+    energy, grid = _charge_across_a_gap(stale_soc=stale_soc, meter_late=meter_late)
+    assert grid == pytest.approx(35.0, abs=0.1)
+    assert energy == pytest.approx(grid, rel=0.005)
+
+
+def test_only_the_gap_is_taken_from_the_meter():
+    """The car says 5 kW, the wallbox 7: what we watched stays the car's figure."""
+
+    def ticks(since: int, until: int) -> None:
+        for minute in range(since, until + 1):
+            h.meter(minute, 1000.0 + 7.0 * (minute - 10) / 60)
+            if minute % 10 == 0:
+                h.send(minute, soc=int(20 + 5.0 * (minute - 10) / 60 / 60 * 100))
+
+    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+    try:
+        h.send(9, soc=20, target=100, step="before")
+        h.meter(10, 1000.0)
+        h.send(10, soc=20, status="CHARGINGACTIVE", power=5000)
+        ticks(11, 100)
+        h.restart(downtime_s=600, meter_after=1000.0 + 7.0 * 101 / 60)
+        h.send(111, soc=27, status="CHARGINGACTIVE", power=5000, step="catch-up")
+        ticks(112, 310)
+        h.send(310.5, soc=45, status="CHARGINGENDED", power=0)
+        h.settle()
+
+        (session,) = h.sessions()
+        assert not session.energy_floored
+        # Eleven minutes at the meter's 7 kW, the rest at the car's 5.
+        expected = 5.0 * 289.5 / 60 + 7.0 * 11 / 60
+        assert session.energy_kwh == pytest.approx(expected, abs=0.1)
+        assert session.energy_kwh < 0.98 * session.grid_kwh
+        assert not session.energy_measured
+    finally:
+        h.close()
+
+
 @pytest.mark.parametrize("status", ["CHARGINGENDED", "NOCHARGING"])
 def test_a_charge_that_ended_during_the_restart_measures_nothing(status):
     """Its SoC is newer than its last meter reading, though the two kWh agree.
