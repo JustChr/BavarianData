@@ -191,8 +191,10 @@ startest, aktualisierst oder die Integration neu lädst. Wenn Home Assistant
 zurückkommt:
 
 - **lädt noch** — derselbe Ladevorgang läuft einfach weiter, und die Energie, die
-  der Akku gewonnen hat, während niemand zusah, wird aus dem gemessenen
-  Ladezustand gutgeschrieben;
+  der Akku gewonnen hat, während niemand zusah, wird gutgeschrieben: aus deinem
+  [Wallbox-Zähler](DE-Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history),
+  wenn einer eingestellt ist, sonst aus dem Ladezustand, sofern das Auto schon
+  einen neuen gemeldet hat;
 - **Laden schon vorbei** — der Ladevorgang endet beim letzten tatsächlich gesehenen
   Wert, nicht in dem Moment, in dem die Integration es bemerkte. Was danach noch
   floss, ist nicht im Wert enthalten, der Datensatz ist also eine *Untergrenze*.
