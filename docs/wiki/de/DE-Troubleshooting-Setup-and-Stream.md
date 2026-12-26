@@ -139,6 +139,16 @@ und öffne den Bildschirm dann erneut.
    einem „das Auto sendet es nicht“-Problem unterscheiden kannst. Kommen von einer
    Datengruppe *einige* Felder an, ist sie in Ordnung; kommt keines an, liegt es an
    der Auswahl.
+4. Immer noch nichts? **Fahre etwa zehn Minuten**, parke, verriegle das Auto und
+   warte 15 Minuten. Manche älteren Autos senden erst etwas,
+   [wenn eine Fahrt endet](DE-Feature-Trips#older-cars-that-report-only-at-the-end-of-a-trip).
+5. Kommt auch nach der Fahrt nichts an, **fordere dein Datenarchiv an**, auf der
+   CarData-Seite im BMW-Portal. Es kommt direkt von BMW, ohne BavarianData.
+   Fehlen darin Kilometerstand, Tank- oder Ladestand und Position, hat BMW diese
+   Daten von deinem Auto nicht. Mit Einstellungen in Home Assistant lässt sich das
+   nicht beheben; wende dich an den BMW-Support. Ver- und Entriegeln und die
+   Fahrzeugsuche in der MyBMW App können trotzdem funktionieren. Veröffentliche das
+   Archiv nicht: Es enthält deine FIN und kann Positionen enthalten.
 
 Streamt **48 Stunden** lang nichts, erscheint unter **Einstellungen → Reparaturen**
 der Hinweis **„Keine BMW CarData Stream-Daten empfangen“**, der hierher verweist.

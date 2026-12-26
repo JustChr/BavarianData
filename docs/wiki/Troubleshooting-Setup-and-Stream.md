@@ -134,6 +134,15 @@ then open the screen again.
    which expected descriptors haven't arrived, so you can tell a selection
    problem from a car-doesn't-send-it problem. A cluster with *some* fields
    arriving is healthy; one with none is the selection problem.
+4. Still nothing? **Take a real drive** of about ten minutes, then park, lock the
+   car and wait 15 minutes. Some older cars send nothing until
+   [a trip ends](Feature-Trips#older-cars-that-report-only-at-the-end-of-a-trip).
+5. If the drive brings nothing either, **request your data archive** on the BMW
+   CarData page in the portal. It comes straight from BMW, without BavarianData.
+   If it has no mileage, fuel or charge level and no position, BMW holds no such
+   data for your car. Changing settings in Home Assistant can't fix that; ask BMW
+   support. Locking, unlocking and finding the car in the MyBMW app can work all
+   the same. Don't post the archive: it contains your VIN and can contain positions.
 
 If nothing streams for **48 hours**, a repair issue titled **"No BMW CarData
 stream data received"** appears under **Settings → Repairs**, pointing back here.
