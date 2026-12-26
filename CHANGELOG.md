@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.5] - 2026-12-26
+
 ### Fixed
 - **Battery health no longer shows a wrong size when the car reports the wrong
   charging power.** A MINI Cooper SE's charges agreed on 21.4 kWh for a 28 kWh
