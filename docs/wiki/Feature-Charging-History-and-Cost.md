@@ -167,8 +167,10 @@ Home Assistant, updating it, or reloading the integration in the middle of one
 no longer loses it. When Home Assistant comes back:
 
 - **still charging** — the same session simply carries on, and the energy the
-  pack gained while nothing was watching is credited back from the state of
-  charge that measured it;
+  pack gained while nothing was watching is credited back: from your
+  [wallbox meter](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history)
+  if one is set, otherwise from the state of charge, as far as the car has
+  reported a new one;
 - **charging already over** — the session is recorded ending at the last reading
   actually seen, not at the moment the integration noticed. Whatever flowed
   after that reading is not in the figure, so the record is a *floor*.
