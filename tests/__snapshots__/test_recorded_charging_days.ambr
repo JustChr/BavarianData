@@ -1,0 +1,941 @@
+# serializer version: 1
+# name: test_a_car_that_says_volts_and_amperes
+  '''
+  [1.00] send soc=20,target=100,plug=CONNECTED
+    signal new_sensor["<vin>", "vehicle.body.chargingPort.status"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.stateOfCharge.target"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 20.0
+  [10.00] send soc=20,status=CHARGINGACTIVE
+    debug: [charge] <vin> OPEN at 2026-09-26T08:10:00+00:00 zone=Home soc=20.0 target=100.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 20.0, "status": "CHARGINGACTIVE", "target_soc": 100.0, "vehicle": null, "vin": "<vin>"}
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.status"] x1
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T08:10:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 20.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T08:10:00+00:00", "soc_baseline": 20.0, "soc_end": null, "soc_start": 20.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 100.0, "vin": "<vin>"}
+  [10.10] send ac_volt=230,ac_amp=16
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.acAmpere"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.acVoltage"] x1
+  [10.20] send phases=1
+    signal energy["<vin>"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.phaseNumber"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 20.06
+    get_soc_rate = 33.455
+    get_lifetime_energy_kwh = 0.006
+    get_session_energy_kwh = 0.006
+    session_progress = {"cost_partial": false, "cost_so_far": 0.0, "currency": "EUR", "soc_start": 20.0, "solar_percent": 66.7}
+  [60.00] wait 60
+    signal energy["<vin>"] x8
+    signal soc_estimate["<vin>"] x100
+  [60.00] send phases=3
+    get_soc_estimate = 47.82
+    get_lifetime_energy_kwh = 0.22
+    get_session_energy_kwh = 0.22
+    session_progress = {"cost_partial": false, "cost_so_far": 0.03, "currency": "EUR", "soc_start": 20.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.03373333333333333, "currency": "EUR", "priced_kwh": 0.22, "unpriced_kwh": 0.0}, "curve": [[12, 3.68], [90, 3.68], [150, 3.68], [210, 3.68], [270, 3.68], [330, 3.68], [390, 3.68], [450, 3.68], [510, 3.68], [570, 3.68], [630, 3.68], [690, 3.68], [750, 3.68], [810, 3.68], [870, 3.68], [930, 3.68], [990, 3.68], [1050, 3.68], [1110, 3.68], [1170, 3.68], [1230, 3.68], [1290, 3.68], [1350, 3.68], [1410, 3.68], [1470, 3.68], [1530, 3.68], [1590, 3.68], [1650, 3.68], [1710, 3.68], [1770, 3.68], [1830, 3.68], [1890, 3.68], [1950, 3.68], [2010, 3.68], [2070, 3.68], [2130, 3.68], [2190, 3.68], [2250, 3.68], [2310, 3.68], [2370, 3.68], [2430, 3.68], [2490, 3.68], [2550, 3.68], [2610, 3.68], [2670, 3.68], [2730, 3.68], [2790, 3.68], [2850, 3.68], [2910, 3.68], [2970, 3.68]], "energy_raw_wh": 3060.53333333333, "energy_wh": 220.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.8098666666666694, "cost": {"amount": 0.430846222222222, "currency": "EUR", "priced_kwh": 2.809866666666659, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.9366222222222236, "pv": 1.8732444444444472}}}, "interrupted": false, "interval": 60, "last_offset": 3000, "last_power": 3.68, "last_sample_at": "2026-09-26T09:00:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.07333333333333333, "pv": 0.14666666666666667}}, "peak_power_kw": 3.68, "saved_at": "2026-09-26T09:00:00+00:00", "soc_baseline": 20.0, "soc_end": 20.0, "soc_start": 20.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 100.0, "vin": "<vin>"}
+  [63.00] advance 63
+    signal soc_estimate["<vin>"] x6
+  [63.00] send phases=1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 52.28
+  [120.00] wait 120
+    signal soc_estimate["<vin>"] x114
+  [120.00] send status=CHARGINGENDED,ac_volt=0,ac_amp=0
+    debug: [trigger] <vin> plugged_not_charging BEGIN
+    event situation {"active": true, "entry_id": "entry", "since": "2026-09-26T10:00:00+00:00", "situation": "plugged_not_charging", "soc": 84.1, "target_soc": 100.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at [120.17]
+    get_soc_estimate = 84.07
+    get_soc_rate = null
+    charging_active = false
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.03373333333333333, "currency": "EUR", "priced_kwh": 0.22, "unpriced_kwh": 0.0}, "curve": [[12, 3.68], [90, 3.68], [150, 3.68], [210, 3.68], [270, 3.68], [330, 3.68], [390, 3.68], [450, 3.68], [510, 3.68], [570, 3.68], [630, 3.68], [690, 3.68], [750, 3.68], [810, 3.68], [870, 3.68], [930, 3.68], [990, 3.68], [1050, 3.68], [1110, 3.68], [1170, 3.68], [1230, 3.68], [1290, 3.68], [1350, 3.68], [1410, 3.68], [1470, 3.68], [1530, 3.68], [1590, 3.68], [1650, 3.68], [1710, 3.68], [1770, 3.68], [1830, 3.68], [1890, 3.68], [1950, 3.68], [2010, 3.68], [2070, 3.68], [2130, 3.68], [2190, 3.68], [2250, 3.68], [2310, 3.68], [2370, 3.68], [2430, 3.68], [2490, 3.68], [2550, 3.68], [2610, 3.68], [2670, 3.68], [2730, 3.68], [2790, 3.68], [2850, 3.68], [2910, 3.68], [2970, 3.68], [3030, 11.04], [3090, 11.04], [3150, 11.04], [3210, 3.68], [3270, 3.68], [3330, 3.68], [3390, 3.68], [3450, 3.68], [3510, 3.68], [3570, 3.68], [3630, 3.68], [3690, 3.68], [3750, 3.68], [3810, 3.68], [3870, 3.68], [3930, 3.68], [3990, 3.68], [4050, 3.68], [4110, 3.68], [4170, 3.68], [4230, 3.68], [4290, 3.68], [4350, 3.68], [4410, 3.68], [4470, 3.68], [4530, 3.68], [4590, 3.68], [4650, 3.68], [4710, 3.68], [4770, 3.68], [4830, 3.68], [4890, 3.68], [4950, 3.68], [5010, 3.68], [5070, 3.68], [5130, 3.68], [5190, 3.68], [5250, 3.68], [5310, 3.68], [5370, 3.68], [5430, 3.68], [5490, 3.68], [5550, 3.68], [5610, 3.68], [5670, 3.68], [5730, 3.68], [5790, 3.68], [5850, 3.68], [5910, 3.68], [5970, 3.68], [6030, 3.68], [6090, 3.68], [6150, 3.68], [6210, 3.68], [6270, 3.68], [6330, 3.68], [6390, 3.68], [6450, 3.68], [6510, 3.68], [6570, 3.68]], "energy_raw_wh": 7108.533333333357, "energy_wh": 220.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 6.857866666666689, "cost": {"amount": 1.051539555555551, "currency": "EUR", "priced_kwh": 6.857866666666671, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 2.285955555555547, "pv": 4.571911111111094}}}, "interrupted": false, "interval": 60, "last_offset": 6600, "last_power": 3.68, "last_sample_at": "2026-09-26T10:00:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.07333333333333333, "pv": 0.14666666666666667}}, "peak_power_kw": 11.04, "saved_at": "2026-09-26T10:00:00+00:00", "soc_baseline": 20.0, "soc_end": 20.0, "soc_start": 20.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 100.0, "vin": "<vin>"}
+  [120.10] send soc=95
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 95.0
+  [122.00] advance 122
+    debug: [charge] <vin> FLOOR +1.031 kWh (soc 20.0 -> 95.0 proves 8.14 kWh)
+    debug: [charge] <vin> SETTLE +7.92 kWh at close (soc 20.0 -> 95.0)
+    debug: [charge] <vin> CLOSE(CHARGINGENDED) energy=8.14 kWh soc=20.0->95.0 zone=Home assumed=False odo=None cost={'amount': 1.09, 'currency': 'EUR', 'source': 'tariff', 'partial': True, 'unpriced_kwh': 1.031} priced/unpriced=7.108533333333337/1.0314666666666428
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=11.0
+    event charging_stopped {"complete": false, "cost": {"amount": 1.09, "currency": "EUR", "partial": true, "source": "tariff", "unpriced_kwh": 1.031}, "energy_kwh": 8.14, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 95.0, "status": "CHARGINGENDED", "target_soc": 100.0, "vehicle": null, "vin": "<vin>"}
+    event charging_interrupted {"complete": false, "cost": {"amount": 1.09, "currency": "EUR", "partial": true, "source": "tariff", "unpriced_kwh": 1.031}, "energy_kwh": 8.14, "entry_id": "entry", "preconditioning_only": false, "reason": null, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 95.0, "status": "CHARGINGENDED", "target_soc": 100.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x2
+    signal history["<vin>"] x1
+    timers due at []
+  [123.00] send soc=96
+    debug: [charge] <vin> FLOOR +0.11 kWh (soc 20.0 -> 96.0 proves 8.25 kWh)
+    debug: [charge] <vin> LATE END soc 95.0 -> 96.0 energy 8.14 -> 8.25 kWh
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=11.0
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 96.0
+    get_lifetime_energy_kwh = 8.25
+    get_session_energy_kwh = 8.25
+    session_progress = null
+    has_open_session = false
+    history.open_session = null
+  [130.00] send plug=DISCONNECTED
+    debug: [trigger] <vin> plugged_not_charging END
+    event situation {"active": false, "entry_id": "entry", "since": "2026-09-26T10:00:00+00:00", "situation": "plugged_not_charging", "soc": 96.0, "target_soc": 100.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal history["<vin>"] x1
+  == stored
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T08:10:00+00:00"
+      end: "2026-09-26T10:00:00+00:00"
+      soc_start: 20.0
+      soc_end: 96.0
+      target_soc: 100.0
+      energy_kwh: 8.25
+      grid_kwh: null
+      peak_power_kw: 11.04
+      power_curve: [[12, 3.68], [90, 3.68], [150, 3.68], [210, 3.68], [270, 3.68], [330, 3.68], [390, 3.68], [450, 3.68], [510, 3.68], [570, 3.68], [630, 3.68], [690, 3.68], [750, 3.68], [810, 3.68], [870, 3.68], [930, 3.68], [990, 3.68], [1050, 3.68], [1110, 3.68], [1170, 3.68], [1230, 3.68], [1290, 3.68], [1350, 3.68], [1410, 3.68], [1470, 3.68], [1530, 3.68], [1590, 3.68], [1650, 3.68], [1710, 3.68], [1770, 3.68], [1830, 3.68], [1890, 3.68], [1950, 3.68], [2010, 3.68], [2070, 3.68], [2130, 3.68], [2190, 3.68], [2250, 3.68], [2310, 3.68], [2370, 3.68], [2430, 3.68], [2490, 3.68], [2550, 3.68], [2610, 3.68], [2670, 3.68], [2730, 3.68], [2790, 3.68], [2850, 3.68], [2910, 3.68], [2970, 3.68], [3030, 11.04], [3090, 11.04], [3150, 11.04], [3210, 3.68], [3270, 3.68], [3330, 3.68], [3390, 3.68], [3450, 3.68], [3510, 3.68], [3570, 3.68], [3630, 3.68], [3690, 3.68], [3750, 3.68], [3810, 3.68], [3870, 3.68], [3930, 3.68], [3990, 3.68], [4050, 3.68], [4110, 3.68], [4170, 3.68], [4230, 3.68], [4290, 3.68], [4350, 3.68], [4410, 3.68], [4470, 3.68], [4530, 3.68], [4590, 3.68], [4650, 3.68], [4710, 3.68], [4770, 3.68], [4830, 3.68], [4890, 3.68], [4950, 3.68], [5010, 3.68], [5070, 3.68], [5130, 3.68], [5190, 3.68], [5250, 3.68], [5310, 3.68], [5370, 3.68], [5430, 3.68], [5490, 3.68], [5550, 3.68], [5610, 3.68], [5670, 3.68], [5730, 3.68], [5790, 3.68], [5850, 3.68], [5910, 3.68], [5970, 3.68], [6030, 3.68], [6090, 3.68], [6150, 3.68], [6210, 3.68], [6270, 3.68], [6330, 3.68], [6390, 3.68], [6450, 3.68], [6510, 3.68], [6570, 3.68], [6600, 3.68]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 1.09, "currency": "EUR", "partial": true, "source": "tariff", "unpriced_kwh": 1.031}
+      end_reason: "CHARGINGENDED"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: false
+      energy_mix: {"grid": 2.37, "pv": 4.739, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: true
+  '''
+# ---
+# name: test_a_fast_charge_on_the_road
+  '''
+  [1.00] send odometer=20000,soc=15,target=80
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.stateOfCharge.target"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 15.0
+    soc_driven_km = 0.0
+  [10.00] send soc=15,status=CHARGINGACTIVE,power=150000
+    debug: [charge] <vin> OPEN at 2026-09-26T08:10:00+00:00 zone=None soc=15.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 15.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.method"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.status"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.charging.power"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_rate = 200.0
+    get_charge_eta = null
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T08:10:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 15.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": "dc", "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": null}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T08:10:00+00:00", "soc_baseline": 15.0, "soc_end": null, "soc_start": 15.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [20.00] wait 20
+    signal energy["<vin>"] x2
+    signal soc_estimate["<vin>"] x20
+  [20.00] meter 1004.0
+    get_soc_estimate = 48.33
+    get_lifetime_energy_kwh = 1.5
+    get_session_energy_kwh = 1.5
+    history.open_session = {"charge_method": "dc", "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [[30, 150.0], [90, 150.0], [150, 150.0], [210, 150.0], [270, 150.0], [330, 150.0], [390, 150.0], [450, 150.0], [510, 150.0], [570, 150.0]], "energy_raw_wh": 25000.0, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 22.25, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": 600, "last_power": 150.0, "last_sample_at": "2026-09-26T08:20:00+00:00", "late_start": false, "location": {"zone": null}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": 150.0, "saved_at": "2026-09-26T08:20:00+00:00", "soc_baseline": 15.0, "soc_end": 15.0, "soc_start": 15.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [20.00] send soc=45,power=120000
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 45.75
+    get_soc_rate = 160.0
+  [30.00] wait 30
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x20
+  [30.00] send soc=70,power=60000
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 70.75
+    get_soc_rate = 80.0
+    get_lifetime_energy_kwh = 24.0
+    get_session_energy_kwh = 24.0
+    history.open_session = {"charge_method": "dc", "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [[30, 150.0], [90, 150.0], [150, 150.0], [210, 150.0], [270, 150.0], [330, 150.0], [390, 150.0], [450, 150.0], [510, 150.0], [570, 150.0], [630, 120.0], [690, 120.0], [750, 120.0], [810, 120.0], [870, 120.0], [930, 120.0], [990, 120.0], [1050, 120.0], [1110, 120.0], [1170, 120.0]], "energy_raw_wh": 45000.0, "energy_wh": 24000.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 20.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 120.0, "last_sample_at": "2026-09-26T08:30:00+00:00", "late_start": false, "location": {"zone": null}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": 150.0, "saved_at": "2026-09-26T08:30:00+00:00", "soc_baseline": 15.0, "soc_end": 45.0, "soc_start": 15.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [38.00] wait 38
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x14
+  [38.00] send soc=80,power=40000
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    get_soc_rate = 53.333
+    get_lifetime_energy_kwh = 42.75
+    get_session_energy_kwh = 42.75
+    history.open_session = {"charge_method": "dc", "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [[30, 150.0], [90, 150.0], [150, 150.0], [210, 150.0], [270, 150.0], [330, 150.0], [390, 150.0], [450, 150.0], [510, 150.0], [570, 150.0], [630, 120.0], [690, 120.0], [750, 120.0], [810, 120.0], [870, 120.0], [930, 120.0], [990, 120.0], [1050, 120.0], [1110, 120.0], [1170, 120.0], [1230, 60.0], [1290, 60.0], [1350, 60.0], [1410, 60.0], [1470, 60.0]], "energy_raw_wh": 50000.0, "energy_wh": 42749.99999999999, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 6.750000000000007, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": 1500, "last_power": 60.0, "last_sample_at": "2026-09-26T08:35:00+00:00", "late_start": false, "location": {"zone": null}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": 150.0, "saved_at": "2026-09-26T08:35:00+00:00", "soc_baseline": 15.0, "soc_end": 70.0, "soc_start": 15.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [38.50] wait 38.5
+    signal energy["<vin>"] x1
+  [38.50] send status=CHARGINGENDED,power=0
+    signal soc_estimate["<vin>"] x1
+    timers due at [38.67]
+    get_soc_rate = null
+    get_charge_eta = 0
+    get_lifetime_energy_kwh = 50.25
+    get_session_energy_kwh = 50.25
+    charging_active = false
+  [38.67] settled
+    debug: [charge] <vin> CLOSE(CHARGINGENDED) energy=50.25 kWh soc=15.0->80.0 zone=None assumed=False odo=20000.0 cost=None priced/unpriced=0.0/0.0
+    debug: [health] <vin> samples=1 usable=77.1 confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": true, "cost": null, "energy_kwh": 50.25, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 80.0, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    event charging_complete {"complete": true, "cost": null, "energy_kwh": 50.25, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 80.0, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    timers due at []
+    session_progress = null
+    has_open_session = false
+    history.open_session = null
+  == stored
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T08:10:00+00:00"
+      end: "2026-09-26T08:38:30+00:00"
+      soc_start: 15.0
+      soc_end: 80.0
+      target_soc: 80.0
+      energy_kwh: 50.25
+      grid_kwh: null
+      peak_power_kw: 150.0
+      power_curve: [[30, 150.0], [90, 150.0], [150, 150.0], [210, 150.0], [270, 150.0], [330, 150.0], [390, 150.0], [450, 150.0], [510, 150.0], [570, 150.0], [630, 120.0], [690, 120.0], [750, 120.0], [810, 120.0], [870, 120.0], [930, 120.0], [990, 120.0], [1050, 120.0], [1110, 120.0], [1170, 120.0], [1230, 60.0], [1290, 60.0], [1350, 60.0], [1410, 60.0], [1470, 60.0], [1530, 60.0], [1590, 60.0], [1650, 60.0], [1710, 40.0]]
+      location: {"zone": null}
+      location_assumed: false
+      cost: null
+      end_reason: "CHARGINGENDED"
+      mileage_km: 20000.0
+      enriched: false
+      late_start: false
+      interrupted: false
+      energy_mix: null
+      grid_source: null
+      charge_method: "dc"
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+  '''
+# ---
+# name: test_a_metered_charge_at_home_with_a_restart_in_it
+  '''
+  [1.00] send odometer=12345,soc=40,target=80,plug=DISCONNECTED
+    signal new_sensor["<vin>", "vehicle.body.chargingPort.status"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.stateOfCharge.target"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 40.0
+    soc_driven_km = 0.0
+  [10.00] send soc=40,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T08:10:00+00:00 zone=Home soc=40.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 40.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.status"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.charging.power"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_rate = 14.667
+    get_charge_eta = null
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T08:10:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 40.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": 1000.0, "grid_meter_start": 1000.0, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T08:10:00+00:00", "soc_baseline": 40.0, "soc_end": null, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [30.00] wait 30
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [30.00] meter 1003.7
+    get_soc_estimate = 44.89
+    get_lifetime_energy_kwh = 1.5
+    get_session_energy_kwh = 1.5
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": 1000.0, "grid_meter_start": 1000.0, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T08:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T08:30:00+00:00", "soc_baseline": 40.0, "soc_end": 40.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [31.00] wait 31
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [31.00] send soc=44
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 44.75
+    get_lifetime_energy_kwh = 3.7
+    get_session_energy_kwh = 3.7
+    session_progress = {"cost_partial": false, "cost_so_far": 0.53, "currency": "EUR", "soc_start": 40.0, "solar_percent": 66.7}
+  [60.00] wait 60
+    signal soc_estimate["<vin>"] x58
+  [60.00] meter 1009.4
+    get_soc_estimate = 51.84
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5311205673759036, "currency": "EUR", "priced_kwh": 3.463829787234154, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [1290, 11.0], [1350, 11.0], [1410, 11.0], [1470, 11.0], [1530, 11.0], [1590, 11.0], [1650, 11.0], [1710, 11.0], [1770, 11.0], [1830, 11.0], [1890, 11.0], [1950, 11.0], [2010, 11.0], [2070, 11.0], [2130, 11.0], [2190, 11.0], [2250, 11.0], [2310, 11.0], [2370, 11.0], [2430, 11.0], [2490, 11.0], [2550, 11.0], [2610, 11.0], [2670, 11.0], [2730, 11.0], [2790, 11.0], [2850, 11.0], [2910, 11.0], [2970, 11.0]], "energy_raw_wh": 9166.666666666672, "energy_wh": 3700.0000000000455, "grid_meter_last": 1003.7, "grid_meter_start": 1000.0, "held": {"battery_kwh": 5.374999999999962, "cost": {"amount": 0.03621276595743672, "currency": "EUR", "priced_kwh": 0.23617021276589156, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.07872340425529734, "pv": 0.15744680851059467}}}, "interrupted": false, "interval": 60, "last_offset": 3000, "last_power": 11.0, "last_sample_at": "2026-09-26T09:00:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.1546099290780512, "pv": 2.3092198581561023}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T09:00:00+00:00", "soc_baseline": 40.0, "soc_end": 44.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [61.00] wait 61
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [61.00] send soc=51
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 51.75
+    get_lifetime_energy_kwh = 9.35
+    get_session_energy_kwh = 9.35
+    session_progress = {"cost_partial": false, "cost_so_far": 2.85, "currency": "EUR", "soc_start": 40.0, "solar_percent": 26.2}
+  [71.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED open session from 2026-09-26T08:10:00+00:00 energy=9.35 kWh soc=40.0->51.0; awaiting the stream
+    timers due at [86.0]
+    get_soc_estimate = 51.0
+    charging_active = false
+    soc_driven_km = null
+    in_unconfirmed_restored_charges = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 2.8473333333333115, "currency": "EUR", "priced_kwh": 9.399999999999974, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [1290, 11.0], [1350, 11.0], [1410, 11.0], [1470, 11.0], [1530, 11.0], [1590, 11.0], [1650, 11.0], [1710, 11.0], [1770, 11.0], [1830, 11.0], [1890, 11.0], [1950, 11.0], [2010, 11.0], [2070, 11.0], [2130, 11.0], [2190, 11.0], [2250, 11.0], [2310, 11.0], [2370, 11.0], [2430, 11.0], [2490, 11.0], [2550, 11.0], [2610, 11.0], [2670, 11.0], [2730, 11.0], [2790, 11.0], [2850, 11.0], [2910, 11.0], [2970, 11.0], [3030, 11.0]], "energy_raw_wh": 9350.000000000004, "energy_wh": 9350.000000000004, "grid_meter_last": 1009.4, "grid_meter_start": 1000.0, "held": {"battery_kwh": 4.440892098500626e-15, "cost": {"amount": 1.7763568394002505e-15, "currency": "EUR", "priced_kwh": 4.440892098500626e-15, "unpriced_kwh": 0.0}, "mix": {"totals": {"battery": 8.881784197001252e-16, "grid": 3.552713678800501e-15, "pv": 1.1102230246251565e-16}}}, "interrupted": false, "interval": 60, "last_offset": 3060, "last_power": 11.0, "last_sample_at": "2026-09-26T09:01:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"battery": 1.036363636363623, "grid": 5.896969696969652, "pv": 2.466666666666697}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T09:01:00+00:00", "soc_baseline": 40.0, "soc_end": 51.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [72.00] wait 72
+    signal soc_estimate["<vin>"] x2
+  [72.00] send soc=54,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> RESUME restored session (energy=9.35 kWh so far)
+    debug: [charge] <vin> GAP credit 2.2 kWh (wallbox meter 1009.4 -> 1011.6 across the restart)
+    signal soc_estimate["<vin>"] x1
+    timers due at []
+    get_soc_estimate = 54.25
+    charging_active = true
+    soc_driven_km = 0.0
+    in_unconfirmed_restored_charges = false
+  [101.00] wait 101
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x58
+  [101.00] meter 1017.4
+    get_soc_estimate = 61.34
+    get_lifetime_energy_kwh = 11.642
+    get_session_energy_kwh = 11.642
+    session_progress = {"cost_partial": true, "cost_so_far": 2.85, "currency": "EUR", "soc_start": 40.0, "solar_percent": 26.2}
+    history.open_session = {"charge_method": null, "cost": {"amount": 2.8473333333333133, "currency": "EUR", "priced_kwh": 9.399999999999977, "unpriced_kwh": 2.2000000000000455}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [1290, 11.0], [1350, 11.0], [1410, 11.0], [1470, 11.0], [1530, 11.0], [1590, 11.0], [1650, 11.0], [1710, 11.0], [1770, 11.0], [1830, 11.0], [1890, 11.0], [1950, 11.0], [2010, 11.0], [2070, 11.0], [2130, 11.0], [2190, 11.0], [2250, 11.0], [2310, 11.0], [2370, 11.0], [2430, 11.0], [2490, 11.0], [2550, 11.0], [2610, 11.0], [2670, 11.0], [2730, 11.0], [2790, 11.0], [2850, 11.0], [2910, 11.0], [2970, 11.0], [3030, 11.0], [3750, 11.0], [3810, 11.0], [3870, 11.0], [3930, 11.0], [3990, 11.0], [4050, 11.0], [4110, 11.0], [4170, 11.0], [4230, 11.0], [4290, 11.0], [4350, 11.0], [4410, 11.0], [4470, 11.0], [4530, 11.0], [4590, 11.0], [4650, 11.0], [4710, 11.0], [4770, 11.0], [4830, 11.0], [4890, 11.0], [4950, 11.0], [5010, 11.0], [5070, 11.0], [5130, 11.0], [5190, 11.0], [5250, 11.0]], "energy_raw_wh": 16225.000000000018, "energy_wh": 11641.666666666715, "grid_meter_last": 1011.6, "grid_meter_start": 1000.0, "held": {"battery_kwh": 4.491666666666671, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {"battery": 0.0, "grid": 0.0, "pv": 0.0}}}, "interrupted": true, "interval": 60, "last_offset": 5250, "last_power": 11.0, "last_sample_at": "2026-09-26T09:37:30+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"battery": 1.036363636363624, "grid": 5.896969696969656, "pv": 2.466666666666697, "unknown": 2.2000000000000455}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T09:37:30+00:00", "soc_baseline": 40.0, "soc_end": 54.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [102.00] wait 102
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [102.00] send soc=61
+    get_soc_estimate = 61.58
+    get_lifetime_energy_kwh = 17.05
+    get_session_energy_kwh = 17.05
+    session_progress = {"cost_partial": true, "cost_so_far": 5.17, "currency": "EUR", "soc_start": 40.0, "solar_percent": 16.2}
+  [131.00] wait 131
+    signal energy["<vin>"] x4
+    signal soc_estimate["<vin>"] x58
+  [131.00] meter 1023.2
+    get_soc_estimate = 68.67
+    get_lifetime_energy_kwh = 17.4
+    get_session_energy_kwh = 17.4
+    history.open_session = {"charge_method": null, "cost": {"amount": 5.167333333333295, "currency": "EUR", "priced_kwh": 15.199999999999932, "unpriced_kwh": 2.2000000000000455}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [1290, 11.0], [1350, 11.0], [1410, 11.0], [1470, 11.0], [1530, 11.0], [1590, 11.0], [1650, 11.0], [1710, 11.0], [1770, 11.0], [1830, 11.0], [1890, 11.0], [1950, 11.0], [2010, 11.0], [2070, 11.0], [2130, 11.0], [2190, 11.0], [2250, 11.0], [2310, 11.0], [2370, 11.0], [2430, 11.0], [2490, 11.0], [2550, 11.0], [2610, 11.0], [2670, 11.0], [2730, 11.0], [2790, 11.0], [2850, 11.0], [2910, 11.0], [2970, 11.0], [3030, 11.0], [3750, 11.0], [3810, 11.0], [3870, 11.0], [3930, 11.0], [3990, 11.0], [4050, 11.0], [4110, 11.0], [4170, 11.0], [4230, 11.0], [4290, 11.0], [4350, 11.0], [4410, 11.0], [4470, 11.0], [4530, 11.0], [4590, 11.0], [4650, 11.0], [4710, 11.0], [4770, 11.0], [4830, 11.0], [4890, 11.0], [4950, 11.0], [5010, 11.0], [5070, 11.0], [5130, 11.0], [5190, 11.0], [5250, 11.0], [5310, 11.0], [5370, 11.0], [5430, 11.0], [5490, 11.0], [5550, 11.0], [5610, 11.0], [5670, 11.0], [5730, 11.0], [5790, 11.0], [5850, 11.0], [5910, 11.0], [5970, 11.0], [6030, 11.0], [6090, 11.0], [6150, 11.0], [6210, 11.0], [6270, 11.0], [6330, 11.0], [6390, 11.0], [6450, 11.0], [6510, 11.0], [6570, 11.0], [6630, 11.0], [6690, 11.0], [6750, 11.0], [6810, 11.0], [6870, 11.0], [6930, 11.0], [6990, 11.0], [7050, 11.0]], "energy_raw_wh": 21725.000000000087, "energy_wh": 17399.999999999978, "grid_meter_last": 1017.4, "grid_meter_start": 1000.0, "held": {"battery_kwh": 4.233333333333413, "cost": {"amount": 4.965163490671009e-53, "currency": "EUR", "priced_kwh": 1.251672038866885e-52, "unpriced_kwh": 0.0}, "mix": {"totals": {"battery": 2.298686801236578e-53, "grid": 1.0304048964510802e-52, "pv": 0.0}}}, "interrupted": true, "interval": 60, "last_offset": 7050, "last_power": 11.0, "last_sample_at": "2026-09-26T10:07:30+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"battery": 2.09090909090907, "grid": 10.642424242424164, "pv": 2.466666666666697, "unknown": 2.2000000000000455}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T10:07:30+00:00", "soc_baseline": 40.0, "soc_end": 61.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [132.00] wait 132
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [132.00] send status=CHARGINGENDED,power=0
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.reasonChargingEnd"] x1
+    signal soc_estimate["<vin>"] x1
+    timers due at [132.17]
+    get_soc_estimate = 68.92
+    get_soc_rate = null
+    get_charge_eta = 0
+    get_lifetime_energy_kwh = 22.55
+    get_session_energy_kwh = 22.55
+    session_progress = {"cost_partial": true, "cost_so_far": 7.49, "currency": "EUR", "soc_start": 40.0, "solar_percent": 11.7}
+    charging_active = false
+  [134.00] wait 134
+    debug: [charge] <vin> CLOSE(CHARGINGENDED) energy=22.55 kWh soc=40.0->61.0 zone=Home assumed=False odo=12345.0 cost={'amount': 7.49, 'currency': 'EUR', 'source': 'tariff', 'partial': True, 'unpriced_kwh': 2.2} priced/unpriced=21.0/2.2000000000000455
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": false, "cost": {"amount": 7.49, "currency": "EUR", "partial": true, "source": "tariff", "unpriced_kwh": 2.2}, "energy_kwh": 22.55, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 68.9, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    timers due at []
+  [134.00] send soc=69
+    debug: [charge] <vin> LATE END soc 61.0 -> 69.0 energy 22.55 -> 22.55 kWh
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    signal history["<vin>"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 69.0
+    session_progress = null
+    has_open_session = false
+    history.open_session = null
+  [161.00] send plug=DISCONNECTED
+    signal history["<vin>"] x1
+  == stored
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T08:10:00+00:00"
+      end: "2026-09-26T10:12:00+00:00"
+      soc_start: 40.0
+      soc_end: 69.0
+      target_soc: 80.0
+      energy_kwh: 22.55
+      grid_kwh: 23.2
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [1290, 11.0], [1350, 11.0], [1410, 11.0], [1470, 11.0], [1530, 11.0], [1590, 11.0], [1650, 11.0], [1710, 11.0], [1770, 11.0], [1830, 11.0], [1890, 11.0], [1950, 11.0], [2010, 11.0], [2070, 11.0], [2130, 11.0], [2190, 11.0], [2250, 11.0], [2310, 11.0], [2370, 11.0], [2430, 11.0], [2490, 11.0], [2550, 11.0], [2610, 11.0], [2670, 11.0], [2730, 11.0], [2790, 11.0], [2850, 11.0], [2910, 11.0], [2970, 11.0], [3030, 11.0], [3750, 11.0], [3810, 11.0], [3870, 11.0], [3930, 11.0], [3990, 11.0], [4050, 11.0], [4110, 11.0], [4170, 11.0], [4230, 11.0], [4290, 11.0], [4350, 11.0], [4410, 11.0], [4470, 11.0], [4530, 11.0], [4590, 11.0], [4650, 11.0], [4710, 11.0], [4770, 11.0], [4830, 11.0], [4890, 11.0], [4950, 11.0], [5010, 11.0], [5070, 11.0], [5130, 11.0], [5190, 11.0], [5250, 11.0], [5310, 11.0], [5370, 11.0], [5430, 11.0], [5490, 11.0], [5550, 11.0], [5610, 11.0], [5670, 11.0], [5730, 11.0], [5790, 11.0], [5850, 11.0], [5910, 11.0], [5970, 11.0], [6030, 11.0], [6090, 11.0], [6150, 11.0], [6210, 11.0], [6270, 11.0], [6330, 11.0], [6390, 11.0], [6450, 11.0], [6510, 11.0], [6570, 11.0], [6630, 11.0], [6690, 11.0], [6750, 11.0], [6810, 11.0], [6870, 11.0], [6930, 11.0], [6990, 11.0], [7050, 11.0], [7110, 11.0], [7170, 11.0], [7230, 11.0], [7290, 11.0], [7320, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 7.49, "currency": "EUR", "partial": true, "source": "tariff", "unpriced_kwh": 2.2}
+      end_reason: "CHARGINGENDED"
+      mileage_km: 12345.0
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"battery": 3.145, "grid": 15.388, "pv": 2.467, "solar_percent": 11.7, "unknown": 2.2}
+      grid_source: "meter"
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+      resumed: true
+  '''
+# ---
+# name: test_a_night_of_pauses_and_a_warm_up
+  '''
+  [1.00] send odometer=12345,soc=60,target=80,plug=CONNECTED
+    signal new_sensor["<vin>", "vehicle.body.chargingPort.status"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.stateOfCharge.target"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 60.0
+    soc_driven_km = 0.0
+  [10.00] send soc=60,status=CHARGINGACTIVE,power=7000
+    debug: [charge] <vin> OPEN at 2026-09-26T08:10:00+00:00 zone=Home soc=60.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 60.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.status"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.charging.power"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_rate = 9.333
+    get_charge_eta = null
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T08:10:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 60.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": 500.0, "grid_meter_start": 500.0, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T08:10:00+00:00", "soc_baseline": 60.0, "soc_end": null, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [30.00] wait 30
+    signal energy["<vin>"] x26
+    signal soc_estimate["<vin>"] x40
+  [30.00] meter 502.3
+    get_soc_estimate = 63.11
+    get_lifetime_energy_kwh = 1.5
+    get_session_energy_kwh = 1.5
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0]], "energy_raw_wh": 2333.333333333333, "energy_wh": 1500.0, "grid_meter_last": 500.0, "grid_meter_start": 500.0, "held": {"battery_kwh": 0.7750000000000005, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 7.0, "last_sample_at": "2026-09-26T08:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": 7.0, "saved_at": "2026-09-26T08:30:00+00:00", "soc_baseline": 60.0, "soc_end": 60.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [31.00] wait 31
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [31.00] send status=NOCHARGING,power=0
+    debug: [trigger] <vin> plugged_not_charging BEGIN
+    event situation {"active": true, "entry_id": "entry", "since": "2026-09-26T08:31:00+00:00", "situation": "plugged_not_charging", "soc": 63.3, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at [33.0]
+    get_soc_estimate = 63.27
+    get_soc_rate = null
+    get_charge_eta = 0
+    get_lifetime_energy_kwh = 2.3
+    get_session_energy_kwh = 2.3
+    session_progress = {"cost_partial": false, "cost_so_far": 0.3, "currency": "EUR", "soc_start": 60.0, "solar_percent": 66.7}
+    charging_active = false
+  [32.00] send status=CHARGINGACTIVE,power=7000
+    debug: [charge] <vin> RESUME after status flap; keeping session
+    debug: [trigger] <vin> plugged_not_charging END
+    event situation {"active": false, "entry_id": "entry", "since": "2026-09-26T08:31:00+00:00", "situation": "plugged_not_charging", "soc": 63.3, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at []
+    get_soc_rate = 9.333
+    get_charge_eta = null
+    charging_active = true
+  [40.00] wait 40
+    signal soc_estimate["<vin>"] x16
+  [40.00] meter 503.4
+    get_soc_estimate = 64.51
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.29698245614035634, "currency": "EUR", "priced_kwh": 1.936842105263194, "unpriced_kwh": 0.0}, "curve": [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0], [1230, 7.0], [1350, 7.0], [1410, 7.0], [1470, 7.0], [1530, 7.0], [1590, 7.0], [1650, 7.0], [1710, 7.0], [1770, 7.0]], "energy_raw_wh": 3383.3333333333358, "energy_wh": 2300.0000000000114, "grid_meter_last": 502.3, "grid_meter_start": 500.0, "held": {"battery_kwh": 1.0249999999999893, "cost": {"amount": 0.055684210526312006, "currency": "EUR", "priced_kwh": 0.3631578947368175, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.12105263157893908, "pv": 0.24210526315787817}}}, "interrupted": false, "interval": 60, "last_offset": 1800, "last_power": 7.0, "last_sample_at": "2026-09-26T08:40:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.6456140350877313, "pv": 1.2912280701754626}}, "peak_power_kw": 7.0, "saved_at": "2026-09-26T08:40:00+00:00", "soc_baseline": 60.0, "soc_end": 60.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [41.00] wait 41
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [41.00] send soc=64,status=CHARGINGPAUSED,power=0
+    debug: [trigger] <vin> plugged_not_charging BEGIN
+    event situation {"active": true, "entry_id": "entry", "since": "2026-09-26T08:41:00+00:00", "situation": "plugged_not_charging", "soc": 64.7, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at [43.0]
+    get_soc_estimate = 64.67
+    get_soc_rate = null
+    get_charge_eta = 0
+    get_lifetime_energy_kwh = 3.4
+    get_session_energy_kwh = 3.4
+    session_progress = {"cost_partial": false, "cost_so_far": 0.5, "currency": "EUR", "soc_start": 60.0, "solar_percent": 66.7}
+    charging_active = false
+  [200.00] advance 200
+    event charging_paused {"entry_id": "entry", "soc": 64.7, "status": "CHARGINGPAUSED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    timers due at [203.0]
+  [200.00] send status=CHARGINGACTIVE,power=7000
+    debug: [charge] <vin> RESUME after status flap; keeping session
+    debug: [trigger] <vin> plugged_not_charging END
+    debug: [trigger] <vin> bavariandata_preconditioning BEGIN
+    event charging_resumed {"entry_id": "entry", "soc": 64.7, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    event situation {"active": false, "entry_id": "entry", "since": "2026-09-26T08:41:00+00:00", "situation": "plugged_not_charging", "soc": 64.7, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    event preconditioning {"active": true, "activity": "heating", "entry_id": "entry", "error": null, "soc": 64.7, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal new_sensor["<vin>", "vehicle.vehicle.preConditioning.activity"] x1
+    signal soc_estimate["<vin>"] x1
+    timers due at []
+    get_charge_eta = null
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5026374269005774, "currency": "EUR", "priced_kwh": 3.2780701754385486, "unpriced_kwh": 0.0}, "curve": [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0], [1230, 7.0], [1350, 7.0], [1410, 7.0], [1470, 7.0], [1530, 7.0], [1590, 7.0], [1650, 7.0], [1710, 7.0], [1770, 7.0], [1830, 7.0]], "energy_raw_wh": 3500.0000000000027, "energy_wh": 3399.9999999999773, "grid_meter_last": 503.4, "grid_meter_start": 500.0, "held": {"battery_kwh": 0.1000000000000234, "cost": {"amount": 0.01869590643275232, "currency": "EUR", "priced_kwh": 0.1219298245614282, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.04064327485380942, "pv": 0.08128654970761884}}}, "interrupted": false, "interval": 60, "last_offset": 1860, "last_power": 7.0, "last_sample_at": "2026-09-26T08:41:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.0926900584795163, "pv": 2.1853801169590326}}, "peak_power_kw": 7.0, "saved_at": "2026-09-26T11:18:00+00:00", "soc_baseline": 60.0, "soc_end": 60.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [210.00] send 
+    debug: [trigger] <vin> bavariandata_preconditioning END
+    event preconditioning {"active": false, "activity": "inactive", "entry_id": "entry", "error": null, "soc": 64.7, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    get_soc_rate = 9.333
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5026374269005774, "currency": "EUR", "priced_kwh": 3.2780701754385486, "unpriced_kwh": 0.0}, "curve": [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0], [1230, 7.0], [1350, 7.0], [1410, 7.0], [1470, 7.0], [1530, 7.0], [1590, 7.0], [1650, 7.0], [1710, 7.0], [1770, 7.0], [1830, 7.0], [11430, 7.0], [11490, 7.0], [11550, 7.0], [11610, 7.0], [11670, 7.0], [11730, 7.0], [11790, 7.0], [11850, 7.0]], "energy_raw_wh": 4433.333333333336, "energy_wh": 3399.9999999999773, "grid_meter_last": 503.4, "grid_meter_start": 500.0, "held": {"battery_kwh": 0.9750000000000236, "cost": {"amount": 0.01869590643275232, "currency": "EUR", "priced_kwh": 0.1219298245614282, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.04064327485380942, "pv": 0.08128654970761884}}}, "interrupted": false, "interval": 60, "last_offset": 11880, "last_power": 7.0, "last_sample_at": "2026-09-26T11:28:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.0926900584795163, "pv": 2.1853801169590326}}, "paused_s": 9540, "peak_power_kw": 7.0, "preconditioning_seen": true, "saved_at": "2026-09-26T11:28:00+00:00", "soc_baseline": 60.0, "soc_end": 64.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [260.00] wait 260
+    signal soc_estimate["<vin>"] x100
+  [260.00] meter 510.6
+    get_soc_estimate = 72.44
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5026374269005774, "currency": "EUR", "priced_kwh": 3.2780701754385486, "unpriced_kwh": 0.0}, "curve": [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0], [1230, 7.0], [1350, 7.0], [1410, 7.0], [1470, 7.0], [1530, 7.0], [1590, 7.0], [1650, 7.0], [1710, 7.0], [1770, 7.0], [1830, 7.0], [11430, 7.0], [11490, 7.0], [11550, 7.0], [11610, 7.0], [11670, 7.0], [11730, 7.0], [11790, 7.0], [11850, 7.0], [11910, 7.0], [11970, 7.0], [12030, 7.0], [12090, 7.0], [12150, 7.0], [12210, 7.0], [12270, 7.0], [12330, 7.0], [12390, 7.0], [12450, 7.0], [12510, 7.0], [12570, 7.0], [12630, 7.0], [12690, 7.0], [12750, 7.0], [12810, 7.0], [12870, 7.0], [12930, 7.0], [12990, 7.0], [13050, 7.0], [13110, 7.0], [13170, 7.0], [13230, 7.0], [13290, 7.0], [13350, 7.0], [13410, 7.0], [13470, 7.0], [13530, 7.0], [13590, 7.0], [13650, 7.0], [13710, 7.0], [13770, 7.0], [13830, 7.0], [13890, 7.0], [13950, 7.0], [14010, 7.0], [14070, 7.0], [14130, 7.0], [14190, 7.0], [14250, 7.0], [14310, 7.0], [14370, 7.0], [14430, 7.0], [14490, 7.0], [14550, 7.0], [14610, 7.0], [14670, 7.0], [14730, 7.0], [14790, 7.0], [14850, 7.0]], "energy_raw_wh": 10266.666666666672, "energy_wh": 3399.9999999999773, "grid_meter_last": 503.4, "grid_meter_start": 500.0, "held": {"battery_kwh": 6.808333333333362, "cost": {"amount": 0.01869590643275232, "currency": "EUR", "priced_kwh": 0.1219298245614282, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.04064327485380942, "pv": 0.08128654970761884}}}, "interrupted": false, "interval": 60, "last_offset": 14880, "last_power": 7.0, "last_sample_at": "2026-09-26T12:18:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.0926900584795163, "pv": 2.1853801169590326}}, "paused_s": 9540, "peak_power_kw": 7.0, "preconditioning_seen": true, "saved_at": "2026-09-26T12:18:00+00:00", "soc_baseline": 60.0, "soc_end": 64.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [261.00] wait 261
+    signal energy["<vin>"] x1
+    signal soc_estimate["<vin>"] x2
+  [261.00] send soc=74,status=NOCHARGING,power=0
+    debug: [trigger] <vin> plugged_not_charging BEGIN
+    event situation {"active": true, "entry_id": "entry", "since": "2026-09-26T12:21:00+00:00", "situation": "plugged_not_charging", "soc": 74.2, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at [263.0]
+    get_soc_estimate = 74.25
+    get_soc_rate = null
+    get_charge_eta = 0
+    get_lifetime_energy_kwh = 10.6
+    get_session_energy_kwh = 10.6
+    session_progress = {"cost_partial": false, "cost_so_far": 1.62, "currency": "EUR", "soc_start": 60.0, "solar_percent": 66.7}
+    charging_active = false
+  [270.00] advance 270
+    debug: [charge] <vin> CLOSE(NOCHARGING) energy=10.6 kWh soc=60.0->74.0 zone=Home assumed=False odo=12345.0 cost={'amount': 1.63, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=10.600000000000021/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_paused {"entry_id": "entry", "soc": 74.2, "status": "NOCHARGING", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    event charging_stopped {"complete": false, "cost": {"amount": 1.63, "currency": "EUR", "source": "tariff"}, "energy_kwh": 10.6, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 74.2, "status": "NOCHARGING", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    event charging_interrupted {"complete": false, "cost": {"amount": 1.63, "currency": "EUR", "source": "tariff"}, "energy_kwh": 10.6, "entry_id": "entry", "preconditioning_only": false, "reason": null, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 74.2, "status": "NOCHARGING", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    timers due at []
+  [400.00] meter 510.9
+    session_progress = null
+    has_open_session = false
+    history.open_session = null
+  [480.00] advance 480
+    debug: [charge] <vin> SILENT run 2026-09-26T14:40:00+00:00..2026-09-26T14:50:30+00:00 0.7 kWh soc=74.0->74.0
+    signal history["<vin>"] x1
+  [500.00] send plug=DISCONNECTED
+    debug: [charge] <vin> FOLD 2 runs plugged=2026-09-26T08:01:00+00:00..2026-09-26T16:20:00+00:00 energy=11.3 kWh
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    debug: [trigger] <vin> plugged_not_charging END
+    event situation {"active": false, "entry_id": "entry", "since": "2026-09-26T12:21:00+00:00", "situation": "plugged_not_charging", "soc": 74.2, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal history["<vin>"] x1
+  == stored
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T08:10:00+00:00"
+      end: "2026-09-26T14:50:30+00:00"
+      soc_start: 60.0
+      soc_end: 74.0
+      target_soc: 80.0
+      energy_kwh: 11.3
+      grid_kwh: 11.3
+      peak_power_kw: 7.0
+      power_curve: [[30, 7.0], [90, 7.0], [150, 7.0], [210, 7.0], [270, 7.0], [330, 7.0], [390, 7.0], [450, 7.0], [510, 7.0], [570, 7.0], [630, 7.0], [690, 7.0], [750, 7.0], [810, 7.0], [870, 7.0], [930, 7.0], [990, 7.0], [1050, 7.0], [1110, 7.0], [1170, 7.0], [1230, 7.0], [1350, 7.0], [1410, 7.0], [1470, 7.0], [1530, 7.0], [1590, 7.0], [1650, 7.0], [1710, 7.0], [1770, 7.0], [1830, 7.0], [11430, 7.0], [11490, 7.0], [11550, 7.0], [11610, 7.0], [11670, 7.0], [11730, 7.0], [11790, 7.0], [11850, 7.0], [11910, 7.0], [11970, 7.0], [12030, 7.0], [12090, 7.0], [12150, 7.0], [12210, 7.0], [12270, 7.0], [12330, 7.0], [12390, 7.0], [12450, 7.0], [12510, 7.0], [12570, 7.0], [12630, 7.0], [12690, 7.0], [12750, 7.0], [12810, 7.0], [12870, 7.0], [12930, 7.0], [12990, 7.0], [13050, 7.0], [13110, 7.0], [13170, 7.0], [13230, 7.0], [13290, 7.0], [13350, 7.0], [13410, 7.0], [13470, 7.0], [13530, 7.0], [13590, 7.0], [13650, 7.0], [13710, 7.0], [13770, 7.0], [13830, 7.0], [13890, 7.0], [13950, 7.0], [14010, 7.0], [14070, 7.0], [14130, 7.0], [14190, 7.0], [14250, 7.0], [14310, 7.0], [14370, 7.0], [14430, 7.0], [14490, 7.0], [14550, 7.0], [14610, 7.0], [14670, 7.0], [14730, 7.0], [14790, 7.0], [14850, 7.0], [14910, 7.0], [14970, 7.0], [15030, 7.0], [15060, 7.0], [15060, 0.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 1.74, "currency": "EUR", "source": "tariff"}
+      end_reason: "NOCHARGING"
+      mileage_km: 12345.0
+      enriched: false
+      late_start: false
+      interrupted: false
+      energy_mix: {"grid": 3.766, "pv": 7.534, "solar_percent": 66.7}
+      grid_source: "meter"
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+      paused_s: 17880
+      runs: [{"cost": 1.63, "end": "2026-09-26T12:21:00+00:00", "energy_kwh": 10.6, "grid_kwh": 10.6, "measured": true, "soc_end": 74.0, "soc_start": 60.0, "start": "2026-09-26T08:10:00+00:00"}, {"cost": 0.11, "end": "2026-09-26T14:50:30+00:00", "energy_kwh": 0.7, "grid_kwh": 0.7, "measured": true, "preconditioning_only": true, "soc_end": 74.0, "soc_start": 74.0, "start": "2026-09-26T14:40:00+00:00"}]
+  '''
+# ---
+# name: test_charges_a_restart_did_not_keep
+  '''
+  [10.00] send soc=40,target=80,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T08:10:00+00:00 zone=Home soc=40.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 40.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.electricEngine.charging.status"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.charging.power"] x1
+    signal new_sensor["<vin>", "vehicle.powertrain.electric.battery.stateOfCharge.target"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 40.0
+    get_soc_rate = 14.667
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T08:10:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 40.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T08:10:00+00:00", "soc_baseline": 40.0, "soc_end": null, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [30.00] wait 30
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [30.00] send soc=45
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 45.25
+    get_lifetime_energy_kwh = 1.5
+    get_session_energy_kwh = 1.5
+    session_progress = {"cost_partial": false, "cost_so_far": 0.23, "currency": "EUR", "soc_start": 40.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.31816666666666654, "currency": "EUR", "priced_kwh": 2.0750000000000015, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.6916666666666668, "pv": 1.3833333333333335}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T08:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T08:30:00+00:00", "soc_baseline": 40.0, "soc_end": 40.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [32.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED open session from 2026-09-26T08:10:00+00:00 energy=1.5 kWh soc=40.0->45.0; awaiting the stream
+    timers due at [47.0]
+    get_soc_estimate = 45.0
+    charging_active = false
+    in_unconfirmed_restored_charges = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.1666666666666683, "cost": {"amount": 0.3322222222222221, "currency": "EUR", "priced_kwh": 2.1666666666666683, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.7222222222222223, "pv": 1.4444444444444446}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T08:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T08:30:00+00:00", "soc_baseline": 40.0, "soc_end": 45.0, "soc_start": 40.0, "start": "2026-09-26T08:10:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [33.00] wait 33
+    signal soc_estimate["<vin>"] x2
+  [33.00] send soc=46,status=CHARGINGENDED,power=0
+    debug: [charge] <vin> SETTLE +2.167 kWh at close (soc 40.0 -> 46.0)
+    debug: [charge] <vin> CLOSE(CHARGINGENDED) energy=3.667 kWh soc=40.0->46.0 zone=Home assumed=False odo=None cost={'amount': 0.56, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=3.666666666666665/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": false, "cost": {"amount": 0.56, "currency": "EUR", "source": "tariff"}, "energy_kwh": 3.667, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T08:10:00+00:00", "soc": 46.0, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x2
+    signal history["<vin>"] x1
+    signal soc_estimate["<vin>"] x1
+    timers due at []
+    get_soc_estimate = 46.25
+    get_soc_rate = null
+    get_lifetime_energy_kwh = 3.667
+    get_session_energy_kwh = 3.667
+    session_progress = null
+    has_open_session = false
+    in_unconfirmed_restored_charges = false
+    history.open_session = null
+  [63.00] send soc=46,target=80,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T09:03:00+00:00 zone=Home soc=46.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 46.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 46.0
+    get_soc_rate = 14.667
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T09:03:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 46.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T09:03:00+00:00", "soc_baseline": 46.0, "soc_end": null, "soc_start": 46.0, "start": "2026-09-26T09:03:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [83.00] wait 83
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [83.00] send soc=51
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 51.25
+    get_lifetime_energy_kwh = 5.167
+    get_session_energy_kwh = 1.5
+    session_progress = {"cost_partial": false, "cost_so_far": 0.23, "currency": "EUR", "soc_start": 46.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.31816666666666654, "currency": "EUR", "priced_kwh": 2.0750000000000015, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.6916666666666668, "pv": 1.3833333333333335}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T09:23:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T09:23:00+00:00", "soc_baseline": 46.0, "soc_end": 46.0, "soc_start": 46.0, "start": "2026-09-26T09:03:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [85.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED open session from 2026-09-26T09:03:00+00:00 energy=1.5 kWh soc=46.0->51.0; awaiting the stream
+    timers due at [100.0]
+    get_soc_estimate = 51.0
+    charging_active = false
+    in_unconfirmed_restored_charges = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.1666666666666683, "cost": {"amount": 0.3322222222222221, "currency": "EUR", "priced_kwh": 2.1666666666666683, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.7222222222222223, "pv": 1.4444444444444446}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T09:23:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T09:23:00+00:00", "soc_baseline": 46.0, "soc_end": 51.0, "soc_start": 46.0, "start": "2026-09-26T09:03:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [86.00] wait 86
+    signal soc_estimate["<vin>"] x2
+  [86.00] send status=NOCHARGING,power=0
+    signal soc_estimate["<vin>"] x1
+    timers due at [88.0]
+    get_soc_estimate = 51.73
+    get_soc_rate = null
+  [96.00] advance 96
+    debug: [charge] <vin> SETTLE +2.167 kWh at close (soc 46.0 -> 51.0)
+    debug: [charge] <vin> CLOSE(NOCHARGING) energy=3.667 kWh soc=46.0->51.0 zone=Home assumed=False odo=None cost={'amount': 0.56, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=3.666666666666665/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": false, "cost": {"amount": 0.56, "currency": "EUR", "source": "tariff"}, "energy_kwh": 3.667, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T09:03:00+00:00", "soc": 51.0, "status": "NOCHARGING", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x2
+    signal history["<vin>"] x1
+    timers due at []
+  [126.00] send soc=52,target=80,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T10:06:00+00:00 zone=Home soc=52.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 52.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 52.0
+    get_soc_rate = 14.667
+    get_lifetime_energy_kwh = 7.334
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T10:06:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 52.0, "solar_percent": null}
+    charging_active = true
+    in_unconfirmed_restored_charges = false
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T10:06:00+00:00", "soc_baseline": 52.0, "soc_end": null, "soc_start": 52.0, "start": "2026-09-26T10:06:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [146.00] wait 146
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [146.00] send soc=57
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 57.25
+    get_lifetime_energy_kwh = 8.834
+    get_session_energy_kwh = 1.5
+    session_progress = {"cost_partial": false, "cost_so_far": 0.23, "currency": "EUR", "soc_start": 52.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.31816666666666654, "currency": "EUR", "priced_kwh": 2.0750000000000015, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.6916666666666668, "pv": 1.3833333333333335}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T10:26:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T10:26:00+00:00", "soc_baseline": 52.0, "soc_end": 52.0, "soc_start": 52.0, "start": "2026-09-26T10:06:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [148.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED open session from 2026-09-26T10:06:00+00:00 energy=1.5 kWh soc=52.0->57.0; awaiting the stream
+    timers due at [163.0]
+    get_soc_estimate = 57.0
+    charging_active = false
+    in_unconfirmed_restored_charges = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.1666666666666683, "cost": {"amount": 0.3322222222222221, "currency": "EUR", "priced_kwh": 2.1666666666666683, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.7222222222222223, "pv": 1.4444444444444446}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T10:26:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T10:26:00+00:00", "soc_baseline": 52.0, "soc_end": 57.0, "soc_start": 52.0, "start": "2026-09-26T10:06:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [168.00] advance 168
+    debug: [charge] <vin> SETTLE +2.167 kWh at close (soc 52.0 -> 57.0)
+    debug: [charge] <vin> CLOSE(restart) energy=3.667 kWh soc=52.0->57.0 zone=Home assumed=False odo=None cost={'amount': 0.56, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=3.666666666666665/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": false, "cost": {"amount": 0.56, "currency": "EUR", "source": "tariff"}, "energy_kwh": 3.667, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T10:06:00+00:00", "soc": 57.0, "status": "restart", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x2
+    signal history["<vin>"] x1
+    signal soc_estimate["<vin>"] x40
+    timers due at []
+  [198.00] wait 198
+    signal soc_estimate["<vin>"] x60
+  [198.00] send soc=58,target=80,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T11:18:00+00:00 zone=Home soc=58.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 58.8, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 58.75
+    get_lifetime_energy_kwh = 11.001
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T11:18:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 58.0, "solar_percent": null}
+    charging_active = true
+    in_unconfirmed_restored_charges = false
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T11:18:00+00:00", "soc_baseline": 58.0, "soc_end": null, "soc_start": 58.0, "start": "2026-09-26T11:18:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [218.00] wait 218
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [218.00] send soc=63
+    get_soc_estimate = 63.64
+    get_lifetime_energy_kwh = 12.501
+    get_session_energy_kwh = 1.5
+    session_progress = {"cost_partial": false, "cost_so_far": 0.23, "currency": "EUR", "soc_start": 58.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.31816666666666654, "currency": "EUR", "priced_kwh": 2.0750000000000015, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.6916666666666668, "pv": 1.3833333333333335}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T11:38:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T11:38:00+00:00", "soc_baseline": 58.0, "soc_end": 58.0, "soc_start": 58.0, "start": "2026-09-26T11:18:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [518.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED stale (saved 2026-09-26T11:38:00+00:00); closing at 2026-09-26T11:38:00+00:00
+    debug: [charge] <vin> CLOSE(restart) energy=1.5 kWh soc=58.0->63.0 zone=Home assumed=False odo=None cost={'amount': 0.23, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=1.5000000000000002/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=None
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    get_soc_estimate = 63.0
+    session_progress = null
+    has_open_session = false
+    charging_active = false
+    history.open_session = null
+  [548.00] wait 548
+    signal soc_estimate["<vin>"] x1
+  [548.00] send plug=CONNECTED
+    signal new_sensor["<vin>", "vehicle.body.chargingPort.status"] x1
+    get_soc_rate = null
+  [549.00] send soc=64,target=80,status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> OPEN at 2026-09-26T17:09:00+00:00 zone=Home soc=64.0 target=80.0 pricing=entity price_now=0.3
+    event charging_started {"entry_id": "entry", "soc": 64.0, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 64.0
+    get_soc_rate = 14.667
+    get_session_energy_kwh = 0.0
+    get_session_start = "2026-09-26T17:09:00+00:00"
+    session_progress = {"cost_partial": false, "cost_so_far": null, "currency": null, "soc_start": 64.0, "solar_percent": null}
+    has_open_session = true
+    charging_active = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "curve": [], "energy_raw_wh": 0.0, "energy_wh": 0.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 0.0, "cost": {"amount": 0.0, "currency": "EUR", "priced_kwh": 0.0, "unpriced_kwh": 0.0}, "mix": {"totals": {}}}, "interrupted": false, "interval": 60, "last_offset": null, "last_power": null, "last_sample_at": null, "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {}}, "peak_power_kw": null, "saved_at": "2026-09-26T17:09:00+00:00", "soc_baseline": 64.0, "soc_end": null, "soc_start": 64.0, "start": "2026-09-26T17:09:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [569.00] wait 569
+    signal energy["<vin>"] x17
+    signal soc_estimate["<vin>"] x40
+  [569.00] send soc=69
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 69.25
+    get_lifetime_energy_kwh = 14.001
+    get_session_energy_kwh = 1.5
+    session_progress = {"cost_partial": false, "cost_so_far": 0.23, "currency": "EUR", "soc_start": 64.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.23, "currency": "EUR", "priced_kwh": 1.5000000000000002, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0]], "energy_raw_wh": 3666.6666666666647, "energy_wh": 1500.0, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 2.0750000000000015, "cost": {"amount": 0.31816666666666654, "currency": "EUR", "priced_kwh": 2.0750000000000015, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 0.6916666666666668, "pv": 1.3833333333333335}}}, "interrupted": false, "interval": 60, "last_offset": 1200, "last_power": 11.0, "last_sample_at": "2026-09-26T17:29:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 0.5, "pv": 1.0}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T17:29:00+00:00", "soc_baseline": 64.0, "soc_end": 64.0, "soc_start": 64.0, "start": "2026-09-26T17:09:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [570.00] wait 570
+    signal energy["<vin>"] x2
+    signal soc_estimate["<vin>"] x2
+  [570.00] send status=CHARGINGPAUSED,power=0
+    debug: [trigger] <vin> plugged_not_charging BEGIN
+    event situation {"active": true, "entry_id": "entry", "since": "2026-09-26T17:30:00+00:00", "situation": "plugged_not_charging", "soc": 69.5, "target_soc": 80.0, "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal soc_estimate["<vin>"] x1
+    timers due at [572.0]
+    get_soc_estimate = 69.49
+    get_soc_rate = null
+    get_lifetime_energy_kwh = 16.351
+    get_session_energy_kwh = 3.85
+    session_progress = {"cost_partial": false, "cost_so_far": 0.59, "currency": "EUR", "soc_start": 64.0, "solar_percent": 66.7}
+    charging_active = false
+  [578.00] advance 578
+    event charging_paused {"entry_id": "entry", "soc": 69.5, "status": "CHARGINGPAUSED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    timers due at [582.0]
+  [580.00] restart (descriptors-first)
+    debug: [charge] <vin> RESTORED open session from 2026-09-26T17:09:00+00:00 energy=3.85 kWh soc=64.0->69.0; awaiting the stream
+    timers due at [595.0]
+    in_unconfirmed_restored_charges = true
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5903333333333325, "currency": "EUR", "priced_kwh": 3.8499999999999974, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0]], "energy_raw_wh": 3849.9999999999977, "energy_wh": 3849.9999999999977, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 4.1494585545365226e-15, "cost": {"amount": 6.366435156834882e-16, "currency": "EUR", "priced_kwh": 4.1494585545365226e-15, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 1.384309333829492e-15, "pv": 2.768618667658984e-15}}}, "interrupted": false, "interval": 60, "last_offset": 1260, "last_power": 11.0, "last_sample_at": "2026-09-26T17:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.2833333333333319, "pv": 2.5666666666666638}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T17:38:00+00:00", "soc_baseline": 64.0, "soc_end": 69.0, "soc_start": 64.0, "start": "2026-09-26T17:09:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [620.00] advance 620
+    signal soc_estimate["<vin>"] x1
+    timers due at [625.0]
+  [621.00] send status=CHARGINGACTIVE,power=11000
+    debug: [charge] <vin> RESUME after status flap; keeping session
+    event charging_resumed {"entry_id": "entry", "soc": 69.5, "status": "CHARGINGACTIVE", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal soc_estimate["<vin>"] x1
+    timers due at []
+    get_soc_rate = 14.667
+    charging_active = true
+    in_unconfirmed_restored_charges = false
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.5903333333333325, "currency": "EUR", "priced_kwh": 3.8499999999999974, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0]], "energy_raw_wh": 3849.9999999999977, "energy_wh": 3849.9999999999977, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 4.1494585545365226e-15, "cost": {"amount": 6.366435156834882e-16, "currency": "EUR", "priced_kwh": 4.1494585545365226e-15, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 1.384309333829492e-15, "pv": 2.768618667658984e-15}}}, "interrupted": true, "interval": 60, "last_offset": 1260, "last_power": 11.0, "last_sample_at": "2026-09-26T17:30:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.2833333333333319, "pv": 2.5666666666666638}}, "peak_power_kw": 11.0, "saved_at": "2026-09-26T18:20:00+00:00", "soc_baseline": 64.0, "soc_end": 69.0, "soc_start": 64.0, "start": "2026-09-26T17:09:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [651.00] wait 651
+    signal energy["<vin>"] x16
+    signal soc_estimate["<vin>"] x60
+  [651.00] send soc=80
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    get_lifetime_energy_kwh = 17.751
+    get_session_energy_kwh = 5.25
+    session_progress = {"cost_partial": false, "cost_so_far": 0.8, "currency": "EUR", "soc_start": 64.0, "solar_percent": 66.7}
+    history.open_session = {"charge_method": null, "cost": {"amount": 0.8049999999999995, "currency": "EUR", "priced_kwh": 5.249999999999999, "unpriced_kwh": 0.0}, "curve": [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [4350, 11.0], [4410, 11.0], [4470, 11.0], [4530, 11.0], [4590, 11.0], [4650, 11.0], [4710, 11.0], [4770, 11.0], [4830, 11.0], [4890, 11.0], [4950, 11.0], [5010, 11.0], [5070, 11.0], [5130, 11.0], [5190, 11.0], [5250, 11.0], [5310, 11.0], [5370, 11.0], [5430, 11.0], [5490, 11.0], [5550, 11.0], [5610, 11.0], [5670, 11.0], [5730, 11.0], [5790, 11.0], [5850, 11.0], [5910, 11.0], [5970, 11.0], [6030, 11.0]], "energy_raw_wh": 9166.666666666672, "energy_wh": 5250.000000000001, "grid_meter_last": null, "grid_meter_start": null, "held": {"battery_kwh": 3.8250000000000046, "cost": {"amount": 0.5865000000000001, "currency": "EUR", "priced_kwh": 3.825000000000004, "unpriced_kwh": 0.0}, "mix": {"totals": {"grid": 1.2749999999999995, "pv": 2.549999999999999}}}, "interrupted": true, "interval": 60, "last_offset": 6060, "last_power": 11.0, "last_sample_at": "2026-09-26T18:50:00+00:00", "late_start": false, "location": {"zone": "Home"}, "location_assumed": false, "meter_shared": false, "mix": {"totals": {"grid": 1.7499999999999996, "pv": 3.499999999999999}}, "paused_s": 3060, "peak_power_kw": 11.0, "saved_at": "2026-09-26T18:50:00+00:00", "soc_baseline": 64.0, "soc_end": 69.0, "soc_start": 64.0, "start": "2026-09-26T17:09:00+00:00", "target_soc": 80.0, "vin": "<vin>"}
+  [652.00] wait 652
+    signal energy["<vin>"] x2
+  [652.00] send status=CHARGINGENDED,power=0
+    signal soc_estimate["<vin>"] x1
+    timers due at [652.17]
+    get_soc_rate = null
+    get_lifetime_energy_kwh = 22.034
+    get_session_energy_kwh = 9.533
+    session_progress = {"cost_partial": false, "cost_so_far": 1.46, "currency": "EUR", "soc_start": 64.0, "solar_percent": 66.7}
+    charging_active = false
+  [652.17] settled
+    debug: [charge] <vin> CLOSE(CHARGINGENDED) energy=9.533 kWh soc=64.0->80.0 zone=Home assumed=False odo=None cost={'amount': 1.46, 'currency': 'EUR', 'source': 'tariff'} priced/unpriced=9.533333333333335/0.0
+    debug: [health] <vin> samples=0 usable=None confident=False suspicious=False nominal=None bmw_capacity=75.0
+    event charging_stopped {"complete": true, "cost": {"amount": 1.46, "currency": "EUR", "source": "tariff"}, "energy_kwh": 9.533, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T17:09:00+00:00", "soc": 80.0, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    event charging_complete {"complete": true, "cost": {"amount": 1.46, "currency": "EUR", "source": "tariff"}, "energy_kwh": 9.533, "entry_id": "entry", "preconditioning_only": false, "session_id": "<vin>-2026-09-26T17:09:00+00:00", "soc": 80.0, "status": "CHARGINGENDED", "target_soc": 80.0, "vehicle": null, "vin": "<vin>"}
+    signal energy["<vin>"] x1
+    signal history["<vin>"] x1
+    timers due at []
+    session_progress = null
+    has_open_session = false
+    history.open_session = null
+  == stored
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T17:09:00+00:00"
+      end: "2026-09-26T18:52:00+00:00"
+      soc_start: 64.0
+      soc_end: 80.0
+      target_soc: 80.0
+      energy_kwh: 9.533
+      grid_kwh: null
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1230, 11.0], [4350, 11.0], [4410, 11.0], [4470, 11.0], [4530, 11.0], [4590, 11.0], [4650, 11.0], [4710, 11.0], [4770, 11.0], [4830, 11.0], [4890, 11.0], [4950, 11.0], [5010, 11.0], [5070, 11.0], [5130, 11.0], [5190, 11.0], [5250, 11.0], [5310, 11.0], [5370, 11.0], [5430, 11.0], [5490, 11.0], [5550, 11.0], [5610, 11.0], [5670, 11.0], [5730, 11.0], [5790, 11.0], [5850, 11.0], [5910, 11.0], [5970, 11.0], [6030, 11.0], [6090, 11.0], [6150, 11.0], [6180, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 1.46, "currency": "EUR", "source": "tariff"}
+      end_reason: "CHARGINGENDED"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"grid": 3.178, "pv": 6.356, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+      paused_s: 3060
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T11:18:00+00:00"
+      end: "2026-09-26T11:38:00+00:00"
+      soc_start: 58.0
+      soc_end: 63.0
+      target_soc: 80.0
+      energy_kwh: 1.5
+      grid_kwh: null
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1200, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 0.23, "currency": "EUR", "source": "tariff"}
+      end_reason: "restart"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"grid": 0.5, "pv": 1.0, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T10:06:00+00:00"
+      end: "2026-09-26T10:26:00+00:00"
+      soc_start: 52.0
+      soc_end: 57.0
+      target_soc: 80.0
+      energy_kwh: 3.667
+      grid_kwh: null
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1200, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 0.56, "currency": "EUR", "source": "tariff"}
+      end_reason: "restart"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"grid": 1.222, "pv": 2.444, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T09:03:00+00:00"
+      end: "2026-09-26T09:23:00+00:00"
+      soc_start: 46.0
+      soc_end: 51.0
+      target_soc: 80.0
+      energy_kwh: 3.667
+      grid_kwh: null
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1200, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 0.56, "currency": "EUR", "source": "tariff"}
+      end_reason: "NOCHARGING"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"grid": 1.222, "pv": 2.444, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+  charge 
+      vin: "<vin>"
+      start: "2026-09-26T08:10:00+00:00"
+      end: "2026-09-26T08:30:00+00:00"
+      soc_start: 40.0
+      soc_end: 46.0
+      target_soc: 80.0
+      energy_kwh: 3.667
+      grid_kwh: null
+      peak_power_kw: 11.0
+      power_curve: [[30, 11.0], [90, 11.0], [150, 11.0], [210, 11.0], [270, 11.0], [330, 11.0], [390, 11.0], [450, 11.0], [510, 11.0], [570, 11.0], [630, 11.0], [690, 11.0], [750, 11.0], [810, 11.0], [870, 11.0], [930, 11.0], [990, 11.0], [1050, 11.0], [1110, 11.0], [1170, 11.0], [1200, 11.0]]
+      location: {"zone": "Home"}
+      location_assumed: false
+      cost: {"amount": 0.56, "currency": "EUR", "source": "tariff"}
+      end_reason: "CHARGINGENDED"
+      mileage_km: null
+      enriched: false
+      late_start: false
+      interrupted: true
+      energy_mix: {"grid": 1.222, "pv": 2.444, "solar_percent": 66.7}
+      grid_source: null
+      charge_method: null
+      preconditioned: null
+      preconditioning_only: false
+      energy_floored: false
+  '''
+# ---
