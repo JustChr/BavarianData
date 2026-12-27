@@ -818,6 +818,32 @@ def test_a_last_soc_on_the_instant_ha_stops_is_the_records_end():
         assert (session.soc_start, session.soc_end) == (40, 49)
 
 
+@pytest.mark.parametrize("downtime_s", [120, 30 * 3600])
+def test_the_last_soc_before_a_stop_releases_the_energy_it_proves(downtime_s):
+    """The SoC lands seconds before HA stops, after the last integration step.
+
+    Until then the run is held to the ceiling's bare margin (2 % of 75 kWh).
+    Too old to resume, it was filed at that 1.5 kWh; after a short stop it was
+    right. The lifetime total and the cost were short by the same.
+    """
+
+    pricing = {"mode": "fixed", "fixed_price": 0.30}
+    with CoordinatorHarness(home=(48.1, 16.3), pricing=pricing) as h:
+        h.hass.add_zone("Home", 48.1, 16.3, radius_m=150)
+        h.send(5, plug="CONNECTED", target=80)
+        h.send(10, soc=58, status="CHARGINGACTIVE", power=11000)
+        h.send(30, soc=63)
+        h.restart(downtime_s=downtime_s)
+        h.advance_to(h.minute + 30)
+
+        (session,) = h.sessions()
+        assert (session.soc_start, session.soc_end) == (58, 63)
+        assert session.energy_kwh == pytest.approx(11 / 3, abs=0.01)
+        assert not session.energy_floored
+        assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(11 / 3, abs=0.01)
+        assert session.cost["amount"] == pytest.approx(1.10, abs=0.01)
+
+
 def test_power_the_car_sent_during_the_outage_resumes_the_charge():
     """BMW hands back a power reading stamped while HA was down: still the same charge."""
 
