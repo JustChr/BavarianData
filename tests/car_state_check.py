@@ -129,3 +129,22 @@ def _named(method: Callable[..., Any], name: str, positions: dict[str, int]) -> 
         return method(*args, **kwargs)
 
     return named
+
+
+# What ``TripLog.cap`` calls substrate: a line for every fix, door and timer.
+# Only trip-capture mode may write those; ``debug_log`` keeps to the decisions.
+_SUBSTRATE = ("gps", "door", "timer", "post", "raw", "seg", "watch")
+
+
+def checked_cap(cap: Callable[..., None]) -> Callable[..., None]:
+    """``TripLog.cap``, holding every line to its mode and to its own format."""
+
+    def checked(message: str, *args: Any, substrate: bool = False) -> None:
+        line = message % args
+        tag = line[1 : line.index("]")]
+        assert tag == "trip" or tag.startswith("trip."), f"an unknown trip log tag: {line}"
+        heavy = tag.removeprefix("trip.") in _SUBSTRATE
+        assert substrate is heavy, f"substrate={substrate!r} for: {line}"
+        cap(message, *args, substrate=substrate)
+
+    return checked

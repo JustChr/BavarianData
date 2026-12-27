@@ -502,3 +502,296 @@ def test_a_resumed_drive_is_as_it_was(h, record_track):
     h.coordinator.trips._resume_trip(h.vin, trip)
     assert (car.trip.builder.mileage_start, car.trip.builder.gps_km) == (100.0, 0.0)
     assert car.trip.builder.fuel_start_l is None
+
+
+# --- the driver's door --------------------------------------------------------
+
+
+def _drive(h, *, moved_s_ago=None, stood_s_ago=None):
+    """A drive under way since 08:30, now 09:00, at AWAY."""
+    now, car = h.clock.now, _car(h)
+    car.trip.builder = builder_mod.TripBuilder(h.vin, h.at(30), mileage_start=100.0)
+    car.trip.driver_door_open = False
+    car.gps.last_position = AWAY
+    _hold_short(h, lat=AWAY[0], lon=AWAY[1], odometer=110.0, soc=61)
+    if moved_s_ago is not None:
+        car.gps.last_move = now - timedelta(seconds=moved_s_ago)
+    if stood_s_ago is not None:
+        car.trip.last_stop_evidence = now - timedelta(seconds=stood_s_ago)
+    return car
+
+
+def _door(h, is_open):
+    h._run(h.coordinator.trips.process_door_signal(h.vin, h.clock.now, is_open))
+
+
+@pytest.mark.parametrize(
+    ("moved_s_ago", "stood_s_ago", "outcome"),
+    [
+        (None, None, "closed"),
+        (20, 20, "closed"),
+        (20, 19, "closed"),
+        (20, 21, "settling"),
+        (20, None, "settling"),
+        (19, 19, "marked"),
+    ],
+)
+def test_what_an_opened_door_does(h, moved_s_ago, stood_s_ago, outcome):
+    car = _drive(h, moved_s_ago=moved_s_ago, stood_s_ago=stood_s_ago)
+    ended = []
+    close = h.coordinator.trips._close_trip
+
+    async def spy(vin, now, *, reason):
+        ended.append(reason)
+        await close(vin, now, reason=reason)
+
+    h.coordinator.trips._close_trip = spy
+    _door(h, True)
+    assert ended == (["door"] if outcome == "closed" else [])
+    assert len(h.trips()) == len(ended)
+    assert car.trip.door_arrival == (None if outcome == "closed" else h.clock.now)
+    due = h.clock.now + timedelta(seconds=10) if outcome == "settling" else None
+    assert car.trip.close_due == due
+
+
+def test_a_door_that_opened_before_closes_the_drive_the_second_time(h):
+    car = _drive(h, moved_s_ago=20)
+    car.trip.door_arrival = h.at(59.9)
+    _door(h, True)
+    assert [trip.end for trip in h.trips()] == [h.at(59.9)]
+    assert car.trip.door_arrival is None
+
+
+def test_a_door_closed_while_parked_marks_the_next_start(h):
+    car = _drive(h)
+    car.trip.builder = None
+    _door(h, False)
+    assert car.trip.pending_start is None  # it was closed already
+    car.trip.driver_door_open = None
+    _door(h, False)
+    assert car.trip.pending_start is None  # the first word on it says nothing
+    car.trip.driver_door_open = True
+    _door(h, False)
+    assert car.trip.pending_start == (h.clock.now, AWAY)
+
+
+@pytest.mark.parametrize(("opened_s_ago", "kept"), [(20, True), (21, False)])
+def test_a_car_moving_on_takes_the_arrival_back(h, opened_s_ago, kept):
+    opened = h.clock.now - timedelta(seconds=opened_s_ago)
+    _car(h).trip.door_arrival = opened
+    h.coordinator.trips._drop_door_arrival_on_move(h.vin, h.clock.now)
+    assert _car(h).trip.door_arrival == (opened if kept else None)
+
+
+# --- holding a close open -----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("moved_s_ago", "stood_s_ago", "held_s", "door", "hold"),
+    [
+        (400, None, None, False, True),
+        (None, None, None, False, False),
+        (400, 400, None, False, False),
+        (400, 401, None, False, True),
+        (400, None, None, True, False),
+        (400, None, 1799, False, True),
+        (400, None, 1800, False, False),
+    ],
+)
+def test_when_a_silent_stream_keeps_a_drive_open(h, moved_s_ago, stood_s_ago, held_s, door, hold):
+    car, now = _drive(h, moved_s_ago=moved_s_ago, stood_s_ago=stood_s_ago), h.clock.now
+    car.trip.door_arrival = now if door else None
+    if held_s is not None:
+        car.trip.held_since = now - timedelta(seconds=held_s)
+    assert h.coordinator.trips._hold_close_on_silence(h.vin, now) is hold
+    if hold:
+        assert car.trip.held_since == now - timedelta(seconds=held_s or 0)
+
+
+# --- opening and closing ------------------------------------------------------
+
+
+def _open(h, parked_until=None):
+    h._run(h.coordinator.trips._open_trip(h.vin, h.clock.now, parked_until=parked_until))
+    return _car(h)
+
+
+def test_an_opened_drive_in_full(h):
+    _set(h, record_track=True)
+    car = _car(h)
+    car.trip.pending_start = (h.at(58), HOME)
+    car.trip.parked_reading = (100.0, 80)
+    car.trip.held_since = car.trip.door_arrival = h.at(20)
+    car.trip.zone_left_fired = True
+    noted = []
+    h.coordinator.weather.note_fix = lambda *args: noted.append(args)
+    _open(h, h.at(59))
+    kept = vars(car.trip.builder)
+    assert (kept["start"], kept["start_place"]["label"], kept["location_assumed"]) == (
+        h.at(59),
+        "Home",
+        False,
+    )
+    assert (kept["mileage_start"], kept["soc_start"]) == (100.0, 80)
+    assert kept["track"] == [[*HOME, 0]]
+    assert noted == [(h.vin, *HOME, h.at(59))]
+    assert car.trip.start_zone == ("Home", "zone.home")
+    assert car.trip.zone_left_fired is False
+    assert (car.trip.held_since, car.trip.door_arrival) == (None, None)
+    assert car.trip.capture == {
+        "fixes": 0,
+        "moves": 0,
+        "holds": 0,
+        "max_gap": 0.0,
+        "odo_start": 100.0,
+    }
+
+
+def test_a_drive_that_begins_nowhere(h):
+    car = _open(h)
+    builder = car.trip.builder
+    assert (builder.start_place, builder.location_assumed, builder.track) == (None, True, [])
+    assert car.trip.start_zone is None
+
+
+def test_a_reading_the_moving_car_sent_belongs_to_the_new_drive(h):
+    """The i4 sends its odometer ahead of the fix that shows it moving."""
+    trip = _trip(h, 30, 50, "Home", "Shop", odometer_start_km=100.0)
+    _store(h, trip)
+    car = _car(h)
+    car.trip.closed = car_state.ClosedTrip(
+        trip=trip, mileage_start=100.0, odometer=112.0, soc=70, closed_at=h.at(50)
+    )
+    _hold_short(h, odometer=115.0)
+    car.trip.late_reading_at = h.at(55)
+    _open(h)
+    assert h.trips()[0].distance_km == 12.0
+    assert (car.trip.closed, car.trip.late_reading_at) == (None, None)
+
+
+def _close(h, **more):
+    h._run(h.coordinator.trips._close_trip(h.vin, h.clock.now, **more))
+
+
+def test_a_closed_drive_leaves_the_parked_readings_and_nothing_else(h):
+    car = _drive(h, moved_s_ago=120)
+    h.coordinator.is_combustion_only = lambda vin: True
+    h.coordinator._fuel_litres = lambda vin: 41.5
+    car.trip.start_zone, car.trip.zone_left_fired = ("Home", "zone.home"), True
+    car.trip.held_since = car.trip.late_reading_at = h.at(59)
+    _close(h)
+    assert (car.trip.parked_reading, car.trip.parked_fuel) == ((110.0, 61), 41.5)
+    assert (car.trip.start_zone, car.trip.zone_left_fired) == (None, False)
+    assert (car.trip.held_since, car.trip.late_reading_at, car.trip.capture) == (None, None, None)
+    [trip] = h.trips()
+    assert trip.end == h.at(58)  # stationary unless said otherwise: when it last moved
+    assert car.trip.closed == car_state.ClosedTrip(
+        trip=trip, mileage_start=100.0, odometer=110.0, soc=61, closed_at=h.clock.now
+    )
+
+
+def test_the_zone_left_is_announced_at_the_close_when_no_fix_showed_it(h):
+    car = _drive(h)
+    car.trip.start_zone = ("Home", "zone.home")
+    before = len(_arrivals(h))
+    _close(h)
+    assert [name for name, _ in _arrivals(h)[before:]] == ["zone_left", "trip_ended"]
+
+
+def test_a_close_with_nothing_open_changes_only_the_door(h):
+    car = _car(h)
+    car.trip.parked_reading, car.trip.door_arrival = (1.0, 2.0), h.at(59)
+    _close(h)
+    assert (car.trip.parked_reading, car.trip.door_arrival) == ((1.0, 2.0), None)
+    assert h.trips() == []
+
+
+@pytest.mark.parametrize("missing", ["lat", "lon"])
+def test_a_close_without_a_whole_position_has_no_place(h, missing):
+    car = _drive(h)
+    del h.coordinator.data[h.vin][DESCRIPTORS[missing][0]]
+    seen = []
+    h.coordinator.weather.trip_stored = lambda *args: seen.append(args[2:])
+    car.trip.waypoints = object()
+    h.coordinator.weather.take_waypoints = lambda vin: "points"
+    _close(h)
+    assert h.trips()[0].end_place is None
+    assert seen == [("points", None)]
+
+
+@pytest.mark.parametrize("announce", [True, False])
+def test_only_an_announced_close_waits_for_late_readings(h, announce):
+    car = _drive(h)
+    car.trip.closed = car_state.ClosedTrip(
+        trip=None, mileage_start=None, odometer=None, soc=None, closed_at=h.at(1)
+    )
+    seen = []
+    h.coordinator.weather.trip_stored = lambda *args: seen.append(args[2:])
+    h.coordinator.weather.take_waypoints = lambda vin: "points"
+    _close(h, announce=announce)
+    assert seen == [("points" if announce else None, AWAY)]
+    assert (car.trip.closed is not None) is announce
+
+
+def test_a_drive_dropped_as_noise_waits_for_nothing(h):
+    car = _drive(h)
+    car.trip.builder.mileage_start = 109.8
+    _close(h)
+    assert (h.trips(), car.trip.closed) == ([], None)
+
+
+def test_the_summary_logged_for_a_capture(h):
+    lines = []
+    h.coordinator.trip_log.cap = lambda text, *args, **more: lines.append(text % args)
+    h.coordinator.trip_debug = True
+    car = _drive(h)
+    car.trip.builder.gps_km = 9.876
+    car.trip.capture = {"fixes": 9, "moves": 7, "holds": 2, "max_gap": 65.7, "odo_start": 99.96}
+    _hold(h, signals.DESC_SEG_DISTANCE, 11.5, 60)
+    _close(h, reason="door")
+    post = [line for line in lines if line.startswith("[trip.post]")]
+    assert post == [
+        f"[trip.post] {h.vin} reason=door dropped=False fixes=9 moves=7 holds=2 maxGap=65s "
+        "odoΔ=10.0 gpsKm=9.88 bmwKm=11.5 dist=10.0 dur=1800s"
+    ]
+    assert any("dist=10.0 (bmw=11.5)" in line for line in lines)
+
+    lines.clear()
+    car = _drive(h)
+    car.trip.capture = {"odo_start": None}
+    _close(h, reason="door")
+    bare = "fixes=None moves=None holds=None maxGap=0s odoΔ=None"
+    assert any(bare in line for line in lines)
+
+
+# --- positions that open nothing ----------------------------------------------
+
+
+@pytest.mark.parametrize("missing", ["lat", "lon", None])
+def test_a_position_from_the_rest_answer_only_parks_the_car(h, missing):
+    values = {"lat": AWAY[0], "lon": AWAY[1]}
+    values.pop(missing, None)
+    _hold_short(h, 55, odometer=110.0, soc=61, **values)
+    h.coordinator.is_combustion_only = lambda vin: True
+    h.coordinator._fuel_litres = lambda vin: 41.5
+    h.coordinator.trips.note_stored_fix(h.vin, h.clock.now, {"lat", "lon"})
+    car = _car(h)
+    if missing:
+        assert (car.gps.last_position, car.trip.parked_reading) == (None, None)
+        return
+    assert (car.gps.last_position, car.gps.last_fix_at) == (AWAY, h.clock.now)
+    assert (car.gps.tracker.last_lat, car.gps.tracker.last_lon) == AWAY
+    assert (car.trip.parked_reading, car.trip.parked_fuel) == ((110.0, 61), 41.5)
+
+
+def test_half_a_position_from_the_rest_answer_waits(h):
+    _hold_short(h, 55, lat=AWAY[0], lon=AWAY[1])
+    h.coordinator.trips.note_stored_fix(h.vin, h.clock.now, {"lat"})
+    assert _car(h).gps.pending_since == h.clock.now
+    assert _car(h).gps.last_position is None
+
+
+def test_a_live_position_needs_both_halves(h):
+    _hold_short(h, 55, lat=AWAY[0])
+    h._run(h.coordinator.trips.process_gps_signal(h.vin, h.clock.now))
+    assert _car(h).gps.tracker is None
