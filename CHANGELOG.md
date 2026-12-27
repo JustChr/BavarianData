@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **The wallbox meter now drives the battery estimate on cars with a small battery
+  too.** A plug-in hybrid with less than about 12 kWh, such as the 225xe, never
+  learned from its home charges, so the estimated state of charge stood still
+  while it charged and jumped at the end. Charges already in your history count,
+  so it works right away once three of them qualify. Thanks to @MBurchard (#592).
+
 ## [0.9.43-beta.6] - 2026-12-26
 
 ### Fixed

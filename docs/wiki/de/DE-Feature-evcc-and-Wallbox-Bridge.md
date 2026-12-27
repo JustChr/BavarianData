@@ -383,6 +383,9 @@ einer der beiden daneben. Nur aus PV-Ladungen gelernt, sagte das Modell eine
 11-kW-Ladung von 8 auf 80 % auf 0,8 % genau voraus. Die Zahl der Phasen brauchte
 keinen eigenen Term.
 
+Wie groß der Akku ist, spielt keine Rolle: Ein Plug-in-Hybrid mit 7 kWh lernt genauso
+wie ein Elektroauto mit 100 kWh.
+
 Eine Ladung zählt, wenn sie mindestens 5 Punkte gebracht hat und nicht vor unserem
 Bemerken begann. Eine durch einen Neustart von Home Assistant unterbrochene Ladung
 zählt weiter: Der Zählerstand läuft über einen Neustart hinweg. Ebenso eine

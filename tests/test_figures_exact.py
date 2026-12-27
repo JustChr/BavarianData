@@ -97,10 +97,22 @@ def test_a_rate_without_enough_spread_is_the_median():
     )
 
 
-def test_the_smallest_and_the_oddest_charges_that_still_teach():
-    sessions = [_metered(0, 0.8, 1, 5), _metered(1, 50, 5, 20), _metered(2, 1, 1, 8)]
-    assert meter_rate.meter_rate(sessions, None).samples == 3
-    assert meter_rate.meter_rate(sessions[1:], None) is None
+@pytest.mark.parametrize(
+    ("kwh", "points", "teaches"),
+    [
+        (4.0, 5, True),  # the smallest rise
+        (4.0, 4.9, False),
+        (50.0, 20, True),  # a 250 kWh pack
+        (50.5, 20, False),
+        (2.4, 80, True),  # a 3 kWh one
+        (2.39, 80, False),
+    ],
+)
+def test_the_smallest_and_the_oddest_charges_that_still_teach(kwh, points, teaches):
+    rate = meter_rate.meter_rate([_metered(day, kwh, 1, points) for day in range(3)], None)
+    assert (rate is not None) is teaches
+    if teaches:
+        assert rate.samples == 3
 
 
 def _sample(kwh, hours, points):

@@ -60,10 +60,16 @@ MAX_OVERHEAD_KW = 1.0
 # small charge's quantisation are never mistaken for it.
 OUTLIER_POINTS = 2.5
 OUTLIER_SHARE = 0.15
-# Physics bounds on a single session's points per kWh. Anything outside is not
-# a measurement of this car on this meter.
-MIN_PERCENT_PER_KWH = 0.4  # 95 % into a 240 kWh pack -- nothing that big exists
-MAX_PERCENT_PER_KWH = 8.0  # 100 % into a 12.5 kWh plug-in hybrid pack
+# What no car can be: a pack this large or this small does not exist. Only that.
+# How many points a kWh brings is the pack's size, 1.3 on an i5 and 11 on a
+# 225xe, so a limit tight enough to judge one car's charge shuts another car out
+# altogether (#592). What judges a charge is the same car's others, below.
+LARGEST_PACK_KWH = 250.0
+SMALLEST_PACK_KWH = 3.0
+# A session whose points per kWh are this many times above or below the median
+# of the newest is not this car on this meter. Wide on purpose: overhead alone
+# puts a 1.4 kW solar charge a quarter below an 11 kW one.
+PEER_FACTOR = 2.0
 
 
 @dataclass(frozen=True)
@@ -108,7 +114,8 @@ def meter_rate(sessions: Iterable[ChargingSession], home_zone: str | None) -> Me
     the meter could have measured (:func:`meter_counts_this_session`).
     ``interrupted`` sessions do qualify: a restart leaves a hole in the
     battery-side integration, but the meter is a running total, so its delta
-    from start to end is whole.
+    from start to end is whole. What is left must agree with the car's other
+    charges (:func:`_like_their_peers`).
     """
 
     samples: list[_Sample] = []
@@ -132,13 +139,13 @@ def meter_rate(sessions: Iterable[ChargingSession], home_zone: str | None) -> Me
             continue
         if not meter_counts_this_session(session.location, home_zone):
             continue
-        if not MIN_PERCENT_PER_KWH <= delta / kwh <= MAX_PERCENT_PER_KWH:
+        if not 100.0 / LARGEST_PACK_KWH <= delta / kwh <= 100.0 / SMALLEST_PACK_KWH:
             continue
         samples.append(_Sample(session.start, delta, kwh, min(hours, kwh / MIN_FLOW_KW)))
-    if len(samples) < MIN_SESSIONS:
-        return None
     samples.sort(key=lambda sample: sample.start)
-    newest = samples[-WINDOW:]
+    newest = _like_their_peers(samples[-WINDOW:])
+    if len(newest) < MIN_SESSIONS:
+        return None
 
     model = _fit(newest)
     if model is not None:
@@ -157,6 +164,19 @@ def meter_rate(sessions: Iterable[ChargingSession], home_zone: str | None) -> Me
     return MeterRate(
         percent_per_kwh=round(ratio, 4), overhead_kw=0.0, samples=len(newest), fitted=False
     )
+
+
+def _like_their_peers(samples: list[_Sample]) -> list[_Sample]:
+    """The samples whose points per kWh are within :data:`PEER_FACTOR` of their median.
+
+    Asks nothing about the pack, so it judges a 7 kWh plug-in hybrid and a
+    110 kWh electric car alike.
+    """
+
+    if not samples:
+        return []
+    usual = median(s.points / s.kwh for s in samples)
+    return [s for s in samples if usual / PEER_FACTOR <= s.points / s.kwh <= usual * PEER_FACTOR]
 
 
 def _fit(samples: list[_Sample]) -> tuple[float, float] | None:
