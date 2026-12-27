@@ -9,6 +9,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43] - 2026-12-27
+
+Trips can be merged, separated and deleted, charges and refuels show what they cost per unit and how the car was driven since the last one, and a batch of fixes makes charge energy and battery health more reliable. Everything from the 0.9.43 betas is included.
+
 ### Added
 - **Merge and delete trips.** **Edit** on the trips card lets you tick trips. Trips
   that follow one another can become one, such as a drive split by a short stop. You
@@ -16,12 +20,60 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   is for good and also corrects the monthly totals, the statistics and the export.
   Trips can't be merged when the car stood for more than 2 hours or was charged or
   refueled in between. New services: `merge_trips`, `separate_trip`, `delete_trips`.
+- **A charge shows its price per kWh and the driving since the last charge.** Open a
+  charge on the charging view for the price without fees, the distance, the electric
+  car's consumption (from 50 km), and the outside temperature and average speed from
+  your recorded trips. The temperature needs *Weather along the route* turned on.
+  Thanks to @BTCDACH21 (D#579).
+- **You can enter what a refuel cost.** Tap a refuel in the Fuel view and type the
+  amount; it shows the approximate price per liter or gallon, with the temperature
+  and speed of the stretch before it. Automations can use the new
+  `set_refuel_cost` service.
 
 ### Changed
 - **One Export button instead of CSV and Report**, on the trips and the charging
   view. It opens a small menu with the list (CSV) and the month report. On a phone or
   tablet it opens the share sheet, so you can save, mail or print the file, when Home
   Assistant is opened over https. Everywhere else the file is downloaded as before.
+- **Battery health can use a charge that a restart interrupted**, if a wallbox meter is
+  set, the charge carried on afterwards and its energy matches the meter within 2 %.
+  This applies to charges recorded from this version on. Thanks to
+  @ivanvilches1976 (#574).
+
+### Fixed
+- **A charge keeps the energy of the minutes around a restart**, when you have a
+  wallbox meter set. BMW often repeats its old battery level right after Home
+  Assistant restarts, so the gap counted as nothing. Grid energy was always right.
+  Charges already in your history stay as they are.
+- **A charge cut off by a long Home Assistant downtime keeps its last energy.** Without
+  a wallbox meter, a charge could be saved with far too little, such as 1.5 kWh
+  instead of 3.7, if Home Assistant stopped right after a new battery level and
+  stayed off for more than an hour.
+- **The start of a charge is counted when the car reports its charging power late.**
+  Some cars say they are charging long before they say how fast (22 minutes on one
+  320e). With a wallbox meter, that part now belongs to the charge's energy, so
+  battery health no longer reads too low. Charges stored without their start are left
+  out of battery health, so your sample count can go down once. Thanks to
+  @ivanvilches1976 (#574).
+- **Two charges less than 30 minutes apart keep both energies** when you fetch BMW's
+  charging history. They were stored as one record with only one of the two figures,
+  so monthly totals came out too low. Fetching the history again repairs affected
+  charges within the period you fetch. Thanks to @stepas72 (#581).
+- **Battery health no longer shows a wrong size when the car reports the wrong
+  charging power.** A MINI Cooper SE's charges agreed on 21.4 kWh for a 28 kWh
+  battery. The number is held back when more than half of the charges behind it can't
+  be right for the size BMW reports. Thanks to @cro4711 (#585).
+- **The wallbox meter drives the battery estimate on cars with a small battery too.** A
+  plug-in hybrid with less than about 12 kWh, such as the 225xe, never learned from
+  its home charges, so the estimate stood still while it charged and jumped at the
+  end. Charges already in your history count. Thanks to @MBurchard (#592).
+- **A drive to a garage without reception ends where the car parked.** It could end at
+  the first position after setting off again, often "Unknown", so a drive to work was
+  not counted as a commute and the arrival automation ran for the wrong place or not
+  at all. Trips already in your history stay as they are.
+- **The charge detail no longer blames Home Assistant for every restart.** It says "Home
+  Assistant or BavarianData restarted during this charge": enabling or disabling an
+  entity reloads just the integration. Thanks to @ivanvilches1976 (#574).
 
 ## [0.9.43-beta.8] - 2026-12-27
 
