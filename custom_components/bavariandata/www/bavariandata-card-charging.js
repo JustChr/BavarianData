@@ -121,6 +121,7 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
       name,
       month,
       menu: this._pdMenu === "charging" ? this._pdCustom || "open" : null,
+      exporting: this._exMenu === "charging",
       loading: state.loading && !sessions,
       error: state.error,
       figures,
@@ -169,8 +170,9 @@ export default (Base, { _lang, _numberLocale }) => class ChargingPart extends Ba
             <span class="chead__title">${this._esc(this._config.title || this._t("ch_title"))}</span>
             <span class="chead__sub">${this._esc(name)}${count ? " · " + countLabel : ""}</span>
           </div>
-          ${this._exportButtons("charging")}
+          <div class="xbar">${this._exportButton("charging")}</div>
         </div>
+        ${this._exportMenu("charging")}
         ${this._chargingTabs("sessions")}
         ${this._monthNav("charging")}
         ${figures ? this._monthFiguresHtml(figures, period) : ""}

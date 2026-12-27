@@ -267,6 +267,9 @@
     }
   },
   "exceptions": {
+    "merge_charged_between": {
+      "message": "These trips can't be merged: the car was charged or refuelled in between"
+    },
     "no_token": {
       "message": "{service}: no valid BMW token; reauthorise"
     }

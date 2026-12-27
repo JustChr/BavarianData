@@ -547,6 +547,28 @@ def test_an_odometer_tick_after_the_close_still_counts(h):
     assert (trip.odometer_start_km, trip.odometer_end_km) == (100, 111)
 
 
+def test_a_late_reading_does_not_bring_back_a_deleted_trip(h):
+    """The trip just closed is held for a late reading, which stored it again."""
+
+    h.send(1, odometer=100, soc=70)
+    h.fix(2, *HOME)
+    h.send(3, door=False)
+    here, odometer = _drive_with_odometer(h, 3, 10, odometer=100)
+    h.send(14, door=True)
+    h.fix(14.5, *here)
+    (trip,) = h.trips()
+    h.coordinator.trips_edited(trip.vin, ["another"])
+    assert h.coordinator._peek(trip.vin).trip.closed is not None
+    h.coordinator.trips_edited(trip.vin, [trip.id])
+    h.coordinator.history.async_replace_trips(trip.vin, [trip], [])
+
+    h.send(15, odometer=odometer + 1, soc=63)
+    h.fix(15.5, *here)
+    h.advance_to(40)
+
+    assert h.trips() == []
+
+
 def test_a_trip_keeps_the_odometer_at_both_ends(h):
     """#367: the readings behind the distance, on the record and in the event."""
 

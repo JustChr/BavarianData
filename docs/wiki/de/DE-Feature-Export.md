@@ -3,10 +3,22 @@
 > 🇬🇧 [English version](Feature-Export)
 
 Die Kartenansichten [Ladeverlauf](DE-The-Dashboard-Card#charging-history-view-charging)
-und [Fahrten](DE-The-Dashboard-Card#trips--driving-journal-view-trips) haben je
-eine Schaltfläche **CSV** und **Bericht**, die den angezeigten Zeitraum direkt im
-Browser herunterladen: **CSV** für jeden Zeitraum (ein Monat, ein Jahr, die letzten
-12 Monate, der gesamte Zeitraum oder eigene Daten), den **Bericht** nur für einen Monat. Dahinter steckt der Dienst
+und [Fahrten](DE-The-Dashboard-Card#trips--driving-journal-view-trips) haben
+eine Schaltfläche **Export**. Sie bietet die **Fahrtenliste** oder **Ladeliste** als
+CSV-Datei an, für jeden angezeigten Zeitraum (ein Monat, ein Jahr, die letzten
+12 Monate, der gesamte Zeitraum oder eigene Daten), und den **Monatsbericht**, nur für
+einen Monat.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-export.png" alt="Das geöffnete Export-Menü der Fahrten-Ansicht: Trip list, eine CSV-Datei, und Month report, Fahrten und Laden zum Lesen oder Drucken (Screenshot englisch)" width="300" />
+</p>
+
+Am Computer wird die Datei heruntergeladen. Auf Handy und Tablet öffnet sich das
+Teilen-Menü, um die Datei zu sichern, zu mailen oder zu drucken, wenn Home Assistant
+über **https** geöffnet ist; über http kann ein Browser keine Dateien teilen, dann wird
+sie ebenfalls heruntergeladen.
+
+Beide Dateien kommen vom Dienst
 **`bavariandata.export_history`**, den auch Automationen nutzen können. Auf die
 Festplatte wird nichts geschrieben — der Dateiinhalt kommt als Antwortdaten des
 Dienstes zurück — und es wird **kein API-Kontingent** verbraucht.

@@ -337,6 +337,7 @@ package and listed at the end.
 | `service_fetch.py` | Services that ask BMW and spend quota. |
 | `service_read.py` | The `get_*` answers. |
 | `service_history.py` | Trip class, export, statistics. |
+| `service_trips.py` | Delete, merge and separate trips. |
 | `service_answers.py` | What the handlers work out, HA-free. |
 | `assist.py` | What an LLM answer may hold (HA-free). |
 | `assist_api.py` | The LLM API adapter and its tools. |
@@ -380,6 +381,7 @@ package and listed at the end.
 | `history/trip_builder.py` | Builds a trip record from the stream (the coordinator decides when). |
 | `history/classify.py` | Business, private or commute, automatically. |
 | `history/impossible_trips.py` | Trips that cannot be real. |
+| `history/trip_edit.py` | Merging trips, and taking a merged one apart. |
 | `history/geocoding.py` | Opt-in reverse geocoding for trip ends outside any zone. |
 | `history/stretch.py` | The driving between two charges or refuels: distance, consumption, temperature, speed. |
 | `history/summary.py` | Month buckets and totals over sessions and trips. |

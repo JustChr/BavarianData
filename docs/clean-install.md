@@ -129,6 +129,7 @@ Remove these from *Settings → Devices & Services → Entities* as needed.
 - Services are registered while any entry is loaded and disappear automatically
   once the last entry unloads: the `bavariandata.fetch_*` calls plus
   `get_charging_sessions`, `get_trips`, `get_driving_summary`, `set_trip_class`,
+  `merge_trips`, `separate_trip`, `delete_trips`,
   `export_history`, `import_statistics`, `get_coverage_report` and
   `activate_stream_fields`.
 - Guided setup registers a temporary webhook and an unauthenticated helper view

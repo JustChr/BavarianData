@@ -137,6 +137,7 @@ if (input.trips) {
   card._trp = { vin: "WBS1", trigger: "", loading: false, ...input.trips };
   card._trpExpanded = input.tripsExpanded || null;
   card._trpFilter = input.tripsFilter || null;
+  card._trpEdit = input.tripsEdit || null;
   card._render = () => {
     card._sig = null;
     card._paintTrips("device", Object.keys(input.states));
@@ -155,6 +156,8 @@ if (input.periodMenu) {
   card._pdMenu = input.periodMenu.kind;
   card._pdCustom = input.periodMenu.custom ? input.periodMenu.kind : null;
 }
+// The Export button's menu, open.
+if (input.exportMenu) card._exMenu = input.exportMenu;
 // A second car of the account, for the car switch (D#542).
 if (input.secondCar) {
   card._hass.devices.second = { id: "second", name: "Second car", identifiers: [["bavariandata", "WBS2"]] };
@@ -1052,6 +1055,56 @@ def test_a_trip_type_filters_the_list() -> None:
     assert 'data-trip-filter="private" aria-pressed="true"' in html
 
 
+# The month above with a second drive after the first, itself merged before.
+TWO_TRIPS = {
+    **TRIPS,
+    "trips": [
+        {
+            **TRIPS["trips"][0],
+            "start": "2026-09-08T07:05:00+00:00",
+            "end": "2026-09-08T07:20:00+00:00",
+            "start_place": {"label": "Home"},
+            "end_place": {"label": "Shop"},
+            "merged_from": 3,
+        },
+        TRIPS["trips"][0],
+    ],
+}
+
+
+def _edit(sel: int, **fields) -> dict:
+    picked = [trip["start"] for trip in TWO_TRIPS["trips"][:sel]]
+    return {"sel": picked, "ask": None, "busy": False, "check": None, **fields}
+
+
+def _merge_answer() -> dict:
+    last, first = TWO_TRIPS["trips"]
+    merged = {**first, "end": last["end"], "end_place": last["end_place"], "merged_from": 2}
+    return {"key": f"{first['start']}|{last['start']}", "trip": merged, "reason": None}
+
+
+@pytest.mark.parametrize("what", ["nothing", "one", "two", "merge", "delete"])
+def test_editing_the_trips(what: str, snapshot) -> None:
+    edit = {
+        "nothing": lambda: _edit(0),
+        "one": lambda: _edit(1),
+        "two": lambda: _edit(2, check=_merge_answer()),
+        "merge": lambda: _edit(2, check=_merge_answer(), ask="merge"),
+        "delete": lambda: _edit(2, ask="delete"),
+    }[what]()
+    html = _render(I5, SCREENS["trips"], trips=TWO_TRIPS, tripsEdit=edit)
+    assert html.count('aria-checked="true"') == len(edit["sel"])
+    assert html == snapshot
+
+
+@pytest.mark.parametrize("view", ["trips", "charging"])
+def test_the_export_menu(view: str, snapshot) -> None:
+    figures = {"trips": TRIPS} if view == "trips" else {"sessions": _month_of_charging()}
+    html = _render(I5, SCREENS[view], exportMenu=view, **figures)
+    assert 'data-export="csv"' in html and 'data-export="html"' in html
+    assert html == snapshot
+
+
 def test_the_trips_view_switches_to_its_map() -> None:
     listed = _render(I5, SCREENS["trips"], trips=TRIPS)
     assert 'data-trp-tab="map"' in listed
@@ -1132,6 +1185,7 @@ def test_a_year_of_charging_charts_by_month(snapshot) -> None:
         SCREENS["charging"],
         sessions=_month_of_charging(),
         period={"mode": "year", "key": "2026"},
+        exportMenu="charging",
     )
     assert "Per month" in html
     # A bar per month of 2026, the ones still to come flat.

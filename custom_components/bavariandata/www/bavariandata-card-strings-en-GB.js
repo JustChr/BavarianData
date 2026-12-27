@@ -23,4 +23,6 @@ export default {
   fu_per_l: "about {v} per litre",
   fu_note:
     "Read off the tank level, which the car reports to within a few litres, so each figure is an estimate. The average over several refuels is the one to trust.",
+  hub_refueled: "Refuelled {date}",
+  te_charged: "Can't be merged: the car was charged or refuelled in between.",
 };

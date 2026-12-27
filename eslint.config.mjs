@@ -38,6 +38,7 @@ export default [
         console: "readonly",
         fetch: "readonly",
         Blob: "readonly",
+        File: "readonly",
         URL: "readonly",
         HTMLElement: "readonly",
         Image: "readonly",

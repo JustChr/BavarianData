@@ -156,7 +156,7 @@ async def async_handle_get_trips(ctx: ServiceContext, call: Any) -> dict[str, An
             if progress is not None:
                 open_trips.append(progress)
     return {
-        "trips": [trip.to_dict() for trip in trips],
+        "trips": [trip.public_dict() for trip in trips],
         "open_trips": open_trips,
     }
 

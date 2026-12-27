@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Fahrten löschen",
+      "description": "Entfernt aufgezeichnete Fahrten endgültig aus der Liste, den Monatssummen, der Statistik und dem Export. Das lässt sich nicht rückgängig machen. Ändert nur den lokalen Speicher.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Auto, um das es geht. Nur nötig bei mehr als einem Auto."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Optionale ID des Konfigurationseintrags des Kontos. Nur nötig bei mehreren Konten, wenn weder Fahrzeug noch VIN angegeben ist."
+        },
+        "vin": {
+          "name": "FIN",
+          "description": "Optionale VIN, statt das Fahrzeug auszuwählen. Nur nötig, wenn das Konto mehr als ein Auto hat."
+        },
+        "trip_ids": {
+          "name": "Fahrt-IDs",
+          "description": "Die IDs der Fahrten, wie sie die Aktion zum Abrufen der Fahrten liefert."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Fahrten zusammenfassen",
+      "description": "Macht eine Fahrt aus Fahrten, die aufeinander folgen, mit höchstens 2 Stunden Stopp und ohne Laden oder Tanken dazwischen. Die ursprünglichen Fahrten bleiben erhalten und lassen sich wieder trennen. Ändert nur den lokalen Speicher.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Auto, um das es geht. Nur nötig bei mehr als einem Auto."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Optionale ID des Konfigurationseintrags des Kontos. Nur nötig bei mehreren Konten, wenn weder Fahrzeug noch VIN angegeben ist."
+        },
+        "vin": {
+          "name": "FIN",
+          "description": "Optionale VIN, statt das Fahrzeug auszuwählen. Nur nötig, wenn das Konto mehr als ein Auto hat."
+        },
+        "trip_ids": {
+          "name": "Fahrt-IDs",
+          "description": "Die IDs der Fahrten, wie sie die Aktion zum Abrufen der Fahrten liefert."
+        },
+        "preview": {
+          "name": "Vorschau",
+          "description": "Ändert nichts, sondern liefert nur die Fahrt, die daraus würde, oder den Grund, warum es nicht geht."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Zusammengefasste Fahrt trennen",
+      "description": "Zerlegt eine zusammengefasste Fahrt wieder in die ursprünglichen Fahrten. Ändert nur den lokalen Speicher.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Auto, um das es geht. Nur nötig bei mehr als einem Auto."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Optionale ID des Konfigurationseintrags des Kontos. Nur nötig bei mehreren Konten, wenn weder Fahrzeug noch VIN angegeben ist."
+        },
+        "vin": {
+          "name": "FIN",
+          "description": "Optionale VIN, statt das Fahrzeug auszuwählen. Nur nötig, wenn das Konto mehr als ein Auto hat."
+        },
+        "trip_id": {
+          "name": "Fahrt-ID",
+          "description": "Die ID der zusammengefassten Fahrt, wie sie die Aktion zum Abrufen der Fahrten liefert."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Ladekosten eintragen",
       "description": "Trägt ein, was ein Ladevorgang gekostet hat, etwa die Summe vom Beleg einer öffentlichen Ladesäule, in der Währung des Kontos. Ersetzt den Betrag von BMW oder aus dem Tarif; der bleibt erhalten: ohne Betrag kommt er zurück. Schreibt nur in den lokalen Speicher.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Keine Fahrt {trip} für {vin} gefunden"
+    },
+    "trip_in_progress": {
+      "message": "Diese Fahrt läuft noch; versuche es erneut, sobald das Auto geparkt ist"
+    },
+    "trip_not_merged": {
+      "message": "Fahrt {trip} wurde nicht zusammengefasst, es gibt also nichts zu trennen"
+    },
+    "merge_needs_two": {
+      "message": "Wähle mindestens zwei Fahrten zum Zusammenfassen aus"
+    },
+    "merge_not_adjacent": {
+      "message": "Diese Fahrten lassen sich nicht zusammenfassen: Dazwischen liegt eine weitere Fahrt"
+    },
+    "merge_stop_too_long": {
+      "message": "Diese Fahrten lassen sich nicht zusammenfassen: Das Auto stand dazwischen länger als 2 Stunden"
+    },
+    "merge_charged_between": {
+      "message": "Diese Fahrten lassen sich nicht zusammenfassen: Dazwischen wurde geladen oder getankt"
     },
     "no_charging_history": {
       "message": "Der Ladeverlauf ist nicht verfügbar"

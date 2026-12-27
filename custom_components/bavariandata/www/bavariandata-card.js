@@ -318,7 +318,7 @@ function _ensureStrings(lang) {
 // the card's own helpers through SHARED rather than a static import: a static
 // import would drop the ?v= this file was loaded with, and a browser could run a
 // new card against an old part after an update.
-const CARD_PARTS = ["overview", "clusters", "charging", "trips", "map", "stats", "car", "signed", "tar", "spin", "styles"];
+const CARD_PARTS = ["overview", "clusters", "charging", "trips", "edit", "map", "stats", "car", "signed", "tar", "spin", "styles"];
 // parts-import-start (tests/card_source.py swaps this block for the parts themselves)
 const PART_FACTORIES = await Promise.all(
   CARD_PARTS.map((part) =>
@@ -2136,6 +2136,7 @@ class BavarianDataCard extends CardParts {
       // id across would leave a detail panel open on a trip not in the list.
       this._trpExpanded = null;
       this._trp = null;
+      if (this._trpEdit) this._trpEdit = { sel: [], ask: null, busy: false, check: null };
       this._trpPage = 0;
     } else {
       if (p.mode === "month") this._chgMonth = p.key;
@@ -2370,32 +2371,53 @@ class BavarianDataCard extends CardParts {
 
   /* ---- export (roadmap Phase 4) ----------------------------------------- */
 
-  /** Header buttons for the charging and trips views. `kind` scopes the CSV. */
-  _exportButtons(kind) {
-    // The printed report is a month's; another period exports as CSV only.
+  /** The header's one Export button; `_exportMenu` offers what it can export.
+   * @param {string} kind the view, which scopes the list exported */
+  _exportButton(kind) {
+    return `<button class="xbtn" data-export-open="${kind}" aria-haspopup="true"
+              aria-expanded="${this._exMenu === kind}" title="${this._attr(this._t("ex_button"))}">
+          <ha-icon icon="mdi:export-variant"></ha-icon>${this._t("ex_button")}
+        </button>`;
+  }
+
+  /** What the Export button offers, under the header while it is open.
+   * @param {string} kind */
+  _exportMenu(kind) {
+    if (this._exMenu !== kind) return "";
+    const option = (
+      /** @type {string} */ format,
+      /** @type {string} */ what,
+      /** @type {string} */ icon,
+      /** @type {string} */ label,
+      /** @type {string} */ hint
+    ) => `<button class="xmenu__opt" data-export="${format}" data-kind="${what}">
+            <ha-icon icon="${icon}"></ha-icon>
+            <span class="xmenu__text"><b>${this._t(label)}</b><span>${this._t(hint)}</span></span>
+          </button>`;
+    // The printed report is a month's; another period exports its list only.
     const monthly = this._period(kind).mode === "month";
-    return `
-      <div class="xbar">
-        <button class="xbtn" data-export="csv" data-kind="${kind}"
-                title="${this._t("ex_csv_hint")}">
-          <ha-icon icon="mdi:file-delimited-outline"></ha-icon>${this._t("ex_csv")}
-        </button>
-        ${
-          monthly
-            ? `<button class="xbtn" data-export="html" data-kind="both"
-                title="${this._t("ex_report_hint")}">
-          <ha-icon icon="mdi:file-document-outline"></ha-icon>${this._t("ex_report")}
-        </button>`
-            : ""
-        }
+    return `<div class="xmenu" role="group" aria-label="${this._attr(this._t("ex_button"))}">
+        ${option("csv", kind, "mdi:table", kind === "trips" ? "ex_trips" : "ex_charges", "ex_csv_hint")}
+        ${monthly ? option("html", "both", "mdi:file-document-outline", "ex_report", "ex_report_hint") : ""}
       </div>`;
   }
 
   _wireExport() {
+    this.shadowRoot.querySelectorAll("[data-export-open]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const kind = el.getAttribute("data-export-open");
+        this._exMenu = this._exMenu === kind ? null : kind;
+        this._sig = null;
+        this._render();
+      });
+    });
     this.shadowRoot.querySelectorAll("[data-export]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         ev.stopPropagation(); // rows below are tappable too
         this._export(el.getAttribute("data-kind"), el.getAttribute("data-export"));
+        this._exMenu = null;
+        this._sig = null;
+        this._render();
       });
     });
   }
@@ -2437,12 +2459,37 @@ class BavarianDataCard extends CardParts {
           this._notify(this._t("ex_empty"));
           return;
         }
-        written.forEach((file) => this._download(file));
+        return this._handOver(written);
       })
       .catch(() => this._notify(this._t("ex_error")))
       .finally(() => {
         this._exporting = false;
       });
+  }
+
+  /** Give the exported files to the user: a phone or tablet opens its share
+   * sheet (Files, a mail, a printer), where the browser can share files; it
+   * only does over HTTPS. Everything else downloads them, as does a share that
+   * failed. Closing the sheet is an answer, not a failure.
+   * @param {{content: string, filename?: string, mime?: string}[]} files
+   * @returns {Promise<void>} */
+  async _handOver(files) {
+    const touch = !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (touch && typeof navigator.canShare === "function") {
+      const shared = files.map(
+        (file) =>
+          new File([file.content], file.filename || "bavariandata-export", { type: file.mime || "text/plain" })
+      );
+      if (navigator.canShare({ files: shared })) {
+        try {
+          await navigator.share({ files: shared });
+          return;
+        } catch (err) {
+          if (/** @type {any} */ (err).name === "AbortError") return;
+        }
+      }
+    }
+    files.forEach((file) => this._download(file));
   }
 
   /** Hand the service's file content to the browser as a download. */

@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Usuń przejazdy",
+      "description": "Trwale usuwa zapisane przejazdy z listy, sum miesięcznych, statystyk i eksportu. Tego nie można cofnąć. Zmienia tylko lokalny magazyn.",
+      "fields": {
+        "device_id": {
+          "name": "Pojazd",
+          "description": "Samochód, którego to dotyczy. Potrzebny tylko przy więcej niż jednym samochodzie."
+        },
+        "entry_id": {
+          "name": "Wpis konfiguracji",
+          "description": "Opcjonalny identyfikator wpisu konfiguracji konta. Potrzebny tylko przy kilku kontach, gdy nie podano pojazdu ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Opcjonalny VIN zamiast wyboru pojazdu. Potrzebny tylko, gdy konto ma więcej niż jeden samochód."
+        },
+        "trip_ids": {
+          "name": "Identyfikatory przejazdów",
+          "description": "Identyfikatory przejazdów zwracane przez akcję pobierania przejazdów."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Połącz przejazdy",
+      "description": "Tworzy jeden przejazd z następujących po sobie przejazdów, z postojem do 2 godzin i bez ładowania ani tankowania pomiędzy. Oryginalne przejazdy są zachowane i można je ponownie rozdzielić. Zmienia tylko lokalny magazyn.",
+      "fields": {
+        "device_id": {
+          "name": "Pojazd",
+          "description": "Samochód, którego to dotyczy. Potrzebny tylko przy więcej niż jednym samochodzie."
+        },
+        "entry_id": {
+          "name": "Wpis konfiguracji",
+          "description": "Opcjonalny identyfikator wpisu konfiguracji konta. Potrzebny tylko przy kilku kontach, gdy nie podano pojazdu ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Opcjonalny VIN zamiast wyboru pojazdu. Potrzebny tylko, gdy konto ma więcej niż jeden samochód."
+        },
+        "trip_ids": {
+          "name": "Identyfikatory przejazdów",
+          "description": "Identyfikatory przejazdów zwracane przez akcję pobierania przejazdów."
+        },
+        "preview": {
+          "name": "Podgląd",
+          "description": "Niczego nie zmienia, zwraca tylko przejazd, który by powstał, albo powód, dla którego nie można połączyć."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Rozdziel połączony przejazd",
+      "description": "Dzieli połączony przejazd z powrotem na oryginalne przejazdy. Zmienia tylko lokalny magazyn.",
+      "fields": {
+        "device_id": {
+          "name": "Pojazd",
+          "description": "Samochód, którego to dotyczy. Potrzebny tylko przy więcej niż jednym samochodzie."
+        },
+        "entry_id": {
+          "name": "Wpis konfiguracji",
+          "description": "Opcjonalny identyfikator wpisu konfiguracji konta. Potrzebny tylko przy kilku kontach, gdy nie podano pojazdu ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Opcjonalny VIN zamiast wyboru pojazdu. Potrzebny tylko, gdy konto ma więcej niż jeden samochód."
+        },
+        "trip_id": {
+          "name": "ID przejazdu",
+          "description": "Identyfikator połączonego przejazdu zwracany przez akcję pobierania przejazdów."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Ustaw koszt ładowania",
       "description": "Wpisz, ile kosztowało ładowanie, np. sumę z paragonu publicznej ładowarki, w walucie konta. Zastępuje kwotę od BMW lub z taryfy, która zostaje zachowana: bez kwoty wraca ona. Zapisuje tylko w pamięci lokalnej.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Nie znaleziono przejazdu {trip} dla {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Ten przejazd wciąż trwa; spróbuj ponownie, gdy samochód zostanie zaparkowany"
+    },
+    "trip_not_merged": {
+      "message": "Przejazd {trip} nie powstał z połączenia, więc nie ma czego rozdzielać"
+    },
+    "merge_needs_two": {
+      "message": "Wybierz co najmniej dwa przejazdy do połączenia"
+    },
+    "merge_not_adjacent": {
+      "message": "Tych przejazdów nie można połączyć: pomiędzy jest inny przejazd"
+    },
+    "merge_stop_too_long": {
+      "message": "Tych przejazdów nie można połączyć: samochód stał pomiędzy dłużej niż 2 godziny"
+    },
+    "merge_charged_between": {
+      "message": "Tych przejazdów nie można połączyć: pomiędzy samochód był ładowany lub tankowany"
     },
     "no_charging_history": {
       "message": "Historia ładowania jest niedostępna"

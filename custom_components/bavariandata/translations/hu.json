@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Utak törlése",
+      "description": "Véglegesen eltávolítja a rögzített utakat a listából, a havi összesítésekből, a statisztikákból és az exportból. Ez nem vonható vissza. Csak a helyi tárolót módosítja.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "trip_ids": {
+          "name": "Utak azonosítói",
+          "description": "Az utak azonosítói, ahogyan az utak lekérése művelet visszaadja őket."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Utak összevonása",
+      "description": "Egyetlen utat készít egymást követő utakból, ha a megállás legfeljebb 2 óra volt, és közben nem volt töltés vagy tankolás. Az eredeti utak megmaradnak, és újra szétválaszthatók. Csak a helyi tárolót módosítja.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "trip_ids": {
+          "name": "Utak azonosítói",
+          "description": "Az utak azonosítói, ahogyan az utak lekérése művelet visszaadja őket."
+        },
+        "preview": {
+          "name": "Előnézet",
+          "description": "Nem változtat semmit, csak visszaadja a létrejövő utat vagy az okot, amiért nem vonhatók össze."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Összevont út szétválasztása",
+      "description": "Az összevont utat visszabontja az eredeti utakra. Csak a helyi tárolót módosítja.",
+      "fields": {
+        "device_id": {
+          "name": "Jármű",
+          "description": "Az az autó, amelyen a műveletet végzi. Csak egynél több autó esetén szükséges."
+        },
+        "entry_id": {
+          "name": "Konfigurációs bejegyzés",
+          "description": "Nem kötelező: a fiók konfigurációs bejegyzésének azonosítója. Csak több fiók esetén szükséges, ha nincs megadva jármű vagy VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Nem kötelező: VIN a jármű kiválasztása helyett. Csak akkor szükséges, ha a fióknak egynél több autója van."
+        },
+        "trip_id": {
+          "name": "Út azonosítója",
+          "description": "Az összevont út azonosítója, ahogyan az utak lekérése művelet visszaadja."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Töltési költség beállítása",
       "description": "Adja meg, mennyibe került egy töltés, például egy nyilvános töltő nyugtáján szereplő végösszeget, a fiók pénznemében. Ez felváltja a BMW vagy a tarifa szerinti értéket, amely megmarad: hagyja el az összeget a visszaállításához. Csak a helyi tárolóba ír.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Nem található {trip} út ehhez: {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Ez az út még folyamatban van; próbáld újra, amikor az autó leparkolt"
+    },
+    "trip_not_merged": {
+      "message": "A(z) {trip} út nem összevonással jött létre, így nincs mit szétválasztani"
+    },
+    "merge_needs_two": {
+      "message": "Válassz legalább két utat az összevonáshoz"
+    },
+    "merge_not_adjacent": {
+      "message": "Ezek az utak nem vonhatók össze: van közöttük egy másik út"
+    },
+    "merge_stop_too_long": {
+      "message": "Ezek az utak nem vonhatók össze: az autó több mint 2 órát állt közöttük"
+    },
+    "merge_charged_between": {
+      "message": "Ezek az utak nem vonhatók össze: közben az autót töltötték vagy tankolták"
     },
     "no_charging_history": {
       "message": "A töltési előzmények nem érhetők el"

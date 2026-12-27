@@ -229,6 +229,70 @@ async def test_a_trip_is_classified_by_its_id_alone(hass: HomeAssistant, no_bmw)
         await _call(hass, "set_trip_class", {"trip_id": f"{VIN}-nope", "classification": "private"})
 
 
+def _next_trip(trip: Trip, *, after: timedelta = timedelta(minutes=10)) -> Trip:
+    start = trip.end + after
+    return Trip(
+        vin=VIN,
+        start=start,
+        end=start + timedelta(minutes=15),
+        end_place={"zone": "Work", "address": None, "label": "Work"},
+        distance_km=7.0,
+    )
+
+
+async def test_trips_are_merged_and_separated_again(hass: HomeAssistant, no_bmw) -> None:
+    _entry, runtime, trip = await _account(hass)
+    second = _next_trip(trip)
+    runtime.history.add_trip(second)
+    ids = [second.id, trip.id]
+    before = (await _ask(hass, "get_trips"))["trips"]
+
+    preview = await _ask(hass, "merge_trips", {"trip_ids": ids, "preview": True})
+    assert preview["reason"] is None and preview["trip"]["merged_from"] == 2
+    assert preview["trip"]["end_place"]["label"] == "Work"
+    assert (await _ask(hass, "get_trips"))["trips"] == before, "a preview changes nothing"
+
+    # The ids alone name the car.
+    await hass.services.async_call(DOMAIN, "merge_trips", {"trip_ids": ids}, blocking=True)
+    (merged,) = (await _ask(hass, "get_trips"))["trips"]
+    assert merged == preview["trip"] and "parts" not in merged
+
+    await _call(hass, "separate_trip", {"trip_id": trip.id})
+    assert (await _ask(hass, "get_trips"))["trips"] == before
+    with pytest.raises(ServiceValidationError) as err:
+        await _call(hass, "separate_trip", {"trip_id": trip.id})
+    assert err.value.translation_key == "trip_not_merged"
+    assert VIN not in str(err.value)
+
+
+async def test_a_merge_that_cannot_be_says_why(hass: HomeAssistant, no_bmw) -> None:
+    _entry, runtime, trip = await _account(hass)
+    later = _next_trip(trip, after=timedelta(hours=3))
+    runtime.history.add_trip(later)
+    ids = [trip.id, later.id]
+
+    answer = await _ask(hass, "merge_trips", {"trip_ids": ids, "preview": True})
+    assert answer == {"trip": None, "reason": "merge_stop_too_long"}
+    with pytest.raises(ServiceValidationError) as err:
+        await _call(hass, "merge_trips", {"trip_ids": ids})
+    assert err.value.translation_key == "merge_stop_too_long"
+    assert len(runtime.history.trips(VIN)) == 2
+
+
+async def test_trips_are_deleted_but_not_the_one_under_way(hass: HomeAssistant, no_bmw) -> None:
+    _entry, runtime, trip = await _account(hass)
+    progress = {"vin": VIN, "start": trip.start.isoformat()}
+    with patch.object(runtime.coordinator, "open_trip_progress", return_value=progress):
+        with pytest.raises(ServiceValidationError) as err:
+            await _call(hass, "delete_trips", {"trip_ids": [trip.id]})
+    assert err.value.translation_key == "trip_in_progress"
+
+    await _call(hass, "delete_trips", {"trip_ids": trip.id})
+    assert runtime.history.trips(VIN) == []
+    with pytest.raises(ServiceValidationError, match="No trip"):
+        await _call(hass, "delete_trips", {"trip_ids": [trip.id]})
+
+
 async def test_a_charge_takes_an_entered_amount_and_gives_it_back(
     hass: HomeAssistant, no_bmw
 ) -> None:
@@ -567,6 +631,9 @@ async def test_an_account_without_history_answers_empty(hass: HomeAssistant, no_
     assert await _ask(hass, "import_statistics") == {"statistics": {}}
     for service, data in (
         ("set_trip_class", {"trip_id": f"{VIN}-x", "classification": "private"}),
+        ("delete_trips", {"trip_ids": [f"{VIN}-x"]}),
+        ("merge_trips", {"trip_ids": [f"{VIN}-x"]}),
+        ("separate_trip", {"trip_id": f"{VIN}-x"}),
         ("set_charge_cost", {"session_id": f"{VIN}-x", "amount": 1}),
         ("set_refuel_cost", {"refuel": "x", "amount": 1}),
         ("mark_trip_start", {}),

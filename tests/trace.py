@@ -153,6 +153,7 @@ NOT_PROBED = frozenset(
         "restore_soc_cache",
         "restore_tyre_diagnosis",
         "stop_watching_phone_routes",
+        "trips_edited",
         "unconfirmed_restored_charges",  # per car above, whole on the account
         "watch_phone_routes",
         "watchdog_tick",

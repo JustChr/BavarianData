@@ -14719,6 +14719,7 @@
 # name: test_the_account_as_home_assistant_shows_it[services]
   dict({
     'activate_stream_fields': 'optional',
+    'delete_trips': 'none',
     'export_history': 'only',
     'fetch_basic_data': 'none',
     'fetch_charging_history': 'none',
@@ -14738,6 +14739,8 @@
     'get_trips': 'only',
     'import_statistics': 'optional',
     'mark_trip_start': 'none',
+    'merge_trips': 'optional',
+    'separate_trip': 'none',
     'set_charge_cost': 'none',
     'set_refuel_cost': 'none',
     'set_trip_class': 'none',

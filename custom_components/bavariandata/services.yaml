@@ -292,6 +292,68 @@ set_trip_class:
             - business
             - private
             - commute
+delete_trips:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: bavariandata
+    entry_id:
+      selector:
+        text:
+    vin:
+      example: WBAEXAMPLE0000000
+      selector:
+        text:
+    trip_ids:
+      example: '["WBAEXAMPLE0000000-2026-07-06T08:00:00+00:00", "WBAEXAMPLE0000000-2026-07-06T08:40:00+00:00"]'
+      required: true
+      selector:
+        text:
+          multiple: true
+merge_trips:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: bavariandata
+    entry_id:
+      selector:
+        text:
+    vin:
+      example: WBAEXAMPLE0000000
+      selector:
+        text:
+    trip_ids:
+      example: '["WBAEXAMPLE0000000-2026-07-06T08:00:00+00:00", "WBAEXAMPLE0000000-2026-07-06T08:40:00+00:00"]'
+      required: true
+      selector:
+        text:
+          multiple: true
+    preview:
+      default: false
+      selector:
+        boolean:
+separate_trip:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: bavariandata
+    entry_id:
+      selector:
+        text:
+    vin:
+      example: WBAEXAMPLE0000000
+      selector:
+        text:
+    trip_id:
+      example: WBAEXAMPLE0000000-2026-07-06T08:00:00+00:00
+      selector:
+        text:
 set_charge_cost:
   fields:
     device_id:

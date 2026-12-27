@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Elimina viaggi",
+      "description": "Rimuove definitivamente i viaggi registrati dall'elenco, dai totali mensili, dalle statistiche e dall'esportazione. L'operazione non può essere annullata. Modifica solo l'archivio locale.",
+      "fields": {
+        "device_id": {
+          "name": "Veicolo",
+          "description": "L'auto su cui agire. Serve solo se hai più di un'auto."
+        },
+        "entry_id": {
+          "name": "Voce di configurazione",
+          "description": "ID facoltativo della voce di configurazione dell'account. Serve solo con più account, se non indichi né veicolo né VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facoltativo, invece di scegliere il veicolo. Serve solo se l'account ha più di un'auto."
+        },
+        "trip_ids": {
+          "name": "ID dei viaggi",
+          "description": "Gli ID dei viaggi, come restituiti dall'azione che recupera i viaggi."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Unisci viaggi",
+      "description": "Crea un solo viaggio da viaggi consecutivi, con una sosta di al massimo 2 ore e senza ricarica o rifornimento nel mezzo. I viaggi originali vengono conservati e si possono separare di nuovo. Modifica solo l'archivio locale.",
+      "fields": {
+        "device_id": {
+          "name": "Veicolo",
+          "description": "L'auto su cui agire. Serve solo se hai più di un'auto."
+        },
+        "entry_id": {
+          "name": "Voce di configurazione",
+          "description": "ID facoltativo della voce di configurazione dell'account. Serve solo con più account, se non indichi né veicolo né VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facoltativo, invece di scegliere il veicolo. Serve solo se l'account ha più di un'auto."
+        },
+        "trip_ids": {
+          "name": "ID dei viaggi",
+          "description": "Gli ID dei viaggi, come restituiti dall'azione che recupera i viaggi."
+        },
+        "preview": {
+          "name": "Anteprima",
+          "description": "Non modifica nulla, restituisce solo il viaggio che ne risulterebbe o il motivo per cui non è possibile unire."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Separa viaggio unito",
+      "description": "Scompone un viaggio unito nei viaggi originali. Modifica solo l'archivio locale.",
+      "fields": {
+        "device_id": {
+          "name": "Veicolo",
+          "description": "L'auto su cui agire. Serve solo se hai più di un'auto."
+        },
+        "entry_id": {
+          "name": "Voce di configurazione",
+          "description": "ID facoltativo della voce di configurazione dell'account. Serve solo con più account, se non indichi né veicolo né VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facoltativo, invece di scegliere il veicolo. Serve solo se l'account ha più di un'auto."
+        },
+        "trip_id": {
+          "name": "ID viaggio",
+          "description": "L'ID del viaggio unito, come restituito dall'azione che recupera i viaggi."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Imposta il costo di una ricarica",
       "description": "Inserisci quanto è costata una ricarica, ad esempio il totale della ricevuta di una colonnina pubblica, nella valuta dell'account. Sostituisce l'importo di BMW o della tariffa, che resta salvato: senza importo torna quello. Scrive solo nella memoria locale.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Nessun viaggio {trip} trovato per {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Questo viaggio è ancora in corso; riprova quando l'auto è parcheggiata"
+    },
+    "trip_not_merged": {
+      "message": "Il viaggio {trip} non è stato unito da altri, quindi non c'è nulla da separare"
+    },
+    "merge_needs_two": {
+      "message": "Scegli almeno due viaggi da unire"
+    },
+    "merge_not_adjacent": {
+      "message": "Questi viaggi non possono essere uniti: c'è un altro viaggio in mezzo"
+    },
+    "merge_stop_too_long": {
+      "message": "Questi viaggi non possono essere uniti: l'auto è rimasta ferma più di 2 ore nel mezzo"
+    },
+    "merge_charged_between": {
+      "message": "Questi viaggi non possono essere uniti: nel mezzo l'auto è stata ricaricata o rifornita"
     },
     "no_charging_history": {
       "message": "La cronologia delle ricariche non è disponibile"

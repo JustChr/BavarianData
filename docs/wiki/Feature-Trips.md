@@ -355,6 +355,34 @@ Details worth knowing:
   place, so this setting governs the band above that. Set it to **0** to switch
   chaining off entirely.
 
+## Merging and deleting trips
+
+A stop on the way ends a trip, so one drive can end up as two or three in the
+list. **Edit** on the [trips card](The-Dashboard-Card#trips--driving-journal-view-trips)
+puts them together again, or removes trips you don't want to keep.
+
+**Merging** makes one trip of two or more that follow one another:
+
+- It runs from the first start to the last destination. The distance is that of all
+  parts, plus any kilometers the odometer counted between them, and the stops count
+  toward the duration.
+- The energy is what the battery lost over the parts. A plug-in hybrid or a petrol
+  or diesel car keeps its fuel the same way.
+- The class is the one you set yourself, if you did; otherwise that of the longest
+  part.
+- It isn't possible when another trip lies in between, when the car stood for more
+  than 2 hours, or when it was charged or refueled at the stop. The card says which.
+
+The original trips are kept with the merged one. **Separate again** brings them back
+exactly as they were; a class you set on the merged trip goes with it.
+
+**Deleting** is for good. The trip also leaves the monthly totals, the statistics and
+the export. The mileage overview stays as it is: it follows the odometer, not the trips.
+
+The trip under way can't be merged or deleted until it has ended. Automations and
+scripts can do the same with
+[`merge_trips`, `separate_trip` and `delete_trips`](Services-Reference#merge_trips).
+
 ## How consumption is measured
 
 BMW streams the state of charge as a **whole percent**. On a 78 kWh pack that
