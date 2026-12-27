@@ -123,6 +123,30 @@ def test_a_garage_that_swallows_the_fix_closes_at_the_arrival(h, snapshot):
     assert _record(h) == snapshot
 
 
+@pytest.mark.xfail(
+    strict=True, reason="the held close reads its end place from the fix that leaves again"
+)
+def test_a_stop_in_a_garage_ends_where_the_car_stood_not_where_it_left_to(h):
+    """Silent at the office for 20 minutes, then a fix 330 m down the road.
+
+    Found reading a recorded day (``test_recorded_trip_days.py``): the drive
+    *to* the office was filed as ending at the departing fix -- nowhere, so no
+    commute and no "arrived" -- while the next one rightly starts at the office.
+    """
+
+    office = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    h.hass.add_zone("Office", *office, radius_m=150)
+    here = _drive(h, 5, 5)
+    h.fix(35, here[0] + 0.003, here[1])
+    there = _drive(h, 35, 3, origin=here)
+    h.fix(43, *there)
+    h.advance_to(60)
+
+    first, second = sorted(h.trips(), key=lambda t: t.start)
+    assert second.start_place["label"] == "Office"
+    assert first.end_place["label"] == "Office"
+
+
 def test_a_short_hop_is_not_a_trip(h):
     h.fix(5, HOME[0] + 0.001, HOME[1] + 0.001)  # ~130 m
     h.advance_to(30)

@@ -48,6 +48,7 @@ from typing import Any
 
 import pytest
 
+from .car_state_check import name_the_car, state_error
 from .fake_ha import Clock, FakeHass, clocked_datetime, install_fake_ha, load_with_fake_ha
 from .trace import tracer_for
 
@@ -300,6 +301,8 @@ class CoordinatorHarness:
         stored_tyre = self._run(tyre_store.async_load())
 
         coordinator = coordinator_mod.CardataCoordinator(hass=self.hass, entry_id="entry")
+        coordinator._peek = name_the_car(coordinator._peek)
+        coordinator._car = name_the_car(coordinator._car)
         coordinator.history = history
         coordinator.tyre_store = tyre_store
         coordinator.restore_tyre_diagnosis(stored_tyre)
@@ -742,6 +745,8 @@ def check_invariants(h: CoordinatorHarness, row: Row) -> None:
         if record.exc_info:
             detail += "\n" + logging.Formatter().formatException(record.exc_info)
         raise AssertionError(f"the integration logged an error at '{row.step}': {detail}{context}")
+    wrong = state_error(h.coordinator._cars)
+    assert wrong is None, f"{wrong} at '{row.step}'{context}"
     if row.estimate is not None:
         assert 0.0 <= row.estimate <= 100.0, f"estimate out of range{context}"
     if row.rate is not None:

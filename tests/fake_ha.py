@@ -58,8 +58,10 @@ def clocked_datetime(clock: Clock) -> type:
     class _Clocked(datetime):
         @classmethod
         def now(cls, tz=None):  # noqa: D401 - mirrors datetime.now
+            # Without a zone the real one answers a naive local time, which no
+            # aware stamp can be compared with: a forgotten ``UTC`` must fail here.
             value = clock.now
-            return value if tz is None else value.astimezone(tz)
+            return value.replace(tzinfo=None) if tz is None else value.astimezone(tz)
 
         @classmethod
         def utcnow(cls):
@@ -260,6 +262,8 @@ def _stub_modules() -> dict[str, types.ModuleType]:
         return mod
 
     def dispatcher_send(hass, signal, *args) -> None:
+        assert isinstance(hass, FakeHass) and isinstance(signal, str), (hass, signal)
+        assert None not in args, f"{signal} was sent about nothing: {args}"
         hass.signals.append((signal, args))
 
     def mark_callback(func):
@@ -270,6 +274,7 @@ def _stub_modules() -> dict[str, types.ModuleType]:
     def call_later(hass, delay, action):
         # HA runs a timer action without the mark in its executor, where every
         # loop-only helper (async_create_task, the dispatcher) refuses to run.
+        assert isinstance(hass, FakeHass), hass
         if not getattr(action, "_hass_callback", False):
             raise AssertionError(f"async_call_later got {action!r} without @callback")
         return hass.call_later(delay, action)

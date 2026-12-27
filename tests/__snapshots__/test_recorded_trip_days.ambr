@@ -1,0 +1,1035 @@
+# serializer version: 1
+# name: test_a_commute_with_a_stop_on_the_way
+  '''
+  [1.00] send odometer=100,soc=80,door=True
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=True@2026-09-26T08:01:00.000Z
+    signal new_binary["<vin>", "vehicle.cabin.door.row1.driver.isOpen"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    soc_driven_km = 0.0
+  [1.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=Nones lat=1s moving=False sinceMove=Nones odo=100.0 soc=80.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [3.00] send door=False
+    info: [trip.door] <vin> driver door closed -> start marked at (48.1, 16.3)
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=False@2026-09-26T08:03:00.000Z
+  [4.90] send odometer=101,soc=79
+    signal soc_estimate["<vin>"] x1
+    timers due at [9.9]
+    get_soc_estimate = 79.0
+  [5.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:03:00+00:00 (detected 2026-09-26T08:05:01+00:00) place=Home soc=80.0 odo=100.0
+    info: [trip.gps] <vin> fix=(48.11000,16.31000) step=1337m gap=210s lat=1s moving=True sinceMove=0s odo=101.0 soc=79.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event zone_left {"entry_id": "entry", "soc": 79.0, "trip_start": "2026-09-26T08:03:00+00:00", "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal trip_active["<vin>"] x1
+    timers due at [9.9, 10.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 121, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 79.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121]], "vin": "<vin>"}
+  [6.90] send odometer=102,soc=78
+    signal soc_estimate["<vin>"] x1
+    timers due at [10.02, 11.9]
+    get_soc_estimate = 78.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 234, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121]], "vin": "<vin>"}
+  [7.00] fix 48.1200,16.3200
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 240, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121]], "vin": "<vin>"}
+  [7.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.12000,16.32000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=102.0 soc=78.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [11.9, 12.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 241, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241]], "vin": "<vin>"}
+  [8.90] send odometer=103,soc=77
+    signal soc_estimate["<vin>"] x1
+    timers due at [12.02, 13.9]
+    get_soc_estimate = 77.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 354, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241]], "vin": "<vin>"}
+  [9.00] fix 48.1300,16.3300
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 360, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241]], "vin": "<vin>"}
+  [9.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.13000,16.33000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=103.0 soc=77.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [13.9, 14.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 361, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361]], "vin": "<vin>"}
+  [10.90] send odometer=104,soc=76
+    signal soc_estimate["<vin>"] x1
+    timers due at [14.02, 15.9]
+    get_soc_estimate = 76.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 474, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361]], "vin": "<vin>"}
+  [11.00] fix 48.1400,16.3400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 480, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361]], "vin": "<vin>"}
+  [11.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.14000,16.34000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=104.0 soc=76.0 gpsKm=5.35 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [15.9, 16.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 481, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481]], "vin": "<vin>"}
+  [12.90] send odometer=105,soc=75
+    signal soc_estimate["<vin>"] x1
+    timers due at [16.02, 17.9]
+    get_soc_estimate = 75.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 594, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:01+00:00", "location_assumed": false, "soc_end": 75.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481]], "vin": "<vin>"}
+  [13.00] fix 48.1500,16.3500
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 600, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:01+00:00", "location_assumed": false, "soc_end": 75.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481]], "vin": "<vin>"}
+  [13.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=105.0 soc=75.0 gpsKm=6.68 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [17.9, 18.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 601, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:01+00:00", "location_assumed": false, "soc_end": 75.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481], [48.15, 16.35, 601]], "vin": "<vin>"}
+  [14.00] send 
+    info: [trip.seg] <vin> n=2 freshest_age=0s fresh=True accumulated.drivetrain.electricEngine.recuperationTotal=3.5@2026-09-26T08:14:00.000Z accumulated.acceleration.starsAverage=4@2026-09-26T08:14:00.000Z
+    signal new_sensor["<vin>", "vehicle.trip.segment.accumulated.acceleration.starsAverage"] x1
+    signal new_sensor["<vin>", "vehicle.trip.segment.accumulated.drivetrain.electricEngine.recuperationTotal"] x1
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 660, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:01+00:00", "location_assumed": false, "soc_end": 75.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481], [48.15, 16.35, 601]], "vin": "<vin>"}
+  [15.00] send door=True
+    info: [trip.timer] <vin> ARM due_in=10s
+    info: [trip.door] <vin> driver door opened -> close in 10s
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=True@2026-09-26T08:15:00.000Z
+    timers due at [15.17, 17.9]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 720, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:01+00:00", "location_assumed": false, "soc_end": 75.0, "soc_start": 80.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481], [48.15, 16.35, 601]], "vin": "<vin>"}
+  [15.20] wait 15.2
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 10s)
+    info: [trip] <vin> CLOSE(stationary) Home -> Bakery Street 1 dist=5.0 (bmw=None) soc=80.0->75.0 energy=3.75 stats={'recuperation_kwh_per_100km': 3.5, 'accel_stars': 4.0}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=5 moves=5 holds=0 maxGap=210s odoΔ=5.0 gpsKm=6.68 bmwKm=None dist=5.0 dur=720s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:03:00+00:00 class=private chain=no track=6 pts (home=Home work=Work)
+    event trip_ended {"classification": "private", "distance_km": 5.0, "duration_s": 720, "energy_kwh": 3.75, "entry_id": "entry", "from": "Home", "odometer_end_km": 105.0, "odometer_start_km": 100.0, "soc": 75.0, "soc_start": 80.0, "to": "Bakery Street 1", "trip_end": "2026-09-26T08:15:00+00:00", "trip_id": "<vin>-2026-09-26T08:03:00+00:00", "trip_start": "2026-09-26T08:03:00+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x2
+    timers due at [17.17, 17.9]
+  [15.20] fix 48.1500,16.3500
+    open_trip_progress = null
+  [15.22]   (longitude)
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=0m gap=132s lat=1s moving=False sinceMove=132s odo=105.0 soc=75.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [15.50] send door=False
+    info: [trip.door] <vin> driver door closed -> start marked at (48.15, 16.35)
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=False@2026-09-26T08:15:30.000Z
+  [16.00] send odometer=106,soc=74
+    signal soc_estimate["<vin>"] x1
+    timers due at [17.17, 21.0]
+    get_soc_estimate = 74.0
+  [16.52]   (longitude)
+    info: [trip] <vin> LATE reading -> <vin>-2026-09-26T08:03:00+00:00: dist 5.0 -> 6.0, soc_end 75.0 -> 74.0
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=0m gap=78s lat=1s moving=False sinceMove=210s odo=106.0 soc=74.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+    signal trips["<vin>"] x1
+  [20.00] wait 20
+    timers due at [21.0]
+  [20.00] send door=True
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=True@2026-09-26T08:20:00.000Z
+  [20.20] send door=False
+    info: [trip.door] <vin> driver door closed -> start marked at (48.15, 16.35)
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=False@2026-09-26T08:20:12.000Z
+  [22.90] wait 22.9
+    event vehicle_report {"altitude_m": null, "distance_km": 6.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.15, "longitude": 16.35, "odometer_km": 106.0, "previous_odometer_km": 100.0, "previous_timestamp": "2026-09-26T08:01:00.000Z", "range_km": null, "soc_percent": 74.0, "timestamp": "2026-09-26T08:16:00.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at []
+  [22.90] send odometer=107,soc=73
+    signal soc_estimate["<vin>"] x1
+    timers due at [27.9]
+    get_soc_estimate = 73.0
+  [23.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:20:12+00:00 (detected 2026-09-26T08:23:01+00:00) place=Bakery Street 1 soc=74.0 odo=106.0
+    info: [trip.gps] <vin> fix=(48.16000,16.36000) step=1337m gap=390s lat=1s moving=True sinceMove=0s odo=107.0 soc=73.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    signal trip_active["<vin>"] x1
+    timers due at [27.9, 28.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 169, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:23:01+00:00", "location_assumed": false, "soc_end": 73.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169]], "vin": "<vin>"}
+  [24.90] send odometer=108,soc=72
+    signal soc_estimate["<vin>"] x1
+    timers due at [28.02, 29.9]
+    get_soc_estimate = 72.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 282, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:23:01+00:00", "location_assumed": false, "soc_end": 72.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169]], "vin": "<vin>"}
+  [25.00] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 288, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:23:01+00:00", "location_assumed": false, "soc_end": 72.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169]], "vin": "<vin>"}
+  [25.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=108.0 soc=72.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [29.9, 30.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 289, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:25:01+00:00", "location_assumed": false, "soc_end": 72.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289]], "vin": "<vin>"}
+  [26.90] send odometer=109,soc=71
+    signal soc_estimate["<vin>"] x1
+    timers due at [30.02, 31.9]
+    get_soc_estimate = 71.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 402, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:25:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289]], "vin": "<vin>"}
+  [27.00] fix 48.1800,16.3800
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 408, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:25:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289]], "vin": "<vin>"}
+  [27.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.18000,16.38000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=109.0 soc=71.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [31.9, 32.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 409, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:27:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409]], "vin": "<vin>"}
+  [28.90] send odometer=110,soc=70
+    signal soc_estimate["<vin>"] x1
+    timers due at [32.02, 33.9]
+    get_soc_estimate = 70.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 522, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:27:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409]], "vin": "<vin>"}
+  [29.00] fix 48.1900,16.3900
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 528, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:27:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409]], "vin": "<vin>"}
+  [29.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.19000,16.39000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=110.0 soc=70.0 gpsKm=5.35 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [33.9, 34.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 529, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:29:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529]], "vin": "<vin>"}
+  [30.90] send odometer=111,soc=69
+    signal soc_estimate["<vin>"] x1
+    timers due at [34.02, 35.9]
+    get_soc_estimate = 69.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 642, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:29:01+00:00", "location_assumed": false, "soc_end": 69.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529]], "vin": "<vin>"}
+  [31.00] fix 48.2000,16.4000
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 648, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:29:01+00:00", "location_assumed": false, "soc_end": 69.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529]], "vin": "<vin>"}
+  [31.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.20000,16.40000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=111.0 soc=69.0 gpsKm=6.68 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [35.9, 36.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 649, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:31:01+00:00", "location_assumed": false, "soc_end": 69.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529], [48.2, 16.4, 649]], "vin": "<vin>"}
+  [33.00] fix 48.2000,16.4000
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 768, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:31:01+00:00", "location_assumed": false, "soc_end": 69.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529], [48.2, 16.4, 649]], "vin": "<vin>"}
+  [33.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.20000,16.40000) step=0m gap=120s lat=1s moving=False sinceMove=120s odo=111.0 soc=69.0 gpsKm=6.68 open=True timer=armed(180s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 5.0, "duration_s": 769, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:31:01+00:00", "location_assumed": false, "soc_end": 69.0, "soc_start": 74.0, "start": "2026-09-26T08:20:12+00:00", "start_place": {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529], [48.2, 16.4, 649]], "vin": "<vin>"}
+  [45.00] advance 45
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Bakery Street 1 -> Work dist=5.0 (bmw=None) soc=74.0->69.0 energy=3.75 stats={}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=6 moves=5 holds=1 maxGap=390s odoΔ=5.0 gpsKm=6.68 bmwKm=None dist=5.0 dur=649s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:20:12+00:00 class=commute chain=2 legs track=6 pts (home=Home work=Work)
+    info: [trip] <vin> chain leg <vin>-2026-09-26T08:03:00+00:00 -> commute
+    event vehicle_report {"altitude_m": null, "distance_km": 5.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.199999999999996, "longitude": 16.400000000000002, "odometer_km": 111.0, "previous_odometer_km": 106.0, "previous_timestamp": "2026-09-26T08:16:00.000Z", "range_km": null, "soc_percent": 69.0, "timestamp": "2026-09-26T08:30:54.000Z", "vehicle": null, "vin": "<vin>"}
+    event zone_arrived {"distance_km": 5.0, "duration_s": 649, "energy_kwh": 3.75, "entry_id": "entry", "from": "Bakery Street 1", "soc": 69.0, "trip_id": "<vin>-2026-09-26T08:20:12+00:00", "trip_start": "2026-09-26T08:20:12+00:00", "vehicle": null, "vin": "<vin>", "zone": "Work", "zone_entity_id": "zone.work"}
+    event trip_ended {"classification": "commute", "distance_km": 5.0, "duration_s": 649, "energy_kwh": 3.75, "entry_id": "entry", "from": "Bakery Street 1", "odometer_end_km": 111.0, "odometer_start_km": 106.0, "soc": 69.0, "soc_start": 74.0, "to": "Work", "trip_end": "2026-09-26T08:31:01+00:00", "trip_id": "<vin>-2026-09-26T08:20:12+00:00", "trip_start": "2026-09-26T08:20:12+00:00", "vehicle": null, "vin": "<vin>", "zone": "Work", "zone_entity_id": "zone.work"}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x2
+    timers due at []
+  == stored
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:20:12+00:00"
+      end: "2026-09-26T08:31:01+00:00"
+      start_place: {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}
+      end_place: {"address": null, "label": "Work", "zone": "Work"}
+      distance_km: 5.0
+      soc_start: 74.0
+      soc_end: 69.0
+      energy_kwh: 3.75
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "commute"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: false
+      track: [[48.15, 16.35, 0], [48.16, 16.36, 169], [48.17, 16.37, 289], [48.18, 16.38, 409], [48.19, 16.39, 529], [48.2, 16.4, 649]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: {"samples": [{"heading": null, "t": 0, "temp_c": 4.0}, {"heading": 34, "t": 409, "temp_c": 5.0}, {"heading": 34, "t": 649, "temp_c": 6.0}], "source": "route", "temp_c": 4.9, "temp_max_c": 6.0, "temp_min_c": 4.0}
+      odometer_start_km: 106.0
+      odometer_end_km: 111.0
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:03:00+00:00"
+      end: "2026-09-26T08:15:00+00:00"
+      start_place: {"address": null, "label": "Home", "zone": "Home"}
+      end_place: {"address": "Bakery Street 1", "label": "Bakery Street 1", "zone": null}
+      distance_km: 6.0
+      soc_start: 80.0
+      soc_end: 74.0
+      energy_kwh: 4.5
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "commute"
+      classification_source: "auto"
+      stats: {"accel_stars": 4.0, "recuperation_kwh_per_100km": 3.5}
+      location_assumed: false
+      track: [[48.1, 16.3, 0], [48.11, 16.31, 121], [48.12, 16.32, 241], [48.13, 16.33, 361], [48.14, 16.34, 481], [48.15, 16.35, 601]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: {"samples": [{"heading": null, "t": 0, "temp_c": 4.0}, {"heading": 34, "t": 361, "temp_c": 5.0}, {"heading": 34, "t": 720, "temp_c": 6.0}], "source": "route", "temp_c": 5.0, "temp_max_c": 6.0, "temp_min_c": 4.0}
+      odometer_start_km: 100.0
+      odometer_end_km: 106.0
+  '''
+# ---
+# name: test_a_day_of_odd_fixes
+  '''
+  [1.00] send odometer=100,soc=80,door=False
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=False@2026-09-26T08:01:00.000Z
+    signal new_binary["<vin>", "vehicle.cabin.door.row1.driver.isOpen"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    soc_driven_km = 0.0
+  [2.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=Nones lat=1s moving=False sinceMove=Nones odo=100.0 soc=80.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [3.02]   (longitude)
+    info: [trip.gps] <vin> JUMP ignored (86685m in 60s)
+  [3.32]   (longitude)
+    info: [trip.gps] <vin> JUMP ignored (86685m in 18s)
+  [5.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:05:01+00:00 (detected 2026-09-26T08:05:01+00:00) place=Home soc=80.0 odo=100.0
+    info: [trip.gps] <vin> fix=(48.10200,16.30000) step=222m gap=102s lat=1s moving=True sinceMove=0s odo=100.0 soc=80.0 gpsKm=0.22 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event zone_left {"entry_id": "entry", "soc": 80.0, "trip_start": "2026-09-26T08:05:01+00:00", "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal trip_active["<vin>"] x1
+    timers due at [10.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.2, "duration_s": 0, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 80.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.102, 16.3, 0]], "vin": "<vin>"}
+  [5.50] fix 48.1000,16.3000
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.2, "duration_s": 29, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 80.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.102, 16.3, 0]], "vin": "<vin>"}
+  [5.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=222m gap=30s lat=1s moving=True sinceMove=0s odo=100.0 soc=80.0 gpsKm=0.44 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [10.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.4, "duration_s": 30, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 80.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.102, 16.3, 0], [48.1, 16.3, 30]], "vin": "<vin>"}
+  [6.00] fix 48.1000,16.3000
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.4, "duration_s": 59, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 80.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.102, 16.3, 0], [48.1, 16.3, 30]], "vin": "<vin>"}
+  [6.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=30s lat=1s moving=False sinceMove=30s odo=100.0 soc=80.0 gpsKm=0.44 open=True timer=armed(270s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.4, "duration_s": 60, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 80.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.102, 16.3, 0], [48.1, 16.3, 30]], "vin": "<vin>"}
+  [20.00] advance 20
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Home -> Home dist=0.4 (bmw=None) soc=80.0->80.0 energy=None stats={}
+    info: [trip.post] <vin> reason=stationary dropped=True fixes=3 moves=2 holds=1 maxGap=102s odoΔ=0.0 gpsKm=0.44 bmwKm=None dist=0.4 dur=30s
+    info: [trip] <vin> DROPPED as noise (dist=0.4, duration=30s)
+    signal trip_active["<vin>"] x1
+    timers due at []
+  [80.00] send lat=48.15,lon=16.35,odometer=107,soc=72
+    info: [trip.gps] <vin> stored fix from REST: parked there, no trip
+    signal soc_estimate["<vin>"] x1
+    timers due at [85.0]
+    get_soc_estimate = 72.0
+    open_trip_progress = null
+  [91.90] wait 91.9
+    event vehicle_report {"altitude_m": null, "distance_km": 7.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.15, "longitude": 16.35, "odometer_km": 107.0, "previous_odometer_km": 100.0, "previous_timestamp": "2026-09-26T08:01:00.000Z", "range_km": null, "soc_percent": 72.0, "timestamp": "2026-09-26T09:00:00.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at []
+  [91.90] send odometer=108,soc=71
+    signal soc_estimate["<vin>"] x1
+    timers due at [96.9]
+    get_soc_estimate = 71.0
+  [92.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T09:32:01+00:00 (detected 2026-09-26T09:32:01+00:00) place=Unknown soc=72.0 odo=107.0
+    info: [trip.gps] <vin> fix=(48.16000,16.36000) step=1337m gap=721s lat=1s moving=True sinceMove=0s odo=108.0 soc=71.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    signal trip_active["<vin>"] x1
+    timers due at [96.9, 97.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 0, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:32:01+00:00", "location_assumed": true, "soc_end": 71.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [93.90] send odometer=109,soc=70
+    signal soc_estimate["<vin>"] x1
+    timers due at [97.02, 98.9]
+    get_soc_estimate = 70.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 113, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:32:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [94.00] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 119, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:32:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [94.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=109.0 soc=70.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [98.9, 99.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 120, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [94.05] send door=True
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=True@2026-09-26T09:34:03.000Z
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 122, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [94.13] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 127, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [94.15]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=0m gap=8s lat=1s moving=False sinceMove=8s odo=109.0 soc=70.0 gpsKm=2.67 open=True timer=armed(292s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 128, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [94.30] send door=False
+    info: [trip.watch] <vin> cabin.door.row1.driver.isOpen=False@2026-09-26T09:34:18.000Z
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 137, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [96.90] send odometer=110,soc=69
+    signal soc_estimate["<vin>"] x1
+    timers due at [99.02, 101.9]
+    get_soc_estimate = 69.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 293, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [97.00] fix 48.1800,16.3800
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 299, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:34:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120]], "vin": "<vin>"}
+  [97.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.18000,16.38000) step=1337m gap=172s lat=1s moving=True sinceMove=0s odo=110.0 soc=69.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [101.9, 102.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 300, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:37:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300]], "vin": "<vin>"}
+  [98.90] send odometer=111,soc=68
+    signal soc_estimate["<vin>"] x1
+    timers due at [102.02, 103.9]
+    get_soc_estimate = 68.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 413, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:37:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300]], "vin": "<vin>"}
+  [99.00] fix 48.1900,16.3900
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 419, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:37:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300]], "vin": "<vin>"}
+  [99.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.19000,16.39000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=111.0 soc=68.0 gpsKm=5.35 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [103.9, 104.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 420, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:39:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]], "vin": "<vin>"}
+  [100.00] send lat=48.2
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 479, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:39:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]], "vin": "<vin>"}
+  [100.50] send lat=48.2
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 509, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:39:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]], "vin": "<vin>"}
+  [102.00] fix 48.1900,16.3900
+    info: [trip.gps] <vin> fix=(48.19000,16.39000) step=0m gap=179s lat=0s moving=False sinceMove=179s odo=111.0 soc=68.0 gpsKm=5.35 open=True timer=armed(121s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 599, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:39:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]], "vin": "<vin>"}
+  [102.02]   (longitude)
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 600, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:39:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 72.0, "start": "2026-09-26T09:32:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]], "vin": "<vin>"}
+  [120.00] advance 120
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Unknown -> Unknown dist=4.0 (bmw=None) soc=72.0->68.0 energy=3.0 stats={}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=6 moves=4 holds=2 maxGap=721s odoΔ=4.0 gpsKm=5.35 bmwKm=None dist=4.0 dur=420s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T09:32:01+00:00 class=private chain=no track=5 pts (home=Home work=Work)
+    event vehicle_report {"altitude_m": null, "distance_km": 4.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.190000000000005, "longitude": 16.39, "odometer_km": 111.0, "previous_odometer_km": 107.0, "previous_timestamp": "2026-09-26T09:00:00.000Z", "range_km": null, "soc_percent": 68.0, "timestamp": "2026-09-26T09:38:54.000Z", "vehicle": null, "vin": "<vin>"}
+    event trip_ended {"classification": "private", "distance_km": 4.0, "duration_s": 420, "energy_kwh": 3.0, "entry_id": "entry", "from": "Unknown", "odometer_end_km": 111.0, "odometer_start_km": 107.0, "soc": 68.0, "soc_start": 72.0, "to": "Unknown", "trip_end": "2026-09-26T09:39:01+00:00", "trip_id": "<vin>-2026-09-26T09:32:01+00:00", "trip_start": "2026-09-26T09:32:01+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+  == stored
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T09:32:01+00:00"
+      end: "2026-09-26T09:39:01+00:00"
+      start_place: {"address": null, "label": "Unknown", "zone": null}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 4.0
+      soc_start: 72.0
+      soc_end: 68.0
+      energy_kwh: 3.0
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.15, 16.35, 0], [48.16, 16.36, 0], [48.17, 16.37, 120], [48.18, 16.38, 300], [48.19, 16.39, 420]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 107.0
+      odometer_end_km: 111.0
+  '''
+# ---
+# name: test_a_day_of_silences
+  '''
+  [1.00] send odometer=100,soc=80
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    soc_driven_km = 0.0
+  [2.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=Nones lat=1s moving=False sinceMove=Nones odo=100.0 soc=80.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [4.90] send odometer=101,soc=79
+    signal soc_estimate["<vin>"] x1
+    timers due at [9.9]
+    get_soc_estimate = 79.0
+  [5.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:05:01+00:00 (detected 2026-09-26T08:05:01+00:00) place=Home soc=80.0 odo=100.0
+    info: [trip.gps] <vin> fix=(48.11000,16.31000) step=1337m gap=180s lat=1s moving=True sinceMove=0s odo=101.0 soc=79.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event zone_left {"entry_id": "entry", "soc": 79.0, "trip_start": "2026-09-26T08:05:01+00:00", "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal trip_active["<vin>"] x1
+    timers due at [9.9, 10.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 0, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 79.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [6.90] send odometer=102,soc=78
+    signal soc_estimate["<vin>"] x1
+    timers due at [10.02, 11.9]
+    get_soc_estimate = 78.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 113, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [7.00] fix 48.1200,16.3200
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 119, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [7.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.12000,16.32000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=102.0 soc=78.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [11.9, 12.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 120, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [8.90] send odometer=103,soc=77
+    signal soc_estimate["<vin>"] x1
+    timers due at [12.02, 13.9]
+    get_soc_estimate = 77.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 233, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [9.00] fix 48.1300,16.3300
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 239, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [9.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.13000,16.33000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=103.0 soc=77.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [13.9, 14.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [20.90] wait 20.9
+    info: [trip.timer] <vin> HOLD (stream silent 300s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 600s, no stop evidence)
+    event vehicle_report {"altitude_m": null, "distance_km": 3.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.13, "longitude": 16.330000000000002, "odometer_km": 103.0, "previous_odometer_km": 100.0, "previous_timestamp": "2026-09-26T08:01:00.000Z", "range_km": null, "soc_percent": 77.0, "timestamp": "2026-09-26T08:08:54.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at [24.02]
+  [20.90] send odometer=109,soc=71
+    signal soc_estimate["<vin>"] x1
+    timers due at [24.02, 25.9]
+    get_soc_estimate = 71.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 9.0, "duration_s": 953, "energy_kwh": 6.75, "held": true, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [21.00] fix 48.2000,16.4000
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 9.0, "duration_s": 959, "energy_kwh": 6.75, "held": true, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [21.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.20000,16.40000) step=9356m gap=720s lat=1s moving=True sinceMove=0s odo=109.0 soc=71.0 gpsKm=13.37 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [25.9, 26.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 9.0, "duration_s": 960, "energy_kwh": 6.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:21:01+00:00", "location_assumed": false, "soc_end": 71.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960]], "vin": "<vin>"}
+  [22.90] send odometer=110,soc=70
+    signal soc_estimate["<vin>"] x1
+    timers due at [26.02, 27.9]
+    get_soc_estimate = 70.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 10.0, "duration_s": 1073, "energy_kwh": 7.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:21:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960]], "vin": "<vin>"}
+  [23.00] fix 48.2100,16.4100
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 10.0, "duration_s": 1079, "energy_kwh": 7.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:21:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960]], "vin": "<vin>"}
+  [23.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.21000,16.41000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=110.0 soc=70.0 gpsKm=14.70 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [27.9, 28.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 10.0, "duration_s": 1080, "energy_kwh": 7.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:23:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960], [48.21, 16.41, 1080]], "vin": "<vin>"}
+  [43.00] wait 43
+    info: [trip.timer] <vin> HOLD (stream silent 300s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 600s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 900s, no stop evidence)
+    event vehicle_report {"altitude_m": null, "distance_km": 7.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.21000000000001, "longitude": 16.41, "odometer_km": 110.0, "previous_odometer_km": 103.0, "previous_timestamp": "2026-09-26T08:08:54.000Z", "range_km": null, "soc_percent": 70.0, "timestamp": "2026-09-26T08:22:54.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at [43.02]
+  [43.00] fix 48.2130,16.4100
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 10.0, "duration_s": 2279, "energy_kwh": 7.5, "held": true, "in_progress": true, "last_movement": "2026-09-26T08:23:01+00:00", "location_assumed": false, "soc_end": 70.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960], [48.21, 16.41, 1080]], "vin": "<vin>"}
+  [43.02] wait 43.0167
+    info: [trip.timer] <vin> HOLD (stream silent 1200s, no stop evidence)
+    timers due at [48.02]
+  [43.02]   (longitude)
+    info: [trip.timer] <vin> held close CONFIRMED by distance (334m over 1200s silence)
+    info: [trip] <vin> CLOSE(silent) Home -> Unknown dist=10.0 (bmw=None) soc=80.0->70.0 energy=7.5 stats={}
+    info: [trip.post] <vin> reason=silent dropped=False fixes=5 moves=5 holds=0 maxGap=720s odoΔ=10.0 gpsKm=14.70 bmwKm=None dist=10.0 dur=1080s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:05:01+00:00 class=private chain=no track=6 pts (home=Home work=Work)
+    info: [trip] <vin> OPEN at 2026-09-26T08:43:01+00:00 (detected 2026-09-26T08:43:01+00:00) place=Unknown soc=70.0 odo=110.0
+    info: [trip.gps] <vin> fix=(48.21300,16.41000) step=334m gap=1200s lat=1s moving=True sinceMove=0s odo=110.0 soc=70.0 gpsKm=0.33 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event trip_ended {"classification": "private", "distance_km": 10.0, "duration_s": 1080, "energy_kwh": 7.5, "entry_id": "entry", "from": "Home", "odometer_end_km": 110.0, "odometer_start_km": 100.0, "soc": 70.0, "soc_start": 80.0, "to": "Unknown", "trip_end": "2026-09-26T08:23:01+00:00", "trip_id": "<vin>-2026-09-26T08:05:01+00:00", "trip_start": "2026-09-26T08:05:01+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x2
+    signal trips["<vin>"] x1
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 0.3, "duration_s": 0, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:43:01+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0]], "vin": "<vin>"}
+  [44.90] send odometer=111,soc=69
+    signal soc_estimate["<vin>"] x1
+    timers due at [48.02, 49.9]
+    get_soc_estimate = 69.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 113, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:43:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0]], "vin": "<vin>"}
+  [45.00] fix 48.2200,16.4200
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 119, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:43:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0]], "vin": "<vin>"}
+  [45.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.22000,16.42000) step=1075m gap=120s lat=1s moving=True sinceMove=0s odo=111.0 soc=69.0 gpsKm=1.41 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [49.9, 50.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 120, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:45:01+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120]], "vin": "<vin>"}
+  [46.90] send odometer=112,soc=68
+    signal soc_estimate["<vin>"] x1
+    timers due at [50.02, 51.9]
+    get_soc_estimate = 68.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 233, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:45:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120]], "vin": "<vin>"}
+  [47.00] fix 48.2300,16.4300
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 239, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:45:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120]], "vin": "<vin>"}
+  [47.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.23000,16.43000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=112.0 soc=68.0 gpsKm=2.74 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [51.9, 52.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 240, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:47:01+00:00", "location_assumed": true, "soc_end": 68.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240]], "vin": "<vin>"}
+  [48.90] send odometer=113,soc=67
+    signal soc_estimate["<vin>"] x1
+    timers due at [52.02, 53.9]
+    get_soc_estimate = 67.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 353, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:47:01+00:00", "location_assumed": true, "soc_end": 67.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240]], "vin": "<vin>"}
+  [49.00] fix 48.2400,16.4400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 359, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:47:01+00:00", "location_assumed": true, "soc_end": 67.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240]], "vin": "<vin>"}
+  [49.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.24000,16.44000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=113.0 soc=67.0 gpsKm=4.08 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [53.9, 54.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 360, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:49:01+00:00", "location_assumed": true, "soc_end": 67.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240], [48.24, 16.44, 360]], "vin": "<vin>"}
+  [65.00] wait 65
+    info: [trip.timer] <vin> HOLD (stream silent 300s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 600s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 900s, no stop evidence)
+    event vehicle_report {"altitude_m": null, "distance_km": 3.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.24000000000001, "longitude": 16.44, "odometer_km": 113.0, "previous_odometer_km": 110.0, "previous_timestamp": "2026-09-26T08:22:54.000Z", "range_km": null, "soc_percent": 67.0, "timestamp": "2026-09-26T08:48:54.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at [69.02]
+  [65.00] fix 48.2400,16.4400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 1319, "energy_kwh": 2.25, "held": true, "in_progress": true, "last_movement": "2026-09-26T08:49:01+00:00", "location_assumed": true, "soc_end": 67.0, "soc_start": 70.0, "start": "2026-09-26T08:43:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240], [48.24, 16.44, 360]], "vin": "<vin>"}
+  [65.02]   (longitude)
+    info: [trip.timer] <vin> held close CONFIRMED by a stationary fix
+    info: [trip] <vin> CLOSE(silent) Unknown -> Unknown dist=3.0 (bmw=None) soc=70.0->67.0 energy=2.25 stats={}
+    info: [trip.post] <vin> reason=silent dropped=False fixes=4 moves=4 holds=0 maxGap=1200s odoΔ=3.0 gpsKm=4.08 bmwKm=None dist=3.0 dur=360s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:43:01+00:00 class=private chain=no track=5 pts (home=Home work=Work)
+    info: [trip.gps] <vin> fix=(48.24000,16.44000) step=0m gap=960s lat=1s moving=False sinceMove=960s odo=113.0 soc=67.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+    event trip_ended {"classification": "private", "distance_km": 3.0, "duration_s": 360, "energy_kwh": 2.25, "entry_id": "entry", "from": "Unknown", "odometer_end_km": 113.0, "odometer_start_km": 110.0, "soc": 67.0, "soc_start": 70.0, "to": "Unknown", "trip_end": "2026-09-26T08:49:01+00:00", "trip_id": "<vin>-2026-09-26T08:43:01+00:00", "trip_start": "2026-09-26T08:43:01+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+    open_trip_progress = null
+  [81.90] send odometer=114,soc=66
+    signal soc_estimate["<vin>"] x1
+    timers due at [86.9]
+    get_soc_estimate = 66.0
+  [82.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T09:22:01+00:00 (detected 2026-09-26T09:22:01+00:00) place=Unknown soc=67.0 odo=113.0
+    info: [trip.gps] <vin> fix=(48.25000,16.45000) step=1336m gap=1020s lat=1s moving=True sinceMove=0s odo=114.0 soc=66.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    signal trip_active["<vin>"] x1
+    timers due at [86.9, 87.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 0, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:22:01+00:00", "location_assumed": true, "soc_end": 66.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0]], "vin": "<vin>"}
+  [83.90] send odometer=115,soc=65
+    signal soc_estimate["<vin>"] x1
+    timers due at [87.02, 88.9]
+    get_soc_estimate = 65.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 113, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:22:01+00:00", "location_assumed": true, "soc_end": 65.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0]], "vin": "<vin>"}
+  [84.00] fix 48.2600,16.4600
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 119, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:22:01+00:00", "location_assumed": true, "soc_end": 65.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0]], "vin": "<vin>"}
+  [84.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.26000,16.46000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=115.0 soc=65.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [88.9, 89.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 120, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:24:01+00:00", "location_assumed": true, "soc_end": 65.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0], [48.26, 16.46, 120]], "vin": "<vin>"}
+  [85.90] send odometer=116,soc=64
+    signal soc_estimate["<vin>"] x1
+    timers due at [89.02, 90.9]
+    get_soc_estimate = 64.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 233, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:24:01+00:00", "location_assumed": true, "soc_end": 64.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0], [48.26, 16.46, 120]], "vin": "<vin>"}
+  [86.00] fix 48.2700,16.4700
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 239, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:24:01+00:00", "location_assumed": true, "soc_end": 64.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0], [48.26, 16.46, 120]], "vin": "<vin>"}
+  [86.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.27000,16.47000) step=1336m gap=120s lat=1s moving=True sinceMove=0s odo=116.0 soc=64.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [90.9, 91.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T09:26:01+00:00", "location_assumed": true, "soc_end": 64.0, "soc_start": 67.0, "start": "2026-09-26T09:22:01+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.24, 16.44, 0], [48.25, 16.45, 0], [48.26, 16.46, 120], [48.27, 16.47, 240]], "vin": "<vin>"}
+  [150.00] advance 150
+    info: [trip.timer] <vin> HOLD (stream silent 300s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 600s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 900s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 1200s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 1500s, no stop evidence)
+    info: [trip.timer] <vin> HOLD (stream silent 1800s, no stop evidence)
+    info: [trip.timer] <vin> FIRE -> closing (silent, 300s)
+    info: [trip] <vin> CLOSE(silent) Unknown -> Unknown dist=3.0 (bmw=None) soc=67.0->64.0 energy=2.25 stats={}
+    info: [trip.post] <vin> reason=silent dropped=False fixes=3 moves=3 holds=0 maxGap=1020s odoΔ=3.0 gpsKm=4.01 bmwKm=None dist=3.0 dur=240s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T09:22:01+00:00 class=private chain=no track=4 pts (home=Home work=Work)
+    event vehicle_report {"altitude_m": null, "distance_km": 3.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.27000000000001, "longitude": 16.470000000000002, "odometer_km": 116.0, "previous_odometer_km": 113.0, "previous_timestamp": "2026-09-26T08:48:54.000Z", "range_km": null, "soc_percent": 64.0, "timestamp": "2026-09-26T09:25:54.000Z", "vehicle": null, "vin": "<vin>"}
+    event trip_ended {"classification": "private", "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "entry_id": "entry", "from": "Unknown", "odometer_end_km": 116.0, "odometer_start_km": 113.0, "soc": 64.0, "soc_start": 67.0, "to": "Unknown", "trip_end": "2026-09-26T09:26:01+00:00", "trip_id": "<vin>-2026-09-26T09:22:01+00:00", "trip_start": "2026-09-26T09:22:01+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+  == stored
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T09:22:01+00:00"
+      end: "2026-09-26T09:26:01+00:00"
+      start_place: {"address": null, "label": "Unknown", "zone": null}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 3.0
+      soc_start: 67.0
+      soc_end: 64.0
+      energy_kwh: 2.25
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.24, 16.44, 0], [48.25, 16.45, 0], [48.26, 16.46, 120], [48.27, 16.47, 240]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 113.0
+      odometer_end_km: 116.0
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:43:01+00:00"
+      end: "2026-09-26T08:49:01+00:00"
+      start_place: {"address": null, "label": "Unknown", "zone": null}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 3.0
+      soc_start: 70.0
+      soc_end: 67.0
+      energy_kwh: 2.25
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.21, 16.41, 0], [48.213, 16.41, 0], [48.22, 16.42, 120], [48.23, 16.43, 240], [48.24, 16.44, 360]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 110.0
+      odometer_end_km: 113.0
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:05:01+00:00"
+      end: "2026-09-26T08:23:01+00:00"
+      start_place: {"address": null, "label": "Home", "zone": "Home"}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 10.0
+      soc_start: 80.0
+      soc_end: 70.0
+      energy_kwh: 7.5
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.2, 16.4, 960], [48.21, 16.41, 1080]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 100.0
+      odometer_end_km: 110.0
+  '''
+# ---
+# name: test_a_drive_cut_by_a_restart
+  '''
+  [1.00] send odometer=100,soc=80
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 80.0
+    soc_driven_km = 0.0
+  [2.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=Nones lat=1s moving=False sinceMove=Nones odo=100.0 soc=80.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [4.90] send odometer=101,soc=79
+    signal soc_estimate["<vin>"] x1
+    timers due at [9.9]
+    get_soc_estimate = 79.0
+  [5.02]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:05:01+00:00 (detected 2026-09-26T08:05:01+00:00) place=Home soc=80.0 odo=100.0
+    info: [trip.gps] <vin> fix=(48.11000,16.31000) step=1337m gap=180s lat=1s moving=True sinceMove=0s odo=101.0 soc=79.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event zone_left {"entry_id": "entry", "soc": 79.0, "trip_start": "2026-09-26T08:05:01+00:00", "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    signal trip_active["<vin>"] x1
+    timers due at [9.9, 10.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 0, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 79.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [6.90] send odometer=102,soc=78
+    signal soc_estimate["<vin>"] x1
+    timers due at [10.02, 11.9]
+    get_soc_estimate = 78.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 113, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [7.00] fix 48.1200,16.3200
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 119, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0]], "vin": "<vin>"}
+  [7.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.12000,16.32000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=102.0 soc=78.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [11.9, 12.02]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 120, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 78.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [8.90] send odometer=103,soc=77
+    signal soc_estimate["<vin>"] x1
+    timers due at [12.02, 13.9]
+    get_soc_estimate = 77.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 233, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [9.00] fix 48.1300,16.3300
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 239, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120]], "vin": "<vin>"}
+  [9.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.13000,16.33000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=103.0 soc=77.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [13.9, 14.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 77.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [10.90] send odometer=104,soc=76
+    signal soc_estimate["<vin>"] x1
+    timers due at [14.02, 15.9]
+    get_soc_estimate = 76.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 353, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [11.00] fix 48.1400,16.3400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 359, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240]], "vin": "<vin>"}
+  [11.02]   (longitude)
+    info: [trip.gps] <vin> fix=(48.14000,16.34000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=104.0 soc=76.0 gpsKm=5.35 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [15.9, 16.02]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 4.0, "duration_s": 360, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:01+00:00", "location_assumed": false, "soc_end": 76.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360]], "vin": "<vin>"}
+  [12.02] restart (descriptors-first)
+    info: [trip] <vin> CLOSE(unload) Home -> Unknown dist=4.0 (bmw=None) soc=80.0->76.0 energy=3.0 stats={}
+    info: [trip.post] <vin> reason=unload dropped=False fixes=4 moves=4 holds=0 maxGap=180s odoΔ=4.0 gpsKm=5.35 bmwKm=None dist=4.0 dur=360s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:05:01+00:00 class=private chain=no track=5 pts (home=Home work=Work)
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+    open_trip_progress = null
+    soc_driven_km = null
+  [13.92] wait 13.9167
+    signal soc_estimate["<vin>"] x1
+  [13.92] send odometer=106,soc=74
+    signal soc_estimate["<vin>"] x1
+    timers due at [18.92]
+    get_soc_estimate = 74.0
+    soc_driven_km = 0.0
+  [14.03]   (longitude)
+    info: [trip] <vin> RESUME the drive from 2026-09-26T08:05:01+00:00 cut by a restart
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=1337m gap=Nones lat=1s moving=True sinceMove=0s odo=106.0 soc=74.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    signal trip_active["<vin>"] x1
+    timers due at [18.92, 19.03]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 6.0, "duration_s": 541, "energy_kwh": 4.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:14:02+00:00", "location_assumed": true, "soc_end": 74.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541]], "vin": "<vin>"}
+  [15.92] send odometer=107,soc=73
+    signal soc_estimate["<vin>"] x1
+    timers due at [19.03, 20.92]
+    get_soc_estimate = 73.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 7.0, "duration_s": 654, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:14:02+00:00", "location_assumed": true, "soc_end": 73.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541]], "vin": "<vin>"}
+  [16.02] fix 48.1600,16.3600
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 7.0, "duration_s": 660, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:14:02+00:00", "location_assumed": true, "soc_end": 73.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541]], "vin": "<vin>"}
+  [16.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.16000,16.36000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=107.0 soc=73.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [20.92, 21.03]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 7.0, "duration_s": 661, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:02+00:00", "location_assumed": true, "soc_end": 73.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661]], "vin": "<vin>"}
+  [17.92] send odometer=108,soc=72
+    signal soc_estimate["<vin>"] x1
+    timers due at [21.03, 22.92]
+    get_soc_estimate = 72.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 8.0, "duration_s": 774, "energy_kwh": 6.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:02+00:00", "location_assumed": true, "soc_end": 72.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661]], "vin": "<vin>"}
+  [18.02] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 8.0, "duration_s": 780, "energy_kwh": 6.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:02+00:00", "location_assumed": true, "soc_end": 72.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661]], "vin": "<vin>"}
+  [18.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=108.0 soc=72.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [22.92, 23.03]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 8.0, "duration_s": 781, "energy_kwh": 6.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:18:02+00:00", "location_assumed": true, "soc_end": 72.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661], [48.17, 16.37, 781]], "vin": "<vin>"}
+  [20.02] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 8.0, "duration_s": 900, "energy_kwh": 6.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:18:02+00:00", "location_assumed": true, "soc_end": 72.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661], [48.17, 16.37, 781]], "vin": "<vin>"}
+  [20.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=0m gap=120s lat=1s moving=False sinceMove=120s odo=108.0 soc=72.0 gpsKm=4.01 open=True timer=armed(180s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 8.0, "duration_s": 901, "energy_kwh": 6.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:18:02+00:00", "location_assumed": true, "soc_end": 72.0, "soc_start": 80.0, "start": "2026-09-26T08:05:01+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661], [48.17, 16.37, 781]], "vin": "<vin>"}
+  [32.02] advance 32.0167
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Home -> Unknown dist=8.0 (bmw=None) soc=80.0->72.0 energy=6.0 stats={}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=4 moves=3 holds=1 maxGap=120s odoΔ=8.0 gpsKm=4.01 bmwKm=None dist=8.0 dur=781s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:05:01+00:00 class=private chain=no track=8 pts (home=Home work=Work)
+    event vehicle_report {"altitude_m": null, "distance_km": 8.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.17, "longitude": 16.37, "odometer_km": 108.0, "previous_odometer_km": 100.0, "previous_timestamp": "2026-09-26T08:01:00.000Z", "range_km": null, "soc_percent": 72.0, "timestamp": "2026-09-26T08:17:55.000Z", "vehicle": null, "vin": "<vin>"}
+    event trip_ended {"classification": "private", "distance_km": 8.0, "duration_s": 781, "energy_kwh": 6.0, "entry_id": "entry", "from": "Home", "odometer_end_km": 108.0, "odometer_start_km": 100.0, "soc": 72.0, "soc_start": 80.0, "to": "Unknown", "trip_end": "2026-09-26T08:18:02+00:00", "trip_id": "<vin>-2026-09-26T08:05:01+00:00", "trip_start": "2026-09-26T08:05:01+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+  [33.02] restart (descriptors-first)
+    open_trip_progress = null
+    soc_driven_km = null
+  [34.92] wait 34.9167
+    signal soc_estimate["<vin>"] x1
+  [34.92] send odometer=109,soc=71
+    signal soc_estimate["<vin>"] x1
+    timers due at [39.92]
+    get_soc_estimate = 71.0
+    soc_driven_km = 0.0
+  [35.03]   (longitude)
+    info: [trip] <vin> OPEN at 2026-09-26T08:35:02+00:00 (detected 2026-09-26T08:35:02+00:00) place=Unknown soc=72.0 odo=108.0
+    info: [trip.gps] <vin> fix=(48.16000,16.36000) step=1337m gap=Nones lat=1s moving=True sinceMove=0s odo=109.0 soc=71.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    signal trip_active["<vin>"] x1
+    timers due at [39.92, 40.03]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 0, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:35:02+00:00", "location_assumed": true, "soc_end": 71.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [36.92] send odometer=110,soc=70
+    signal soc_estimate["<vin>"] x1
+    timers due at [40.03, 41.92]
+    get_soc_estimate = 70.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 113, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:35:02+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [37.02] fix 48.1500,16.3500
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 119, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:35:02+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0]], "vin": "<vin>"}
+  [37.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=110.0 soc=70.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [41.92, 42.03]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 120, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:37:02+00:00", "location_assumed": true, "soc_end": 70.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120]], "vin": "<vin>"}
+  [38.92] send odometer=111,soc=69
+    signal soc_estimate["<vin>"] x1
+    timers due at [42.03, 43.92]
+    get_soc_estimate = 69.0
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 233, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:37:02+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120]], "vin": "<vin>"}
+  [39.02] fix 48.1400,16.3400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 239, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:37:02+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120]], "vin": "<vin>"}
+  [39.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.14000,16.34000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=111.0 soc=69.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [43.92, 44.03]
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:39:02+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120], [48.14, 16.34, 240]], "vin": "<vin>"}
+  [41.02] fix 48.1400,16.3400
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 359, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:39:02+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120], [48.14, 16.34, 240]], "vin": "<vin>"}
+  [41.03]   (longitude)
+    info: [trip.gps] <vin> fix=(48.14000,16.34000) step=0m gap=120s lat=1s moving=False sinceMove=120s odo=111.0 soc=69.0 gpsKm=4.01 open=True timer=armed(180s) fixState=None sats=None hdg=None
+    open_trip_progress = {"consumption_kwh_per_100km": 75.0, "distance_km": 3.0, "duration_s": 360, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:39:02+00:00", "location_assumed": true, "soc_end": 69.0, "soc_start": 72.0, "start": "2026-09-26T08:35:02+00:00", "start_place": {"address": null, "label": "Unknown", "zone": null}, "track": [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120], [48.14, 16.34, 240]], "vin": "<vin>"}
+  [53.02] advance 53.0167
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Unknown -> Unknown dist=3.0 (bmw=None) soc=72.0->69.0 energy=2.25 stats={}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=4 moves=3 holds=1 maxGap=120s odoΔ=3.0 gpsKm=4.01 bmwKm=None dist=3.0 dur=240s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:35:02+00:00 class=private chain=no track=4 pts (home=Home work=Work)
+    event vehicle_report {"altitude_m": null, "distance_km": 3.0, "entry_id": "entry", "fuel_l": null, "fuel_percent": null, "heading": null, "latitude": 48.14, "longitude": 16.34, "odometer_km": 111.0, "previous_odometer_km": 108.0, "previous_timestamp": "2026-09-26T08:17:55.000Z", "range_km": null, "soc_percent": 69.0, "timestamp": "2026-09-26T08:38:55.000Z", "vehicle": null, "vin": "<vin>"}
+    event trip_ended {"classification": "private", "distance_km": 3.0, "duration_s": 240, "energy_kwh": 2.25, "entry_id": "entry", "from": "Unknown", "odometer_end_km": 111.0, "odometer_start_km": 108.0, "soc": 69.0, "soc_start": 72.0, "to": "Unknown", "trip_end": "2026-09-26T08:39:02+00:00", "trip_id": "<vin>-2026-09-26T08:35:02+00:00", "trip_start": "2026-09-26T08:35:02+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+  == stored
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:35:02+00:00"
+      end: "2026-09-26T08:39:02+00:00"
+      start_place: {"address": null, "label": "Unknown", "zone": null}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 3.0
+      soc_start: 72.0
+      soc_end: 69.0
+      energy_kwh: 2.25
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.17, 16.37, 0], [48.16, 16.36, 0], [48.15, 16.35, 120], [48.14, 16.34, 240]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 108.0
+      odometer_end_km: 111.0
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:05:01+00:00"
+      end: "2026-09-26T08:18:02+00:00"
+      start_place: {"address": null, "label": "Home", "zone": "Home"}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 8.0
+      soc_start: 80.0
+      soc_end: 72.0
+      energy_kwh: 6.0
+      consumption_kwh_per_100km: 75.0
+      fuel_l_per_100km: null
+      classification: "private"
+      classification_source: "auto"
+      stats: {}
+      location_assumed: true
+      track: [[48.1, 16.3, 0], [48.11, 16.31, 0], [48.12, 16.32, 120], [48.13, 16.33, 240], [48.14, 16.34, 360], [48.15, 16.35, 541], [48.16, 16.36, 661], [48.17, 16.37, 781]]
+      hybrid: false
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 100.0
+      odometer_end_km: 108.0
+  '''
+# ---
+# name: test_a_hybrid_that_says_it_moves
+  '''
+  [1.00] send odometer=100,soc=60,moving=False
+    info: [trip] <vin> signals moving=False ignition=None segment=False open=False
+    info: [trip.watch] <vin> isMoving=False@2026-09-26T08:01:00.000Z
+    signal new_binary["<vin>", "vehicle.isMoving"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.batteryManagement.header"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.fuelSystem.level"] x1
+    signal new_sensor["<vin>", "vehicle.drivetrain.fuelSystem.remainingFuel"] x1
+    signal new_sensor["<vin>", "vehicle.vehicle.travelledDistance"] x1
+    signal soc_estimate["<vin>"] x1
+    get_soc_estimate = 60.0
+    soc_driven_km = 0.0
+    is_plug_in_hybrid = true
+  [1.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.10000,16.30000) step=0m gap=Nones lat=1s moving=False sinceMove=Nones odo=100.0 soc=60.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+  [3.00] send ignition=True
+    info: [trip] <vin> signals moving=None ignition=True segment=False open=False
+    info: [trip] <vin> OPEN at 2026-09-26T08:03:00+00:00 (detected 2026-09-26T08:03:00+00:00) place=Home soc=60.0 odo=100.0
+    info: [trip.watch] <vin> drivetrain.engine.isIgnitionOn=True@2026-09-26T08:03:00.000Z
+    signal new_binary["<vin>", "vehicle.drivetrain.engine.isIgnitionOn"] x1
+    signal trip_active["<vin>"] x1
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": null, "duration_s": 0, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": null, "location_assumed": false, "soc_end": null, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0]], "vin": "<vin>"}
+  [3.50] send moving=True
+    info: [trip] <vin> signals moving=True ignition=None segment=False open=True
+    info: [trip.watch] <vin> isMoving=True@2026-09-26T08:03:30.000Z
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": null, "duration_s": 30, "energy_kwh": null, "held": false, "in_progress": true, "last_movement": null, "location_assumed": false, "soc_end": null, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0]], "vin": "<vin>"}
+  [5.40] send odometer=101,soc=59
+    signal soc_estimate["<vin>"] x1
+    timers due at [10.4]
+    get_soc_estimate = 59.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 144, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": null, "location_assumed": false, "soc_end": 59.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0]], "vin": "<vin>"}
+  [5.50] fix 48.1100,16.3100
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 150, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": null, "location_assumed": false, "soc_end": 59.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0]], "vin": "<vin>"}
+  [5.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.11000,16.31000) step=1337m gap=240s lat=1s moving=True sinceMove=0s odo=101.0 soc=59.0 gpsKm=1.34 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    event zone_left {"entry_id": "entry", "soc": 59.0, "trip_start": "2026-09-26T08:03:00+00:00", "vehicle": null, "vin": "<vin>", "zone": "Home", "zone_entity_id": "zone.home"}
+    timers due at [10.4, 10.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 1.0, "duration_s": 151, "energy_kwh": 0.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 59.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151]], "vin": "<vin>"}
+  [7.40] send odometer=102,soc=58
+    signal soc_estimate["<vin>"] x1
+    timers due at [10.52, 12.4]
+    get_soc_estimate = 58.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 264, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 58.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151]], "vin": "<vin>"}
+  [7.50] fix 48.1200,16.3200
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 270, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:05:31+00:00", "location_assumed": false, "soc_end": 58.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151]], "vin": "<vin>"}
+  [7.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.12000,16.32000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=102.0 soc=58.0 gpsKm=2.67 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [12.4, 12.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 2.0, "duration_s": 271, "energy_kwh": 1.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:31+00:00", "location_assumed": false, "soc_end": 58.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271]], "vin": "<vin>"}
+  [9.40] send odometer=103,soc=57
+    signal soc_estimate["<vin>"] x1
+    timers due at [12.52, 14.4]
+    get_soc_estimate = 57.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 3.0, "duration_s": 384, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:31+00:00", "location_assumed": false, "soc_end": 57.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271]], "vin": "<vin>"}
+  [9.50] fix 48.1300,16.3300
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 3.0, "duration_s": 390, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:07:31+00:00", "location_assumed": false, "soc_end": 57.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271]], "vin": "<vin>"}
+  [9.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.13000,16.33000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=103.0 soc=57.0 gpsKm=4.01 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [14.4, 14.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 3.0, "duration_s": 391, "energy_kwh": 2.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:31+00:00", "location_assumed": false, "soc_end": 57.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391]], "vin": "<vin>"}
+  [11.40] send odometer=104,soc=56
+    signal soc_estimate["<vin>"] x1
+    timers due at [14.52, 16.4]
+    get_soc_estimate = 56.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 4.0, "duration_s": 504, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:31+00:00", "location_assumed": false, "soc_end": 56.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391]], "vin": "<vin>"}
+  [11.50] fix 48.1400,16.3400
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 4.0, "duration_s": 510, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:09:31+00:00", "location_assumed": false, "soc_end": 56.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391]], "vin": "<vin>"}
+  [11.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.14000,16.34000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=104.0 soc=56.0 gpsKm=5.35 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [16.4, 16.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 4.0, "duration_s": 511, "energy_kwh": 3.0, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:31+00:00", "location_assumed": false, "soc_end": 56.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511]], "vin": "<vin>"}
+  [13.40] send odometer=105,soc=55
+    signal soc_estimate["<vin>"] x1
+    timers due at [16.52, 18.4]
+    get_soc_estimate = 55.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 5.0, "duration_s": 624, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:31+00:00", "location_assumed": false, "soc_end": 55.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511]], "vin": "<vin>"}
+  [13.50] fix 48.1500,16.3500
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 5.0, "duration_s": 630, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:11:31+00:00", "location_assumed": false, "soc_end": 55.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511]], "vin": "<vin>"}
+  [13.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.15000,16.35000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=105.0 soc=55.0 gpsKm=6.68 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [18.4, 18.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 5.0, "duration_s": 631, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:31+00:00", "location_assumed": false, "soc_end": 55.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631]], "vin": "<vin>"}
+  [14.00] send moving=False
+    info: [trip] <vin> signals moving=False ignition=None segment=False open=True
+    info: [trip.watch] <vin> isMoving=False@2026-09-26T08:14:00.000Z
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 5.0, "duration_s": 660, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:31+00:00", "location_assumed": false, "soc_end": 55.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631]], "vin": "<vin>"}
+  [14.50] send moving=True
+    info: [trip] <vin> signals moving=True ignition=None segment=False open=True
+    info: [trip.watch] <vin> isMoving=True@2026-09-26T08:14:30.000Z
+    timers due at [18.4]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 5.0, "duration_s": 690, "energy_kwh": 3.75, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:31+00:00", "location_assumed": false, "soc_end": 55.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631]], "vin": "<vin>"}
+  [16.40] send odometer=106,soc=54
+    signal soc_estimate["<vin>"] x1
+    timers due at [21.4]
+    get_soc_estimate = 54.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 6.0, "duration_s": 804, "energy_kwh": 4.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:31+00:00", "location_assumed": false, "soc_end": 54.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631]], "vin": "<vin>"}
+  [16.50] fix 48.1600,16.3600
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 6.0, "duration_s": 810, "energy_kwh": 4.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:13:31+00:00", "location_assumed": false, "soc_end": 54.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631]], "vin": "<vin>"}
+  [16.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.16000,16.36000) step=1337m gap=180s lat=1s moving=True sinceMove=0s odo=106.0 soc=54.0 gpsKm=8.02 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [21.4, 21.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 6.0, "duration_s": 811, "energy_kwh": 4.5, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:31+00:00", "location_assumed": false, "soc_end": 54.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811]], "vin": "<vin>"}
+  [18.40] send odometer=107,soc=53
+    signal soc_estimate["<vin>"] x1
+    timers due at [21.52, 23.4]
+    get_soc_estimate = 53.0
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 7.0, "duration_s": 924, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:31+00:00", "location_assumed": false, "soc_end": 53.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811]], "vin": "<vin>"}
+  [18.50] fix 48.1700,16.3700
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 7.0, "duration_s": 930, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:16:31+00:00", "location_assumed": false, "soc_end": 53.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811]], "vin": "<vin>"}
+  [18.52]   (longitude)
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=1337m gap=120s lat=1s moving=True sinceMove=0s odo=107.0 soc=53.0 gpsKm=9.36 open=True timer=armed(300s) fixState=None sats=None hdg=None
+    timers due at [23.4, 23.52]
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 7.0, "duration_s": 931, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:18:31+00:00", "location_assumed": false, "soc_end": 53.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811], [48.17, 16.37, 931]], "vin": "<vin>"}
+  [19.00] send moving=False,ignition=False
+    info: [trip] <vin> signals moving=False ignition=False segment=False open=True
+    info: [trip.watch] <vin> isMoving=False@2026-09-26T08:19:00.000Z drivetrain.engine.isIgnitionOn=False@2026-09-26T08:19:00.000Z
+    open_trip_progress = {"consumption_kwh_per_100km": null, "distance_km": 7.0, "duration_s": 960, "energy_kwh": 5.25, "held": false, "in_progress": true, "last_movement": "2026-09-26T08:18:31+00:00", "location_assumed": false, "soc_end": 53.0, "soc_start": 60.0, "start": "2026-09-26T08:03:00+00:00", "start_place": {"address": null, "label": "Home", "zone": "Home"}, "track": [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811], [48.17, 16.37, 931]], "vin": "<vin>"}
+  [25.00] wait 25
+    info: [trip.timer] <vin> FIRE -> closing (stationary, 300s)
+    info: [trip] <vin> CLOSE(stationary) Home -> Unknown dist=7.0 (bmw=None) soc=60.0->53.0 energy=5.25 stats={'fuel_start_l': 40.0, 'fuel_end_l': 37.0, 'fuel_used_l': 3.0}
+    info: [trip.post] <vin> reason=stationary dropped=False fixes=7 moves=7 holds=0 maxGap=240s odoΔ=7.0 gpsKm=9.36 bmwKm=None dist=7.0 dur=931s
+    info: [trip] <vin> RECORDED id=<vin>-2026-09-26T08:03:00+00:00 class=private chain=no track=8 pts (home=Home work=Work)
+    event vehicle_report {"altitude_m": null, "distance_km": 7.0, "entry_id": "entry", "fuel_l": 37.0, "fuel_percent": 95.0, "heading": null, "latitude": 48.17, "longitude": 16.37, "odometer_km": 107.0, "previous_odometer_km": 100.0, "previous_timestamp": "2026-09-26T08:01:00.000Z", "range_km": null, "soc_percent": 53.0, "timestamp": "2026-09-26T08:18:24.000Z", "vehicle": null, "vin": "<vin>"}
+    event trip_ended {"classification": "private", "distance_km": 7.0, "duration_s": 931, "energy_kwh": 5.25, "entry_id": "entry", "from": "Home", "odometer_end_km": 107.0, "odometer_start_km": 100.0, "soc": 53.0, "soc_start": 60.0, "to": "Unknown", "trip_end": "2026-09-26T08:18:31+00:00", "trip_id": "<vin>-2026-09-26T08:03:00+00:00", "trip_start": "2026-09-26T08:03:00+00:00", "vehicle": null, "vin": "<vin>", "zone": null, "zone_entity_id": null}
+    signal trip_active["<vin>"] x1
+    signal trips["<vin>"] x1
+    timers due at []
+  [25.00] send 
+    info: [trip] <vin> signals moving=None ignition=None segment=True open=False
+    info: [trip.seg] <vin> n=2 freshest_age=0s fresh=True end.travelledDistance=9.4@2026-09-26T08:25:00.000Z end.time=2026-09-26T08:19:00+00:00@2026-09-26T08:25:00.000Z
+    signal new_sensor["<vin>", "vehicle.trip.segment.end.time"] x1
+    signal new_sensor["<vin>", "vehicle.trip.segment.end.travelledDistance"] x1
+    open_trip_progress = null
+  [27.50] send odometer=108,soc=52
+    signal soc_estimate["<vin>"] x1
+    timers due at [32.5]
+    get_soc_estimate = 52.0
+  [28.02]   (longitude)
+    info: [trip] <vin> LATE reading -> <vin>-2026-09-26T08:03:00+00:00: dist 7.0 -> 8.0, soc_end 53.0 -> 52.0
+    info: [trip.gps] <vin> fix=(48.17000,16.37000) step=0m gap=570s lat=1s moving=False sinceMove=570s odo=108.0 soc=52.0 gpsKm=0.00 open=False timer=none fixState=None sats=None hdg=None
+    signal trips["<vin>"] x1
+  [45.00] advance 45
+    event vehicle_report {"altitude_m": null, "distance_km": 1.0, "entry_id": "entry", "fuel_l": 36.0, "fuel_percent": 95.0, "heading": null, "latitude": 48.17, "longitude": 16.37, "odometer_km": 108.0, "previous_odometer_km": 107.0, "previous_timestamp": "2026-09-26T08:18:24.000Z", "range_km": null, "soc_percent": 52.0, "timestamp": "2026-09-26T08:27:30.000Z", "vehicle": null, "vin": "<vin>"}
+    timers due at []
+  == stored
+  trip 
+      vin: "<vin>"
+      start: "2026-09-26T08:03:00+00:00"
+      end: "2026-09-26T08:18:31+00:00"
+      start_place: {"address": null, "label": "Home", "zone": "Home"}
+      end_place: {"address": null, "label": "Unknown", "zone": null}
+      distance_km: 8.0
+      soc_start: 60.0
+      soc_end: 52.0
+      energy_kwh: 6.0
+      consumption_kwh_per_100km: null
+      fuel_l_per_100km: 50.0
+      classification: "private"
+      classification_source: "auto"
+      stats: {"fuel_end_l": 36.0, "fuel_start_l": 40.0, "fuel_used_l": 4.0}
+      location_assumed: true
+      track: [[48.1, 16.3, 0], [48.11, 16.31, 151], [48.12, 16.32, 271], [48.13, 16.33, 391], [48.14, 16.34, 511], [48.15, 16.35, 631], [48.16, 16.36, 811], [48.17, 16.37, 931]]
+      hybrid: true
+      duration_unknown: false
+      track_source: null
+      weather: null
+      odometer_start_km: 100.0
+      odometer_end_km: 108.0
+  '''
+# ---
