@@ -65,6 +65,13 @@ class Places:
                 continue
         return None
 
+    def position(self, vin: str) -> tuple[float, float] | None:
+        """Where the car is now, or ``None`` while either half is unknown."""
+
+        latitude = self.coordinate(vin, "latitude")
+        longitude = self.coordinate(vin, "longitude")
+        return None if latitude is None or longitude is None else (latitude, longitude)
+
     def charging_location(self, vin: str) -> dict[str, Any] | None:
         """Where the car is plugged in, as an HA zone name when we can tell.
 
@@ -121,11 +128,8 @@ class Places:
     def current_ha_zone(self, vin: str) -> tuple[str, str] | None:
         """The zone the car is in now, as :meth:`ha_zone` answers it."""
 
-        latitude = self.coordinate(vin, "latitude")
-        longitude = self.coordinate(vin, "longitude")
-        if latitude is None or longitude is None:
-            return None
-        return self.ha_zone(latitude, longitude)
+        here = self.position(vin)
+        return None if here is None else self.ha_zone(*here)
 
     def zone_location(self, name: str) -> tuple[float, float] | None:
         """Where the zone called ``name`` is, for a stored trip's weather."""
