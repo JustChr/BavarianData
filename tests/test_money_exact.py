@@ -64,16 +64,7 @@ def test_every_price_option_reaches_its_setting():
 
 @pytest.mark.parametrize("empty", ["", None])
 def test_an_emptied_form_is_no_setting(empty):
-    options = {
-        key: empty
-        for key in (
-            const.OPTION_PRICE_MODE, const.OPTION_PRICE_CURRENCY, const.OPTION_PRICE_FIXED,
-            const.OPTION_PRICE_ENTITY, const.OPTION_GRID_ENERGY_ENTITY,
-            const.OPTION_CHARGING_LOSS_PERCENT, const.OPTION_GRID_POWER_ENTITY,
-            const.OPTION_PV_POWER_ENTITY, const.OPTION_BATTERY_POWER_ENTITY,
-            const.OPTION_PRICE_SOLAR, const.OPTION_PRICE_SOLAR_ENTITY,
-        )
-    }  # fmt: skip
+    options = dict.fromkeys((const.OPTION_PRICE_MODE, const.OPTION_PRICE_CURRENCY, const.OPTION_PRICE_FIXED, const.OPTION_PRICE_ENTITY, const.OPTION_GRID_ENERGY_ENTITY, const.OPTION_CHARGING_LOSS_PERCENT, const.OPTION_GRID_POWER_ENTITY, const.OPTION_PV_POWER_ENTITY, const.OPTION_BATTERY_POWER_ENTITY, const.OPTION_PRICE_SOLAR, const.OPTION_PRICE_SOLAR_ENTITY), empty)  # fmt: skip
     found = pricing.PricingConfig.from_options(options)
     assert found == pricing.PricingConfig()
     assert (found.currency, found.battery_power_invert) == ("EUR", False)
