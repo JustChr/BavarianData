@@ -75,12 +75,14 @@ def test_a_closed_trip_in_full():
 )
 def test_when_the_places_of_a_trip_are_assumed(place, known_start, assumed):
     trip = _builder(location_assumed=not known_start)
-    assert trip.close(_at(600), end_place=place).location_assumed is assumed
+    closed = trip.close(_at(600), end_place=place)
+    assert closed.location_assumed is assumed
 
 
 @pytest.mark.parametrize(("end", "kept"), [(1000.0, 1000.0), (999.9, None), (1001.0, 1001.0)])
 def test_an_odometer_never_runs_backwards(end, kept):
-    assert _builder(mileage_start=1000.0).close(_at(600), mileage_end=end).odometer_end_km == kept
+    closed = _builder(mileage_start=1000.0).close(_at(600), mileage_end=end)
+    assert closed.odometer_end_km == kept
 
 
 def test_the_progress_of_a_trip_in_full():

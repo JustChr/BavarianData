@@ -386,7 +386,8 @@ def test_a_meter_step_moves_the_estimate_and_its_rate():
         "meter_window_hours": 4 / 60,
     }
     changed = _changes(tracking, "follow_meter", 101.0, MODEL, _at(6))
-    assert changed.pop("meter_rate_per_hour") == pytest.approx(20.0)
+    rate = changed.pop("meter_rate_per_hour")
+    assert rate == pytest.approx(20.0)
     assert changed == {
         "estimated_percent": 42.0,
         "last_estimate_time": _at(6),
