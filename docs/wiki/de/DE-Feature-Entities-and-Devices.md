@@ -269,7 +269,7 @@ bleibt: [Ladezustand beim Laden](DE-Feature-State-of-Charge)):
 | **Ladezustand (integrationsseitig vorhergesagt)** | — (berechnet) | Unsere. Im Stand gleich dem gemessenen Wert; beim Laden **zählt sie weiter**, wenn BMW mitten in der Ladung verstummt, was stundenlang dauern kann. Die Karte zeigt diese. |
 | **Anzeige des Ladezustands** | `stateOfCharge.displayed` | BMWs Anzeigewert, bei Autos, die ihn streamen. |
 | **Aktueller vorhergesagter Ladezustand** | `electricEngine.charging.level` | BMWs serverseitige Prognose (das, was die MyBMW App zeigt). **Nur REST**, aktualisiert sich also nie über den Stream. |
-| **Ladezustand der Batterie** (Fahrt) | `trip.segment.end…hvSoc` | Ändert sich nur am Ende einer Fahrt. |
+| **Ladezustand der Batterie** | `trip.segment.end…hvSoc` | Der Ladezustand am Ende der letzten Fahrt, ändert sich also erst am Ende der nächsten. Wir verwenden BMWs eigenen Namen, der das nicht sagt. |
 | **Niedervoltbatterie** | `electricalSystem.battery.stateOfCharge` | Die kleine 12-V-Batterie, nicht der Antriebsakku. |
 
 Füllt sich *Ladestatus der Hochvoltbatterie* nie, ist der Deskriptor in deiner

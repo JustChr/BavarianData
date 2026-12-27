@@ -238,7 +238,7 @@ mid-charge: [state of charge while charging](Feature-State-of-Charge)):
 | **State Of Charge (Predicted on Integration side)** | — (calculated) | Ours. While parked it equals the measured value; while charging it **keeps counting** when BMW goes quiet mid-charge, which it can for hours. The card shows this one. |
 | **Battery EV Displayed state of charge** | `stateOfCharge.displayed` | BMW's display figure, on cars that stream it. |
 | **Charging EV Predicted State Of Charge** | `electricEngine.charging.level` | BMW's server-side prediction (what the MyBMW app shows). **REST only**, so it never updates on the stream. |
-| **Trip Battery charge level at end of trip** | `trip.segment.end…hvSoc` | Only changes when a drive ends. |
+| **Trip Battery charge level at end of trip** | `trip.segment.end…hvSoc` | The level at the end of the last drive, so it only changes when the next one ends. In other languages we use BMW's own name for it, which doesn't say so (Dutch *Laadstatus van de accu*, German *Ladezustand der Batterie*). |
 | **Battery charge level (12V)** | `electricalSystem.battery.stateOfCharge` | The small 12 V battery, not the drive battery. |
 
 If *Battery HV State Of Charge* never fills in, the descriptor isn't switched on
