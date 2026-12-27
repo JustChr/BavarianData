@@ -688,6 +688,45 @@ def test_three_metered_home_charges_teach_the_fourth():
         assert h.estimate() == pytest.approx(40 + 8.0 * PER_KWH, abs=0.5)
 
 
+@pytest.mark.parametrize("power", [None, 3500])
+def test_a_small_pack_learns_from_its_meter_too(power):
+    """#592, a 225xe: 7 kWh usable, silent from the start of a charge to its end.
+
+    Its charges bring 11 points a kWh. A limit of 8, a 12.5 kWh pack's, left out
+    every one, so the estimate stood still for hours. The figures are the
+    reporter's: SoC from, SoC to, and what the meter counted.
+    """
+
+    with CoordinatorHarness(wallbox_meter=METER, capacity_kwh=7.0) as h:
+        meter, minute = 1000.0, 10.0
+        for start, end, kwh in ((7, 90, 7.2), (25, 100, 6.78), (34, 100, 6.09)):
+            h.meter(minute, meter)
+            h.send(minute, soc=start, plug="CONNECTED")
+            h.send(minute + 1, status="CHARGINGACTIVE", **({"power": power} if power else {}))
+            for step in range(1, 13):
+                h.meter(minute + 1 + 10 * step, round(meter + kwh * step / 12, 3))
+            meter = round(meter + kwh, 3)
+            h.send(minute + 122, soc=end, status="CHARGINGENDED", power=0, step="done")
+            h.send(minute + 140, plug="DISCONNECTED")
+            minute += 400
+        h.advance_to(minute)
+        assert [round(s.grid_kwh, 2) for s in sorted(h.sessions(), key=lambda s: s.start)] == [
+            7.2,
+            6.78,
+            6.09,
+        ]
+        assert h.coordinator.learned_meter_rate(h.vin).samples == 3
+
+        h.meter(minute, meter)
+        h.send(minute, soc=20, plug="CONNECTED")
+        h.send(minute + 1, status="CHARGINGACTIVE")
+        for step in range(1, 7):
+            h.meter(minute + 1 + 10 * step, round(meter + 0.6 * step, 3))
+        h.advance_to(minute + 62)
+        assert _source(h) == "meter"
+        assert h.estimate() == pytest.approx(20 + 3.6 * 11.06, abs=1.5)
+
+
 # --- two cars on one meter: billing ------------------------------------------
 
 

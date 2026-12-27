@@ -98,6 +98,34 @@ def test_an_outlier_is_left_out_of_the_second_fit():
     assert learned.percent_per_kwh == pytest.approx(A, abs=0.005)
 
 
+@pytest.mark.parametrize("pack_kwh", [4.0, 5.2, 7.0, 12.0, 28.0, 42.0, 81.0, 112.0])
+def test_every_pack_size_learns_and_still_refuses_a_charge_not_its_own(pack_kwh):
+    """#592: a limit of 8 points a kWh shut out every pack under 12.5 kWh."""
+
+    def charge(day, share, *, factor=1.0):
+        kwh = pack_kwh * share / 0.88  # 12 % lost on the way in
+        gained = 100.0 * share * factor
+        return _charge(day, 3.5, kwh / 3.5, soc_start=0.0, soc_end=gained)
+
+    good = [charge(day, share) for day, share in enumerate((0.8, 0.75, 0.66))]
+    learned = _rate(good)
+    assert learned.samples == 3
+    assert learned.percent_per_kwh == pytest.approx(88.0 / pack_kwh, abs=0.001)
+    # Three times as many points for the kWh, or a third: another meter's charge.
+    for factor in (3.0, 1 / 3):
+        assert _rate([*good, charge(5, 0.3, factor=factor)]) == learned
+
+
+@pytest.mark.parametrize(("ratio", "samples"), [(1.0, 4), (2.0, 4), (2.01, 3), (0.5, 4), (0.49, 3)])
+def test_how_far_a_charge_may_be_from_the_cars_others(ratio, samples):
+    others = [_charge(day, 4.0, 4.0, soc_start=0.0, soc_end=16.0) for day in range(3)]
+    odd = _charge(5, 4.0, 4.0, soc_start=0.0, soc_end=16.0 * ratio)
+    kept = meter_rate_mod._like_their_peers(
+        [meter_rate_mod._Sample(s.start, s.soc_delta, s.grid_kwh, 4.0) for s in [*others, odd]]
+    )
+    assert len(kept) == samples
+
+
 def test_only_the_newest_ten_count():
     old = [_charge(d, 3.5, 4.0, grid_kwh=20.0) for d in range(10)]  # a lossier wallbox
     new = [_charge(20 + d, kw, h) for d, (kw, h) in enumerate([(2.0, 6.0), (11.0, 4.0)] * 5)]

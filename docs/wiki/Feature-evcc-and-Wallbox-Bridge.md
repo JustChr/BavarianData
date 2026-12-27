@@ -360,6 +360,9 @@ visibly less efficient than an 11 kW one, and why one fixed percentage per kWh
 gets either of them wrong. Fitted on solar charges alone, the model predicted an
 11 kW charge from 8 to 80 % to within 0.8 %. Phase count needed no extra term.
 
+The battery's size doesn't matter: a plug-in hybrid with 7 kWh learns the same way
+as an electric car with 100 kWh.
+
 A charge teaches if it gained at least 5 points and didn't start before we
 noticed it. A charge interrupted by a Home Assistant restart still counts: the
 meter's total runs on across a restart. So does a charge that BMW's charging
