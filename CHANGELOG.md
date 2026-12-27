@@ -15,6 +15,10 @@ stable release (v0.8.1); releases before that used auto-generated notes.
   after setting off again, often "Unknown". A drive to work was then not counted
   as a commute, and the arrival automation didn't run for the right place. Trips
   already in your history stay as they are.
+- **A charge cut off by a long Home Assistant downtime keeps its last energy.** If
+  Home Assistant stopped within half a minute of a new battery level and stayed off
+  for more than an hour, the saved charge could show far too little energy, such as
+  1.5 kWh instead of 3.7. It only happened without a wallbox meter.
 
 ## [0.9.43-beta.7] - 2026-12-27
 

@@ -410,6 +410,44 @@ def test_what_the_close_still_releases(h, raw, before, soc, after, lifetime):
     assert _signals(h) == [("energy", h.vin)]
 
 
+@pytest.mark.parametrize(
+    ("raw", "before", "soc", "change", "after"),
+    [
+        (8000.0, 7500.0, 50.0, None, 8000.0),
+        (8000.0, None, 50.0, None, 8000.0),
+        (8000.0, 7999.5, 50.0, None, 8000.0),
+        (99000.0, 1600.0, 50.0, None, 9600.0),  # the ceiling: 10 % and its margin of 80 kWh
+        (5000.0, 4000.0, 50.0, None, 5000.0),  # never the floor, 7200
+        (8000.0, 8000.0, 50.0, None, None),
+        (8000.0, 8500.0, 50.0, None, None),
+        (None, 100.0, 50.0, None, None),
+        (8000.0, 7500.0, None, None, None),
+        (8000.0, 7500.0, 50.0, "unconfirmed", None),
+        (8000.0, 7500.0, 50.0, "metered", None),
+    ],
+)
+@pytest.mark.parametrize("lifetime", [None, 100.0])
+def test_what_a_stop_releases_before_the_snapshot(h, raw, before, soc, change, after, lifetime):
+    session, charge = _open(h)
+    charge.energy_session_raw_wh, charge.energy_session_wh = raw, before
+    charge.energy_lifetime_wh = lifetime
+    charge.tracking.last_soc_percent, charge.tracking.last_update = soc, h.at(59)
+    session.held.battery_kwh = 10.0
+    if change == "unconfirmed":
+        session.restored_at = h.at(50)
+    if change == "metered":
+        session.builder.note_grid_meter(100.0)
+        session.builder.note_grid_meter(109.5)
+    _engine(h)._release_before_stop(h.vin)
+    gained = 0.0 if after is None else after - (before or 0.0)
+    assert charge.energy_session_wh == (before if after is None else pytest.approx(after))
+    assert charge.energy_lifetime_wh == (
+        lifetime if after is None else pytest.approx((lifetime or 0.0) + gained)
+    )
+    assert session.held.battery_kwh == pytest.approx(10.0 - gained / 1000.0)
+    assert _signals(h) == ([] if after is None else [("energy", h.vin)])
+
+
 # --- the wallbox meter's bill -------------------------------------------------
 
 

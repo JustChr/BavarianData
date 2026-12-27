@@ -401,16 +401,46 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
                     self._host._peek(vin).session.mix,
                     self._host._peek(vin).session.cost,
                 )
-        if gained <= 0:
+        self._grant_session_energy(vin, gained, "at close")
+
+    def _release_before_stop(self, vin: str) -> None:
+        """Release what a running charge's latest SoC makes room for, before the snapshot.
+
+        The integration releases on its next step, up to a tick after the SoC
+        arrives. Stopped in between, the snapshot held the figure from before
+        that SoC, and a charge too old to resume was filed with it: at boot
+        neither the SoC nor the capacity is back yet, so its close can't look
+        once more. 58 -> 63 % of 75 kWh came out as 1.5 kWh, the ceiling's bare
+        margin. Never the floor: the charge may still carry on. A wallbox meter
+        needs none of this, its count is in the snapshot.
+        """
+
+        car = self._host._peek(vin)
+        raw = car.charge.energy_session_raw_wh
+        if raw is None or car.session.restored_at is not None:
             return
-        charge.energy_session_wh = after
-        charge.energy_lifetime_wh = (charge.energy_lifetime_wh or 0.0) + gained
-        self._release_held_energy(vin, gained / 1000.0)
+        if self._session_meter_bound_kwh(vin) is not None:
+            return
+        if self._session_energy_ceiling_wh(vin) is None:
+            return
+        gained = self._bounded_session_wh(vin, raw) - (car.charge.energy_session_wh or 0.0)
+        self._grant_session_energy(vin, gained, "before the stop")
+
+    def _grant_session_energy(self, vin: str, gained_wh: float, when: str) -> None:
+        """Give the session and the lifetime total energy that was still held back."""
+
+        if gained_wh <= 0:
+            return
+        charge = self._host._car(vin).charge
+        charge.energy_session_wh = (charge.energy_session_wh or 0.0) + gained_wh
+        charge.energy_lifetime_wh = (charge.energy_lifetime_wh or 0.0) + gained_wh
+        self._release_held_energy(vin, gained_wh / 1000.0)
         if debug_enabled():
             _LOGGER.debug(
-                "[charge] %s SETTLE +%s kWh at close (soc %s -> %s)",
+                "[charge] %s SETTLE +%s kWh %s (soc %s -> %s)",
                 vin,
-                round(gained / 1000.0, 3),
+                round(gained_wh / 1000.0, 3),
+                when,
                 charge.energy_session_soc,
                 self._session_soc_percent(vin),
             )
@@ -1358,6 +1388,7 @@ class VehicleCharging(ChargingRestart, ChargingPlugIn, HouseReadings):
             # minute can step past the last tick, and after the restart that
             # step would read as the charge running on.
             self._meter_tick(vin)
+            self._release_before_stop(vin)
             self._snapshot_open_session(vin, force=True)
         # Nothing is waiting on these any more, and a timer left armed across a
         # reload would fire against the outgoing coordinator.
