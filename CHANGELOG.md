@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.7] - 2026-12-27
+
 ### Fixed
 - **The wallbox meter now drives the battery estimate on cars with a small battery
   too.** A plug-in hybrid with less than about 12 kWh, such as the 225xe, never
