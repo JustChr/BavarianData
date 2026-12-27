@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.43-beta.8] - 2026-12-27
+
 ### Fixed
 - **A drive to a garage without reception now ends where the car parked.** When the
   car sent no position while it stood, the drive could end at the first position
