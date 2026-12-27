@@ -1484,8 +1484,7 @@ def test_the_gap_credit_says_what_it_took_and_is_taken_once(caplog):
 
     debug = load_module("debug")
     caplog.set_level(logging.DEBUG, logger="custom_components.bavariandata")
-    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
-    try:
+    with CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0) as h:
         _reload_charge(h, 100)
         engine = h.coordinator.charging
         car = h.coordinator._car(h.vin)
@@ -1525,8 +1524,6 @@ def test_the_gap_credit_says_what_it_took_and_is_taken_once(caplog):
         car.charge.energy_session_raw_wh = 12_000.0
         assert engine._credit_gap_from_meter(h.vin) is True
         assert car.charge.energy_session_raw_wh == 12_000.0
-    finally:
-        h.close()
 
 
 @pytest.mark.parametrize("status", ["CHARGINGENDED", "NOCHARGING"])

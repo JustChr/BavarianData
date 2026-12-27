@@ -102,7 +102,7 @@ def test_a_day_of_silences(h, snapshot):
     h.fix(65, *here)
     h.advance_to(80)
     # Set off once more and never heard of again.
-    here = _leg(h, 80, here, 3, km=113, soc=67)
+    _leg(h, 80, here, 3, km=113, soc=67)
     h.advance_to(150)
 
     assert len(h.trips()) == 3

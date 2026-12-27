@@ -152,23 +152,27 @@ def test_closing_adds_no_second_point_at_the_same_second():
     builder = sessions.SessionBuilder("V", START)
     builder.sample(_at(0), 7.0)
     builder.sample(_at(120), 6.0)
-    assert builder.close(_at(120)).power_curve == [[0, 7.0], [120, 6.0]]
+    charge = builder.close(_at(120))
+    assert charge.power_curve == [[0, 7.0], [120, 6.0]]
 
 
 def test_a_charge_closed_in_its_first_seconds_keeps_one_point():
     """At offset 3 a power of 7 kW must not be mistaken for the time."""
     builder = sessions.SessionBuilder("V", START)
     builder.sample(_at(3), 1.0)
-    assert builder.close(_at(3)).power_curve == [[3, 1.0]]
+    charge = builder.close(_at(3))
+    assert charge.power_curve == [[3, 1.0]]
 
 
 def test_closing_without_any_sample_leaves_the_curve_empty():
-    assert sessions.SessionBuilder("V", START).close(_at(600)).power_curve == []
+    charge = sessions.SessionBuilder("V", START).close(_at(600))
+    assert charge.power_curve == []
 
 
 def test_a_session_whose_curve_was_lost_still_ends_with_its_last_power():
     restored = sessions.SessionBuilder.from_dict({**STORED, "curve": []})
-    assert restored.close(_at(3600)).power_curve == [[3600, 7.988]]
+    charge = restored.close(_at(3600))
+    assert charge.power_curve == [[3600, 7.988]]
 
 
 def test_a_full_curve_is_halved_and_then_sampled_half_as_often():
@@ -216,7 +220,8 @@ def test_a_charge_seen_in_part_is_not_compared_with_its_meter(flag, kept):
     if flag:
         setattr(builder, flag, True)
     assert builder.measured_grid_kwh(battery_kwh=10.0) == kept
-    assert builder.close(_at(3600), energy_kwh=10.0).grid_kwh == kept
+    charge = builder.close(_at(3600), energy_kwh=10.0)
+    assert charge.grid_kwh == kept
 
 
 @pytest.mark.parametrize(
@@ -272,7 +277,8 @@ def test_a_jump_of_more_than_three_points_is_a_late_start(soc_start, late):
 def test_warming_only_needs_a_level_that_is_known_not_to_have_risen(soc_start, soc_end, only_warm):
     builder = sessions.SessionBuilder("V", START, soc_start=soc_start)
     builder.preconditioning_seen = True
-    assert builder.close(_at(600), soc_end=soc_end).preconditioning_only is only_warm
+    charge = builder.close(_at(600), soc_end=soc_end)
+    assert charge.preconditioning_only is only_warm
 
 
 # --- where it charged ---------------------------------------------------------
