@@ -80,3 +80,9 @@ Platinum *self-assessed* (HA grades only core); its quality badges link to the w
 one group of the rules (`scripts/mutation.py`'s `GROUPS`; CI runs every group
 weekly in `mutation.yml`): each module's share of planted bugs the tests catch
 may not drop below `scripts/mutation_baseline.json`, and `--update` locks a rise in.
+
+What keeps the rate up: `tests/test_*_exact.py` ask one step at a time with the value
+on, just under and just over each limit; `test_recorded_*_days.py` snapshot whole days,
+events, timers and debug log included (`day_record.py`); and the harness itself
+(`car_state_check.py`) refuses a call that names no car, a field of the wrong type and a
+malformed trip-log line. New rules in a mutated module need tests of the first kind.
