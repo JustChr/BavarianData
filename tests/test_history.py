@@ -708,6 +708,105 @@ def test_a_folded_plug_in_is_judged_by_what_counts():
         assert result.suspicious is False
 
 
+def test_the_power_curve_adds_up_to_the_charges_end():
+    # 6 kW for half an hour, 3 kW until the end an hour later.
+    curve = [[0, 6.0], [1800, 3.0]]
+    charge = _charge(20.0, 70.0, 40.0, end=START + timedelta(hours=1.5), power_curve=curve)
+    assert health._curve_kwh(charge) == pytest.approx(6.0)
+    # A curve that starts late has nothing before it.
+    late = _charge(20.0, 70.0, 40.0, end=START + timedelta(hours=1), power_curve=[[1800, 6.0]])
+    assert health._curve_kwh(late) == pytest.approx(3.0)
+    # A last point past the end stands for no time, never for a negative one.
+    past = _charge(
+        20.0, 70.0, 40.0, end=START + timedelta(hours=1), power_curve=[[0, 6.0], [7200, 9.0]]
+    )
+    assert health._curve_kwh(past) == pytest.approx(12.0)
+    assert health._curve_kwh(_charge(20.0, 70.0, 40.0, end=None, power_curve=curve)) is None
+    assert health._curve_kwh(_charge(20.0, 70.0, 40.0)) is None
+
+
+def _run_of(hours: float, length: float, **more):
+    since = START + timedelta(hours=hours)
+    return models.ChargeRun(start=since, end=since + timedelta(hours=length), **more)
+
+
+def test_only_the_measured_runs_of_a_plug_in_are_the_sample():
+    measured = {"energy_kwh": 12.0, "soc_start": 20.0, "soc_end": 40.0, "measured": True}
+    second = {"energy_kwh": 7.0, "soc_start": 40.0, "soc_end": 50.0, "measured": True}
+    floored = {"energy_kwh": 5.0, "soc_start": 50.0, "soc_end": 60.0, "measured": False}
+    warm = {"energy_kwh": 3.0, "preconditioning_only": True, "measured": True}
+    unread = {"energy_kwh": 4.0, "soc_start": None, "soc_end": 60.0, "measured": True}
+    charge = _charge(
+        20.0,
+        60.0,
+        31.0,
+        end=START + timedelta(hours=10),
+        energy_floored=True,
+        power_curve=[[0, 6.0], [7200, 0.0], [10800, 7.0], [14400, 0.0]],
+        # The skipped ones first: skipping one must not end the sum.
+        runs=[
+            _run_of(8, 1, **floored),
+            _run_of(7, 1, **warm),
+            _run_of(6, 1, **unread),
+            _run_of(0, 2, **measured),
+            _run_of(3, 1, **second),
+        ],
+    )
+    # Two hours and one hour of flow, at 0.3 kW for the car itself.
+    stored, gained = health._measured_runs(charge)
+    assert stored == pytest.approx(12.0 + 7.0 - 0.3 * 3)
+    assert gained == pytest.approx(30.0)
+    # As filed: both runs with an SoC and the one without, never the warm-up.
+    assert health._sample_kwh(charge) == pytest.approx(12.0 + 7.0 + 4.0)
+    assert health._warm_up_kwh(charge) == pytest.approx(3.0)
+
+
+def test_a_clean_charge_is_the_sample_without_its_warm_up():
+    warm = _run_of(2, 1, energy_kwh=3.0, preconditioning_only=True)
+    unknown = _run_of(3, 1, energy_kwh=None, preconditioning_only=True)
+    assert health._sample_kwh(_charge(20.0, 70.0, 40.0, runs=[warm, unknown])) == 37.0
+    assert health._warm_up_kwh(_charge(20.0, 70.0, 40.0)) == 0.0
+
+
+@pytest.mark.parametrize(
+    ("filed", "kw", "implausible"),
+    [
+        # 20 -> 70 % proves 49 % of 80 kWh = 39.2; the limit is 0.88 of it, 34.496.
+        (34.49, None, True),
+        (34.50, None, False),
+        # Two hours of a curve, less 0.3 kW for the car: over 1.5 x 40 kWh is too much.
+        (40.0, 30.29, False),
+        (40.0, 30.31, True),
+    ],
+)
+def test_where_a_sample_stops_being_plausible(filed, kw, implausible):
+    curve = {} if kw is None else {"power_curve": [[0, kw]]}
+    charge = _charge(20.0, 70.0, filed, **curve)
+    assert health._implausible(charge, 50.0, 80.0) is implausible
+    for unknown in (None, 0.0, -1.0):
+        assert health._implausible(charge, 50.0, unknown) is False
+    # Above the limit by the curve alone: a wallbox meter's word outranks it.
+    metered = _charge(20.0, 70.0, 40.0, grid_source="meter", grid_kwh=40.0, **curve)
+    assert health._implausible(metered, 50.0, 80.0) is False
+
+
+def test_a_tiny_pack_is_still_judged():
+    assert health._implausible(_charge(20.0, 70.0, 0.1), 50.0, 1.0) is True
+
+
+def test_a_warm_up_is_not_held_against_the_power_curve():
+    # 30.31 kW would be too much, but 1 kWh of it heated the car.
+    warm = _run_of(1, 0.5, energy_kwh=1.0, preconditioning_only=True)
+    charge = _charge(20.0, 70.0, 41.0, power_curve=[[0, 30.31]], runs=[warm])
+    assert health._implausible(charge, 50.0, 80.0) is False
+
+
+def test_exactly_half_implausible_does_not_withhold():
+    good, bad = _flat(20, 80, 17.6, 8.8, 2.0), _flat(25, 96, 20.279, 21.8, 2.2)
+    assert health.usable_capacity([good, bad] * 6, sanity_kwh=28.0).suspicious is False
+    assert health.usable_capacity([good, bad] * 6 + [bad], sanity_kwh=28.0).suspicious is True
+
+
 def test_degradation_series_is_capacity_against_mileage():
     charges = [
         _charge(20.0, 80.0, 48.0, mileage_km=30000.0),
