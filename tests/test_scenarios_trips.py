@@ -123,9 +123,6 @@ def test_a_garage_that_swallows_the_fix_closes_at_the_arrival(h, snapshot):
     assert _record(h) == snapshot
 
 
-@pytest.mark.xfail(
-    strict=True, reason="the held close reads its end place from the fix that leaves again"
-)
 def test_a_stop_in_a_garage_ends_where_the_car_stood_not_where_it_left_to(h):
     """Silent at the office for 20 minutes, then a fix 330 m down the road.
 
@@ -145,6 +142,9 @@ def test_a_stop_in_a_garage_ends_where_the_car_stood_not_where_it_left_to(h):
     first, second = sorted(h.trips(), key=lambda t: t.start)
     assert second.start_place["label"] == "Office"
     assert first.end_place["label"] == "Office"
+    arrived = [data["zone"] for _, data in h.events("bavariandata_zone_arrived")]
+    assert arrived == ["Office"]
+    assert [data["to"] for _, data in h.events("bavariandata_trip_ended")][0] == "Office"
 
 
 def test_a_short_hop_is_not_a_trip(h):
@@ -855,6 +855,33 @@ def test_readings_that_arrive_during_the_address_lookup_are_not_the_trips():
         assert trip.end_place["address"] == "Bakery Street 1"
         assert trip.distance_km == 10
         assert trip.soc_end == 63
+
+
+def test_a_position_that_arrives_during_the_address_lookup_is_no_arrival():
+    """The drive ended on the street; the next drive's fix lies in a zone."""
+
+    with CoordinatorHarness(home=HOME) as h:
+        here = _drive(h, 5, 5)
+        h.fix(17, *here)  # standing: the timer closes the trip
+        h.hass.add_zone("Gym", here[0] + 0.1, here[1] + 0.1, radius_m=150)
+        h.coordinator.geocoder = _SlowGeocoder(h, lat=here[0] + 0.1, lon=here[1] + 0.1)
+        h.advance_to(22)
+
+        ((_, ended),) = h.events("bavariandata_trip_ended")
+        assert (ended["to"], ended["zone"]) == ("Bakery Street 1", None)
+        assert h.events("bavariandata_zone_arrived") == []
+
+
+def test_a_drive_to_a_garage_at_work_is_a_commute(h):
+    """No fix while parked: the one that leaves again settles the drive to work."""
+
+    work = (HOME[0] + 5 * STEP, HOME[1] + 5 * STEP)
+    _work_zone(h, work)
+    _drive(h, 5, 5)
+    h.fix(35, work[0] + 0.003, work[1])  # 330 m down the road
+
+    (trip,) = h.trips()
+    assert (trip.end_place["label"], trip.classification) == ("Work", "commute")
 
 
 def _work_zone(h: CoordinatorHarness, here, **settings) -> None:

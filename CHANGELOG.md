@@ -9,6 +9,13 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **A drive to a garage without reception now ends where the car parked.** When the
+  car sent no position while it stood, the drive could end at the first position
+  after setting off again, often "Unknown". A drive to work was then not counted
+  as a commute, and the arrival automation didn't run for the right place. Trips
+  already in your history stay as they are.
+
 ## [0.9.43-beta.7] - 2026-12-27
 
 ### Fixed

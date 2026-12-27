@@ -358,7 +358,11 @@ class VehicleTrips(TripRecorder, TripRestart, TripReadings, TripGps):
                         int(gap_s or 0),
                         substrate=True,
                     )
-                    await self._close_trip(vin, now, reason="silent")
+                    # This fix is already on its way out: the drive ended where the
+                    # car stood, which is also where the next one starts.
+                    await self._close_trip(
+                        vin, now, reason="silent", stood_at=self._host._peek(vin).gps.last_position
+                    )
                     open_trip = False
                 self._drop_door_arrival_on_move(vin, now)
                 self._host._car(vin).gps.last_move = now
@@ -559,8 +563,13 @@ class VehicleTrips(TripRecorder, TripRestart, TripReadings, TripGps):
         reason: str = "stationary",
         announce: bool = True,
         cut_by_restart: bool = False,
+        stood_at: tuple[float, float] | None = None,
     ) -> None:
-        """Close the open trip. ``announce=False`` (the stop flush) fires no events."""
+        """Close the open trip. ``announce=False`` (the stop flush) fires no events.
+
+        ``stood_at`` is where the drive ended, for a close that only a later fix
+        settled; without it, the car's current position is.
+        """
 
         builder = self._host._peek(vin).trip.take("builder")
         if builder is not None:
@@ -599,10 +608,9 @@ class VehicleTrips(TripRecorder, TripRestart, TripReadings, TripGps):
         energy_kwh = self.trip_energy_kwh(vin, builder.soc_start, soc_end)
         ended_at = self._trip_end_time(vin, now, builder.start, reason)
         mileage_end = self._host.odometer_km(vin)
-        end_lat = self._host.places.coordinate(vin, "latitude")
-        end_lon = self._host.places.coordinate(vin, "longitude")
+        end = stood_at or self._host.places.position(vin)
         self._host._peek(vin).trip.take("door_arrival")
-        end_place = await self.resolve_place(vin, end_lat, end_lon)
+        end_place = await self.resolve_place(vin, *(end or (None, None)))
 
         trip = builder.close(
             ended_at,
@@ -656,15 +664,12 @@ class VehicleTrips(TripRecorder, TripRestart, TripReadings, TripGps):
                 trip.duration_s,
                 substrate=True,
             )
-        self.store_trip(vin, trip, start_zone=start_zone, left_fired=left_fired, announce=announce)
+        self.store_trip(
+            vin, trip, start_zone=start_zone, left_fired=left_fired, announce=announce, end=end
+        )
         # Not on the way out (the stop flush): the backfill fills that trip in
         # after the restart, from its ends.
-        self._host.weather.trip_stored(
-            vin,
-            trip,
-            waypoints if announce else None,
-            None if end_lat is None or end_lon is None else (end_lat, end_lon),
-        )
+        self._host.weather.trip_stored(vin, trip, waypoints if announce else None, end)
         self._host._peek(vin).trip.take("late_reading_at")
         if dropped or not announce:
             self._host._peek(vin).trip.take("closed")

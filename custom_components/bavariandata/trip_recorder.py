@@ -139,11 +139,13 @@ class TripRecorder:
         start_zone: tuple[str, str] | None,
         left_fired: bool,
         announce: bool,
+        end: tuple[float, float] | None = None,
     ) -> None:
         """Drop a noise trip, else classify it, announce the arrival and store it.
 
         Shared by the live detector's close and the report trips, so a trip is
         dropped, classified and chained by the same rules whichever built it.
+        ``end`` is where the drive ended; without it, where the car is now.
         """
 
         if self._host.history is None:
@@ -178,7 +180,7 @@ class TripRecorder:
             trip.classification = classification
             trip.classification_source = SOURCE_AUTO
         if announce:
-            self._announce_arrival(vin, trip, start_zone, left_fired)
+            self._announce_arrival(vin, trip, start_zone, left_fired, end)
         self._host.trip_log.cap(
             "[trip] %s RECORDED id=%s class=%s chain=%s track=%d pts (home=%s work=%s)",
             vin,
@@ -205,11 +207,13 @@ class TripRecorder:
         trip: Trip,
         start_zone: tuple[str, str] | None,
         left_fired: bool,
+        end: tuple[float, float] | None,
     ) -> None:
         """Fire "left" (if the fixes were too sparse to catch it), "arrived" and "ended"."""
 
         try:
-            end_zone = self._host.places.current_ha_zone(vin)
+            places = self._host.places
+            end_zone = places.current_ha_zone(vin) if end is None else places.ha_zone(*end)
             if start_zone is not None and not left_fired:
                 if end_zone is None or end_zone[1] != start_zone[1]:
                     self._host.events.fire_zone_left(vin, start_zone)
