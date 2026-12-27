@@ -4,9 +4,19 @@
 
 The [Charging](The-Dashboard-Card#charging-history-view-charging) and
 [Trips](The-Dashboard-Card#trips--driving-journal-view-trips) card views each
-carry **CSV** and **Report** buttons that download the period you are viewing
-straight from the browser: **CSV** for any period (a month, a year, the last 12
-months, all time or dates of your own), the **Report** for a month only. Both are backed by the **`bavariandata.export_history`**
+have an **Export** button. It offers the **trip list** or **charge list** as a CSV
+file, for any period you are viewing (a month, a year, the last 12 months, all time
+or dates of your own), and the **month report**, for a month only.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-export.png" alt="The open Export menu on the trips view: Trip list, a CSV file for a spreadsheet, and Month report, trips and charging to read or print" width="300" />
+</p>
+
+On a computer the file is downloaded. On a phone or tablet the share sheet opens,
+to save the file, mail it or print it, when Home Assistant is opened over
+**https**; over plain http a browser can't share files, and it is downloaded too.
+
+Both files come from the **`bavariandata.export_history`**
 service, so automations can use them too. Nothing is written to disk — the file
 contents come back as service response data — and it spends **no API quota**.
 

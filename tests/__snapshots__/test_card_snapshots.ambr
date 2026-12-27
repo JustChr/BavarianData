@@ -9,20 +9,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -113,20 +112,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -217,20 +215,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -362,20 +359,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car · 4 sessions</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -817,20 +809,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -870,16 +857,25 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car · 4 sessions</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="true" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
+  </div>
+          </div>
+          <div class="xmenu" role="group" aria-label="Export">
+          <button class="xmenu__opt" data-export="csv" data-kind="charging">
+              <ha-icon icon="mdi:table">
+  </ha-icon>
+              <span class="xmenu__text">
+  <b>Charge list</b>
+  <span>CSV file for a spreadsheet</span>
+  </span>
+            </button>
           
         </div>
-          </div>
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -1500,16 +1496,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car · 4 sessions</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -1715,6 +1710,744 @@
           
         </div>
       </div>
+        </ha-card>
+  '''
+# ---
+# name: test_editing_the_trips[delete]
+  '''
+  <ha-card class="is-editing">
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Edit trips</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn xbtn--on" data-trip-edit="off">Done</button>
+  </div>
+          </div>
+          
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T07:05:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Shop</span>
+              <span class="chg__meta">
+  <span class="chg__soc">07:05 AM · 15 min</span>
+  <span class="chg__tag">merged</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T06:10:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        <div class="te" role="group" aria-label="Edit trips">
+          <div class="te__text" role="status">
+  <b>Delete 2 trips for good?</b>
+  <span class="te__hint">45 km also leave the monthly totals, the statistics and the export. This can't be undone.</span>
+  </div>
+          <div class="te__btns">
+  <button class="te__btn" data-trip-ask="">Cancel</button>
+  <button class="te__btn te__btn--del" data-trip-do="delete">Delete</button>
+  </div>
+        </div>
+        </ha-card>
+  '''
+# ---
+# name: test_editing_the_trips[merge]
+  '''
+  <ha-card class="is-editing">
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Edit trips</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn xbtn--on" data-trip-edit="off">Done</button>
+  </div>
+          </div>
+          
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T07:05:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Shop</span>
+              <span class="chg__meta">
+  <span class="chg__soc">07:05 AM · 15 min</span>
+  <span class="chg__tag">merged</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T06:10:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        <div class="te" role="group" aria-label="Edit trips">
+          <div class="te__text" role="status">
+  <b>Merge these 2 trips?</b>
+  <div class="te__preview">
+  <span class="te__hint">Becomes one trip</span>
+  <b>Work → Shop</b>
+  <span class="te__hint">Sep 8, 06:10 AM · 1 h 10 min · 22.5 km · 24.9 kWh/100 km</span>
+  </div>
+  <span class="te__hint">You can separate them again later.</span>
+  </div>
+          <div class="te__btns">
+  <button class="te__btn" data-trip-ask="">Cancel</button>
+  <button class="te__btn te__btn--go" data-trip-do="merge">Merge trips</button>
+  </div>
+        </div>
+        </ha-card>
+  '''
+# ---
+# name: test_editing_the_trips[nothing]
+  '''
+  <ha-card class="is-editing">
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Edit trips</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn xbtn--on" data-trip-edit="off">Done</button>
+  </div>
+          </div>
+          
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session">
+          <button class="chg__row" role="checkbox" aria-checked="false" data-trip-select="2026-09-08T07:05:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-blank-outline">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Shop</span>
+              <span class="chg__meta">
+  <span class="chg__soc">07:05 AM · 15 min</span>
+  <span class="chg__tag">merged</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session">
+          <button class="chg__row" role="checkbox" aria-checked="false" data-trip-select="2026-09-08T06:10:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-blank-outline">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        <div class="te" role="group" aria-label="Edit trips">
+          <div class="te__text" role="status">
+  <b>No trips selected</b>
+  <span class="te__hint">Tap the trips you want to merge or delete.</span>
+  </div>
+          
+        </div>
+        </ha-card>
+  '''
+# ---
+# name: test_editing_the_trips[one]
+  '''
+  <ha-card class="is-editing">
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Edit trips</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn xbtn--on" data-trip-edit="off">Done</button>
+  </div>
+          </div>
+          
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T07:05:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Shop</span>
+              <span class="chg__meta">
+  <span class="chg__soc">07:05 AM · 15 min</span>
+  <span class="chg__tag">merged</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session">
+          <button class="chg__row" role="checkbox" aria-checked="false" data-trip-select="2026-09-08T06:10:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-blank-outline">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        <div class="te" role="group" aria-label="Edit trips">
+          <div class="te__text" role="status">
+  <b>1 trip selected</b>
+  <span class="te__hint">Merged from 3 trips.</span>
+  </div>
+          <div class="te__btns">
+  <button class="te__btn" data-trip-do="separate">Separate again</button>
+  <button class="te__btn te__btn--warn" data-trip-ask="delete">
+  <ha-icon icon="mdi:trash-can-outline">
+  </ha-icon>Delete…</button>
+  </div>
+        </div>
+        </ha-card>
+  '''
+# ---
+# name: test_editing_the_trips[two]
+  '''
+  <ha-card class="is-editing">
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Edit trips</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn xbtn--on" data-trip-edit="off">Done</button>
+  </div>
+          </div>
+          
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>45 km</span>
+  </div>
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T07:05:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Home → Shop</span>
+              <span class="chg__meta">
+  <span class="chg__soc">07:05 AM · 15 min</span>
+  <span class="chg__tag">merged</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session is-picked">
+          <button class="chg__row" role="checkbox" aria-checked="true" data-trip-select="2026-09-08T06:10:00+00:00">
+  <ha-icon class="te__box" icon="mdi:checkbox-marked">
+  </ha-icon>
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        <div class="te" role="group" aria-label="Edit trips">
+          <div class="te__text" role="status">
+  <b>2 trips selected</b>
+  <span class="te__hint">45 km in total</span>
+  </div>
+          <div class="te__btns">
+  <button class="te__btn" data-trip-ask="merge">
+  <ha-icon icon="mdi:call-merge">
+  </ha-icon>Merge…</button>
+  <button class="te__btn te__btn--warn" data-trip-ask="delete">
+  <ha-icon icon="mdi:trash-can-outline">
+  </ha-icon>Delete…</button>
+  </div>
+        </div>
         </ha-card>
   '''
 # ---
@@ -2750,20 +3483,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -2818,20 +3546,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -2871,20 +3594,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -4663,20 +5381,15 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -4713,20 +5426,15 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -4763,20 +5471,15 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -4813,20 +5516,15 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -5540,6 +6238,414 @@
           <span class="ef__note">Measured from the charging ledger: the distance between two charges and the energy that went in, not the car's own estimate. It counts everything the battery gave between two charges, parked hours and preconditioning included, so it reads higher than the figures of single trips, which count only the drives.</span>
         </div>
       
+        </ha-card>
+  '''
+# ---
+# name: test_the_export_menu[charging]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:ev-station">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Charging history</span>
+              <span class="chead__sub">Car · 4 sessions</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="true" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
+          </button>
+  </div>
+          </div>
+          <div class="xmenu" role="group" aria-label="Export">
+          <button class="xmenu__opt" data-export="csv" data-kind="charging">
+              <ha-icon icon="mdi:table">
+  </ha-icon>
+              <span class="xmenu__text">
+  <b>Charge list</b>
+  <span>CSV file for a spreadsheet</span>
+  </span>
+            </button>
+          <button class="xmenu__opt" data-export="html" data-kind="both">
+              <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>
+              <span class="xmenu__text">
+  <b>Month report</b>
+  <span>Trips and charging, to read or print</span>
+  </span>
+            </button>
+        </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-chg-tab="sessions"
+                 aria-pressed="true">Sessions</button>
+  <button class="ctabs__btn" data-chg-tab="places"
+                 aria-pressed="false">Places</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="charging" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="charging"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="charging" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="kpis">
+  <div class="kpi">
+  <span class="kpi__v">108.5<i>kWh</i>
+  </span>
+  <span class="kpi__l">Charged</span>
+  </div>
+  <div class="kpi">
+  <span class="kpi__v">€22.40</span>
+  <span class="kpi__l">at least €0.25 per kWh</span>
+  </div>
+  <div class="kpi">
+  <span class="kpi__v">4</span>
+  <span class="kpi__l">Sessions, 1 away</span>
+  </div>
+  </div>
+        <div class="sec">
+  <span class="sec__t">Where it came from</span>
+  <span class="sec__s">kWh</span>
+  </div>
+          <div class="mix">
+            <div class="mix__bar" role="img" aria-label="PV 13.3 kWh, House battery 23.4 kWh, Grid 52.1 kWh, Away 19.7 kWh">
+              <span style="width:12.3%;background:var(--bd-solar)">
+  </span>
+  <span style="width:21.6%;background:var(--bd-house)">
+  </span>
+  <span style="width:48.0%;background:var(--bd-grid)">
+  </span>
+  <span style="width:18.2%;background:var(--bmw-charge)">
+  </span>
+            </div>
+            <div class="legend">
+  <span>
+  <i style="background:var(--bd-solar)">
+  </i>PV <b>13.3</b>
+  </span>
+  <span>
+  <i style="background:var(--bd-house)">
+  </i>House battery <b>23.4</b>
+  </span>
+  <span>
+  <i style="background:var(--bd-grid)">
+  </i>Grid <b>52.1</b>
+  </span>
+  <span>
+  <i style="background:var(--bmw-charge)">
+  </i>Away <b>19.7</b>
+  </span>
+  </div>
+          </div>
+        <div class="sec">
+  <span class="sec__t">Per day</span>
+  <span class="sec__s">kWh</span>
+  </div>
+        <div class="spark" role="img" aria-label="Per day">
+  <span class="spark__bar" style="height:14px" title="1: 16.4 kWh">
+  </span>
+  <span class="spark__bar" style="height:17px" title="2: 19.7 kWh">
+  </span>
+  <span class="spark__bar is-empty" style="height:3px" title="3: —">
+  </span>
+  <span class="spark__bar" style="height:20px" title="4: 22.6 kWh">
+  </span>
+  <span class="spark__bar is-empty" style="height:3px" title="5: —">
+  </span>
+  <span class="spark__bar" style="height:44px" title="6: 49.8 kWh">
+  </span>
+  <span class="spark__bar is-empty" style="height:3px" title="7: —">
+  </span>
+  <span class="spark__bar is-empty" style="height:3px" title="8: —">
+  </span>
+  <span class="spark__bar is-empty" style="height:3px" title="9: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="10: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="11: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="12: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="13: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="14: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="15: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="16: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="17: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="18: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="19: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="20: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="21: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="22: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="23: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="24: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="25: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="26: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="27: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="28: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="29: —">
+  </span>
+  <span class="spark__bar is-future" style="height:3px" title="30: —">
+  </span>
+  </div>
+        <div class="spark-ax">
+  <span>1</span>
+  <span>15</span>
+  <span>30</span>
+  </div>
+          <div class="chg__list">
+        <div class="chg__session">
+          <button class="chg__row" data-session="2026-09-06T08:00:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">Sep 6, 08:00 AM</span>
+              <span class="chg__meta">
+  <span class="socbar">
+  <span style="left:18%;width:62%">
+  </span>
+  </span>
+  <span class="chg__soc">18→80%</span>
+  <span class="chg__badge chg__badge--home">Home</span>
+  <span class="chg__tag chg__tag--warn">partial price</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">49.8 kWh</span>
+              <span class="chg__cost-sub">€13.45</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session">
+          <button class="chg__row" data-session="2026-09-04T08:00:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">Sep 4, 08:00 AM</span>
+              <span class="chg__meta">
+  <span class="socbar">
+  <span style="left:52%;width:28%">
+  </span>
+  </span>
+  <span class="chg__soc">52→80%</span>
+  <span class="chg__badge chg__badge--home">Home</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.6 kWh</span>
+              <span class="chg__cost-sub">€6.10</span>
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session">
+          <button class="chg__row" data-session="2026-09-02T08:00:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">Sep 2, 08:00 AM</span>
+              <span class="chg__meta">
+  <span class="socbar">
+  <span style="left:45%;width:25%">
+  </span>
+  </span>
+  <span class="chg__soc">45→70%</span>
+  <span class="chg__badge chg__badge--away">A9 Holledau</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">19.7 kWh</span>
+              
+            </span>
+          </button>
+          
+        </div>
+      
+        <div class="chg__session">
+          <button class="chg__row" data-session="2026-09-01T08:00:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">Sep 1, 08:00 AM</span>
+              <span class="chg__meta">
+  <span class="socbar">
+  <span style="left:60%;width:20%">
+  </span>
+  </span>
+  <span class="chg__soc">60→80%</span>
+  <span class="chg__badge chg__badge--home">Home</span>
+  <span class="chg__tag chg__tag--sun">☀ 81% solar</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">16.4 kWh</span>
+              <span class="chg__cost-sub">€2.85</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
+        </ha-card>
+  '''
+# ---
+# name: test_the_export_menu[trips]
+  '''
+  <ha-card>
+          <div class="chead">
+            <ha-icon icon="mdi:road-variant">
+  </ha-icon>
+            <div class="chead__text">
+              <span class="chead__title">Trips</span>
+              <span class="chead__sub">Car · 1 trip</span>
+            </div>
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="true" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
+          </button>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
+          </div>
+          <div class="xmenu" role="group" aria-label="Export">
+          <button class="xmenu__opt" data-export="csv" data-kind="trips">
+              <ha-icon icon="mdi:table">
+  </ha-icon>
+              <span class="xmenu__text">
+  <b>Trip list</b>
+  <span>CSV file for a spreadsheet</span>
+  </span>
+            </button>
+          <button class="xmenu__opt" data-export="html" data-kind="both">
+              <ha-icon icon="mdi:file-document-outline">
+  </ha-icon>
+              <span class="xmenu__text">
+  <b>Month report</b>
+  <span>Trips and charging, to read or print</span>
+  </span>
+            </button>
+        </div>
+          <div class="ctabs" role="group">
+  <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
+  <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
+  </div>
+          
+        <div class="mnav">
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="-1"
+                  title="Previous month" aria-label="Previous month">
+            <ha-icon icon="mdi:chevron-left">
+  </ha-icon>
+          </button>
+          <button class="mnav__label mnav__pick" data-period-open="trips"
+                  aria-haspopup="true" aria-expanded="false"
+                  title="Choose a period">September 2026<ha-icon icon="mdi:menu-down">
+  </ha-icon>
+  </button>
+          <button class="mnav__btn" data-month-kind="trips" data-month-step="1"
+                  title="Next month" aria-label="Next month" disabled>
+            <ha-icon icon="mdi:chevron-right">
+  </ha-icon>
+          </button>
+        </div>
+          
+        <div class="tr__review">
+          <div class="tr__tiles">
+  <div class="tr__tile">
+  <span class="tr__tile-val">482 <i>km</i>
+  </span>
+  <span class="tr__tile-lbl">This month</span>
+  <span class="tr__delta tr__delta--up">▲ 12% vs last month</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">19.4 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Avg consumption · at the plug</span>
+  <span class="tr__tile-sub">17.2 at the battery · 11% charging loss</span>
+  </div>
+  <div class="tr__tile">
+  <span class="tr__tile-val">3.1 <i>kWh/100 km</i>
+  </span>
+  <span class="tr__tile-lbl">Recuperated</span>
+  </div>
+  </div>
+          <div class="tr__split">
+  <div class="tr__bar">
+  <span class="tr__seg tr__seg--business" style="width:24.896265560165975%">
+  </span>
+  <span class="tr__seg tr__seg--commute" style="width:62.24066390041494%">
+  </span>
+  <span class="tr__seg tr__seg--private" style="width:12.863070539419086%">
+  </span>
+  </div>
+  <div class="tr__legend">
+  <button class="tr__leg" data-trip-filter="business" aria-pressed="false">
+  <i class="tr__dot tr__seg--business">
+  </i>Business <b>120 km</b> <span class="tr__pct">25%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="commute" aria-pressed="false">
+  <i class="tr__dot tr__seg--commute">
+  </i>Commute <b>300 km</b> <span class="tr__pct">62%</span>
+  </button>
+  <button class="tr__leg" data-trip-filter="private" aria-pressed="false">
+  <i class="tr__dot tr__seg--private">
+  </i>Private <b>62 km</b> <span class="tr__pct">13%</span>
+  </button>
+  </div>
+  </div>
+          
+          
+        </div>
+  <div class="chg__list">
+  <div class="tr__day">
+  <span>Tuesday, September 8</span>
+  <span>23 km</span>
+  </div>
+        <div class="chg__session">
+          <button class="chg__row" data-trip="2026-09-08T06:10:00+00:00">
+            <span class="chg__row-main">
+              <span class="chg__date">
+  <i class="tr__dot tr__seg--commute" title="Commute">
+  </i>Work → Home</span>
+              <span class="chg__meta">
+  <span class="chg__soc">06:10 AM · 21 min</span>
+  <span class="chg__tag">3 °C</span>
+  </span>
+            </span>
+            <span class="chg__figures">
+              <span class="chg__energy chg__energy--lead">22.5 km</span>
+              <span class="chg__cost-sub t-warn">24.9 kWh/100 km</span>
+            </span>
+          </button>
+          
+        </div>
+      </div>
         </ha-card>
   '''
 # ---
@@ -6291,20 +7397,15 @@
               <span class="chead__title">Charging history</span>
               <span class="chead__sub">Car · 4 sessions</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="charging"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="charging" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-chg-tab="sessions"
                  aria-pressed="true">Sessions</button>
@@ -6879,20 +7980,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -7029,20 +8129,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -7179,20 +8278,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -7329,20 +8427,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          <button class="xbtn" data-export="html" data-kind="both"
-                  title="Open a printable month report (print it to get a PDF)">
-            <ha-icon icon="mdi:file-document-outline">
-  </ha-icon>Report
-          </button>
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>
@@ -7479,16 +8576,19 @@
               <span class="chead__title">Trips</span>
               <span class="chead__sub">Car · 1 trip</span>
             </div>
-            
-        <div class="xbar">
-          <button class="xbtn" data-export="csv" data-kind="trips"
-                  title="Download this month as a spreadsheet">
-            <ha-icon icon="mdi:file-delimited-outline">
-  </ha-icon>CSV
+            <div class="xbar">
+  <button class="xbtn" data-export-open="trips" aria-haspopup="true"
+                aria-expanded="false" title="Export">
+            <ha-icon icon="mdi:export-variant">
+  </ha-icon>Export
           </button>
-          
-        </div>
+  <button class="xbtn" data-trip-edit="on" title="Edit trips">
+          <ha-icon icon="mdi:pencil-outline">
+  </ha-icon>Edit
+        </button>
+  </div>
           </div>
+          
           <div class="ctabs" role="group">
   <button class="ctabs__btn is-active" data-trp-tab="list" aria-pressed="true">List</button>
   <button class="ctabs__btn" data-trp-tab="map" aria-pressed="false">Map</button>

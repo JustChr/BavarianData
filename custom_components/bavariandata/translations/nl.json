@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Ritten verwijderen",
+      "description": "Verwijdert vastgelegde ritten definitief uit de lijst, de maandtotalen, de statistieken en de export. Dit kan niet ongedaan worden gemaakt. Wijzigt alleen de lokale opslag.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "De auto waarom het gaat. Alleen nodig bij meer dan één auto."
+        },
+        "entry_id": {
+          "name": "Configuratie-item",
+          "description": "Optionele id van de configuratie-invoer van het account. Alleen nodig bij meerdere accounts als er geen voertuig of VIN is opgegeven."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optionele VIN, in plaats van het voertuig te kiezen. Alleen nodig als het account meer dan één auto heeft."
+        },
+        "trip_ids": {
+          "name": "Rit-ID's",
+          "description": "De ID's van de ritten, zoals de actie voor het ophalen van ritten ze geeft."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Ritten samenvoegen",
+      "description": "Maakt één rit van opeenvolgende ritten, met een stop van hoogstens 2 uur en zonder laden of tanken ertussen. De oorspronkelijke ritten blijven bewaard en kunnen weer worden gesplitst. Wijzigt alleen de lokale opslag.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "De auto waarom het gaat. Alleen nodig bij meer dan één auto."
+        },
+        "entry_id": {
+          "name": "Configuratie-item",
+          "description": "Optionele id van de configuratie-invoer van het account. Alleen nodig bij meerdere accounts als er geen voertuig of VIN is opgegeven."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optionele VIN, in plaats van het voertuig te kiezen. Alleen nodig als het account meer dan één auto heeft."
+        },
+        "trip_ids": {
+          "name": "Rit-ID's",
+          "description": "De ID's van de ritten, zoals de actie voor het ophalen van ritten ze geeft."
+        },
+        "preview": {
+          "name": "Voorbeeld",
+          "description": "Wijzigt niets, maar geeft alleen de rit die het zou worden of de reden waarom samenvoegen niet kan."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Samengevoegde rit splitsen",
+      "description": "Splitst een samengevoegde rit weer in de oorspronkelijke ritten. Wijzigt alleen de lokale opslag.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "De auto waarom het gaat. Alleen nodig bij meer dan één auto."
+        },
+        "entry_id": {
+          "name": "Configuratie-item",
+          "description": "Optionele id van de configuratie-invoer van het account. Alleen nodig bij meerdere accounts als er geen voertuig of VIN is opgegeven."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optionele VIN, in plaats van het voertuig te kiezen. Alleen nodig als het account meer dan één auto heeft."
+        },
+        "trip_id": {
+          "name": "Rit-ID",
+          "description": "De ID van de samengevoegde rit, zoals de actie voor het ophalen van ritten die geeft."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Laadkosten invullen",
       "description": "Vul in wat een laadsessie kostte, bijvoorbeeld het totaal op het bonnetje van een openbare laadpaal, in de valuta van het account. Vervangt het bedrag van BMW of van het tarief; dat blijft bewaard: zonder bedrag komt het terug. Schrijft alleen naar de lokale opslag.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Geen rit {trip} gevonden voor {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Deze rit is nog bezig; probeer het opnieuw zodra de auto geparkeerd staat"
+    },
+    "trip_not_merged": {
+      "message": "Rit {trip} is niet samengevoegd, dus er valt niets te splitsen"
+    },
+    "merge_needs_two": {
+      "message": "Kies minstens twee ritten om samen te voegen"
+    },
+    "merge_not_adjacent": {
+      "message": "Deze ritten kunnen niet worden samengevoegd: er zit nog een rit tussen"
+    },
+    "merge_stop_too_long": {
+      "message": "Deze ritten kunnen niet worden samengevoegd: de auto stond er meer dan 2 uur tussen stil"
+    },
+    "merge_charged_between": {
+      "message": "Deze ritten kunnen niet worden samengevoegd: de auto is ertussen opgeladen of getankt"
     },
     "no_charging_history": {
       "message": "De laadgeschiedenis is niet beschikbaar"

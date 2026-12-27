@@ -404,9 +404,9 @@ export default (Base) => class StylesPart extends Base {
         border-bottom: 1px solid var(--divider-color);
       }
       .chead > ha-icon { --mdc-icon-size: 26px; color: var(--bmw-charge); }
-      .chead__text { display: flex; flex-direction: column; }
+      .chead__text { display: flex; flex-direction: column; min-width: 0; }
       .chead__title { font-size: 1.05rem; font-weight: 600; color: var(--primary-text-color); }
-      .chead__sub { font-size: 0.74rem; color: var(--secondary-text-color); }
+      .chead__sub { font-size: 0.74rem; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* inside a hub room, the way back takes the icon's place */
       .chead__back {
         display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -556,20 +556,71 @@ export default (Base) => class StylesPart extends Base {
       .mnav--foot .mnav__label { font-weight: 500; color: var(--secondary-text-color); }
       .xbtn {
         display: inline-flex; align-items: center; gap: 4px;
-        padding: 5px 10px 5px 7px;
-        font: inherit; font-size: 0.74rem; font-weight: 500;
+        min-height: 36px; padding: 5px 12px 5px 9px;
+        font: inherit; font-size: 0.78rem; font-weight: 500;
         color: var(--secondary-text-color);
         background: var(--secondary-background-color);
-        border: 1px solid var(--divider-color); border-radius: 16px;
-        cursor: pointer;
+        border: 1px solid var(--divider-color); border-radius: 18px;
+        cursor: pointer; white-space: nowrap;
         transition: color 0.13s ease, border-color 0.13s ease;
       }
       .xbtn:hover { color: var(--primary-text-color); border-color: var(--bmw-charge); }
-      .xbtn ha-icon { --mdc-icon-size: 15px; }
-      @media (max-width: 420px) {
-        /* the labels are the first thing worth losing on a phone */
-        .xbtn { font-size: 0; gap: 0; padding: 6px; }
+      .xbtn ha-icon { --mdc-icon-size: 16px; }
+      .xbtn--on, .xbtn--on:hover {
+        padding: 5px 16px; font-weight: 600;
+        color: var(--text-primary-color, #fff); background: var(--primary-color); border-color: transparent;
       }
+      @container (max-width: 330px) {
+        /* the labels are the first thing worth losing in a narrow column */
+        .xbtn:not(.xbtn--on) { font-size: 0; gap: 0; padding: 9px; }
+      }
+      .xmenu {
+        display: flex; flex-direction: column; gap: 2px;
+        margin: 8px 14px 2px; padding: 4px;
+        border-radius: 12px; background: var(--secondary-background-color);
+      }
+      .xmenu__opt {
+        display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 12px;
+        font: inherit; text-align: left; color: var(--primary-text-color);
+        background: transparent; border: 0; border-radius: 9px; cursor: pointer;
+      }
+      .xmenu__opt:hover { background: var(--card-background-color); }
+      .xmenu__opt ha-icon { --mdc-icon-size: 20px; color: var(--secondary-text-color); }
+      .xmenu__text { display: flex; flex-direction: column; font-size: 0.88rem; }
+      .xmenu__text b { font-weight: 600; }
+      .xmenu__text span { font-size: 0.76rem; color: var(--secondary-text-color); }
+
+      /* editing the trips. The card must not clip by scrolling, or the panel
+         would stick to the card's end instead of the screen's. */
+      ha-card.is-editing { overflow: clip; }
+      .te__box { --mdc-icon-size: 22px; flex: none; color: var(--secondary-text-color); }
+      .te__box + .chg__row-main { flex: 1; }
+      .is-picked { background: color-mix(in srgb, var(--primary-color) 12%, var(--card-background-color)); }
+      .is-picked .te__box { color: var(--primary-color); }
+      .te {
+        position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); z-index: 3;
+        display: flex; flex-direction: column; gap: 10px;
+        margin: 6px 10px 10px; padding: 12px 14px;
+        background: var(--card-background-color);
+        border: 1px solid var(--divider-color); border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+      }
+      .te__text, .te__preview { display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
+      .te__text b { font-weight: 600; }
+      .te__preview { padding: 9px 11px; border-radius: 10px; background: var(--secondary-background-color); }
+      .te__hint { font-size: 0.8rem; color: var(--secondary-text-color); }
+      .te__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      .te__btn {
+        flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        min-height: 44px; padding: 0 14px; font: inherit; font-size: 0.86rem; font-weight: 500;
+        color: var(--primary-text-color); background: transparent;
+        border: 1px solid var(--divider-color); border-radius: 10px; cursor: pointer;
+      }
+      .te__btn ha-icon { --mdc-icon-size: 18px; }
+      .te__btn[disabled] { opacity: 0.5; cursor: default; }
+      .te__btn--warn { color: var(--error-color, #b02a2a); }
+      .te__btn--go { color: var(--text-primary-color, #fff); background: var(--primary-color); border-color: transparent; font-weight: 600; }
+      .te__btn--del { color: #fff; background: var(--error-color, #b02a2a); border-color: transparent; font-weight: 600; }
       .list { display: flex; flex-direction: column; padding: 6px 8px 10px; }
       .item {
         display: flex; align-items: center; justify-content: space-between; gap: 12px;

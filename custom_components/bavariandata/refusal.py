@@ -46,6 +46,16 @@ MESSAGES: dict[str, str] = {
     # What the account can't do right now.
     "no_trip_history": "Trip history is not available",
     "trip_not_found": "No trip {trip} found for {vin}",
+    "trip_in_progress": "This trip is still under way; try again once the car is parked",
+    "trip_not_merged": "Trip {trip} was not merged from others, so there is nothing to separate",
+    "merge_needs_two": "Pick at least two trips to merge",
+    "merge_not_adjacent": "These trips can't be merged: there is another trip in between",
+    "merge_stop_too_long": (
+        "These trips can't be merged: the car stood for more than 2 hours in between"
+    ),
+    "merge_charged_between": (
+        "These trips can't be merged: the car was charged or refueled in between"
+    ),
     "no_charging_history": "Charging history is not available",
     "charge_not_found": "No charge {charge} found for {vin}",
     "no_fuel_history": "Fuel history is not available",

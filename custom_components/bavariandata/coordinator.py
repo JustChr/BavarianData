@@ -8,7 +8,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime, UTC
 from typing import TYPE_CHECKING, Any
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
@@ -386,6 +386,11 @@ class CardataCoordinator(CarReports):
         """Note that a drive began at ``at`` (``bavariandata.mark_trip_start``)."""
 
         self.reports.mark_trip_start(vin, at)
+
+    def trips_edited(self, vin: str, trip_ids: Collection[str]) -> None:
+        """The user deleted or merged these trips: nothing may store them again."""
+
+        self.trips.release_closed(vin, trip_ids)
 
     def watch_phone_routes(self) -> None:
         """Listen to every phone and in-car sensor a car's trip settings name."""

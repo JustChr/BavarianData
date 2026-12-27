@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Smazat jízdy",
+      "description": "Natrvalo odstraní zaznamenané jízdy ze seznamu, měsíčních součtů, statistik a exportu. Tuto akci nelze vrátit zpět. Mění jen místní úložiště.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Auto, kterého se akce týká. Potřeba jen při více než jednom autě."
+        },
+        "entry_id": {
+          "name": "Konfigurační záznam",
+          "description": "Volitelné ID konfigurační položky účtu. Potřeba jen při více účtech, pokud není zadáno vozidlo ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Volitelný VIN místo výběru vozidla. Potřeba jen, pokud má účet více než jedno auto."
+        },
+        "trip_ids": {
+          "name": "ID jízd",
+          "description": "ID jízd, jak je vrací akce pro získání jízd."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Sloučit jízdy",
+      "description": "Vytvoří jednu jízdu z jízd, které na sebe navazují, se zastávkou nejvýše 2 hodiny a bez nabíjení či tankování mezi nimi. Původní jízdy zůstanou uložené a lze je znovu rozdělit. Mění jen místní úložiště.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Auto, kterého se akce týká. Potřeba jen při více než jednom autě."
+        },
+        "entry_id": {
+          "name": "Konfigurační záznam",
+          "description": "Volitelné ID konfigurační položky účtu. Potřeba jen při více účtech, pokud není zadáno vozidlo ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Volitelný VIN místo výběru vozidla. Potřeba jen, pokud má účet více než jedno auto."
+        },
+        "trip_ids": {
+          "name": "ID jízd",
+          "description": "ID jízd, jak je vrací akce pro získání jízd."
+        },
+        "preview": {
+          "name": "Náhled",
+          "description": "Nic nezmění, jen vrátí jízdu, která by vznikla, nebo důvod, proč sloučit nelze."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Rozdělit sloučenou jízdu",
+      "description": "Rozdělí sloučenou jízdu zpět na původní jízdy. Mění jen místní úložiště.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Auto, kterého se akce týká. Potřeba jen při více než jednom autě."
+        },
+        "entry_id": {
+          "name": "Konfigurační záznam",
+          "description": "Volitelné ID konfigurační položky účtu. Potřeba jen při více účtech, pokud není zadáno vozidlo ani VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Volitelný VIN místo výběru vozidla. Potřeba jen, pokud má účet více než jedno auto."
+        },
+        "trip_id": {
+          "name": "ID jízdy",
+          "description": "ID sloučené jízdy, jak je vrací akce pro získání jízd."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Nastavit cenu nabíjení",
       "description": "Zadejte, kolik nabíjení stálo, např. součet z účtenky veřejné nabíječky, v měně účtu. Nahradí částku od BMW nebo z tarifu, která zůstane uložena: bez částky se vrátí. Zapisuje jen do místního úložiště.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Jízda {trip} pro {vin} nebyla nalezena"
+    },
+    "trip_in_progress": {
+      "message": "Tato jízda ještě probíhá; zkuste to znovu, až auto zaparkuje"
+    },
+    "trip_not_merged": {
+      "message": "Jízda {trip} nevznikla sloučením, takže není co rozdělit"
+    },
+    "merge_needs_two": {
+      "message": "Vyberte ke sloučení alespoň dvě jízdy"
+    },
+    "merge_not_adjacent": {
+      "message": "Tyto jízdy nelze sloučit: mezi nimi je další jízda"
+    },
+    "merge_stop_too_long": {
+      "message": "Tyto jízdy nelze sloučit: auto mezi nimi stálo déle než 2 hodiny"
+    },
+    "merge_charged_between": {
+      "message": "Tyto jízdy nelze sloučit: auto se mezi nimi nabíjelo nebo tankovalo"
     },
     "no_charging_history": {
       "message": "Historie nabíjení není k dispozici"

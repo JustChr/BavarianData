@@ -289,8 +289,8 @@ price per kWh, and the driving
 with its distance, consumption, outside temperature and average speed. Below them, **Paid** takes what the charge cost from a receipt, which
 replaces BMW's or the tariff's figure until you **Remove** it
 ([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
-**CSV** and **Report** buttons export the period you are viewing; the **Report**
-is a month's, so it is shown only while a month is
+**Export** offers the charges of the period you are viewing as a CSV file and,
+while that is a month, the printable month report
 ([see Export](Feature-Export)).
 
 A charge in progress sits on top while it runs, with what it has added and cost
@@ -307,7 +307,7 @@ view.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="The month label opened: Month, Year, Last 12 months, All time and Choose dates, with From and To date fields and a Show button" width="300" />
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Charging history for 2026: the arrows step a year, the kWh charged and the sessions, where the energy came from, and a bar per month; only CSV is offered" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Charging history for 2026: the arrows step a year, the kWh charged and the sessions, where the energy came from, and a bar per month" width="300" />
 </p>
 
 ```yaml
@@ -529,13 +529,25 @@ A **List | Map** switch at the top opens the [trip map](#trip-map-view-map) in
 the same card.
 
 **A month, or any period.** A `‹ August 2026 ›` control under the header scopes the
-list, the month-in-review and the **CSV** / **Report** buttons to a single
+list, the month-in-review and the **Export** button to a single
 calendar month. Page back to reach older records — history is kept for two years
 by default ([retention](Settings-Reference#charging-costs--history)), which is far more than any
 one screen should show at once. Forward stops at the current month. Tap the
 month for **Year**, **Last 12 months**, **All time** or **Choose dates**, as on the
 charging view: the review then covers that period (with no comparison to the
-month before), and **CSV** exports it; the **Report** is a month's only.
+month before), and **Export** hands over its trip list; the month report is a
+month's only.
+
+**Edit** is for tidying up. Tap the trips you mean, then **Merge…** makes one trip
+of several that follow one another, and **Delete…** removes them for good; both
+ask first. A merged trip says *merged* and can be taken apart with **Separate
+again**. What can be merged, and why sometimes not, is under
+[Merging and deleting trips](Feature-Trips#merging-and-deleting-trips).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-trips-edit.png" alt="The trips view while editing: two trips ticked, and at the bottom of the screen 2 trips selected with the buttons Merge and Delete" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-trips-merge.png" alt="The question before a merge: Becomes one trip, with its start, destination, duration, distance and consumption, and the buttons Cancel and Merge trips" width="300" />
+</p>
 
 > **Average consumption** is measured from the charging ledger and the odometer,
 > not from the trips, and is labeled **at the battery** or **at the plug**

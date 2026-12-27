@@ -385,7 +385,7 @@ class HistoryStore:
         for vin, trips in self._trips.items():
             if not battery_electric(vin):
                 continue
-            for trip in trips:
+            for trip in (one for stored in trips for one in (stored, *stored.parts)):
                 kept = {k: v for k, v in (trip.stats or {}).items() if k not in FUEL_STATS}
                 if kept != (trip.stats or {}):
                     trip.stats = kept
@@ -760,6 +760,26 @@ class HistoryStore:
             max_entries=self.max_trips,
         )
         self.async_schedule_save()
+
+    @callback
+    def async_replace_trips(self, vin: str, remove: list[Trip], add: list[Trip]) -> None:
+        """Take trips out and put others in their place: delete, merge, separate.
+
+        Not through :meth:`add_trip`: a merged trip has the id of its first part,
+        and what replaces a record there inherits the weather of the old one.
+        """
+
+        gone = {trip.id for trip in remove}
+        left = [trip for trip in self._trips.get(vin, []) if trip.id not in gone]
+        self._trips[vin] = sorted([*left, *add], key=lambda trip: trip.start, reverse=True)
+        if not self._trips[vin]:
+            del self._trips[vin]
+        self.async_schedule_save()
+
+    def refuels(self, vin: str) -> list[dict[str, Any]]:
+        """The stored refuels of a car, oldest first."""
+
+        return [item for item in _items(self._fuel.get(vin, {}).get("refuels")) if item]
 
     @callback
     def async_schedule_save(self) -> None:

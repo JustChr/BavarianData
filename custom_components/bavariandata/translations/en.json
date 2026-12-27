@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Delete trips",
+      "description": "Remove recorded trips for good, from the list, the monthly totals, the statistics and the export. This can't be undone. Writes the local store only.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The car to act on. Only needed when there is more than one car."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Optional config entry id of the account. Only needed with more than one account when no vehicle or VIN is given."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optional VIN, instead of picking the vehicle. Only needed when the account has more than one car."
+        },
+        "trip_ids": {
+          "name": "Trip IDs",
+          "description": "The ids of the trips, as returned by the get trips action."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Merge trips",
+      "description": "Make one trip out of trips that follow one another, with a stop of at most 2 hours and no charge or refuel in between. The original trips are kept, so they can be separated again. Writes the local store only.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The car to act on. Only needed when there is more than one car."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Optional config entry id of the account. Only needed with more than one account when no vehicle or VIN is given."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optional VIN, instead of picking the vehicle. Only needed when the account has more than one car."
+        },
+        "trip_ids": {
+          "name": "Trip IDs",
+          "description": "The ids of the trips, as returned by the get trips action."
+        },
+        "preview": {
+          "name": "Preview",
+          "description": "Change nothing, only return the trip it would become or the reason it can't be merged."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Separate merged trip",
+      "description": "Take a merged trip apart into the trips it was made of. Writes the local store only.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The car to act on. Only needed when there is more than one car."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Optional config entry id of the account. Only needed with more than one account when no vehicle or VIN is given."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Optional VIN, instead of picking the vehicle. Only needed when the account has more than one car."
+        },
+        "trip_id": {
+          "name": "Trip ID",
+          "description": "The merged trip's id, as returned by the get trips action."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Set charge cost",
       "description": "Enter what a charge cost, such as the total on a public charger's receipt, in the account's currency. It replaces BMW's or the tariff's figure, which is kept: leave the amount out to bring it back. Writes the local store only.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "No trip {trip} found for {vin}"
+    },
+    "trip_in_progress": {
+      "message": "This trip is still under way; try again once the car is parked"
+    },
+    "trip_not_merged": {
+      "message": "Trip {trip} was not merged from others, so there is nothing to separate"
+    },
+    "merge_needs_two": {
+      "message": "Pick at least two trips to merge"
+    },
+    "merge_not_adjacent": {
+      "message": "These trips can't be merged: there is another trip in between"
+    },
+    "merge_stop_too_long": {
+      "message": "These trips can't be merged: the car stood for more than 2 hours in between"
+    },
+    "merge_charged_between": {
+      "message": "These trips can't be merged: the car was charged or refueled in between"
     },
     "no_charging_history": {
       "message": "Charging history is not available"

@@ -390,6 +390,37 @@ Gut zu wissen:
   Einstellung regelt also den Bereich darüber. Mit **0** schaltest du die
   Verkettung ganz ab.
 
+## Fahrten zusammenfassen und löschen
+
+Ein Stopp unterwegs beendet eine Fahrt, darum kann eine Strecke zu zwei oder drei
+Fahrten in der Liste werden. **Bearbeiten** auf der
+[Fahrten-Karte](DE-The-Dashboard-Card#trips--driving-journal-view-trips) fügt sie
+wieder zusammen oder entfernt Fahrten, die du nicht behalten willst.
+
+**Zusammenfassen** macht eine Fahrt aus zwei oder mehr aufeinanderfolgenden:
+
+- Sie reicht vom ersten Start bis zum letzten Ziel. Die Strecke ist die aller Teile,
+  dazu Kilometer, die der Tacho dazwischen gezählt hat, und die Stopps zählen zur
+  Dauer.
+- Die Energie ist das, was der Akku über die Teile verloren hat. Beim Plug-in-Hybrid,
+  Benziner und Diesel gilt dasselbe für den Kraftstoff.
+- Die Zuordnung ist die, die du selbst gesetzt hast, sonst die des längsten Teils.
+- Es geht nicht, wenn eine andere Fahrt dazwischen liegt, wenn das Auto länger als
+  2 Stunden stand oder wenn beim Stopp geladen oder getankt wurde. Die Karte sagt,
+  woran es liegt.
+
+Die ursprünglichen Fahrten bleiben mit der neuen gespeichert. **Wieder trennen** bringt
+sie genau so zurück, wie sie waren; eine Zuordnung, die du der zusammengefassten Fahrt
+gegeben hast, geht dabei verloren.
+
+**Löschen** ist endgültig. Die Fahrt verschwindet auch aus den Monatssummen, der
+Statistik und dem Export. Die Kilometer-Übersicht bleibt, wie sie ist: Sie folgt dem
+Tacho, nicht den Fahrten.
+
+Die laufende Fahrt lässt sich erst zusammenfassen oder löschen, wenn sie zu Ende ist.
+Automationen und Skripte können dasselbe mit
+[`merge_trips`, `separate_trip` und `delete_trips`](DE-Services-Reference#merge_trips).
+
 ## Wie der Verbrauch gemessen wird
 
 <a id="how-consumption-is-measured"></a>

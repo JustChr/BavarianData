@@ -9,6 +9,20 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Added
+- **Merge and delete trips.** **Edit** on the trips card lets you tick trips. Trips
+  that follow one another can become one, such as a drive split by a short stop. You
+  see the result before you confirm, and you can separate them again later. Deleting
+  is for good and also corrects the monthly totals, the statistics and the export.
+  Trips can't be merged when the car stood for more than 2 hours or was charged or
+  refueled in between. New services: `merge_trips`, `separate_trip`, `delete_trips`.
+
+### Changed
+- **One Export button instead of CSV and Report**, on the trips and the charging
+  view. It opens a small menu with the list (CSV) and the month report. On a phone or
+  tablet it opens the share sheet, so you can save, mail or print the file, when Home
+  Assistant is opened over https. Everywhere else the file is downloaded as before.
+
 ## [0.9.43-beta.8] - 2026-12-27
 
 ### Fixed

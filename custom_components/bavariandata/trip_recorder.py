@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
+from collections.abc import Collection
 
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
@@ -130,6 +131,16 @@ class TripRecorder:
             _LOGGER.exception("Could not amend trip for %s", mask_vin(vin))
             return
         async_dispatcher_send(self._host.hass, self._host.signal_trips, vin)
+
+    def release_closed(self, vin: str, trip_ids: Collection[str]) -> None:
+        """Stop amending the trip just closed: the user deleted or merged it.
+
+        A late reading would otherwise store it again.
+        """
+
+        closed = self._host._peek(vin).trip.closed
+        if closed is not None and closed.trip.id in trip_ids:
+            self._host._car(vin).trip.closed = None
 
     def store_trip(
         self,

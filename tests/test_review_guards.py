@@ -388,8 +388,10 @@ def test_brand_assets_ship_with_the_integration() -> None:
 # spin part. Raised from 672 for the period menu on the charging and trips
 # views (D#543, ~23 KB: the menu, the per-month chart, sixteen strings in eleven
 # languages, of which a browser loads one). Raised from 704 for the driving since
-# the last charge and a refuel's cost (D#579), which took it 4 KB over.
-MAX_WWW_KB = 712
+# the last charge and a refuel's cost (D#579), which took it 4 KB over. Raised from
+# 712 for editing the trips and the Export menu (~30 KB: one part, 34 strings in
+# eleven languages, of which a browser loads one).
+MAX_WWW_KB = 752
 # Raised from 4096 for the Fuel view (v0.9.21): ten translated service blocks,
 # the card's fuel strings and two history modules took it 2 KB over. The bulk
 # is catalogue.json and the ten translation files, which grow with BMW's
@@ -400,7 +402,8 @@ MAX_WWW_KB = 712
 # option-name search across BMW's two sources, markets and dates (~8 KB) took
 # it 5 KB over. Raised to 5696 for D#579: a refuel's cost (one service in eleven
 # languages) and the driving since the last charge, 33 KB with the card's part.
-MAX_TOTAL_KB = 5696
+# Raised to 5792 for editing the trips: three services in eleven languages.
+MAX_TOTAL_KB = 5792
 
 
 def test_shipped_payload_stays_small() -> None:

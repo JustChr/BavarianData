@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Supprimer des trajets",
+      "description": "Retire définitivement des trajets enregistrés de la liste, des totaux mensuels, des statistiques et de l'export. Cette action est irréversible. Ne modifie que le stockage local.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "La voiture concernée. Nécessaire seulement s'il y a plus d'une voiture."
+        },
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Identifiant facultatif de l'entrée de configuration du compte. Nécessaire seulement avec plusieurs comptes, si aucun véhicule ni VIN n'est indiqué."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facultatif, au lieu de choisir le véhicule. Nécessaire seulement si le compte a plus d'une voiture."
+        },
+        "trip_ids": {
+          "name": "ID des trajets",
+          "description": "Les identifiants des trajets, tels que renvoyés par l'action de récupération des trajets."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Fusionner des trajets",
+      "description": "Réunit en un seul des trajets qui se suivent, avec un arrêt de 2 heures au plus et sans recharge ni plein entre eux. Les trajets d'origine sont conservés et peuvent être séparés à nouveau. Ne modifie que le stockage local.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "La voiture concernée. Nécessaire seulement s'il y a plus d'une voiture."
+        },
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Identifiant facultatif de l'entrée de configuration du compte. Nécessaire seulement avec plusieurs comptes, si aucun véhicule ni VIN n'est indiqué."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facultatif, au lieu de choisir le véhicule. Nécessaire seulement si le compte a plus d'une voiture."
+        },
+        "trip_ids": {
+          "name": "ID des trajets",
+          "description": "Les identifiants des trajets, tels que renvoyés par l'action de récupération des trajets."
+        },
+        "preview": {
+          "name": "Aperçu",
+          "description": "Ne modifie rien, renvoie seulement le trajet obtenu ou la raison pour laquelle la fusion est impossible."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Séparer un trajet fusionné",
+      "description": "Décompose un trajet fusionné en ses trajets d'origine. Ne modifie que le stockage local.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "La voiture concernée. Nécessaire seulement s'il y a plus d'une voiture."
+        },
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Identifiant facultatif de l'entrée de configuration du compte. Nécessaire seulement avec plusieurs comptes, si aucun véhicule ni VIN n'est indiqué."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN facultatif, au lieu de choisir le véhicule. Nécessaire seulement si le compte a plus d'une voiture."
+        },
+        "trip_id": {
+          "name": "ID du trajet",
+          "description": "L'identifiant du trajet fusionné, tel que renvoyé par l'action de récupération des trajets."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Définir le coût d'une recharge",
       "description": "Saisit ce qu'a coûté une recharge, par exemple le total du reçu d'une borne publique, dans la devise du compte. Remplace le montant de BMW ou du tarif, qui est conservé : sans montant, il revient. Écrit uniquement dans le stockage local.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Aucun trajet {trip} trouvé pour {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Ce trajet est encore en cours ; réessayez une fois la voiture garée"
+    },
+    "trip_not_merged": {
+      "message": "Le trajet {trip} n'est pas issu d'une fusion, il n'y a donc rien à séparer"
+    },
+    "merge_needs_two": {
+      "message": "Choisissez au moins deux trajets à fusionner"
+    },
+    "merge_not_adjacent": {
+      "message": "Ces trajets ne peuvent pas être fusionnés : il y a un autre trajet entre eux"
+    },
+    "merge_stop_too_long": {
+      "message": "Ces trajets ne peuvent pas être fusionnés : la voiture est restée à l'arrêt plus de 2 heures entre eux"
+    },
+    "merge_charged_between": {
+      "message": "Ces trajets ne peuvent pas être fusionnés : la voiture a été rechargée ou ravitaillée entre eux"
     },
     "no_charging_history": {
       "message": "L'historique des recharges n'est pas disponible"

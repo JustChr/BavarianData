@@ -264,6 +264,7 @@ Targeting (the **Vehicle** picker `device_id`, `vin`, `entry_id`; one-car servic
 | `get_fuel_history` | free | 🟢 Services-Reference + The-Dashboard-Card → "Fuel" |
 | `get_evcc_config` | free | 🟢 Services-Reference + Feature-evcc-and-Wallbox-Bridge |
 | `set_trip_class` | free | 🟢 Services-Reference + Feature-Trips → "Classification" |
+| `merge_trips`, `separate_trip`, `delete_trips` | free | 🟢 Services-Reference + Feature-Trips → "Merging and deleting trips" (EN + DE) |
 | `set_charge_cost` | free | 🟢 Services-Reference + Feature-Charging-History-and-Cost → "Entering what a charge cost" + The-Dashboard-Card (EN + DE) |
 | `set_refuel_cost` | free | 🟢 Services-Reference + The-Dashboard-Card → "Fuel" (EN + DE) |
 | `mark_trip_start` | free | 🟢 Services-Reference + Feature-Trips → "Older cars…" (EN + DE) |
@@ -319,7 +320,7 @@ entities (from `tools/derived_entities.json`) need explicit prose:
 | Trips / Fahrtenbuch (+ legal caveat) | 🟢 Feature-Trips (all sections; the Fahrtenbuch caveat in its intro) |
 | Consumption: plug-side balance, battery-side average, the 3 % SoC gate | 🟢 Feature-Trips → "How consumption is measured" + The-Dashboard-Card |
 | Month window on the trips & charging card views | 🟢 The-Dashboard-Card → "One month at a time" (both views) |
-| Period menu on `view: charging` (both tabs) and `view: trips`: tap the month for Month · Year · Last 12 months · All time · Choose dates; long spans chart per month; CSV exports the period, the Report only a month (D#543) | 🟢 The-Dashboard-Card → "Charging history" + "Trips" ("A month, or any period"), Feature-Export, Services-Reference (`from`/`to` on `get_driving_summary`, `export_history`) (EN + DE); 📷 `bavariandata-card-period-menu.png`, `bavariandata-card-period-year.png` |
+| Period menu on `view: charging` (both tabs) and `view: trips`: tap the month for Month · Year · Last 12 months · All time · Choose dates; long spans chart per month; Export gives the list for the period, the month report only for a month (D#543) | 🟢 The-Dashboard-Card → "Charging history" + "Trips" ("A month, or any period"), Feature-Export, Services-Reference (`from`/`to` on `get_driving_summary`, `export_history`) (EN + DE); 📷 `bavariandata-card-period-menu.png`, `bavariandata-card-period-year.png` |
 | `car_switch` card option: a car picker at the card's top with every car of the account (D#542); offered with 2+ cars, not on glance/row/garage; beside the view switcher on `view: all`; one pick per browser for every card; entity overrides only for the card's own car | 🟢 The-Dashboard-Card → "Switching cars" + options table (EN + DE) |
 | `page_size` card option: trips & charging lists (and a hub's rooms) a page of whole days at a time, default off (#356) | 🟢 The-Dashboard-Card → "A page at a time" + options table (EN + DE) |
 | Commute chains (a stop on the way) + default type | 🟢 Feature-Trips → "Classification" + Settings-Reference → "Trips" |
@@ -334,7 +335,8 @@ entities (from `tools/derived_entities.json`) need explicit prose:
 | Fields the portal lists but a car never sends (iDrive 6 tire diagnosis, MINI tank level, Cooper SE tire pressure); placeholder answers create no sensor | 🟢 Troubleshooting-and-FAQ → "A field the portal lists never shows up" + Supported-Cars rows (EN + DE; #174, #180) |
 | BMW Motorrad unsupported (Repairs warning) | 🟢 Troubleshooting-and-FAQ → "Does BavarianData work with a BMW motorcycle?" + Getting-Started-1 → "Requirements" + README |
 | Energy dashboard & long-term statistics (incl. the home-only `charging_energy_home` series the dashboard should use) | 🟢 Feature-Energy-and-Statistics → "Adding to the Energy dashboard" (EN + DE) |
-| Export (CSV / HTML report) | 🟢 Feature-Export |
+| Export (CSV / HTML report): one Export button with a menu, the share sheet on a phone over https | 🟢 Feature-Export (EN + DE), 📷 `bavariandata-card-export.png` (site demo) |
+| Edit mode on `view: trips`: merge, separate, delete | 🟢 Feature-Trips → "Merging and deleting trips" + The-Dashboard-Card → "Trips" (EN + DE), 📷 `bavariandata-card-trips-edit.png`, `bavariandata-card-trips-merge.png` (site demo) |
 | Charging events (`bavariandata_charging_*`) | 🟢 Feature-Automations → "Events" |
 | Device triggers (arrived at / left a zone, trip ended anywhere, parked unlocked, parked with a window open, plugged in but not charging, charging started / completed / stopped before the target, preconditioning started / finished, alarm went off, new Check Control message) — offered only when the car can fire them; live values only, nothing fires from a restart; edges only on a fresh streamed value; the first Check Control list only seeds; alarm unverified on a real alarm; `trigger.data` per type | 🟢 Feature-Automations → "Device triggers" (both languages); 📷 `automation-device-triggers.png` (both languages; predates the six new triggers — reshoot once installed live) |
 | Trigger events (`bavariandata_zone_*`, `bavariandata_trip_ended`, `bavariandata_situation`, `bavariandata_charging_interrupted`, `bavariandata_charging_paused`/`_resumed` (finished at once, pauses after 2 min, one session), `bavariandata_preconditioning`, `bavariandata_alarm`, `bavariandata_check_control`) | 🟢 Feature-Automations → "Events" |

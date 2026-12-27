@@ -308,8 +308,9 @@ steht der Preis pro kWh, und zum Fahren
 stehen Strecke, Verbrauch, Außentemperatur und Durchschnittsgeschwindigkeit. Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
 hat; das ersetzt den Betrag von BMW oder aus dem Tarif, bis du ihn **entfernst**
 ([siehe Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat)).
-Die Schaltflächen **CSV** und **Bericht** exportieren den
-angezeigten Monat ([siehe Export](DE-Feature-Export)).
+**Export** bietet die Ladungen des angezeigten Zeitraums als CSV-Datei an und,
+solange das ein Monat ist, den druckbaren Monatsbericht
+([siehe Export](DE-Feature-Export)).
 
 Eine laufende Ladung steht oben, solange sie läuft, mit dem, was sie bisher
 gebracht und gekostet hat.
@@ -320,13 +321,13 @@ Kalendermonat; blättere zurück für ältere Ladevorgänge. Tippe auf den Monat
 für andere Zeiträume: **Monat**, **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum**
 oder **Daten wählen** mit einem Von- und einem Bis-Datum. Die Pfeile blättern einen
 Monat oder ein Jahr weiter; ein Zeitraum von mehr als etwa zwei Monaten zeigt die
-Energie **pro Monat** statt pro Tag. **Bericht** gibt es nur für einen Monat, **CSV**
-exportiert jeden Zeitraum. Mit [`page_size`](#a-page-at-a-time) zeigt eine lange
+Energie **pro Monat** statt pro Tag. Den Monatsbericht gibt es nur für einen Monat, die
+CSV-Datei für jeden Zeitraum. Mit [`page_size`](#a-page-at-a-time) zeigt eine lange
 Liste ihre Ladevorgänge seitenweise, wie die Fahrten-Ansicht.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="Die geöffnete Monatsauswahl: Monat, Jahr, Letzte 12 Monate, Gesamter Zeitraum und Daten wählen, mit Von- und Bis-Feld und einer Schaltfläche Anzeigen (Screenshot englisch)" width="300" />
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Ladeverlauf für 2026: Die Pfeile blättern ein Jahr, geladene kWh und Ladevorgänge, woher die Energie kam und ein Balken je Monat; nur CSV wird angeboten (Screenshot englisch)" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Ladeverlauf für 2026: Die Pfeile blättern ein Jahr, geladene kWh und Ladevorgänge, woher die Energie kam und ein Balken je Monat (Screenshot englisch)" width="300" />
 </p>
 
 ```yaml
@@ -569,15 +570,27 @@ Ein Schalter **Liste | Karte** oben öffnet die [Fahrtenkarte](#trip-map-view-ma
 in derselben Karte.
 
 **Ein Monat oder ein beliebiger Zeitraum.** Ein Element `‹ August 2026 ›` unter der Überschrift
-begrenzt Liste, Monatsübersicht und die Schaltflächen **CSV** / **Bericht** auf einen
+begrenzt Liste, Monatsübersicht und die Schaltfläche **Export** auf einen
 Kalendermonat. Blättere zurück für ältere Datensätze — der Verlauf wird standardmäßig
 zwei Jahre aufbewahrt
 ([Aufbewahrung](DE-Settings-Reference#charging-costs--history)), weit mehr, als ein
 Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat. Tippe
 auf den Monat für **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum** oder **Daten
 wählen**, wie in der Lade-Ansicht: Die Übersicht umfasst dann diesen Zeitraum (ohne
-Vergleich mit dem Vormonat), und **CSV** exportiert ihn; den **Bericht** gibt es nur
-für einen Monat.
+Vergleich mit dem Vormonat), und **Export** liefert seine Fahrtenliste; den
+Monatsbericht gibt es nur für einen Monat.
+
+**Bearbeiten** ist zum Aufräumen da. Tippe die gewünschten Fahrten an, dann macht
+**Zusammenfassen…** aus mehreren aufeinanderfolgenden eine Fahrt, und **Löschen…**
+entfernt sie endgültig; beides fragt vorher nach. Eine zusammengefasste Fahrt ist
+als *zusammengefasst* markiert und lässt sich mit **Wieder trennen** zerlegen. Was
+sich zusammenfassen lässt und warum manchmal nicht, steht unter
+[Fahrten zusammenfassen und löschen](DE-Feature-Trips#fahrten-zusammenfassen-und-löschen).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-trips-edit.png" alt="Die Fahrten-Ansicht beim Bearbeiten: zwei Fahrten angehakt und unten auf dem Bildschirm „2 trips selected“ mit den Schaltflächen Merge und Delete (Screenshot englisch)" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-trips-merge.png" alt="Die Frage vor dem Zusammenfassen: die künftige Fahrt mit Start, Ziel, Dauer, Strecke und Verbrauch und die Schaltflächen Cancel und Merge trips (Screenshot englisch)" width="300" />
+</p>
 
 > Der **Durchschnittsverbrauch** wird aus dem Ladeverlauf und dem Kilometerstand
 > gemessen, nicht aus den Fahrten, und ist mit **ab Akku** oder **ab Steckdose**

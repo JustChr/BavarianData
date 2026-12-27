@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Eliminar viagens",
+      "description": "Remove definitivamente viagens registadas da lista, dos totais mensais, das estatísticas e da exportação. Não é possível anular. Altera apenas o armazenamento local.",
+      "fields": {
+        "device_id": {
+          "name": "Veículo",
+          "description": "O carro em causa. Só é necessário com mais de um carro."
+        },
+        "entry_id": {
+          "name": "Entrada de configuração",
+          "description": "ID opcional da entrada de configuração da conta. Só é necessário com várias contas, quando não é indicado veículo nem VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, em vez de escolher o veículo. Só é necessário se a conta tiver mais de um carro."
+        },
+        "trip_ids": {
+          "name": "ID das viagens",
+          "description": "Os identificadores das viagens, tal como devolvidos pela ação de obter viagens."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Juntar viagens",
+      "description": "Cria uma só viagem a partir de viagens seguidas, com uma paragem de 2 horas no máximo e sem carregamento nem abastecimento pelo meio. As viagens originais são guardadas e podem ser separadas de novo. Altera apenas o armazenamento local.",
+      "fields": {
+        "device_id": {
+          "name": "Veículo",
+          "description": "O carro em causa. Só é necessário com mais de um carro."
+        },
+        "entry_id": {
+          "name": "Entrada de configuração",
+          "description": "ID opcional da entrada de configuração da conta. Só é necessário com várias contas, quando não é indicado veículo nem VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, em vez de escolher o veículo. Só é necessário se a conta tiver mais de um carro."
+        },
+        "trip_ids": {
+          "name": "ID das viagens",
+          "description": "Os identificadores das viagens, tal como devolvidos pela ação de obter viagens."
+        },
+        "preview": {
+          "name": "Pré-visualização",
+          "description": "Não altera nada, devolve apenas a viagem resultante ou o motivo pelo qual não é possível juntar."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Separar viagem juntada",
+      "description": "Divide uma viagem juntada nas viagens originais. Altera apenas o armazenamento local.",
+      "fields": {
+        "device_id": {
+          "name": "Veículo",
+          "description": "O carro em causa. Só é necessário com mais de um carro."
+        },
+        "entry_id": {
+          "name": "Entrada de configuração",
+          "description": "ID opcional da entrada de configuração da conta. Só é necessário com várias contas, quando não é indicado veículo nem VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, em vez de escolher o veículo. Só é necessário se a conta tiver mais de um carro."
+        },
+        "trip_id": {
+          "name": "ID da viagem",
+          "description": "O identificador da viagem juntada, tal como devolvido pela ação de obter viagens."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Definir o custo de um carregamento",
       "description": "Introduza quanto custou um carregamento, por exemplo o total do recibo de um posto público, na moeda da conta. Substitui o valor da BMW ou da tarifa, que é guardado: sem valor, esse volta. Escreve apenas no armazenamento local.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Nenhuma viagem {trip} encontrada para {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Esta viagem ainda está em curso; tente de novo quando o carro estiver estacionado"
+    },
+    "trip_not_merged": {
+      "message": "A viagem {trip} não foi juntada a partir de outras, por isso não há nada para separar"
+    },
+    "merge_needs_two": {
+      "message": "Escolha pelo menos duas viagens para juntar"
+    },
+    "merge_not_adjacent": {
+      "message": "Não é possível juntar estas viagens: há outra viagem pelo meio"
+    },
+    "merge_stop_too_long": {
+      "message": "Não é possível juntar estas viagens: o carro esteve parado mais de 2 horas pelo meio"
+    },
+    "merge_charged_between": {
+      "message": "Não é possível juntar estas viagens: o carro foi carregado ou abastecido pelo meio"
     },
     "no_charging_history": {
       "message": "O histórico de carregamentos não está disponível"

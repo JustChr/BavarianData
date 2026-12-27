@@ -139,6 +139,9 @@ class Trip:
     # filed as far as it had got. The drive that opens just after the restart
     # carries it on (``vehicle_trips._restart_cut``) and replaces the record.
     cut_by_restart: bool = False
+    # The trips the user merged into this one, oldest first, kept whole so it can
+    # be separated again (``trip_edit.py``). Empty on every trip as driven.
+    parts: list[Trip] = field(default_factory=list)
 
     @property
     def id(self) -> str:
@@ -233,6 +236,16 @@ class Trip:
         # record, export and answer should carry.
         if self.cut_by_restart:
             data["cut_by_restart"] = True
+        if self.parts:
+            data["parts"] = [part.to_dict() for part in self.parts]
+        return data
+
+    def public_dict(self) -> dict[str, Any]:
+        """The record as ``get_trips`` answers it: how many trips were merged, not each."""
+
+        data = self.to_dict()
+        if data.pop("parts", None):
+            data["merged_from"] = len(self.parts)
         return data
 
     def _fields(self) -> dict[str, Any]:
@@ -300,7 +313,17 @@ class Trip:
             odometer_start_km=_reading(data.get("odometer_start_km")),
             odometer_end_km=_reading(data.get("odometer_end_km")),
             cut_by_restart=data.get("cut_by_restart") is True,
+            parts=_parts(data.get("parts")),
         )
+
+
+def _parts(raw: Any) -> list[Trip]:
+    """The trips a merged one was made of, or none if they can't all be read back."""
+
+    items = raw if isinstance(raw, list) else []
+    parts = [Trip.from_dict(item) for item in items if isinstance(item, dict)]
+    whole = [part for part in parts if part is not None]
+    return whole if len(whole) == len(items) else []
 
 
 def _reading(value: Any) -> float | None:

@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Ta bort resor",
+      "description": "Tar bort registrerade resor för gott från listan, månadssummorna, statistiken och exporten. Det går inte att ångra. Ändrar bara den lokala lagringen.",
+      "fields": {
+        "device_id": {
+          "name": "Fordon",
+          "description": "Bilen det gäller. Behövs bara om det finns mer än en bil."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Valfritt id för kontots konfigurationspost. Behövs bara med flera konton när inget fordon eller VIN anges."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Valfritt VIN, i stället för att välja fordonet. Behövs bara om kontot har mer än en bil."
+        },
+        "trip_ids": {
+          "name": "Rese-ID:n",
+          "description": "Resornas ID:n, som åtgärden för att hämta resor returnerar dem."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Slå ihop resor",
+      "description": "Gör en resa av resor som följer på varandra, med ett stopp på högst 2 timmar och utan laddning eller tankning emellan. De ursprungliga resorna sparas och kan delas upp igen. Ändrar bara den lokala lagringen.",
+      "fields": {
+        "device_id": {
+          "name": "Fordon",
+          "description": "Bilen det gäller. Behövs bara om det finns mer än en bil."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Valfritt id för kontots konfigurationspost. Behövs bara med flera konton när inget fordon eller VIN anges."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Valfritt VIN, i stället för att välja fordonet. Behövs bara om kontot har mer än en bil."
+        },
+        "trip_ids": {
+          "name": "Rese-ID:n",
+          "description": "Resornas ID:n, som åtgärden för att hämta resor returnerar dem."
+        },
+        "preview": {
+          "name": "Förhandsvisning",
+          "description": "Ändrar inget, returnerar bara resan det skulle bli eller orsaken till att det inte går."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Dela upp ihopslagen resa",
+      "description": "Delar upp en ihopslagen resa i de ursprungliga resorna. Ändrar bara den lokala lagringen.",
+      "fields": {
+        "device_id": {
+          "name": "Fordon",
+          "description": "Bilen det gäller. Behövs bara om det finns mer än en bil."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Valfritt id för kontots konfigurationspost. Behövs bara med flera konton när inget fordon eller VIN anges."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "Valfritt VIN, i stället för att välja fordonet. Behövs bara om kontot har mer än en bil."
+        },
+        "trip_id": {
+          "name": "Res-ID",
+          "description": "Den ihopslagna resans ID, som åtgärden för att hämta resor returnerar det."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Ange laddkostnad",
       "description": "Ange vad en laddning kostade, till exempel summan på kvittot från en publik laddare, i kontots valuta. Ersätter BMW:s eller tariffens belopp, som sparas: utan belopp kommer det tillbaka. Skriver bara till den lokala lagringen.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "Ingen resa {trip} hittades för {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Resan pågår fortfarande; försök igen när bilen är parkerad"
+    },
+    "trip_not_merged": {
+      "message": "Resan {trip} är inte ihopslagen, så det finns inget att dela upp"
+    },
+    "merge_needs_two": {
+      "message": "Välj minst två resor att slå ihop"
+    },
+    "merge_not_adjacent": {
+      "message": "Resorna kan inte slås ihop: det finns en annan resa emellan"
+    },
+    "merge_stop_too_long": {
+      "message": "Resorna kan inte slås ihop: bilen stod stilla i mer än 2 timmar emellan"
+    },
+    "merge_charged_between": {
+      "message": "Resorna kan inte slås ihop: bilen laddades eller tankades emellan"
     },
     "no_charging_history": {
       "message": "Laddhistoriken är inte tillgänglig"

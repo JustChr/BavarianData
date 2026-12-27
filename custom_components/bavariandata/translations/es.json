@@ -3750,6 +3750,76 @@
         }
       }
     },
+    "delete_trips": {
+      "name": "Eliminar trayectos",
+      "description": "Quita definitivamente trayectos registrados de la lista, los totales mensuales, las estadísticas y la exportación. No se puede deshacer. Solo modifica el almacenamiento local.",
+      "fields": {
+        "device_id": {
+          "name": "Vehículo",
+          "description": "El coche sobre el que actuar. Solo hace falta si hay más de un coche."
+        },
+        "entry_id": {
+          "name": "Entrada de configuración",
+          "description": "ID opcional de la entrada de configuración de la cuenta. Solo hace falta con varias cuentas, si no indicas vehículo ni VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, en lugar de elegir el vehículo. Solo hace falta si la cuenta tiene más de un coche."
+        },
+        "trip_ids": {
+          "name": "ID de los trayectos",
+          "description": "Los identificadores de los trayectos, tal como los devuelve la acción de obtener trayectos."
+        }
+      }
+    },
+    "merge_trips": {
+      "name": "Unir trayectos",
+      "description": "Convierte en uno solo varios trayectos consecutivos, con una parada de 2 horas como máximo y sin carga ni repostaje entre ellos. Los trayectos originales se conservan y se pueden separar de nuevo. Solo modifica el almacenamiento local.",
+      "fields": {
+        "device_id": {
+          "name": "Vehículo",
+          "description": "El coche sobre el que actuar. Solo hace falta si hay más de un coche."
+        },
+        "entry_id": {
+          "name": "Entrada de configuración",
+          "description": "ID opcional de la entrada de configuración de la cuenta. Solo hace falta con varias cuentas, si no indicas vehículo ni VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, en lugar de elegir el vehículo. Solo hace falta si la cuenta tiene más de un coche."
+        },
+        "trip_ids": {
+          "name": "ID de los trayectos",
+          "description": "Los identificadores de los trayectos, tal como los devuelve la acción de obtener trayectos."
+        },
+        "preview": {
+          "name": "Vista previa",
+          "description": "No cambia nada, solo devuelve el trayecto resultante o el motivo por el que no se pueden unir."
+        }
+      }
+    },
+    "separate_trip": {
+      "name": "Separar trayecto unido",
+      "description": "Divide un trayecto unido en los trayectos originales. Solo modifica el almacenamiento local.",
+      "fields": {
+        "device_id": {
+          "name": "Vehículo",
+          "description": "El coche sobre el que actuar. Solo hace falta si hay más de un coche."
+        },
+        "entry_id": {
+          "name": "Entrada de configuración",
+          "description": "ID opcional de la entrada de configuración de la cuenta. Solo hace falta con varias cuentas, si no indicas vehículo ni VIN."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN opcional, en lugar de elegir el vehículo. Solo hace falta si la cuenta tiene más de un coche."
+        },
+        "trip_id": {
+          "name": "ID del trayecto",
+          "description": "El identificador del trayecto unido, tal como lo devuelve la acción de obtener trayectos."
+        }
+      }
+    },
     "set_charge_cost": {
       "name": "Establecer el coste de una carga",
       "description": "Introduce lo que costó una carga, por ejemplo el total del recibo de un cargador público, en la moneda de la cuenta. Sustituye el importe de BMW o de la tarifa, que se conserva: sin importe, vuelve ese. Solo escribe en el almacenamiento local.",
@@ -3999,6 +4069,24 @@
     },
     "trip_not_found": {
       "message": "No se encontró el trayecto {trip} para {vin}"
+    },
+    "trip_in_progress": {
+      "message": "Este trayecto sigue en curso; inténtalo de nuevo cuando el coche esté aparcado"
+    },
+    "trip_not_merged": {
+      "message": "El trayecto {trip} no se unió a partir de otros, así que no hay nada que separar"
+    },
+    "merge_needs_two": {
+      "message": "Elige al menos dos trayectos para unir"
+    },
+    "merge_not_adjacent": {
+      "message": "Estos trayectos no se pueden unir: hay otro trayecto en medio"
+    },
+    "merge_stop_too_long": {
+      "message": "Estos trayectos no se pueden unir: el coche estuvo parado más de 2 horas entre ellos"
+    },
+    "merge_charged_between": {
+      "message": "Estos trayectos no se pueden unir: el coche se cargó o repostó entre ellos"
     },
     "no_charging_history": {
       "message": "El historial de cargas no está disponible"

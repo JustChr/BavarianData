@@ -11,7 +11,7 @@ either of two (``service_target.py`` holds the rules).
 
 The handlers live by what they do: ``service_fetch.py`` asks BMW (quota),
 ``service_read.py`` answers from what is stored, ``service_history.py`` changes
-or exports the history. This module only registers them.
+or exports the history, ``service_trips.py`` edits the trip list. This module only registers them.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from functools import partial
 
 from homeassistant.core import HomeAssistant, SupportsResponse
 
-from . import service_fetch, service_history, service_read
+from . import service_fetch, service_history, service_read, service_trips
 from .const import DOMAIN
 from .service_context import ServiceContext
 
@@ -138,6 +138,25 @@ def async_setup_services(hass: HomeAssistant) -> None:
         "set_trip_class",
         partial(service_history.async_handle_set_trip_class, ctx),
         schema=service_history.SET_TRIP_CLASS_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "delete_trips",
+        partial(service_trips.async_handle_delete_trips, ctx),
+        schema=service_trips.TRIPS_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "merge_trips",
+        partial(service_trips.async_handle_merge_trips, ctx),
+        schema=service_trips.MERGE_TRIPS_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "separate_trip",
+        partial(service_trips.async_handle_separate_trip, ctx),
+        schema=service_trips.SEPARATE_TRIP_SCHEMA,
     )
     hass.services.async_register(
         DOMAIN,

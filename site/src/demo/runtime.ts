@@ -288,6 +288,42 @@ function recomputeMonth(states: Record<string, State>, sessions: Trip[], trips: 
   }
 }
 
+// What the picked trips become, or why they can't, by the integration's rules
+// (history/trip_edit.py) as far as the capture's trips need them.
+function mergeTrips(picked: Trip[], trips: Trip[], sessions: Trip[]) {
+  const no = (reason: string) => ({ trip: null, reason });
+  const byStart = (a: Trip, b: Trip) => Date.parse(a.start) - Date.parse(b.start);
+  const parts = [...picked].sort(byStart);
+  if (parts.length < 2) return no("merge_needs_two");
+  const all = [...trips].sort(byStart);
+  const at = all.indexOf(parts[0]);
+  if (parts.some((t, i) => all[at + i] !== t)) return no("merge_not_adjacent");
+  for (let i = 1; i < parts.length; i++) {
+    const from = Date.parse(parts[i - 1].end);
+    const to = Date.parse(parts[i].start);
+    if (to - from > 2 * 3600e3) return no("merge_stop_too_long");
+    if (sessions.some((s) => Date.parse(s.start) < to && Date.parse(s.end || s.start) > from)) return no("merge_charged_between");
+  }
+  const [first, last] = [parts[0], parts[parts.length - 1]];
+  const sum = (key: string) => parts.reduce((s, t) => s + (t[key] || 0), 0);
+  const km = Math.round(sum("distance_km") * 10) / 10;
+  const kwh = sum("energy_kwh");
+  const originals = parts.flatMap((t) => t.parts || [t]);
+  const trip: Trip = {
+    ...first,
+    end: last.end,
+    end_place: last.end_place,
+    soc_end: last.soc_end,
+    distance_km: km,
+    energy_kwh: kwh || null,
+    consumption_kwh_per_100km: kwh && km ? Math.round((kwh / km) * 1000) / 10 : null,
+    track: parts.flatMap((t) => (t.track || []).map((p: number[]) => [p[0], p[1]])),
+    parts: originals,
+    merged_from: originals.length,
+  };
+  return { trip, reason: null };
+}
+
 function csv(rows: Record<string, unknown>[]) {
   if (!rows.length) return "";
   const cols = Object.keys(rows[0]);
@@ -316,6 +352,15 @@ export function makeHass(demo: Demo, shift: number, lang: Lang, image?: string) 
   const efficiency = structuredClone(demo.services.get_efficiency);
   for (const row of efficiency.efficiency?.trend || []) row.month = shiftMonth(row.month, shift);
   recomputeMonth(states, sessions, trips);
+
+  // Merging, deleting and separating, for this visit only.
+  const idOf = (t: Trip) => `${t.vin}-${t.start}`;
+  const tripsNamed = (ids: string[]) => trips.filter((t) => ids.includes(idOf(t)));
+  const replaceTrips = (gone: string[], add: Trip[]) => {
+    const kept = [...trips.filter((t) => !gone.includes(idOf(t))), ...add];
+    trips.splice(0, trips.length, ...kept.sort((a, b) => Date.parse(b.start) - Date.parse(a.start)));
+    recomputeMonth(states, sessions, trips);
+  };
 
   const numberLocale = lang === "de" ? "de-DE" : "en-US";
   const blankBeforePercent = lang === "de" ? " " : "";
@@ -372,6 +417,19 @@ export function makeHass(demo: Demo, shift: number, lang: Lang, image?: string) 
           trip.classification_source = "manual";
         }
         return respond(null);
+      }
+      case "delete_trips":
+        replaceTrips(data.trip_ids, []);
+        return respond(null);
+      case "separate_trip": {
+        const [trip] = tripsNamed([data.trip_id]);
+        if (trip?.parts) replaceTrips([data.trip_id], trip.parts);
+        return respond(null);
+      }
+      case "merge_trips": {
+        const { trip, reason } = mergeTrips(tripsNamed(data.trip_ids), trips, sessions);
+        if (trip && !data.preview) replaceTrips(data.trip_ids, [trip]);
+        return respond({ trip, reason });
       }
       case "export_history": {
         const month = data.month;

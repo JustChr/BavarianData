@@ -244,6 +244,7 @@ LOVELACE_CARD_PARTS = (
     "clusters",
     "charging",
     "trips",
+    "edit",
     "map",
     "stats",
     "car",

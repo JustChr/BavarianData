@@ -231,6 +231,9 @@ class TripWeather:
         trip = history.find_trip(vin, trip_id)
         if trip is None:
             return False
+        if trip.parts and weather.get("source") == "route":
+            # Asked for the first part, merged since: not the whole drive's.
+            return False
         trip.weather = weather
         try:
             history.add_trip(trip)

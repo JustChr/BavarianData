@@ -51,6 +51,9 @@ These read (or write) the integration's own store and cost **no** quota.
 | `bavariandata.get_fuel_history` | A petrol, diesel or plug-in hybrid car's refuels and fuel consumption, read off its tank level — see below. |
 | `bavariandata.get_evcc_config` | The evcc `custom` vehicle configuration for a car, plus the bridge's MQTT topics — see below. |
 | `bavariandata.set_trip_class` | Corrects a trip's business/private/commute class. |
+| `bavariandata.merge_trips` | Makes one trip of several that follow one another — see below. |
+| `bavariandata.separate_trip` | Takes a merged trip apart again — see below. |
+| `bavariandata.delete_trips` | Removes trips for good — see below. |
 | `bavariandata.set_charge_cost` | Enters what a charge cost (a receipt), or takes it back — see below. |
 | `bavariandata.set_refuel_cost` | Enters what a refuel cost, or takes it back — see below. |
 | `bavariandata.mark_trip_start` | Notes when a drive began, for a car that reports only once parked — see below. |
@@ -230,6 +233,23 @@ See [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge).
 ### `set_trip_class`
 `vin`, `trip_id` (as returned by `get_trips`), `classification`
 (`business` · `private` · `commute`). Writes the local store only.
+
+### `merge_trips`
+`vin`, `trip_ids` (a list, as returned by `get_trips`), `preview` (default `false`).
+Makes one trip of trips that follow one another, with stops of at most 2 hours and
+no charge or refuel in between; otherwise the call fails and says why. The original
+trips are kept. With `preview: true` nothing changes: the response holds the `trip`
+it would become, or a `reason`. A merged trip has `merged_from`, the number of trips
+in it. Writes the local store only. See
+[Merging and deleting trips](Feature-Trips#merging-and-deleting-trips).
+
+### `separate_trip`
+`vin`, `trip_id` (a merged trip's). Brings back the trips it was made of. Writes the
+local store only.
+
+### `delete_trips`
+`vin`, `trip_ids` (a list). Removes the trips from the history, the monthly totals,
+the statistics and the export. This can't be undone. Writes the local store only.
 
 ### `set_charge_cost`
 `vin`, `session_id` (the `id` from `get_charging_sessions`, or the

@@ -142,6 +142,8 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       cons,
       month,
       menu: this._pdMenu === "trips" ? this._pdCustom || "open" : null,
+      exporting: this._exMenu === "trips",
+      edit: this._tripEditSig(),
       loading: state.loading && !trips,
       error: state.error,
       summary,
@@ -152,14 +154,15 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
       open: open
         ? [open.start, open.distance_km, this._elapsedMin(open.start), open.held]
         : null,
-      rows: (trips || []).map((t) => [t.start, t.distance_km, t.classification]),
+      rows: (trips || []).map((/** @type {any} */ t) => [t.start, t.distance_km, t.classification, t.merged_from]),
     });
     if (sig === this._sig) return;
     this._sig = sig;
 
     // The drive under way leads the list: it's the row a user opening this view
     // mid-drive is looking for, and it is the newest thing there is.
-    const openRow = open ? this._tripRow(open, expanded, unit) : "";
+    // Not while editing: a drive under way can't be merged or deleted.
+    const openRow = open && !this._trpEdit ? this._tripRow(open, expanded, unit) : "";
 
     let body;
     if (state.error) {
@@ -181,7 +184,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
         expanded,
         unit,
         avg
-      )}</div>${this._pageNav("trips", cut)}`;
+      )}</div>${this._pageNav("trips", cut)}${this._tripEditPanel(unit)}`;
     }
 
     const count = trips ? trips.length : 0;
@@ -190,15 +193,18 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
 
     this.shadowRoot.innerHTML = `
       ${this._styles()}
-      <ha-card>
+      <ha-card${this._trpEdit ? ' class="is-editing"' : ""}>
         <div class="chead">
           ${this._cheadIcon("mdi:road-variant")}
           <div class="chead__text">
             <span class="chead__title">${this._esc(this._config.title || this._t("tr_title"))}</span>
-            <span class="chead__sub">${this._esc(name)}${count ? " · " + countLabel : ""}</span>
+            <span class="chead__sub">${
+              this._trpEdit ? this._t("te_title") : this._esc(name) + (count ? " · " + countLabel : "")
+            }</span>
           </div>
-          ${this._exportButtons("trips")}
+          <div class="xbar">${this._trpEdit ? "" : this._exportButton("trips")}${this._tripEditButton(count > 0)}</div>
         </div>
+        ${this._trpEdit ? "" : this._exportMenu("trips")}
         ${this._tripsTabs("list")}
         ${this._monthNav("trips")}
         ${body}
@@ -430,6 +436,8 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
         const tab = el.getAttribute("data-trp-tab");
         if ((this._trpTab || "list") === tab) return;
         this._trpTab = tab;
+        /** @type {any} */
+        this._trpEdit = null;
         this._sig = null;
         this._mapChromeSig = null;
         this._render();
@@ -451,7 +459,9 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
 
   _tripRow(trip, expanded, unit, avg = null, grouped = false) {
     const id = trip.start || "";
-    const isOpen = expanded === id;
+    const edit = this._trpEdit || null;
+    const picked = !!edit && edit.sel.includes(id);
+    const isOpen = !edit && expanded === id;
     const live = !!trip.in_progress;
     const date = this._fmtSessionDate(trip.start);
     const from = this._tripPlace(trip.start_place);
@@ -502,11 +512,21 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
         : "";
 
     return `
-      <div class="chg__session${isOpen ? " is-open" : ""}${live ? " is-live" : ""}">
-        <button class="chg__row" data-trip="${this._attr(id)}">
+      <div class="chg__session${isOpen ? " is-open" : ""}${live ? " is-live" : ""}${picked ? " is-picked" : ""}">
+        <button class="chg__row" ${
+          edit
+            ? `role="checkbox" aria-checked="${picked}" data-trip-select="${this._attr(id)}"`
+            : `data-trip="${this._attr(id)}"`
+        }>${
+          edit
+            ? `<ha-icon class="te__box" icon="${picked ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}"></ha-icon>`
+            : ""
+        }
           <span class="chg__row-main">
             <span class="chg__date">${dot}${this._esc(from)} → ${to}</span>
-            <span class="chg__meta"><span class="chg__soc">${when}${dur ? ` · ${dur}` : ""}</span>${live ? cls : ""}${this._weatherChip(trip)}</span>
+            <span class="chg__meta"><span class="chg__soc">${when}${dur ? ` · ${dur}` : ""}</span>${live ? cls : ""}${
+              trip.merged_from ? `<span class="chg__tag">${this._t("te_merged")}</span>` : ""
+            }${this._weatherChip(trip)}</span>
           </span>
           <span class="chg__figures">
             <span class="chg__energy chg__energy--lead">${dist}</span>
@@ -693,6 +713,7 @@ export default (Base, { TRIP_CLASS_COLORS, _lang }) => class TripsPart extends B
 
   _wireTripTaps() {
     this._wireExport();
+    this._wireTripEdit();
     this._wireTripsTabs();
     this.shadowRoot.querySelectorAll("[data-trip-filter]").forEach((el) => {
       el.addEventListener("click", () => {

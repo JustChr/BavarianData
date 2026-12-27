@@ -57,7 +57,8 @@ wartet dann auf den nächsten Tag.
   Lade-, Fahrten- und Batterieverlauf, die Statistiken und der Export sind
   **kostenlos**.
 - Die Dienste **`get_*`** sowie `export_history` / `import_statistics` /
-  `set_trip_class` / `set_charge_cost` / `set_refuel_cost` — sie lesen oder
+  `set_trip_class` / `merge_trips` / `separate_trip` / `delete_trips` /
+  `set_charge_cost` / `set_refuel_cost` — sie lesen oder
   schreiben den lokalen Speicher der Integration.
 
 Bevorzuge den Stream. Frage nur ab, was der Stream wirklich nicht
