@@ -1477,6 +1477,58 @@ def test_only_the_gap_is_taken_from_the_meter():
         h.close()
 
 
+def test_the_gap_credit_says_what_it_took_and_is_taken_once(caplog):
+    """What the meter counted in the gap, less what was integrated since the resume."""
+
+    import logging
+
+    debug = load_module("debug")
+    caplog.set_level(logging.DEBUG, logger="custom_components.bavariandata")
+    h = CoordinatorHarness(wallbox_meter=METER, capacity_kwh=60.0)
+    try:
+        _reload_charge(h, 100)
+        engine = h.coordinator.charging
+        car = h.coordinator._car(h.vin)
+        car.charge.energy_session_raw_wh = 10_300.0
+        car.session.gap_raw_wh = 10_000.0
+        car.session.gap_credit_soc = 30.0
+        car.session.grid_meter_gap_from = 1009.0
+
+        h.hass.set_state(METER, "unavailable")
+        assert engine._credit_gap_from_meter(h.vin) is False
+        assert car.session.gap_raw_wh == 10_000.0, "a silent meter keeps the claim open"
+
+        h.hass.set_state(METER, 1009.0, unit_of_measurement="kWh")
+        assert engine._credit_gap_from_meter(h.vin) is False
+        assert car.session.gap_raw_wh is None
+        assert car.session.gap_credit_soc == 30.0, "nothing counted: the SoC may still answer"
+
+        car.session.gap_raw_wh = 10_000.0
+        h.hass.set_state(METER, 1010.5, unit_of_measurement="kWh")
+        debug.set_debug_enabled(True, entry_id="gap")
+        try:
+            assert engine._credit_gap_from_meter(h.vin) is True
+        finally:
+            debug.forget_entry("gap")
+        assert car.charge.energy_session_raw_wh == pytest.approx(11_500.0)
+        assert car.session.gap_raw_wh is None
+        assert car.session.gap_credit_soc is None
+        line = next(r.getMessage() for r in caplog.records if "GAP credit" in r.getMessage())
+        assert line == (
+            f"[charge] {h.vin} GAP credit 1.2 kWh "
+            "(wallbox meter 1009.0 -> 1010.5 across the restart)"
+        )
+        assert engine._credit_gap_from_meter(h.vin) is False
+
+        # Already integrated more than the meter counted: never lowered.
+        car.session.gap_raw_wh = 10_000.0
+        car.charge.energy_session_raw_wh = 12_000.0
+        assert engine._credit_gap_from_meter(h.vin) is True
+        assert car.charge.energy_session_raw_wh == 12_000.0
+    finally:
+        h.close()
+
+
 @pytest.mark.parametrize("status", ["CHARGINGENDED", "NOCHARGING"])
 def test_a_charge_that_ended_during_the_restart_measures_nothing(status):
     """Its SoC is newer than its last meter reading, though the two kWh agree.

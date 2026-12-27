@@ -153,3 +153,74 @@ def test_a_late_reading_the_store_refuses_is_logged_not_raised():
         h.coordinator.trips.settle_late_reading(h.vin, moved=False)
 
         _swallowed(h, "Could not amend trip")
+
+
+# -- AC power out of two snapshots (#574) ---------------------------------------------
+
+
+def test_a_rise_in_ac_power_waits_for_one_snapshot():
+    """Only a rise, only from three differently stamped readings, for ten seconds."""
+
+    engine = load_module("vehicle_charging").VehicleCharging
+    state = load_module("car_state").ChargeState
+
+    def mixed(h, **more):
+        return state(
+            ac_voltage_at=h.at(1),
+            ac_current_at=h.at(1),
+            ac_phase_at=h.at(2),
+            charging_power_w=3700.0,
+            **more,
+        )
+
+    with CoordinatorHarness() as h:
+        h.advance_to(5)
+        for power in (None, 3699.0, 3700.0):
+            assert engine._ac_unsettled(mixed(h), power) is False
+        assert engine._ac_unsettled(mixed(h, direct_power_w=3600.0), 11000.0) is False
+        one_stamp = mixed(h)
+        one_stamp.ac_phase_at = h.at(1)
+        assert engine._ac_unsettled(one_stamp, 11000.0) is False
+        unread = mixed(h)
+        unread.ac_phase_at = None
+        assert engine._ac_unsettled(unread, 11000.0) is False
+        first = mixed(h)
+        first.charging_power_w = None
+        assert engine._ac_unsettled(first, 0.5) is True
+        assert engine._ac_unsettled(first, 0.0) is False
+
+        charge = mixed(h)
+        assert engine._ac_unsettled(charge, 3701.0) is True
+        assert charge.ac_held_since == h.at(5)
+        h.advance_to(5 + 9 / 60)
+        assert engine._ac_unsettled(charge, 11000.0) is True
+        assert charge.ac_held_since == h.at(5)
+        h.advance_to(5 + 10 / 60)
+        assert engine._ac_unsettled(charge, 11000.0) is False
+
+
+def test_a_late_soc_the_store_refuses_is_logged_not_raised():
+    with CoordinatorHarness() as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE", power=3480)
+        h.send(190, status="CHARGINGENDED", power=0)
+        h.advance_to(191)
+        store = h.coordinator.history
+        keep, store.add_session = store.add_session, _raise
+        try:
+            with pytest.raises(AssertionError):  # the harness fails on the logged error
+                h.send(193, stamped=190, soc=52)
+        finally:
+            store.add_session = keep
+        _swallowed(h, "Could not amend charging session for")
+        assert h.sessions()[0].soc_end == 38
+
+
+def test_a_resume_in_the_settle_forgets_the_finish():
+    with CoordinatorHarness() as h:
+        h.send(10, soc=38, target=100, status="CHARGINGACTIVE", power=3480)
+        h.send(190, status="CHARGINGENDED", power=0)
+        session = h.coordinator._peek(h.vin).session
+        assert session.finishing is True and session.finished_stamp == h.at(190)
+        h.send(190.05, status="CHARGINGACTIVE", power=3480)
+        session = h.coordinator._peek(h.vin).session
+        assert session.finishing is False and session.finished_stamp is None

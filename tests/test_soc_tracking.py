@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
 
+import pytest
+
 from tests.conftest import load_module
 
 soc = load_module("soc_tracking")
@@ -164,3 +166,25 @@ def test_a_reading_at_the_target_lands_on_the_target_not_past_it():
     tracking = _charging_at(81.3, 80.0)
     tracking.update_actual_soc(80.0, READING_AT + timedelta(minutes=1))
     assert tracking.estimated_percent == 80.0
+
+
+# -- what the next charge starts from (#574) ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("before", "filed", "after"),
+    [
+        (None, 52.0, 52.0),
+        (None, 0.5, 0.5),
+        (40.0, 52.0, 52.0),
+        (52.0, 40.0, 52.0),  # never lowered
+        (40.0, None, 40.0),
+        (None, None, None),
+        (None, 0.0, None),
+    ],
+)
+def test_a_filed_charge_moves_the_level_the_next_one_starts_from(before, filed, after):
+    tracking = SocTracking()
+    tracking.soc_before_charge = before
+    tracking.note_charge_filed(filed)
+    assert tracking.soc_before_charge == after

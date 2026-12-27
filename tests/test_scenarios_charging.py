@@ -1392,6 +1392,76 @@ def test_a_newer_soc_after_the_filing_leaves_the_record(h):
     assert session.soc_end == 38
 
 
+def _filed_without_its_soc(h: CoordinatorHarness, power: float = 3480) -> None:
+    """Finished at 190 on the status alone: filed ten seconds later, SoC still 38."""
+
+    h.send(10, target=100, step="target 100")
+    h.send(10, soc=38, status="CHARGINGACTIVE", power=power)
+    h.send(190, status="CHARGINGENDED", power=0, step="ended, alone")
+    h.advance_to(191)
+    (filed,) = h.sessions()
+    assert filed.soc_end == 38
+
+
+@pytest.mark.parametrize(("minute", "soc_end"), [(200, 52), (200.5, 38)])
+def test_a_late_soc_counts_for_ten_minutes_after_the_filing(h, minute, soc_end):
+    _filed_without_its_soc(h)
+    h.send(minute, stamped=190, soc=52, step="its SoC, late")
+    assert h.sessions()[0].soc_end == soc_end
+
+
+def test_a_late_soc_never_lowers_the_record_and_can_raise_it_twice(h):
+    _filed_without_its_soc(h)
+    before = h.sessions()[0]
+    h.send(192, stamped=188, soc=30, step="lower")
+    assert h.sessions()[0] == before
+    h.send(193, stamped=189, soc=45, step="higher")
+    h.send(194, stamped=190, soc=52, step="higher still")
+
+    (session,) = h.sessions()
+    assert (session.soc_start, session.soc_end) == (38, 52)
+    assert session.energy_kwh == pytest.approx(3.48 * 3, abs=0.05)
+    assert not session.energy_floored
+    assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+
+
+def test_a_late_soc_raises_a_short_charge_to_what_it_proves(h):
+    """1 kW reported for three hours, 14 % gained: 13 % of 75 kWh is proven."""
+
+    _filed_without_its_soc(h, power=1000)
+    h.send(193, stamped=190, soc=52, step="its SoC, late")
+
+    (session,) = h.sessions()
+    assert session.energy_floored
+    assert session.energy_kwh == pytest.approx(0.13 * 75, abs=0.001)
+    assert h.coordinator.get_lifetime_energy_kwh(h.vin) == pytest.approx(session.energy_kwh)
+
+
+def test_a_late_soc_is_said_in_the_debug_log(h, caplog):
+    import logging
+
+    debug = load_module("debug")
+    caplog.set_level(logging.DEBUG, logger="custom_components.bavariandata")
+    _filed_without_its_soc(h)
+    debug.set_debug_enabled(True, entry_id="late-soc")
+    try:
+        h.send(193, stamped=190, soc=52, step="its SoC, late")
+    finally:
+        debug.forget_entry("late-soc")
+    line = next(r.getMessage() for r in caplog.records if "LATE END" in r.getMessage())
+    energy = h.sessions()[0].energy_kwh
+    assert line == f"[charge] {h.vin} LATE END soc 38.0 -> 52.0 energy 1.5 -> {energy} kWh"
+
+
+def test_a_repeated_end_does_not_put_off_the_filing(h):
+    _start_charge(h)
+    h.send(190, soc=52, status="CHARGINGENDED", power=0, step="ended")
+    h.send(190.1, status="CHARGINGENDED", power=0, step="ended, again")
+    h.advance_to(190.2)
+    (session,) = h.sessions()
+    assert session.end == h.at(190)
+
+
 def test_energy_released_at_the_end_keeps_the_mix_it_came_at():
     """The night's kWh stay grid when the release comes after sunrise (#180)."""
 
