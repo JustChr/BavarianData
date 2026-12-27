@@ -48,7 +48,7 @@ from typing import Any
 
 import pytest
 
-from .car_state_check import name_the_car, state_error
+from .car_state_check import name_the_cars, state_error
 from .fake_ha import Clock, FakeHass, clocked_datetime, install_fake_ha, load_with_fake_ha
 from .trace import tracer_for
 
@@ -301,9 +301,8 @@ class CoordinatorHarness:
         stored_tyre = self._run(tyre_store.async_load())
 
         coordinator = coordinator_mod.CardataCoordinator(hass=self.hass, entry_id="entry")
-        coordinator._peek = name_the_car(coordinator._peek)
-        coordinator._car = name_the_car(coordinator._car)
         coordinator.history = history
+        name_the_cars(coordinator)
         coordinator.tyre_store = tyre_store
         coordinator.restore_tyre_diagnosis(stored_tyre)
         if history is not None:

@@ -15,6 +15,7 @@ from .conftest import load_module
 from .harness import CoordinatorHarness
 
 WALLBOX = "sensor.wallbox_energy"
+mask_vin = load_module("debug").mask_vin
 pricing = load_module("history.pricing")
 silent_draw = load_module("history.silent_draw")
 energy_mix = load_module("history.energy_mix")
@@ -22,7 +23,10 @@ trips = load_module("history.trips")
 
 
 def _swallowed(h: CoordinatorHarness, text: str) -> None:
-    assert any(text in record.getMessage() for record in h.logged_errors), h.logged_errors
+    """Logged once, saying what failed and, masked, for which car."""
+
+    messages = [record.getMessage() for record in h.logged_errors]
+    assert any(m.startswith(text) and m.endswith(mask_vin(h.vin)) for m in messages), messages
     h.logged_errors.clear()
 
 

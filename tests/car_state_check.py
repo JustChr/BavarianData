@@ -4,11 +4,13 @@
 reads them; at run time nothing does. An empty string where a time belongs, or
 state filed under no car at all, breaks nothing on the spot -- it is falsy, or
 nobody asks for that car -- and mutation testing showed no test noticed. The
-harness checks both after every step.
+harness checks both after every step, and refuses a call that names no car.
 """
 
 from __future__ import annotations
 
+import functools
+import inspect
 import types
 import typing
 from collections.abc import Callable
@@ -78,16 +80,52 @@ def state_error(cars: dict[Any, Any]) -> str | None:
     return None
 
 
-def name_the_car(lookup: Callable[[str], Any]) -> Callable[[str], Any]:
-    """``coordinator._peek`` / ``_car``, refusing a lookup that names no car.
+def name_the_cars(coordinator: Any) -> None:
+    """Every method of the coordinator and its parts refuses a call naming no car.
 
-    A read of an unknown car answers "unset", which is right for a VIN not
-    heard of yet and hides a caller that forgot to pass one.
+    A read of an unknown car answers "unset", which is right for a VIN not heard
+    of yet and hides a caller that forgot to pass one. The same goes for a
+    descriptor. Only parameters declared as a plain ``str`` are held to it.
     """
 
-    def named(vin: str) -> Any:
-        if not isinstance(vin, str) or not vin:
-            raise AssertionError(f"car state was asked for {vin!r}, which is no car")
-        return lookup(vin)
+    parts = [part for part in vars(coordinator).values() if _is_ours(part)]
+    for owner in (coordinator, *parts):
+        for name, positions in _named_parameters(type(owner)).items():
+            setattr(owner, name, _named(getattr(owner, name), name, positions))
+
+
+def _is_ours(part: Any) -> bool:
+    cls = type(part)
+    return cls.__module__.startswith("custom_components.bavariandata") and hasattr(part, "__dict__")
+
+
+@cache
+def _named_parameters(cls: type) -> dict[str, dict[str, int]]:
+    """Method name -> the position of each parameter that must name something."""
+
+    found: dict[str, dict[str, int]] = {}
+    for name in dir(cls):
+        method = inspect.getattr_static(cls, name)
+        if name.startswith("__") or not inspect.isfunction(method):
+            continue
+        declared = list(inspect.signature(method).parameters.values())[1:]
+        positions = {
+            parameter.name: index
+            for index, parameter in enumerate(declared)
+            if parameter.name in ("vin", "descriptor") and parameter.annotation == "str"
+        }
+        if positions:
+            found[name] = positions
+    return found
+
+
+def _named(method: Callable[..., Any], name: str, positions: dict[str, int]) -> Callable[..., Any]:
+    @functools.wraps(method)
+    def named(*args: Any, **kwargs: Any) -> Any:
+        for parameter, index in positions.items():
+            value = args[index] if index < len(args) else kwargs.get(parameter)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"{name} was called with {value!r} as its {parameter}")
+        return method(*args, **kwargs)
 
     return named
