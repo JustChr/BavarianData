@@ -19,6 +19,7 @@ Sections:
   whether the gates and which docs need a look);
 * **release** -- commits since the last tag, and code shipped there while
   ``## [Unreleased]`` is empty;
+* **security** -- open Dependabot alerts, or that they could not be read;
 * **wiki** -- pages that differ from the published GitHub Wiki, each marked
   *publish now* (docs-only, or already released), *with the release*, or
   *held for the stable* (changed since the last stable while a beta is out);
@@ -31,6 +32,7 @@ Exit status: 0 nothing to do; 1 something listed needs attention; 2 error.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -206,6 +208,49 @@ def check_release(rep: Report) -> None:
         rep.issue("code on main since the last release but `## [Unreleased]` is empty")
 
 
+# --- security ------------------------------------------------------------------
+
+
+def alert_lines(alerts: list[dict]) -> list[str]:
+    """One line per alert, worst first."""
+    order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    rows = []
+    for alert in alerts:
+        severity = alert["security_advisory"]["severity"]
+        fixed = (alert["security_vulnerability"].get("first_patched_version") or {}).get(
+            "identifier"
+        )
+        rows.append(
+            (
+                order.get(severity, 0),
+                alert["number"],
+                f"Dependabot alert #{alert['number']} ({severity}):"
+                f" {alert['dependency']['package']['name']}"
+                f" in {alert['dependency']['manifest_path']},"
+                f" {f'fixed in {fixed}' if fixed else 'no fix yet'}",
+            )
+        )
+    return [text for _, _, text in sorted(rows)]
+
+
+def check_security(rep: Report) -> None:
+    # A failed call must not read as "no alerts", so it is an issue of its own.
+    try:
+        answer = run(
+            "gh",
+            "api",
+            "repos/JustChr/BavarianData/dependabot/alerts?state=open&per_page=100",
+            check=True,
+        )
+        found = alert_lines(json.loads(answer))
+    except (OSError, RuntimeError, ValueError) as err:
+        rep.issue(f"Dependabot alerts could not be read: {err}")
+        return
+    rep.note(f"{len(found)} open Dependabot alert(s)")
+    for text in found:
+        rep.issue(text)
+
+
 # --- wiki ----------------------------------------------------------------------
 
 
@@ -376,7 +421,9 @@ def check_path(rep: Report, name: str, token: str, line: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--no-fetch", action="store_true", help="skip git fetch and the wiki clone")
+    parser.add_argument(
+        "--no-fetch", action="store_true", help="skip git fetch, the alerts and the wiki"
+    )
     parser.add_argument("--memory", help="the auto-memory directory, if not found")
     args = parser.parse_args()
 
@@ -389,6 +436,7 @@ def main() -> int:
             ("git", check_git),
             ("session", lambda r: check_session(r, memory)),
             ("release", check_release),
+            ("security", None if args.no_fetch else check_security),
             ("wiki", None if args.no_fetch else check_wiki),
             ("memory", lambda r: check_memory(r, memory)),
         ):
