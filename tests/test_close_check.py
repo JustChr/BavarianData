@@ -7,6 +7,7 @@ plumbing around them, run by the ``close`` skill against the real repo.
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
 import sys
 
@@ -100,3 +101,44 @@ def test_classify_sorts_changed_paths_into_areas():
         ["custom_components/bavariandata/sensor.py", "docs/wiki/Home.md", "site/x.ts", "README.md"]
     )
     assert set(touched) == {"code", "wiki", "site", "docs"}
+
+
+def _alert(number: int, severity: str, fixed: str | None) -> dict:
+    return {
+        "number": number,
+        "dependency": {"package": {"name": "parse5"}, "manifest_path": "site/package-lock.json"},
+        "security_advisory": {"severity": severity},
+        "security_vulnerability": {
+            "first_patched_version": {"identifier": fixed} if fixed else None
+        },
+    }
+
+
+def _security(monkeypatch, answer) -> list[str]:
+    def run(*args, **kwargs):
+        assert kwargs.get("check"), "a failed call would read as no alerts"
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(cc, "run", run)
+    rep = cc.Report()
+    cc.check_security(rep)
+    return rep.issues
+
+
+def test_open_alerts_are_listed_worst_first(monkeypatch):
+    alerts = [_alert(7, "medium", None), _alert(9, "high", "8.1.1")]
+    assert _security(monkeypatch, json.dumps(alerts)) == [
+        "Dependabot alert #9 (high): parse5 in site/package-lock.json, fixed in 8.1.1",
+        "Dependabot alert #7 (medium): parse5 in site/package-lock.json, no fix yet",
+    ]
+
+
+def test_no_alerts_is_clean(monkeypatch):
+    assert _security(monkeypatch, "[]") == []
+
+
+def test_unreadable_alerts_are_not_an_all_clear(monkeypatch):
+    for answer in (RuntimeError("HTTP 403"), FileNotFoundError("gh"), ""):
+        assert any("could not be read" in i for i in _security(monkeypatch, answer))

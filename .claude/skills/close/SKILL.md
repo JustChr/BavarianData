@@ -19,7 +19,8 @@ python scripts/close_check.py
 
 Read-only. It lists uncommitted files, unpushed commits, branches not merged,
 stashes, worktrees and open PRs; what changed since the last close (by area);
-code on `main` without a changelog entry; wiki pages that differ from the
+code on `main` without a changelog entry; open Dependabot alerts (automatic
+security PRs are off, so an alert is only fixed by hand); wiki pages that differ from the
 published wiki; and memory over budget, out of sync with its index, or naming
 repo paths that no longer exist. `!` lines need an answer; the rest is
 context. Re-run it at the end: the goal is `CLEAN`, or every `!` left on
