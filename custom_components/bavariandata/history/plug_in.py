@@ -34,6 +34,22 @@ MAX_CURVE_POINTS = 120
 PLUG_IN_PAD = timedelta(minutes=15)
 
 
+def thinned(curve: list[list[float]], limit: int) -> list[list[float]]:
+    """``curve`` at about ``limit`` points, every wait still in it.
+
+    A point holds until the next one, so the zero a wait starts with and the
+    point that ends it always stay: with the zero gone, the power before the
+    wait seemed to flow all through it (#574).
+    """
+
+    stride = max(1, -(-len(curve) // limit))
+    return [
+        point
+        for index, point in enumerate(curve)
+        if index % stride == 0 or point[1] == 0 or curve[index - 1][1] == 0
+    ]
+
+
 def metered(session: ChargingSession) -> bool:
     return session.grid_source == "meter" and session.grid_kwh is not None
 
@@ -269,7 +285,4 @@ def _joined_curve(records: list[ChargingSession], start: datetime) -> list[list[
         joined.extend([round(offset + at), power] for at, power in record.power_curve)
         if index < len(records) - 1 and record.end is not None:
             joined.append([round((record.end - start).total_seconds()), 0.0])
-    if len(joined) > MAX_CURVE_POINTS:
-        step = -(-len(joined) // MAX_CURVE_POINTS)
-        joined = joined[::step]
-    return joined
+    return thinned(joined, MAX_CURVE_POINTS)

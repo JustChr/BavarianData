@@ -125,11 +125,12 @@ A known position decides. Without one, the rule depends on the charge method:
   - Grid kWh, only if every run is metered.
   - Tariff cost; a run without one makes it `partial`, its energy counted in `unpriced_kwh` with the priced runs' own gaps (review G9).
   - Mix; a run without one adds its energy as `unknown` (#416).
-  - Curve, at zero across the gaps.
+  - Curve, at zero across the gaps. Thinning it to 120 points keeps every zero and the point after it (`thinned`): without the zero the power before a wait seems to flow all through it (#574).
   - Paused time = the runs' own pauses plus the gaps between them.
   - Target: the last run's (the last known one).
   - Flags: `interrupted` and `energy_floored` if any run had them; `late_start` from the first run (only it can have been caught late); `preconditioning_only` only if all did.
 - **Battery health** judges a flagged record (`late_start`, `interrupted`, `energy_floored`) by its measured runs: each run keeps its own SoC and whether its energy was `measured`. One floored run used to take the night's clean charge out as well, so a sample that counted while plugged in vanished at the unplug (#574).
+- **The car's own draw** (`OVERHEAD_KW`) comes off only for time inside a run, and never for more than the record's length less `paused_s`. A 320e's 29 → 100 % with a 3.6 h wait read 7.8 kWh instead of 9.3, because its stored curve had lost the wait's zero (#574); reading the runs' own times repairs such records as they are.
 - **An `interrupted` run counts as measured** (`ChargingSession.energy_measured`) when it is also `resumed`, has a wallbox `grid_kwh`, and its `energy_kwh` is within `METER_AGREES` = 2 % of it: the meter counted through the gap (#574: a 320e reloaded by enabling entities mid-charge). On the i5 (Dec 2026) the eight wide interrupted charges that match the meter give 76.6 kWh, the same as the 19 uninterrupted ones; the ones that don't match read 62–72.
   - **Not without `resumed`:** a run that ended while nobody watched keeps the meter's last reading but may take a newer SoC, so its kWh matches the meter and still reads ~10 % low. Records from before `resumed` was kept stay out, since they don't say.
   - A fold clears `resumed` (its runs carry `measured`), and so does widening a record to BMW's window.

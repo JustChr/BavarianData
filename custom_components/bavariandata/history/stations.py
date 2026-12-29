@@ -31,12 +31,12 @@ with fewer the card says "1 visit" instead of presenting one charge as typical.
 
 from __future__ import annotations
 
-import math
 from statistics import median
 from typing import Any
 from collections.abc import Iterable
 
 from .models import ChargingSession
+from .plug_in import thinned
 from ..geo import distance_m
 
 # Two charges this close together are the same charging place. A charging park
@@ -278,10 +278,7 @@ def _summary(values: list[float]) -> float | None:
 
 
 def _thin(curve: list[list[float]]) -> list[list[float]]:
-    if len(curve) <= MAX_CURVE_POINTS:
-        return [list(point) for point in curve]
-    stride = math.ceil(len(curve) / MAX_CURVE_POINTS)
-    return [list(point) for point in curve[::stride]]
+    return [list(point) for point in thinned(curve, MAX_CURVE_POINTS)]
 
 
 def _session_iso(session: ChargingSession) -> str:

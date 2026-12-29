@@ -324,11 +324,13 @@ def test_what_a_folded_charge_costs(costs, summed):
     assert parts[0].cost == summed
 
 
-@pytest.mark.parametrize(("points", "kept"), [(119, 120), (120, 61), (239, 120), (240, 81)])
+@pytest.mark.parametrize(("points", "kept"), [(119, 120), (120, 61), (239, 121), (240, 81)])
 def test_a_long_curve_is_thinned_to_a_hundred_and_twenty_points(points, kept):
+    """Every second or third point, and always the zero the first run ends on (#574)."""
     first = _charge(0, 600, power_curve=[[i, 7.0] for i in range(points)])
     plug_in.fold_runs(first, [_charge(601, 610)])  # its end adds one point
     assert len(first.power_curve) == kept
+    assert first.power_curve[-1] == [36000, 0.0]
 
 
 def test_which_charges_belong_to_a_plug_in():

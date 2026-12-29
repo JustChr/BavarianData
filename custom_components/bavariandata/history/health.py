@@ -111,30 +111,47 @@ class BatteryHealth:
         }
 
 
-def charging_hours(session: ChargingSession, run: ChargeRun | None = None) -> float | None:
-    """How long power flowed into the car, from its power curve; in ``run`` alone if given.
+def _held(session: ChargingSession, run: ChargeRun | None = None) -> list[tuple[float, float]]:
+    """``(seconds, kW)`` for every curve point: how long each one's power held.
 
-    Not the session's length: a car plugged in at six and charged from one sat
-    idle for seven hours, drawing nothing through the wallbox. A curve point
-    holds until the next one, the last until the session ended. Without a curve
-    (an imported charge, an older record) ``None``: no overhead is taken off.
+    A point holds until the next one, the last until the session ended, and only
+    while a run was on: in ``run`` alone if given, else in any of a folded
+    plug-in's runs. Records folded before 0.9.44 can lack the zero between two
+    runs, and the first one's power then seemed to flow through the whole wait
+    (#574).
     """
 
     curve = session.power_curve
     if not curve:
+        return []
+    runs = session.runs if run is None else [run]
+    windows = [
+        ((r.start - session.start).total_seconds(), (r.end - session.start).total_seconds())
+        for r in runs
+    ] or [(0.0, float("inf"))]
+    last_at = curve[-1][0]
+    if session.end is not None:
+        last_at = max(last_at, (session.end - session.start).total_seconds())
+    return [
+        (sum(max(0.0, min(end, until) - max(start, since)) for since, until in windows), power)
+        for (start, power), (end, _next) in pairwise([*curve, [last_at, 0.0]])
+    ]
+
+
+def charging_hours(session: ChargingSession, run: ChargeRun | None = None) -> float | None:
+    """How long power flowed into the car, from its power curve; in ``run`` alone if given.
+
+    Not the session's length: a car plugged in at six and charged from one sat
+    idle for seven hours, drawing nothing through the wallbox. Never more than
+    the session's length less its pauses either. Without a curve (an imported
+    charge, an older record) ``None``: no overhead is taken off.
+    """
+
+    if not session.power_curve:
         return None
-    since, until = 0.0, float("inf")
-    if run is not None:
-        since = (run.start - session.start).total_seconds()
-        until = (run.end - session.start).total_seconds()
-    seconds = 0.0
-    for (start, power), (end, _next) in pairwise(curve):
-        if power > 0:
-            seconds += max(0.0, min(end, until) - max(start, since))
-    last_at, last_power = curve[-1]
-    if last_power > 0 and session.end is not None:
-        length = (session.end - session.start).total_seconds()
-        seconds += max(0.0, min(length, until) - max(last_at, since))
+    seconds = sum(held for held, power in _held(session, run) if power > 0)
+    if session.duration_s is not None:
+        seconds = min(seconds, session.duration_s)
     return seconds / 3600
 
 
@@ -210,17 +227,9 @@ def _sample_kwh(session: ChargingSession) -> float:
 def _curve_kwh(session: ChargingSession) -> float | None:
     """What the car's own power readings add up to, before the SoC ceiling cut it."""
 
-    curve = session.power_curve
-    if not curve or session.end is None:
+    if not session.power_curve or session.end is None:
         return None
-    end = max((session.end - session.start).total_seconds(), curve[-1][0])
-    return (
-        sum(
-            power * (until - since)
-            for (since, power), (until, _next) in pairwise([*curve, [end, 0.0]])
-        )
-        / 3600
-    )
+    return sum(power * held for held, power in _held(session)) / 3600
 
 
 def _implausible(session: ChargingSession, gained: float, capacity_kwh: float | None) -> bool:

@@ -312,3 +312,44 @@ def test_one_unmeasured_run_does_not_pass_for_a_measured_plug_in():
     plug_in.fold_runs(heard, [late])
     assert [run.measured for run in heard.runs] == [True, False]
     assert not heard.energy_measured
+
+
+def _scheduled_320e():
+    """#574: two minutes at plug-in, a 3.6 h wait for the start time, 31 -> 100 %."""
+
+    burst = _run(0, 118 / 3600, 0.045, grid_kwh=0.1, soc_start=29, soc_end=29)
+    burst.power_curve = [[0, 1.38], [60, 1.38], [117, 1.38]]
+    night = _run(13138 / 3600, 8406 / 3600, 7.28, soc_start=31, soc_end=100)
+    night.power_curve = [[at, 3.68] for at in range(0, 8406, 60)]
+    return [burst, night]
+
+
+def test_thinning_a_folded_curve_keeps_the_wait():
+    """The zero sits on an odd index here, where taking every second point lost it."""
+
+    curve = _fold(_scheduled_320e())[0].power_curve
+    assert len(curve) < 120
+    assert [118, 0.0] in curve
+    assert curve[curve.index([118, 0.0]) + 1] == [13138, 3.68]
+
+
+def test_a_scheduled_wait_is_not_charging_time_for_battery_health():
+    kept = _fold(_scheduled_320e())[0]
+    assert health.charging_hours(kept) == pytest.approx(2.367, abs=0.01)
+    assert health._capacity_sample(kept) == pytest.approx(9.32, abs=0.01)
+
+
+def test_a_record_folded_without_its_zero_is_read_right():
+    """The record as 0.9.43 stored it: it counts again with no repair of the store."""
+
+    kept = _fold(_scheduled_320e())[0]
+    kept.power_curve = [point for point in kept.power_curve if point[1] > 0]
+    stored = models.ChargingSession.from_dict(kept.to_dict())
+    assert health._capacity_sample(stored) == pytest.approx(9.32, abs=0.01)
+    # 0.05 kWh in the burst, 8.6 in the night; nothing for the wait.
+    assert health._curve_kwh(stored) == pytest.approx(8.64, abs=0.02)
+
+
+def test_a_pause_inside_one_run_is_not_charging_time():
+    session = _run(0, 5.0, 20.0, soc_start=20, soc_end=60, paused_s=7200)
+    assert health.charging_hours(session) == pytest.approx(3.0)
