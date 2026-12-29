@@ -9,6 +9,14 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Battery health no longer loses a sample when you unplug after a scheduled
+  charge.** When the car charged briefly at plug-in and then waited for its start
+  time, the wait could be counted as charging time, so the battery looked too small
+  and the charge was left out. Charges already recorded count again after the update,
+  nothing to do. The charge's power curve now also drops to zero during the wait, for
+  new charges. Thanks to @ivanvilches1976 (#574).
+
 ## [0.9.43] - 2026-12-27
 
 Trips can be merged, separated and deleted, charges and refuels show what they cost per unit and how the car was driven since the last one, and a batch of fixes makes charge energy and battery health more reliable. Everything from the 0.9.43 betas is included.

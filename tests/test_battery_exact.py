@@ -129,7 +129,9 @@ def test_a_charge_must_carry_what_its_rise_proves(energy, gained, capacity, doub
 )
 def test_a_curve_may_not_draw_half_again_as_much_as_was_stored(drawn, warm_up, doubted):
     """Four hours: 1.2 kWh the car used itself, 75 kWh at most for 50 % of 100."""
-    runs = [_run(0, 1, warm_up, preconditioning_only=True)] if warm_up else []
+    # A folded record lists every run: the warm-up, then the charge itself.
+    warm = [_run(0, 1, warm_up, preconditioning_only=True), _run(1, 4, 60)]
+    runs = warm if warm_up else []
     charge = _charge(60 + warm_up, power_curve=[[0, drawn / 4]], runs=runs)
     assert health._implausible(charge, 50, 100) is doubted
     charge.grid_source = "meter"

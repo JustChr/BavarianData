@@ -27,7 +27,7 @@ from collections.abc import Callable
 
 from ..readings import as_float
 from .models import ChargeRun, ChargingSession
-from .plug_in import MAX_CURVE_POINTS, fold_runs
+from .plug_in import MAX_CURVE_POINTS, fold_runs, thinned
 from .plug_in import metered as _metered
 from .pricing import entered_cost, is_entered
 from .sessions import house_supplies_this_session
@@ -269,12 +269,7 @@ def _power_curve(blocks: Any, start_epoch: int) -> tuple[list[list[float]], floa
         if end >= start_epoch:
             points.append([float(end - start_epoch), 0.0])
     points.sort(key=lambda point: point[0])
-    if len(points) > MAX_CURVE_POINTS:
-        stride = (len(points) + MAX_CURVE_POINTS - 1) // MAX_CURVE_POINTS
-        points = [
-            point for index, point in enumerate(points) if index % stride == 0 or point[1] == 0.0
-        ]
-    return points, (round(peak, 3) if peak is not None else None)
+    return thinned(points, MAX_CURVE_POINTS), (round(peak, 3) if peak is not None else None)
 
 
 def session_from_cardata(
