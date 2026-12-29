@@ -9,6 +9,8 @@ stable release (v0.8.1); releases before that used auto-generated notes.
 
 ## [Unreleased]
 
+## [0.9.44-beta.1] - 2026-12-29
+
 ### Fixed
 - **Battery health no longer loses a sample when you unplug after a scheduled
   charge.** When the car charged briefly at plug-in and then waited for its start
